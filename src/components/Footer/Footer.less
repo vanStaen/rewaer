@@ -1,91 +1,40 @@
-.footerContainer {
-  bottom: 0;
-  width: 100vw;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: #fafafa;
-  border-top: solid 1px #f0f0f0;
-  z-index: 2;
-  margin-top: 30px;
+@import url("../../pages/Items/itemsTokens.less");
 
-  .footerSubContainer1 {
-    padding: 20px 0 20px 50px;
-    width: 100%;
-    font-size: 12px;
-    color: #adadad;
-    letter-spacing: 3px;
+.footer {
+  width: 100%;
+  margin-top: auto;
+  padding: 0 64px;
+  background: @items-bg;
+  color: @items-text-muted;
+  font-size: 13px;
+  letter-spacing: normal;
 
-    .title {
-      font-weight: 500;
-      color: #5d5d5d;
-      border-bottom: 1px solid #dadada;
-      margin-bottom: 5px;
-    }
-
-    .link {
-      color: #adadad;
-
-      a {
-        color: #adadad;
-      }
-
-      &:hover,
-      a:hover {
-        font-weight: 500;
-        color: rgba(109, 145, 126, 0.75);
-      }
-    }
-
-    .col {
-      font-weight: 300;
-      display: inline-block;
-      text-align: left;
-      padding-right: 30px;
-      vertical-align: top;
-      min-width: 33%;
-    }
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    max-width: 1312px; // 1440px page minus its 64px gutters
+    margin: 0 auto;
+    padding: 20px 0;
+    border-top: 1px solid @items-border;
   }
+}
 
-  .footerSubContainer2 {
-    position: relative;
-    bottom: 0;
-    padding: 10px 30px;
-    width: 100%;
-    font-size: 10px;
-    color: #2d2d2d;
-    background-color: #f5f5f5;
-
-    .rightSide {
-      display: inline-block;
-      text-align: right;
-      width: 70%;
-    }
-
-    .leftSide {
-      display: inline-block;
-      text-align: left;
-      width: 30%;
-    }
+@media (width <= 1100px) {
+  .footer {
+    padding: 0 32px;
   }
 }
 
 @media (width <= 800px) {
-  .footerContainer {
-    .footerSubContainer1 {
-      padding: 8px 16px;
-      font-size: 11px;
+  .footer {
+    padding: 0 16px;
+    font-size: 12px;
 
-      .col {
-        margin-bottom: 10px;
-        padding-right: 16px;
-        width: 20%;
-      }
-    }
-
-    .footerSubContainer2 {
-      //padding: 20px;
-      font-size: 9px;
+    .footer__inner {
+      flex-direction: column;
+      padding: 16px 0;
     }
   }
 }

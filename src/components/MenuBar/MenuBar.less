@@ -1,160 +1,332 @@
-.menu__background {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  display: none;
+@import url("../../pages/Items/itemsTokens.less");
+
+:root {
+  --menuHeight: 80px;
+
+  @media (width <= 800px) {
+    --menuHeight: 64px;
+  }
 }
 
 .menu__spacer {
-  width: 100vw;
-  height: 50px;
+  flex-shrink: 0;
+  width: 100%;
+  height: var(--menuHeight);
 }
 
 .menu__main {
   position: fixed;
   top: 0;
-  width: 100vw;
-  height: 50px;
+  left: 0;
   z-index: 10;
-  background-color: #fafafa;
-  border-bottom: 1px solid #f0f0f0;
-  font-size: 14px;
+  width: 100%;
+  height: var(--menuHeight);
+  background: @items-surface;
+  border-bottom: 1px solid @items-border;
+  color: @items-text;
+  font-size: 15px;
+  letter-spacing: normal;
+}
 
-  .menu__RewaerMotto {
-    color: rgba(109, 145, 126, 0.85);
-    margin: 0 20px;
-    line-height: 48px;
-    display: block;
+.menu__inner {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 64px;
+}
+
+.menu__main .menu__logo,
+.menu__main .menu__logo:visited,
+.menu__main .menu__logo:hover {
+  color: @items-accent;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.menu__nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.menu__main .menu__navLink {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: @items-radius;
+  color: @items-text-muted;
+  font-size: 15px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+
+  &:visited {
+    color: @items-text-muted;
   }
 
-  @media (width <= 800px) {
-    .menu__RewaerMotto {
+  &:hover {
+    color: @items-accent;
+    background: #f1f5f2;
+  }
+
+  &--active,
+  &--active:visited,
+  &--active:hover {
+    background: @items-accent-soft;
+    color: @items-accent;
+    font-weight: 500;
+  }
+
+  &--disabled {
+    pointer-events: none;
+    opacity: 0.4;
+  }
+}
+
+.menu__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.menu__search {
+  position: relative;
+  width: 318px;
+  margin-right: 12px;
+
+  .menu__searchIcon {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    transform: translateY(-50%);
+    color: @items-text-muted;
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  .menu__searchInput {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px 0 44px;
+    border: 1px solid transparent;
+    border-radius: @items-radius;
+    outline: none;
+    background: @items-bg;
+    color: @items-text;
+    font-size: 14px;
+    letter-spacing: normal;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+
+    &::placeholder {
+      color: @items-text-muted;
+    }
+
+    &:focus {
+      border-color: @items-border-strong;
+      background: @items-surface;
+    }
+  }
+}
+
+.menu__main .menu__iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: @items-radius;
+  color: @items-text;
+  font-size: 19px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+
+  &:visited {
+    color: @items-text;
+  }
+
+  .ant-badge {
+    color: inherit;
+    font-size: inherit;
+  }
+
+  &:hover,
+  &--active,
+  &--active:visited {
+    background: @items-accent-soft;
+    color: @items-accent;
+  }
+}
+
+.menu__searchMobile {
+  display: none !important;
+}
+
+.menu__account {
+  position: relative;
+}
+
+.menu__accountButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: none;
+  border-radius: @items-radius;
+  background: transparent;
+  color: @items-text;
+  font-family: inherit;
+  font-size: 15px;
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover,
+  &--open {
+    background: @items-accent-soft;
+  }
+
+  .menu__accountAvatar {
+    flex-shrink: 0;
+    background: @items-accent-soft;
+    color: @items-accent;
+  }
+
+  .menu__accountChevron {
+    color: @items-text-muted;
+    font-size: 10px;
+    transition: transform 0.2s;
+  }
+
+  &--open .menu__accountChevron {
+    transform: rotate(180deg);
+  }
+}
+
+.menu__dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid @items-border;
+  border-radius: @items-radius;
+  background: @items-surface;
+  box-shadow: 0 12px 32px rgb(31 42 36 / 0.1);
+
+  &[hidden] {
+    display: none;
+  }
+
+  .menu__dropdownItem,
+  .menu__dropdownItem:visited,
+  .a2hs__button,
+  .a2hs__buttonDisabled {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: @items-text;
+    font-size: 14px;
+    line-height: 20px;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .a2hs__button {
+    display: none; // shown (display: block) by AddToHomeScreen when installable
+  }
+
+  .a2hs__button .anticon,
+  .a2hs__buttonDisabled .anticon {
+    margin-right: 10px;
+  }
+
+  .a2hs__buttonDisabled {
+    color: @items-text-muted;
+  }
+
+  .menu__dropdownItem:hover,
+  .a2hs__button:hover {
+    background: @items-accent-soft;
+    color: @items-accent;
+  }
+
+  .menu__dropdownDivider {
+    height: 1px;
+    margin: 6px 4px;
+    background: @items-border;
+  }
+
+  .menu__dropdownSpinner {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+  }
+}
+
+@media (width <= 1100px) {
+  .menu__inner {
+    gap: 24px;
+    padding: 0 32px;
+  }
+
+  .menu__search {
+    width: 220px;
+  }
+}
+
+@media (width <= 800px) {
+  .menu__inner {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .menu__main .menu__logo {
+    display: none;
+  }
+
+  .menu__nav {
+    gap: 4px;
+  }
+
+  .menu__main .menu__navLink {
+    height: 40px;
+    padding: 0 14px;
+  }
+
+  .menu__actions {
+    gap: 4px;
+  }
+
+  .menu__search {
+    display: none;
+  }
+
+  .menu__searchMobile {
+    display: inline-flex !important;
+  }
+
+  .menu__accountButton {
+    padding: 0 6px;
+
+    .menu__accountLabel,
+    .menu__accountChevron {
       display: none;
     }
   }
-
-  .menu__element {
-    margin: 0 17px;
-    line-height: 49px;
-    cursor: pointer;
-    border-bottom: solid 1px #f0f0f0;
-    transition:
-      border-color 0.3s,
-      color 0.3s;
-    color: rgba(0, 0, 0, 0.75);
-
-    &:hover {
-      color: rgba(109, 145, 126, 1);
-      border-bottom: 1px solid rgba(109, 145, 126, 0.75);
-    }
-
-    .menu__elementName {
-      display: block;
-      float: right;
-      margin-left: 7px;
-    }
-
-    .menu__elementNameWithBadge {
-      position: relative;
-      top: 2px;
-      display: block;
-      float: right;
-      margin-left: 7px;
-      transition:
-        border-color 0.3s,
-        color 0.3s;
-
-      &:hover {
-        color: rgba(109, 145, 126, 1);
-      }
-    }
-
-    @media (width <= 800px) {
-      .menu__elementName,
-      .menu__elementNameWithBadge {
-        display: none;
-      }
-    }
-  }
-
-  .menu__elementDisabled {
-    margin: 0 17px;
-    line-height: 49px;
-    cursor: not-allowed;
-    border-bottom: solid 1px #f0f0f0;
-    transition:
-      border-color 0.3s,
-      color 0.3s;
-    color: rgba(0, 0, 0, 0.25);
-
-    .menu__elementName {
-      display: block;
-      float: right;
-      margin-left: 7px;
-    }
-
-    @media (width <= 800px) {
-      .menu__elementName {
-        display: none;
-      }
-    }
-  }
-
-  @media (width <= 800px) {
-    .menu__element,
-    .menu__elementDisabled {
-      margin: 0 7px;
-      padding: 0 10px;
-    }
-  }
-
-  .selected {
-    color: rgba(0, 0, 0, 0.75);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.75);
-  }
-}
-
-.customSubMenu__container {
-  position: fixed;
-  right: 15px;
-  top: 50px;
-  display: none;
-  background-color: #fff;
-  border-radius: 0 0 2px 2px;
-  box-shadow:
-    0 3px 6px -4px rgb(0 0 0 / 0.12),
-    0 6px 16px 0 rgb(0 0 0 / 0.08),
-    0 9px 28px 8px rgb(0 0 0 / 0.05);
-
-  .customSubMenu__element {
-    margin: 5px 0;
-    padding: 5px 15px;
-    line-height: 30px;
-    cursor: pointer;
-    color: rgba(0, 0, 0, 0.75);
-    transition:
-      border-color 0.3s,
-      color 0.3s,
-      background-color 0.3s;
-
-    &:hover {
-      color: rgba(255, 255, 255, 1);
-      background-color: rgba(109, 145, 126, 0.5);
-    }
-  }
-
-  .menu__customDivider {
-    border-bottom: 1px solid #f0f0f0;
-    margin: 10px;
-  }
-}
-
-.left {
-  float: left;
-}
-
-.right {
-  float: right;
 }

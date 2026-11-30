@@ -1,7 +1,7 @@
 .notifications__container {
   position: relative;
   padding: 30px 40px 0;
-  min-height: calc(100vh - 50px - var(--footerHeight)); /* 50px for menu */
+  min-height: calc(100vh - var(--menuHeight) - var(--footerHeight)); /* menu height */
   width: 100%;
 
   .notification__subContainer {
@@ -127,9 +127,9 @@
   }
 
   .notification__nothing {
-    height: calc(100vh - 50px - 190px - 70px);
+    height: calc(100vh - var(--menuHeight) - var(--footerHeight) - 70px);
 
-    /* 50px menu, 190px footer, -70px padding */
+    /* menu, footer, -70px padding */
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -175,9 +175,9 @@
   .notifications__container {
     padding: 15px;
     width: calc(100%);
-    min-height: calc(100vh - 50px - 340px - 30px);
+    min-height: calc(100vh - var(--menuHeight) - var(--footerHeight) - 30px);
 
-    /* 50px menu, 340px footer, 30px padding */
+    /* menu, footer, 30px padding */
     .notification__subContainer {
       .notifications__notification {
         .notifications__rightSide {

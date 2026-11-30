@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Modal, Avatar, notification, Button } from "antd";
+import { Modal, notification, Button } from "antd";
 import { CameraOutlined, PlusOutlined, SkinOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react";
@@ -12,8 +12,6 @@ import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { deletePicture } from "@helpers/picture/deletePicture";
 import { UploadForm } from "./UploadForm/UploadForm";
 import { capitalizeFirstLetter } from "@helpers/capitalizeFirstLetter";
-import { pageStore } from "@stores/pageStore/pageStore.js";
-import { isElementVisible } from "@helpers/isElementVisible";
 import { SimpleSubMenu } from "@components/SimpleSubMenu/SimpleSubMenu";
 import { ItemInput } from "@type/itemTypes";
 import { LookInput } from "@type/lookTypes";
@@ -133,44 +131,16 @@ export const UploadModal = observer((props: UploadProps) => {
     setFormResetKey((prev) => prev + 1);
   };
 
-  const scrollhandler = () => {
-    if (!pageStore.showOnlyFloatingUploadForm) {
-      const elementForm = document.getElementById("upload-form");
-      if (!isElementVisible(elementForm)) {
-        pageStore.setShowFloatingUploadForm(true);
-      } else {
-        pageStore.setShowFloatingUploadForm(false);
-      }
-    }
-  };
-
   useEffect(() => {
     const handleResize = () => {
       setShowMobileForm(window.innerWidth <= 550);
     };
 
-    window.addEventListener("scroll", scrollhandler);
     window.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("resize", handleResize);
-      window.removeEventListener("scroll", scrollhandler);
     };
   }, []);
-
-  useEffect(() => {
-    if (
-      pageStore.showFloatingUploadForm ||
-      pageStore.showOnlyFloatingUploadForm
-    ) {
-      const element = document.getElementById("upload-floating-form");
-      if (element) {
-        element.style.opacity = ".8";
-      }
-    }
-  }, [pageStore.showFloatingUploadForm, pageStore.showOnlyFloatingUploadForm]);
-
-  const showFloatingform =
-    pageStore.showFloatingUploadForm || pageStore.showOnlyFloatingUploadForm;
 
   const addButtonDisabled = () => {
     if (page === "looks") {
@@ -207,16 +177,6 @@ export const UploadModal = observer((props: UploadProps) => {
 
   return (
     <>
-      {showFloatingform && (
-        <div className="upload-floating-form" id="upload-floating-form">
-          <Avatar
-            onClick={showModal}
-            size={64}
-            icon={page === "looks" ? <CameraOutlined /> : <SkinOutlined />}
-            className={"uploadForm__avatar"}
-          />
-        </div>
-      )}
       {trigger === "button" ? (
         <Button
           type="primary"

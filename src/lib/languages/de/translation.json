@@ -128,7 +128,10 @@
     "friends": "Freunde",
     "notifications": "Benachrichtungen",
     "search": "Suchen",
-    "assistant": "Kreator (KI)"
+    "assistant": "Kreator (KI)",
+    "searchPlaceholder": "Kleiderschrank durchsuchen",
+    "myAccount": "Mein Konto",
+    "help": "Hilfe"
   },
   "profile": {
     "hello": "Hallo",
@@ -230,7 +233,7 @@
     "addNewLook": "Neue Look hinzufügen",
     "lookAdded": "Look erfolgreich hinzugefügt!",
     "createFromPicture": "Look aus einem Bild erstellen",
-    "createFromItems": "Look aus Items erstellen",    
+    "createFromItems": "Look aus Items erstellen",
     "deletedSuccess": "Look erfolgreich gelöscht!",
     "deleteConfirm": "Möchten Sie diesen Look wirklich löschen?",
     "archiveSuccess": "Look erfolgreich archiviert!",
@@ -257,6 +260,8 @@
     "datenschutz": "Datenschutz",
     "aboutUs": "Über uns",
     "termsOfService": "Allgemeine Geschäftsbedingungen",
-    "contactUs": "Uns kontaktieren"
+    "contactUs": "Uns kontaktieren",
+    "tagline": "Ein bisschen weniger kaufen. Viel mehr wiedertragen.",
+    "taglineRight": "Dein Kleiderschrank, durchdacht organisiert."
   }
 }

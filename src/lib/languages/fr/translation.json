@@ -129,7 +129,10 @@
     "friends": "Amis",
     "notifications": "Notifications",
     "search": "Rechercher",
-    "assistant": "Createur (IA)"
+    "assistant": "Createur (IA)",
+    "searchPlaceholder": "Rechercher dans votre garde-robe",
+    "myAccount": "Mon compte",
+    "help": "Aide"
   },
   "profile": {
     "hello": "Bonjour",
@@ -261,6 +264,8 @@
     "aboutUs": "About us",
     "termsOfService": "Conditions d'utilisation",
     "privacyPolicy": "Politique de confidentialité",
-    "contactUs": "Nous contacter"
+    "contactUs": "Nous contacter",
+    "tagline": "Un peu moins acheter. Beaucoup plus reporter.",
+    "taglineRight": "Votre garde-robe, soigneusement organisée."
   }
 }

@@ -1,6 +1,6 @@
 .ToolBar__toolbar {
   position: sticky;
-  top: 50px;
+  top: var(--menuHeight);
   width: 100vw;
   z-index: 3;
   padding: 12px 20px;
