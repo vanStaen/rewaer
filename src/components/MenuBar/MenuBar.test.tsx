@@ -2,9 +2,17 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MenuBar } from "./MenuBar";
 
-// Mock dependencies
+const mockNavigate = jest.fn();
+let mockPathname = "/looks";
+
 jest.mock("react-router-dom", () => ({
-  Link: ({ to, children }: any) => <a href={to}>{children}</a>,
+  Link: ({ to, children, onClick, ...rest }: any) => (
+    <a href={to} onClick={onClick} {...rest}>
+      {children}
+    </a>
+  ),
+  useNavigate: () => mockNavigate,
+  useLocation: () => ({ pathname: mockPathname }),
 }));
 jest.mock("mobx-react", () => ({
   observer: (comp: any) => comp,
@@ -22,14 +30,11 @@ jest.mock("../../stores/userStore/userStore.js", () => ({
     avatar: null,
     isLoading: false,
     userName: "testuser",
-    usernameChange: 0,
-    setUserName: jest.fn(),
-    setUsernameChange: jest.fn(),
   },
 }));
 jest.mock("../../stores/pageStore/pageStore", () => ({
   pageStore: {
-    menuSelected: "looks",
+    menuSelected: null,
     setMenuSelected: jest.fn(),
     fetchNotifications: jest.fn(),
     unseenNotificationsCount: 3,
@@ -50,49 +55,56 @@ jest.mock("../../helpers/picture/getPictureUrl", () => ({
 describe("MenuBar", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockPathname = "/looks";
   });
 
-  it("renders all main menu elements", () => {
+  it("renders the logo, navigation and actions", () => {
     render(<MenuBar />);
     expect(screen.getByText("Rewaer")).toBeInTheDocument();
     expect(screen.getByText("menu.looks")).toBeInTheDocument();
     expect(screen.getByText("menu.items")).toBeInTheDocument();
-    expect(screen.getByText("menu.notifications")).toBeInTheDocument();
-    expect(screen.getByText("menu.search")).toBeInTheDocument();
-    expect(screen.queryByText("menu.mail")).not.toBeInTheDocument();
-    expect(screen.queryByText("menu.assistant")).not.toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("menu.searchPlaceholder"),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("menu.notifications")).toBeInTheDocument();
+    expect(screen.getByLabelText("menu.help")).toBeInTheDocument();
+    expect(screen.getByText("menu.myAccount")).toBeInTheDocument();
+  });
+
+  it("highlights the link of the current page", () => {
+    mockPathname = "/items";
+    render(<MenuBar />);
+    expect(screen.getByText("menu.items")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByText("menu.looks")).not.toHaveAttribute("aria-current");
+  });
+
+  it("navigates to the search page with the query on submit", () => {
+    render(<MenuBar />);
+    const input = screen.getByPlaceholderText("menu.searchPlaceholder");
+    fireEvent.change(input, { target: { value: "red shoes" } });
+    fireEvent.submit(input);
+    expect(mockNavigate).toHaveBeenCalledWith("/search?q=red%20shoes");
+  });
+
+  it("toggles the account menu", () => {
+    render(<MenuBar />);
+    const button = screen.getByRole("button", { name: /menu.myAccount/ });
+    expect(screen.getByRole("menu", { hidden: true })).not.toBeVisible();
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("menu")).toBeVisible();
+    expect(screen.getByText("menu.profile")).toBeInTheDocument();
+    expect(screen.getByText("menu.editSetting")).toBeInTheDocument();
     expect(screen.getByText("AddToHomeScreen")).toBeInTheDocument();
-    expect(screen.getByText("menu.logout")).toBeInTheDocument();
-  });
-
-  it("calls setMenuSelected when clicking on menu items", () => {
-    render(<MenuBar />);
-    fireEvent.click(screen.getByText("menu.looks"));
-    fireEvent.click(screen.getByText("menu.items"));
-    fireEvent.click(screen.getByText("menu.notifications"));
-    fireEvent.click(screen.getByText("menu.search"));
-    fireEvent.click(screen.getByText("menu.logout"));
-    // No assertion here, as setMenuSelected is a mock, but this ensures no crash
-  });
-
-  it("shows spinner when userStore.isLoading is true", () => {
-    jest.mock("../../stores/userStore/userStore.js", () => ({
-      userStore: {
-        avatar: null,
-        isLoading: true,
-        userName: "testuser",
-        usernameChange: 0,
-        setUserName: jest.fn(),
-        setUsernameChange: jest.fn(),
-      },
-    }));
-    render(<MenuBar />);
-    expect(screen.getAllByRole("img", { hidden: true })[0]).toBeInTheDocument();
   });
 
   it("calls authStore.logout when logout is clicked", async () => {
     const { authStore } = await import("../../stores/authStore/authStore.js");
     render(<MenuBar />);
+    fireEvent.click(screen.getByRole("button", { name: /menu.myAccount/ }));
     fireEvent.click(screen.getByText("menu.logout"));
     expect(authStore.logout).toHaveBeenCalled();
   });

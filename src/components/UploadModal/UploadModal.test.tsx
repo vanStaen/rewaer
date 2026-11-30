@@ -107,10 +107,6 @@ jest.mock("@helpers/capitalizeFirstLetter", () => ({
     str.charAt(0).toUpperCase() + str.slice(1),
 }));
 
-jest.mock("@helpers/isElementVisible", () => ({
-  isElementVisible: jest.fn(() => true),
-}));
-
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -170,54 +166,12 @@ describe("Upload", () => {
     expect(icon).toBeInTheDocument();
   });
 
-  it("does not render floating form initially", () => {
+  it("does not render the floating add button", () => {
     render(<UploadModal page="items" />);
 
     expect(
       screen.queryByTestId("upload-floating-form"),
     ).not.toBeInTheDocument();
-  });
-
-  it("renders floating form when showFloatingUploadForm is true", () => {
-    mockPageStore.showFloatingUploadForm = true;
-
-    const { container } = render(<UploadModal page="items" />);
-
-    const floatingForm = container.querySelector(".upload-floating-form");
-    expect(floatingForm).toBeInTheDocument();
-  });
-
-  it("renders floating form when showOnlyFloatingUploadForm is true", () => {
-    mockPageStore.showOnlyFloatingUploadForm = true;
-
-    const { container } = render(<UploadModal page="looks" />);
-
-    const floatingForm = container.querySelector(".upload-floating-form");
-    expect(floatingForm).toBeInTheDocument();
-  });
-
-  it("renders floating form with correct icon for items page", () => {
-    mockPageStore.showFloatingUploadForm = true;
-
-    const { container } = render(<UploadModal page="items" />);
-
-    const floatingForm = container.querySelector(".upload-floating-form");
-    expect(floatingForm).toBeInTheDocument();
-
-    const icon = floatingForm?.querySelector(".anticon-skin");
-    expect(icon).toBeInTheDocument();
-  });
-
-  it("renders floating form with correct icon for looks page", () => {
-    mockPageStore.showFloatingUploadForm = true;
-
-    const { container } = render(<UploadModal page="looks" />);
-
-    const floatingForm = container.querySelector(".upload-floating-form");
-    expect(floatingForm).toBeInTheDocument();
-
-    const icon = floatingForm?.querySelector(".anticon-camera");
-    expect(icon).toBeInTheDocument();
   });
 
   it("opens modal when clicking the upload div", async () => {
@@ -227,21 +181,6 @@ describe("Upload", () => {
     expect(uploadDiv).toBeInTheDocument();
 
     fireEvent.click(uploadDiv!);
-
-    await waitFor(() => {
-      expect(screen.getByTestId("upload-form-component")).toBeInTheDocument();
-    });
-  });
-
-  it("opens modal when clicking the floating form avatar", async () => {
-    mockPageStore.showFloatingUploadForm = true;
-
-    const { container } = render(<UploadModal page="looks" />);
-
-    const avatar = container.querySelector(".uploadForm__avatar");
-    expect(avatar).toBeInTheDocument();
-
-    fireEvent.click(avatar!);
 
     await waitFor(() => {
       expect(screen.getByTestId("upload-form-component")).toBeInTheDocument();
@@ -300,42 +239,24 @@ describe("Upload", () => {
     });
   });
 
-  it("adds scroll event listener on mount", () => {
+  it("adds resize event listener on mount", () => {
     render(<UploadModal page="items" />);
 
     expect(addEventListenerSpy).toHaveBeenCalledWith(
-      "scroll",
+      "resize",
       expect.any(Function),
     );
   });
 
-  it("removes scroll event listener on unmount", () => {
+  it("removes resize event listener on unmount", () => {
     const { unmount } = render(<UploadModal page="items" />);
 
     unmount();
 
     expect(removeEventListenerSpy).toHaveBeenCalledWith(
-      "scroll",
+      "resize",
       expect.any(Function),
     );
-  });
-
-  it("renders floating form with correct id when showFloatingUploadForm is true", () => {
-    mockPageStore.showFloatingUploadForm = true;
-
-    const { container } = render(<UploadModal page="items" />);
-
-    const floatingForm = container.querySelector("#upload-floating-form");
-    expect(floatingForm).toBeInTheDocument();
-  });
-
-  it("renders floating form with correct id when showOnlyFloatingUploadForm is true", () => {
-    mockPageStore.showOnlyFloatingUploadForm = true;
-
-    const { container } = render(<UploadModal page="items" />);
-
-    const floatingForm = container.querySelector("#upload-floating-form");
-    expect(floatingForm).toBeInTheDocument();
   });
 
   it("renders upload div with correct id", () => {

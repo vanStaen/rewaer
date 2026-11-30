@@ -1,6 +1,6 @@
 import React, { useEffect, useState, ChangeEvent, KeyboardEvent } from "react";
 import { Input } from "antd";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { postSearch } from "./postSearch";
 import { postSearchMore } from "./postSearchMore";
@@ -58,6 +58,8 @@ export const SearchPage: React.FC = () => {
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState<string | false>(false);
   const [results, setResults] = useState<SearchResults | null>(null);
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get("q") ?? "";
 
   useEffect(() => {
     pageStore.setMenuSelected("search");
@@ -119,6 +121,11 @@ export const SearchPage: React.FC = () => {
     setIsSearching(false);
   };
 
+  // Search submitted from the header search box (/search?q=...)
+  useEffect(() => {
+    if (initialQuery) handleSearch(initialQuery);
+  }, [initialQuery]);
+
   useEffect(() => {
     if (results && !isSearching && searchValue) {
       const resultElements = document.getElementsByClassName("resultContent");
@@ -139,6 +146,8 @@ export const SearchPage: React.FC = () => {
   return (
     <div className="search__container">
       <Search
+        key={initialQuery}
+        defaultValue={initialQuery}
         placeholder="What are you looking for?"
         enterButton="Search"
         size="large"

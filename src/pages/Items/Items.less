@@ -1,13 +1,231 @@
+@import url("./itemsTokens.less");
+
 .items__main {
   width: 100vw;
+  min-height: calc(100vh - var(--menuHeight) - var(--footerHeight)); /* menu height */
+  background: @items-bg;
 }
 
-.items__container {
-  width: 100vw;
-  min-height: calc(100vh - 50px - var(--footerHeight)); /* 50px for menu */
-  display: inline-flex;
-  flex-flow: row wrap;
-  justify-content: space-evenly;
-  gap: 30px 20px;
-  padding: 0 20px;
+.items {
+  &__page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 40px 64px 64px;
+    color: @items-text;
+    letter-spacing: normal;
+
+    .ant-input,
+    .ant-select-selection-item,
+    .ant-select-selection-placeholder,
+    .ant-btn {
+      font-size: 14px;
+      letter-spacing: normal;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+
+    .upload-button.ant-btn.ant-btn-primary.ant-btn-variant-solid {
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 6px;
+      // Override the global !important rules from style/customAntd.less
+      background-color: @items-add !important;
+      border-color: @items-add !important;
+      box-shadow: none !important;
+      font-weight: 500;
+
+      &:not(:disabled):hover,
+      &:not(:disabled):focus-visible {
+        background-color: @items-add-hover !important;
+        border-color: @items-add-hover !important;
+      }
+    }
+  }
+
+  &__titleRow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    margin: 0;
+    color: @items-text;
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 15px;
+    background: @items-accent-soft;
+    color: @items-accent;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  &__tagline {
+    margin: 12px 0 0;
+    color: @items-text-muted;
+    font-size: 15px;
+  }
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  &__toolbarLeft,
+  &__toolbarRight {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__toolbarLeft {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__search {
+    width: 360px;
+    max-width: 100%;
+    border-color: @items-border;
+    border-radius: 6px;
+    font-size: 14px;
+
+    .ant-input-prefix {
+      margin-inline-end: 10px;
+      color: @items-text-muted;
+    }
+  }
+
+  &__visibility {
+    min-width: 168px;
+  }
+
+  &__sort {
+    min-width: 196px;
+  }
+
+  &__visibility,
+  &__sort {
+    .ant-select-selector {
+      border-color: @items-border !important;
+      border-radius: 6px !important;
+      font-size: 14px;
+    }
+  }
+
+  &__selectLabel .anticon {
+    margin-right: 8px;
+    color: @items-text-muted;
+  }
+
+  &__filters {
+    border-color: @items-border;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  &__sortLabel {
+    color: @items-text-muted;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  &__empty {
+    padding: 80px 0;
+    text-align: center;
+    color: @items-text-muted;
+    font-size: 15px;
+  }
+}
+
+@media (width <= 900px) {
+  .items {
+    &__page {
+      padding: 32px 24px 48px;
+    }
+
+    &__search {
+      width: 100%;
+    }
+
+    &__toolbarLeft {
+      flex-basis: 100%;
+      flex-wrap: wrap;
+    }
+
+    &__toolbarLeft > .items__search {
+      flex-basis: 100%;
+    }
+  }
+}
+
+@media (width <= 540px) {
+  .items {
+    &__page {
+      padding: 24px 16px 40px;
+    }
+
+    &__header {
+      flex-direction: column;
+      margin-bottom: 28px;
+
+      .upload-button.ant-btn.ant-btn-primary.ant-btn-variant-solid {
+        width: 100%;
+      }
+    }
+
+    &__title {
+      font-size: 30px;
+    }
+
+    &__toolbar {
+      margin-bottom: 20px;
+    }
+
+    &__toolbarLeft > .items__visibility,
+    &__toolbarLeft > .items__filters {
+      flex: 1;
+    }
+
+    &__toolbarRight {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    &__sort {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
 }

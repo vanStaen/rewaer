@@ -11,7 +11,9 @@ import { pageStore } from "@stores/pageStore/pageStore.js";
 import { ItemDetail } from "./ItemDetail/ItemDetail";
 import { ItemList } from "./ItemList/ItemList";
 import { Banner } from "@components/Banner/Banner";
-import { ToolBar } from "@components/ToolBar/ToolBar";
+import { ItemsHeader } from "./ItemsHeader/ItemsHeader";
+import { ItemsToolbar } from "./ItemsToolbar/ItemsToolbar";
+import { getVisibleItems } from "./helpers/getVisibleItems";
 
 import "./Items.less";
 
@@ -54,25 +56,12 @@ export const Items: React.FC = observer(() => {
     }
   }, [itemsStore.selectedItem]);
 
-  const totalItems = (): number => {
-    if (userStore.profilSettings.displayArchived) {
-      if (itemsStore.showPrivateItems) {
-        return itemsStore.items.length;
-      } else {
-        return itemsStore.items.length - itemsStore.numberOfPrivateItem;
-      }
-    } else {
-      if (itemsStore.showPrivateItems) {
-        return itemsStore.items.length - itemsStore.numberOfArchivedItem;
-      } else {
-        return (
-          itemsStore.items.length -
-          itemsStore.numberOfArchivedItem -
-          itemsStore.numberOfPrivateItem
-        );
-      }
-    }
-  };
+  const visibleItems = getVisibleItems(itemsStore.items, {
+    showPrivate: itemsStore.showPrivateItems,
+    showOnlyPrivate: itemsStore.showOnlyPrivateItems,
+    displayArchived: userStore.profilSettings?.displayArchived ?? false,
+    sortOrder: itemsStore.sortOrder,
+  });
 
   return (
     <div className="items__main">
@@ -97,8 +86,11 @@ export const Items: React.FC = observer(() => {
             desc={t("items.missingTagsAlert")}
             show={true}
           />
-          <ToolBar total={totalItems()} page="items" />
-          <ItemList />
+          <div className="items__page">
+            <ItemsHeader total={visibleItems.length} />
+            <ItemsToolbar />
+            <ItemList items={visibleItems} />
+          </div>
         </>
       )}
     </div>

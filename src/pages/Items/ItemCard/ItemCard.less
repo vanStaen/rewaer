@@ -1,0 +1,235 @@
+@import url("../itemsTokens.less");
+
+.itemcard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: @items-surface;
+  border: 1px solid @items-border;
+  border-radius: @items-radius;
+  overflow: hidden;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+
+  &:hover {
+    border-color: @items-border-strong;
+    box-shadow: 0 6px 20px rgba(31, 42, 36, 0.08);
+  }
+
+  &__media {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    background: @items-skeleton;
+    cursor: pointer;
+    overflow: hidden;
+
+    &:focus-visible {
+      outline: 2px solid @items-accent;
+      outline-offset: -2px;
+    }
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: itemcard-fade-in 0.3s ease-out;
+    transition: transform 0.4s ease;
+  }
+
+  &:hover &__image {
+    transform: scale(1.02);
+  }
+
+  &__mediaError {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 100%;
+    color: @items-text-muted;
+    font-size: 13px;
+
+    .anticon {
+      font-size: 40px;
+      opacity: 0.5;
+    }
+  }
+
+  &__badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    gap: 6px;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    min-width: 26px;
+    justify-content: center;
+    padding: 0 8px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.92);
+    color: @items-text;
+    font-size: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+
+    &--favorite {
+      color: #c94f4f;
+    }
+  }
+
+  &__missingInfo {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #c94f4f;
+    color: #fff;
+    font-size: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 18px 18px;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 24px;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: @items-text;
+    font-size: 17px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  &__menuButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: @items-text-muted;
+    font-size: 18px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible,
+    &.ant-dropdown-open {
+      background: @items-accent-soft;
+      color: @items-text;
+    }
+  }
+
+  &__owner .ant-avatar {
+    width: 26px;
+    height: 26px;
+  }
+
+  &__date {
+    white-space: nowrap;
+    color: @items-text-muted;
+    font-size: 13px;
+  }
+
+  &__likes {
+    color: @items-text-muted;
+
+    .likeContainerCardItem {
+      position: static;
+      width: auto;
+      margin: 0;
+      display: flex;
+      gap: 14px;
+    }
+
+    .like {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+    }
+
+    .likeCount {
+      width: auto;
+      top: 0;
+      font-size: 13px;
+    }
+
+    .itemSpacer {
+      margin-right: 0;
+    }
+  }
+
+  &--archived {
+    .itemcard__image {
+      filter: grayscale(1);
+      opacity: 0.6;
+    }
+
+    .itemcard__title {
+      color: @items-text-muted;
+    }
+  }
+}
+
+@keyframes itemcard-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (width <= 540px) {
+  .itemcard {
+    &__meta {
+      gap: 8px;
+      padding: 10px 12px 12px;
+    }
+
+    &__title {
+      font-size: 14px;
+    }
+
+    &__date {
+      font-size: 12px;
+    }
+
+    &__likes .likeContainerCardItem {
+      gap: 8px;
+    }
+  }
+}

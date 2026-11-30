@@ -1,5 +1,7 @@
 {
   "main": {
+    "removeFromFavorites": "Aus Favoriten entfernen",
+    "moreActions": "Weitere Aktionen",
     "motto": "die grüne Fashion-App",
     "preview": "Vorschau",
     "startWithPhoto": "Start mit einem Foto",
@@ -126,7 +128,10 @@
     "friends": "Freunde",
     "notifications": "Benachrichtungen",
     "search": "Suchen",
-    "assistant": "Kreator (KI)"
+    "assistant": "Kreator (KI)",
+    "searchPlaceholder": "Kleiderschrank durchsuchen",
+    "myAccount": "Mein Konto",
+    "help": "Hilfe"
   },
   "profile": {
     "hello": "Hallo",
@@ -187,6 +192,24 @@
     "hideItemsToStrangers": "Meine Items dürfen nicht in einem Suche erscheinen"
   },
   "items": {
+    "yourItems": "Deine Teile",
+    "itemsCount_one": "{{count}} Teil",
+    "itemsCount_other": "{{count}} Teile",
+    "tagline": "Gute Kleidung verdient es, wieder getragen zu werden.",
+    "addAnItem": "Teil hinzufügen",
+    "searchItems": "Teile durchsuchen",
+    "allItems": "Alle Teile",
+    "publicItems": "Öffentliche Teile",
+    "privateItems": "Private Teile",
+    "filters": "Filter",
+    "sortBy": "Sortieren nach",
+    "newestFirst": "Neueste zuerst",
+    "oldestFirst": "Älteste zuerst",
+    "titleAsc": "Name (A–Z)",
+    "titleDesc": "Name (Z–A)",
+    "noItems": "Noch keine Teile vorhanden.",
+    "missing": "Fehlt",
+    "pictureNotFound": "Bild nicht gefunden",
     "item": "item",
     "addItem": "Item hinzufügen",
     "addNewItem": "Neue Item hinzufügen",
@@ -210,7 +233,7 @@
     "addNewLook": "Neue Look hinzufügen",
     "lookAdded": "Look erfolgreich hinzugefügt!",
     "createFromPicture": "Look aus einem Bild erstellen",
-    "createFromItems": "Look aus Items erstellen",    
+    "createFromItems": "Look aus Items erstellen",
     "deletedSuccess": "Look erfolgreich gelöscht!",
     "deleteConfirm": "Möchten Sie diesen Look wirklich löschen?",
     "archiveSuccess": "Look erfolgreich archiviert!",
@@ -237,6 +260,8 @@
     "datenschutz": "Datenschutz",
     "aboutUs": "Über uns",
     "termsOfService": "Allgemeine Geschäftsbedingungen",
-    "contactUs": "Uns kontaktieren"
+    "contactUs": "Uns kontaktieren",
+    "tagline": "Ein bisschen weniger kaufen. Viel mehr wiedertragen.",
+    "taglineRight": "Dein Kleiderschrank, durchdacht organisiert."
   }
 }
