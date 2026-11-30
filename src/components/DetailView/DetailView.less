@@ -1,6 +1,9 @@
 .detailview {
   &__container {
-    min-height: calc(100vh - var(--menuHeight) - var(--footerHeight)); /* menu height */
+    min-height: calc(
+      100vh - var(--menuHeight) - var(--footerHeight)
+    ); /* menu height */
+
     width: 100vw;
     max-width: 1200px;
     padding: 15px;
@@ -44,7 +47,9 @@
 @media (width <= 800px) {
   .detailview {
     &__container {
-      min-height: calc(100vh - var(--menuHeight) - var(--footerHeight)); /* menu, footer */
+      min-height: calc(
+        100vh - var(--menuHeight) - var(--footerHeight)
+      ); /* menu, footer */
     }
 
     &__imageWrap {
