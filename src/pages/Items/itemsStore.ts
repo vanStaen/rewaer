@@ -4,6 +4,8 @@ import { fetchItems } from "./fetchItems";
 import { userStore } from "@stores/userStore/userStore.js";
 import { Item } from "@type/itemTypes";
 
+export type ItemsSortOrder = "newest" | "oldest" | "titleAsc" | "titleDesc";
+
 export class ItemsStore {
   items: Item[] = [];
   isLoading: boolean = true;
@@ -15,6 +17,9 @@ export class ItemsStore {
   originalScrollPosition: number | null = null;
   lastKnownScrollPosition: number | null = null;
   showPrivateItems: boolean = userStore.profilSettings?.displayPrivate;
+  showOnlyPrivateItems: boolean = false;
+  sortOrder: ItemsSortOrder = "newest";
+  searchQuery: string = "";
 
   constructor() {
     makeObservable(this, {
@@ -30,6 +35,12 @@ export class ItemsStore {
       setNumberOfPrivateItem: action,
       showPrivateItems: observable,
       setShowPrivateItems: action,
+      showOnlyPrivateItems: observable,
+      setShowOnlyPrivateItems: action,
+      sortOrder: observable,
+      setSortOrder: action,
+      searchQuery: observable,
+      setSearchQuery: action,
       error: observable,
       setError: action,
       selectedItem: observable,
@@ -68,6 +79,18 @@ export class ItemsStore {
 
   setShowPrivateItems = (showPrivateItems: boolean): void => {
     this.showPrivateItems = showPrivateItems;
+  };
+
+  setShowOnlyPrivateItems = (showOnlyPrivateItems: boolean): void => {
+    this.showOnlyPrivateItems = showOnlyPrivateItems;
+  };
+
+  setSortOrder = (sortOrder: ItemsSortOrder): void => {
+    this.sortOrder = sortOrder;
+  };
+
+  setSearchQuery = (searchQuery: string): void => {
+    this.searchQuery = searchQuery;
   };
 
   setSelectedItem = (selectedItem: Item | null): void => {

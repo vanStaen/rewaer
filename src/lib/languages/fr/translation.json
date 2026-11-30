@@ -1,5 +1,7 @@
 {
   "main": {
+    "removeFromFavorites": "Retirer des favoris",
+    "moreActions": "Plus d'actions",
     "motto": "l'appli mode écolo",
     "preview": "Aperçu",
     "startWithPhoto": "Commence avec une photo",
@@ -188,6 +190,24 @@
     "hideItemsToStrangers": "Ne pas faire apparaitre mes piéces lors d'une recherhe sur le site"
   },
   "items": {
+    "yourItems": "Vos pièces",
+    "itemsCount_one": "{{count}} pièce",
+    "itemsCount_other": "{{count}} pièces",
+    "tagline": "Les bons vêtements méritent d’être reportés.",
+    "addAnItem": "Ajouter une pièce",
+    "searchItems": "Rechercher des pièces",
+    "allItems": "Toutes les pièces",
+    "publicItems": "Pièces publiques",
+    "privateItems": "Pièces privées",
+    "filters": "Filtres",
+    "sortBy": "Trier par",
+    "newestFirst": "Plus récentes",
+    "oldestFirst": "Plus anciennes",
+    "titleAsc": "Nom (A–Z)",
+    "titleDesc": "Nom (Z–A)",
+    "noItems": "Aucune pièce à afficher pour le moment.",
+    "missing": "Manquant",
+    "pictureNotFound": "Image introuvable",
     "item": "piéce",
     "addItem": "Ajoute une piéces",
     "addNewItem": "Ajoute une nouvelle piéces",

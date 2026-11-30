@@ -1,5 +1,7 @@
 {
   "main": {
+    "removeFromFavorites": "Aus Favoriten entfernen",
+    "moreActions": "Weitere Aktionen",
     "motto": "die grüne Fashion-App",
     "preview": "Vorschau",
     "startWithPhoto": "Start mit einem Foto",
@@ -187,6 +189,24 @@
     "hideItemsToStrangers": "Meine Items dürfen nicht in einem Suche erscheinen"
   },
   "items": {
+    "yourItems": "Deine Teile",
+    "itemsCount_one": "{{count}} Teil",
+    "itemsCount_other": "{{count}} Teile",
+    "tagline": "Gute Kleidung verdient es, wieder getragen zu werden.",
+    "addAnItem": "Teil hinzufügen",
+    "searchItems": "Teile durchsuchen",
+    "allItems": "Alle Teile",
+    "publicItems": "Öffentliche Teile",
+    "privateItems": "Private Teile",
+    "filters": "Filter",
+    "sortBy": "Sortieren nach",
+    "newestFirst": "Neueste zuerst",
+    "oldestFirst": "Älteste zuerst",
+    "titleAsc": "Name (A–Z)",
+    "titleDesc": "Name (Z–A)",
+    "noItems": "Noch keine Teile vorhanden.",
+    "missing": "Fehlt",
+    "pictureNotFound": "Bild nicht gefunden",
     "item": "item",
     "addItem": "Item hinzufügen",
     "addNewItem": "Neue Item hinzufügen",

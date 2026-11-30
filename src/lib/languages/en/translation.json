@@ -1,5 +1,7 @@
 {
   "main": {
+    "removeFromFavorites": "Remove from favorites",
+    "moreActions": "More actions",
     "motto": "the green Fashion App", 
     "preview" : "preview",
     "startWithPhoto": "Start with a picture",
@@ -188,6 +190,24 @@
     "hideItemsToStrangers": "Do not show my items in any search result"
   },
   "items" : {
+    "yourItems": "Your items",
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_other": "{{count}} items",
+    "tagline": "Good clothes deserve another wear.",
+    "addAnItem": "Add an item",
+    "searchItems": "Search items",
+    "allItems": "All items",
+    "publicItems": "Public items",
+    "privateItems": "Private items",
+    "filters": "Filters",
+    "sortBy": "Sort by",
+    "newestFirst": "Newest first",
+    "oldestFirst": "Oldest first",
+    "titleAsc": "Name (A–Z)",
+    "titleDesc": "Name (Z–A)",
+    "noItems": "No items to show yet.",
+    "missing": "Missing",
+    "pictureNotFound": "Picture not found",
     "item": "item",
     "addItem" : "Add Item",
     "addNewItem" : "Add a new Item",

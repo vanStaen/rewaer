@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Modal, Avatar, notification, Button } from "antd";
-import { CameraOutlined, SkinOutlined } from "@ant-design/icons";
+import { CameraOutlined, PlusOutlined, SkinOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react";
 
@@ -26,10 +26,14 @@ import "./UploadModal.less";
 
 interface UploadProps {
   page: "looks" | "items";
+  /** "card": dashed upload tile (default), "button": primary call-to-action button */
+  trigger?: "card" | "button";
+  /** Label of the button trigger */
+  triggerLabel?: string;
 }
 
 export const UploadModal = observer((props: UploadProps) => {
-  const { page } = props;
+  const { page, trigger = "card", triggerLabel } = props;
   const { t } = useTranslation();
 
   const [mediaId, setMediaId] = useState<string>("");
@@ -213,17 +217,31 @@ export const UploadModal = observer((props: UploadProps) => {
           />
         </div>
       )}
-      <div onClick={showModal} className="upload-div" id="upload-form">
-        <div className="upload-icon">
-          {page === "looks" ? <CameraOutlined /> : <SkinOutlined />}
+      {trigger === "button" ? (
+        <Button
+          type="primary"
+          size="large"
+          icon={<PlusOutlined />}
+          onClick={showModal}
+          className="upload-button"
+          id="upload-form"
+        >
+          {triggerLabel ??
+            t(`${page}.add${capitalizeFirstLetter(page.slice(0, -1))}`)}
+        </Button>
+      ) : (
+        <div onClick={showModal} className="upload-div" id="upload-form">
+          <div className="upload-icon">
+            {page === "looks" ? <CameraOutlined /> : <SkinOutlined />}
+          </div>
+          <div className="upload-text">
+            {t(`${page}.add${capitalizeFirstLetter(page.slice(0, -1))}`)}
+          </div>
+          <div className="upload-hint">
+            {t("main.startWithPhoto")} <br />
+          </div>
         </div>
-        <div className="upload-text">
-          {t(`${page}.add${capitalizeFirstLetter(page.slice(0, -1))}`)}
-        </div>
-        <div className="upload-hint">
-          {t("main.startWithPhoto")} <br />
-        </div>
-      </div>
+      )}
 
       <Modal
         open={isModalOpen}
