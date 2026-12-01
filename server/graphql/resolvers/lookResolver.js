@@ -37,6 +37,7 @@ export const lookResolver = {
         category: args.lookInput.category,
         private: args.lookInput.private,
         season: args.lookInput.season,
+        items: args.lookInput.items ?? [],
         userId: req.userId,
       });
       const newLook = await look.save();

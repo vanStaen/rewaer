@@ -47,6 +47,18 @@ export const pictureService = {
     return newPath;
   },
 
+  async copyPicture(path, fromBucket, toBucket, userId) {
+    // download the original picture from the source bucket
+    const originalImageBuffer = await getObjectFromS3(path, fromBucket);
+    // upload it (with its thumbnail/medium/blur versions) to the target bucket
+    const newPath = await uploadFileToS3(
+      { buffer: originalImageBuffer, mimetype: "image/png" },
+      toBucket,
+      userId,
+    );
+    return newPath;
+  },
+
   async tintPicture(url, red, green, blue) {
     return true;
   },

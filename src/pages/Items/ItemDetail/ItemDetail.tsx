@@ -116,7 +116,7 @@ export const ItemDetail: React.FC = observer(() => {
         </div>
 
         <div className="itemDetail__cta">
-          <CreateLookCard />
+          <CreateLookCard itemId={canEdit ? item.id : undefined} />
         </div>
       </div>
 

@@ -1,5 +1,8 @@
 import React from "react";
+import { Button } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import { UploadModal } from "@components/UploadModal/UploadModal";
 
@@ -32,6 +35,7 @@ export const ElementHeader: React.FC<ElementHeaderProps> = ({
   total,
 }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const keys = getTranslationKeys(type);
   const className = `${type}__header`;
   const headingClassName = `${type}__heading`;
@@ -52,11 +56,23 @@ export const ElementHeader: React.FC<ElementHeaderProps> = ({
         </div>
         <p className={taglineClassName}>{t(keys.tagline)}</p>
       </div>
-      <UploadModal
-        page={type}
-        trigger="button"
-        triggerLabel={t(keys.buttonLabel)}
-      />
+      {type === "looks" ? (
+        <Button
+          type="primary"
+          size="large"
+          icon={<PlusOutlined />}
+          onClick={() => navigate("/looks/create")}
+          className="upload-button"
+        >
+          {t(keys.buttonLabel)}
+        </Button>
+      ) : (
+        <UploadModal
+          page={type}
+          trigger="button"
+          triggerLabel={t(keys.buttonLabel)}
+        />
+      )}
     </div>
   );
 };

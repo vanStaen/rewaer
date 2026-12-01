@@ -31,7 +31,6 @@ export const LookDetailHeader: React.FC = observer(() => {
     selectedLook.category,
   );
   const [season, setSeason] = useState<string>(selectedLook.season || "");
-  const [isPrivate, setIsPrivate] = useState<boolean>(selectedLook.private);
   const [isActive, setIsActive] = useState<boolean>(selectedLook.active);
   const [selectedItemIds, setSelectedItemIds] = useState<number[]>(
     selectedLook.items
@@ -52,7 +51,6 @@ export const LookDetailHeader: React.FC = observer(() => {
           )
         : [],
     );
-    setIsPrivate(selectedLook.private);
     setIsActive(selectedLook.active);
   }, [selectedLook]);
 
