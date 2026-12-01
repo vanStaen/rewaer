@@ -1,11 +1,17 @@
-import { Item } from "@type/itemTypes";
-import type { ItemsSortOrder } from "../itemsStore";
+import { WardrobeSortOrder } from "./wardrobeTypes";
 
-export interface VisibleItemsOptions {
+interface FilterableElement {
+  title: string;
+  active: boolean;
+  private: boolean;
+  createdAt: string;
+}
+
+export interface VisibleElementsOptions {
   showPrivate: boolean;
   showOnlyPrivate: boolean;
   displayArchived: boolean;
-  sortOrder: ItemsSortOrder;
+  sortOrder: WardrobeSortOrder;
 }
 
 // createdAt can come back either as an ISO string or as a stringified timestamp
@@ -18,18 +24,18 @@ const toTime = (createdAt: string): number => {
   return Number.isNaN(asNumber) ? 0 : asNumber;
 };
 
-const compareTitles = (a: Item, b: Item): number =>
+const compareTitles = (a: FilterableElement, b: FilterableElement): number =>
   (a.title ?? "").localeCompare(b.title ?? "", undefined, {
     sensitivity: "base",
   });
 
-export const getVisibleItems = (
-  items: Item[],
-  options: VisibleItemsOptions,
-): Item[] => {
+export const getVisibleElements = <T extends FilterableElement>(
+  elements: T[],
+  options: VisibleElementsOptions,
+): T[] => {
   const { showPrivate, showOnlyPrivate, displayArchived, sortOrder } = options;
 
-  const filtered = items.filter((item) => {
+  const filtered = elements.filter((item) => {
     if (!item) return false;
     if (showOnlyPrivate && !item.private) return false;
     if (item.private && !showPrivate && !showOnlyPrivate) return false;

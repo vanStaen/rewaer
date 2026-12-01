@@ -1,46 +1,55 @@
-import React, { useEffect } from "react";
+import React, { useCallback } from "react";
 import { observer } from "mobx-react";
-import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "../itemsStore";
-import { ItemCard } from "../ItemCard/ItemCard";
+import { archiveItem } from "../actions/archiveItem";
+import { deleteItem } from "../actions/deleteItem";
+import { updateFavoriteItem } from "../actions/updateFavoriteItem";
+import { updatePrivateItem } from "../actions/updatePrivateItem";
+import { WardrobeList } from "@components/Wardrobe/WardrobeList";
+import { WardrobeCardActions } from "@components/Wardrobe/wardrobeTypes";
 import { Item } from "@type/itemTypes";
 
 export interface ItemListProps {
   items: Item[];
 }
 
+const itemActions: WardrobeCardActions = {
+  updateFavorite: updateFavoriteItem,
+  updatePrivate: updatePrivateItem,
+  archive: archiveItem,
+  remove: deleteItem,
+  onPrivateCountChange: (delta) =>
+    itemsStore.setNumberOfPrivateItem(itemsStore.numberOfPrivateItem + delta),
+  onChanged: () => itemsStore.setIsOutOfDate(true),
+};
+
+export const getItemMissingInfo = (item: Item): string[] =>
+  [
+    item.brand === null && "Brand",
+    item.category === null && "Category",
+    !!item.colors && item.colors.length === 0 && "Color",
+    item.pattern === null && "Pattern",
+  ].filter((label): label is string => Boolean(label));
+
 export const ItemList: React.FC<ItemListProps> = observer(({ items }) => {
-  const { t } = useTranslation();
-
-  useEffect(() => {
-    const scrollEventHandler = (): void => {
-      itemsStore.setLastKnownScrollPosition(window.scrollY);
-    };
-    window.addEventListener("scroll", scrollEventHandler);
-    return () => {
-      window.removeEventListener("scroll", scrollEventHandler);
-    };
-  }, []);
-
-  const showDetailView = (item: Item): void => {
+  const showDetailView = useCallback((item: Item): void => {
     itemsStore.setSelectedItem(item);
     itemsStore.setOriginalScrollPosition(itemsStore.lastKnownScrollPosition);
-  };
+  }, []);
 
-  if (items.length === 0) {
-    return (
-      <div className="items__empty" data-testid="items-empty">
-        {t("items.noItems")}
-      </div>
-    );
-  }
+  const onScroll = useCallback((scrollY: number): void => {
+    itemsStore.setLastKnownScrollPosition(scrollY);
+  }, []);
 
   return (
-    <div className="items__grid">
-      {items.map((item) => (
-        <ItemCard key={item.id} item={item} showDetailView={showDetailView} />
-      ))}
-    </div>
+    <WardrobeList<Item>
+      page="items"
+      elements={items}
+      actions={itemActions}
+      showDetailView={showDetailView}
+      onScroll={onScroll}
+      getMissingInfo={getItemMissingInfo}
+    />
   );
 });

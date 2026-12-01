@@ -4,7 +4,7 @@ import { fetchItems } from "./fetchItems";
 import { userStore } from "@stores/userStore/userStore.js";
 import { Item } from "@type/itemTypes";
 
-export type ItemsSortOrder = "newest" | "oldest" | "titleAsc" | "titleDesc";
+import { WardrobeSortOrder } from "@components/Wardrobe/wardrobeTypes";
 
 export class ItemsStore {
   items: Item[] = [];
@@ -18,7 +18,7 @@ export class ItemsStore {
   lastKnownScrollPosition: number | null = null;
   showPrivateItems: boolean = userStore.profilSettings?.displayPrivate;
   showOnlyPrivateItems: boolean = false;
-  sortOrder: ItemsSortOrder = "newest";
+  sortOrder: WardrobeSortOrder = "newest";
   searchQuery: string = "";
 
   constructor() {
@@ -85,7 +85,7 @@ export class ItemsStore {
     this.showOnlyPrivateItems = showOnlyPrivateItems;
   };
 
-  setSortOrder = (sortOrder: ItemsSortOrder): void => {
+  setSortOrder = (sortOrder: WardrobeSortOrder): void => {
     this.sortOrder = sortOrder;
   };
 

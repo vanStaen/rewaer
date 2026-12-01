@@ -11,23 +11,26 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-import { itemsStore } from "../itemsStore";
 import { userStore } from "@stores/userStore/userStore.js";
-import { archiveItem } from "../actions/archiveItem";
-import { deleteItem } from "../actions/deleteItem";
-import { updateFavoriteItem } from "../actions/updateFavoriteItem";
-import { updatePrivateItem } from "../actions/updatePrivateItem";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButton";
 import { UserAvatar } from "@components/UserAvatar/UserAvatar.jsx";
-import { Item } from "@type/itemTypes";
-import { ItemCardMenu } from "./ItemCardMenu";
+import { WardrobeCardMenu } from "./WardrobeCardMenu";
+import {
+  WardrobeCardActions,
+  WardrobeElement,
+  WardrobePage,
+} from "./wardrobeTypes";
 
-import "./ItemCard.less";
+import "./WardrobeCard.less";
 
-export interface ItemCardProps {
-  item: Item;
-  showDetailView: (item: Item) => void;
+export interface WardrobeCardProps<T extends WardrobeElement> {
+  element: T;
+  page: WardrobePage;
+  actions: WardrobeCardActions;
+  showDetailView: (element: T) => void;
+  /** Labels of the mandatory fields missing on this element */
+  missingInfo?: string[];
 }
 
 const formatDate = (createdAt: string, language: string): string => {
@@ -45,26 +48,23 @@ const formatDate = (createdAt: string, language: string): string => {
   });
 };
 
-export const ItemCard: React.FC<ItemCardProps> = ({ item, showDetailView }) => {
+export const WardrobeCard = <T extends WardrobeElement>({
+  element,
+  page,
+  actions,
+  showDetailView,
+  missingInfo = [],
+}: WardrobeCardProps<T>): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const cardRef = useRef<HTMLDivElement>(null);
-  const [isFavorited, setIsFavorited] = useState<boolean>(item.favorite);
-  const [isPrivate, setIsPrivate] = useState<boolean>(item.private);
+  const [isFavorited, setIsFavorited] = useState<boolean>(element.favorite);
+  const [isPrivate, setIsPrivate] = useState<boolean>(element.private);
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadingError, setLoadingError] = useState<boolean>(false);
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
 
-  const isSharedItem = parseInt(item.user.id.toString()) !== userStore.id;
-  const hasMissingBrand = item.brand === null;
-  const hasMissingCategory = item.category === null;
-  const hasMissingColor = !!item.colors && item.colors.length === 0;
-  const hasMissingPattern = item.pattern === null;
-  const hasMissingInfo =
-    hasMissingBrand ||
-    hasMissingCategory ||
-    hasMissingColor ||
-    hasMissingPattern;
+  const isShared = parseInt(element.user.id.toString()) !== userStore.id;
 
   // Lazy load the picture once the card is close to the viewport
   useEffect(() => {
@@ -93,7 +93,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item, showDetailView }) => {
       setIsLoading(true);
       setLoadingError(false);
       try {
-        const url = await getPictureUrl(item.mediaId, "items", "t");
+        const url = await getPictureUrl(element.mediaId, page, "t");
         await new Promise<void>((resolve, reject) => {
           const img = new Image();
           img.onload = () => resolve();
@@ -111,32 +111,31 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item, showDetailView }) => {
     return () => {
       cancelled = true;
     };
-  }, [isVisible, item.mediaId]);
+  }, [isVisible, element.mediaId, page]);
 
   const openDetail = (): void => {
-    showDetailView(item);
+    showDetailView(element);
   };
 
   const handleFavoriteToggle = (): void => {
-    updateFavoriteItem(item.id, !isFavorited);
+    actions.updateFavorite(element.id, !isFavorited);
     setIsFavorited(!isFavorited);
   };
 
   const handlePrivateToggle = (): void => {
-    itemsStore.setNumberOfPrivateItem(
-      itemsStore.numberOfPrivateItem + (isPrivate ? -1 : 1),
-    );
-    updatePrivateItem(item.id, !isPrivate);
+    actions.onPrivateCountChange(isPrivate ? -1 : 1);
+    actions.updatePrivate(element.id, !isPrivate);
     setIsPrivate(!isPrivate);
   };
 
   const handleArchive = (restore: boolean): void => {
-    archiveItem(item.id, restore)
+    actions
+      .archive(element.id, restore)
       .then(() => {
         notification.success({
           message: restore
-            ? t("items.restoreSuccess")
-            : t("items.archiveSuccess"),
+            ? t(`${page}.restoreSuccess`)
+            : t(`${page}.archiveSuccess`),
           placement: "bottomRight",
           icon: restore ? (
             <UndoOutlined style={{ color: "green" }} />
@@ -144,7 +143,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item, showDetailView }) => {
             <StopOutlined style={{ color: "green" }} />
           ),
         });
-        itemsStore.setIsOutOfDate(true);
+        actions.onChanged();
       })
       .catch((error) => {
         notification.error({ message: `Error!`, placement: "bottomRight" });
@@ -153,14 +152,15 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item, showDetailView }) => {
   };
 
   const handleDelete = (): void => {
-    deleteItem(item.id)
+    actions
+      .remove(element.id)
       .then(() => {
         notification.success({
-          message: t("items.deletedSuccess"),
+          message: t(`${page}.deletedSuccess`),
           placement: "bottomRight",
           icon: <DeleteOutlined style={{ color: "green" }} />,
         });
-        itemsStore.setIsOutOfDate(true);
+        actions.onChanged();
       })
       .catch((error) => {
         notification.error({ message: `Error!`, placement: "bottomRight" });
@@ -168,23 +168,14 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item, showDetailView }) => {
       });
   };
 
-  const missingInfoLabel = [
-    hasMissingBrand && "Brand",
-    hasMissingCategory && "Category",
-    hasMissingColor && "Color",
-    hasMissingPattern && "Pattern",
-  ]
-    .filter(Boolean)
-    .join(", ");
-
   return (
     <div
       ref={cardRef}
-      className={`itemcard ${item.active ? "" : "itemcard--archived"}`}
-      data-testid={`item-card-${item.id}`}
+      className={`wardrobecard ${element.active ? "" : "wardrobecard--archived"}`}
+      data-testid={`wardrobe-card-${element.id}`}
     >
       <div
-        className="itemcard__media"
+        className="wardrobecard__media"
         role="button"
         tabIndex={0}
         onClick={openDetail}
@@ -193,69 +184,70 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item, showDetailView }) => {
         }}
       >
         {loadingError ? (
-          <div className="itemcard__mediaError">
+          <div className="wardrobecard__mediaError">
             <FileImageOutlined />
-            <span>{t("items.pictureNotFound")}</span>
+            <span>{t("main.pictureNotFound")}</span>
           </div>
         ) : (
           !isLoading &&
           mediaUrl && (
             <img
-              className="itemcard__image"
+              className="wardrobecard__image"
               src={mediaUrl}
-              alt={item.title}
+              alt={element.title}
               draggable={false}
             />
           )
         )}
 
-        <div className="itemcard__badges">
-          {!item.active && (
-            <span className="itemcard__badge">
+        <div className="wardrobecard__badges">
+          {!element.active && (
+            <span className="wardrobecard__badge">
               <StopOutlined /> {t("main.archived")}
             </span>
           )}
           {isPrivate && (
             <Tooltip title={t("main.isPrivate")}>
-              <span className="itemcard__badge">
+              <span className="wardrobecard__badge">
                 <EyeInvisibleOutlined />
               </span>
             </Tooltip>
           )}
           {isFavorited && (
-            <span className="itemcard__badge itemcard__badge--favorite">
+            <span className="wardrobecard__badge wardrobecard__badge--favorite">
               <HeartFilled />
             </span>
           )}
         </div>
 
-        {hasMissingInfo && !isSharedItem && (
-          <Tooltip title={`${t("items.missing")}: ${missingInfoLabel}`}>
-            <span className="itemcard__missingInfo">
+        {missingInfo.length > 0 && !isShared && (
+          <Tooltip title={`${t("main.missing")}: ${missingInfo.join(", ")}`}>
+            <span className="wardrobecard__missingInfo">
               <ExclamationOutlined />
             </span>
           </Tooltip>
         )}
       </div>
 
-      <div className="itemcard__meta">
-        <div className="itemcard__row">
+      <div className="wardrobecard__meta">
+        <div className="wardrobecard__row">
           <div
-            className={`itemcard__title ${item.active ? "" : "striked"}`}
-            title={item.title}
+            className={`wardrobecard__title ${element.active ? "" : "striked"}`}
+            title={element.title}
             onClick={openDetail}
           >
-            {item.title}
+            {element.title}
           </div>
-          {isSharedItem ? (
-            <Tooltip placement="bottom" title={item.user.userName}>
-              <div className="itemcard__owner">
-                <UserAvatar user={item.user} page="items" />
+          {isShared ? (
+            <Tooltip placement="bottom" title={element.user.userName}>
+              <div className="wardrobecard__owner">
+                <UserAvatar user={element.user} page={page} />
               </div>
             </Tooltip>
           ) : (
-            <ItemCardMenu
-              isActive={item.active}
+            <WardrobeCardMenu
+              page={page}
+              isActive={element.active}
               isFavorited={isFavorited}
               isPrivate={isPrivate}
               onFavoriteToggle={handleFavoriteToggle}
@@ -265,18 +257,18 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item, showDetailView }) => {
             />
           )}
         </div>
-        <div className="itemcard__row">
-          <div className="itemcard__date">
-            {formatDate(item.createdAt, i18n.language)}
+        <div className="wardrobecard__row">
+          <div className="wardrobecard__date">
+            {formatDate(element.createdAt, i18n.language)}
           </div>
-          {item.active && !isPrivate && (
-            <div className="itemcard__likes">
+          {element.active && !isPrivate && (
+            <div className="wardrobecard__likes">
               <LikeDislikeButton
-                id={item.id}
-                mediaId={item.mediaId}
-                arrayLikes={item.likes}
-                arrayDislikes={item.dislikes}
-                type="item"
+                id={element.id}
+                mediaId={element.mediaId}
+                arrayLikes={element.likes}
+                arrayDislikes={element.dislikes}
+                type={page === "items" ? "item" : "look"}
               />
             </div>
           )}

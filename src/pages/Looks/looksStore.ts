@@ -2,6 +2,7 @@ import { action, makeObservable, observable } from "mobx";
 
 import { fetchLooks } from "./fetchLooks";
 import { userStore } from "@stores/userStore/userStore.js";
+import { WardrobeSortOrder } from "@components/Wardrobe/wardrobeTypes";
 import { Look } from "@type/lookTypes";
 
 export class LooksStore {
@@ -15,6 +16,9 @@ export class LooksStore {
   originalScrollPosition: number = 0;
   lastKnownScrollPosition: number = 0;
   showPrivateLooks: boolean = userStore.profilSettings?.displayPrivate;
+  showOnlyPrivateLooks: boolean = false;
+  sortOrder: WardrobeSortOrder = "newest";
+  searchQuery: string = "";
 
   constructor() {
     makeObservable(this, {
@@ -30,6 +34,12 @@ export class LooksStore {
       setNumberOfPrivateLook: action,
       showPrivateLooks: observable,
       setShowPrivateLooks: action,
+      showOnlyPrivateLooks: observable,
+      setShowOnlyPrivateLooks: action,
+      sortOrder: observable,
+      setSortOrder: action,
+      searchQuery: observable,
+      setSearchQuery: action,
       selectedLook: observable,
       setSelectedLook: action,
       originalScrollPosition: observable,
@@ -68,6 +78,18 @@ export class LooksStore {
 
   setShowPrivateLooks = (showPrivateLooks: boolean): void => {
     this.showPrivateLooks = showPrivateLooks;
+  };
+
+  setShowOnlyPrivateLooks = (showOnlyPrivateLooks: boolean): void => {
+    this.showOnlyPrivateLooks = showOnlyPrivateLooks;
+  };
+
+  setSortOrder = (sortOrder: WardrobeSortOrder): void => {
+    this.sortOrder = sortOrder;
+  };
+
+  setSearchQuery = (searchQuery: string): void => {
+    this.searchQuery = searchQuery;
   };
 
   setSelectedLook = (selectedLook: Look | null): void => {

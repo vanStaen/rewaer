@@ -11,9 +11,9 @@ import { pageStore } from "@stores/pageStore/pageStore.js";
 import { ItemDetail } from "./ItemDetail/ItemDetail";
 import { ItemList } from "./ItemList/ItemList";
 import { Banner } from "@components/Banner/Banner";
-import { ItemsHeader } from "./ItemsHeader/ItemsHeader";
-import { ItemsToolbar } from "./ItemsToolbar/ItemsToolbar";
-import { getVisibleItems } from "./helpers/getVisibleItems";
+import { WardrobeHeader } from "@components/Wardrobe/WardrobeHeader";
+import { WardrobeToolbar } from "@components/Wardrobe/WardrobeToolbar";
+import { getVisibleElements } from "@components/Wardrobe/getVisibleElements";
 
 import "./Items.less";
 
@@ -56,7 +56,7 @@ export const Items: React.FC = observer(() => {
     }
   }, [itemsStore.selectedItem]);
 
-  const visibleItems = getVisibleItems(itemsStore.items, {
+  const visibleItems = getVisibleElements(itemsStore.items, {
     showPrivate: itemsStore.showPrivateItems,
     showOnlyPrivate: itemsStore.showOnlyPrivateItems,
     displayArchived: userStore.profilSettings?.displayArchived ?? false,
@@ -86,9 +86,26 @@ export const Items: React.FC = observer(() => {
             desc={t("items.missingTagsAlert")}
             show={true}
           />
-          <div className="items__page">
-            <ItemsHeader total={visibleItems.length} />
-            <ItemsToolbar />
+          <div className="wardrobe__page">
+            <WardrobeHeader page="items" total={visibleItems.length} />
+            <WardrobeToolbar
+              page="items"
+              searchQuery={itemsStore.searchQuery}
+              onSearchChange={itemsStore.setSearchQuery}
+              visibility={
+                itemsStore.showOnlyPrivateItems
+                  ? "private"
+                  : itemsStore.showPrivateItems
+                    ? "all"
+                    : "public"
+              }
+              onVisibilityChange={(value) => {
+                itemsStore.setShowPrivateItems(value !== "public");
+                itemsStore.setShowOnlyPrivateItems(value === "private");
+              }}
+              sortOrder={itemsStore.sortOrder}
+              onSortChange={itemsStore.setSortOrder}
+            />
             <ItemList items={visibleItems} />
           </div>
         </>

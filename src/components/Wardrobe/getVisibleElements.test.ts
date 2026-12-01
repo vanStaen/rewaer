@@ -1,4 +1,7 @@
-import { getVisibleItems, VisibleItemsOptions } from "./getVisibleItems";
+import {
+  getVisibleElements,
+  VisibleElementsOptions,
+} from "./getVisibleElements";
 import { Item } from "@type/itemTypes";
 
 const makeItem = (overrides: Partial<Item>): Item => ({
@@ -37,7 +40,7 @@ const items: Item[] = [
   }),
 ];
 
-const defaults: VisibleItemsOptions = {
+const defaults: VisibleElementsOptions = {
   showPrivate: true,
   showOnlyPrivate: false,
   displayArchived: true,
@@ -46,23 +49,23 @@ const defaults: VisibleItemsOptions = {
 
 const ids = (list: Item[]) => list.map((item) => item.id);
 
-describe("getVisibleItems", () => {
+describe("getVisibleElements", () => {
   it("sorts newest first by default", () => {
-    expect(ids(getVisibleItems(items, defaults))).toEqual([2, 1, 3]);
+    expect(ids(getVisibleElements(items, defaults))).toEqual([2, 1, 3]);
   });
 
   it("sorts oldest first", () => {
     expect(
-      ids(getVisibleItems(items, { ...defaults, sortOrder: "oldest" })),
+      ids(getVisibleElements(items, { ...defaults, sortOrder: "oldest" })),
     ).toEqual([3, 1, 2]);
   });
 
   it("sorts by title, case insensitive", () => {
     expect(
-      ids(getVisibleItems(items, { ...defaults, sortOrder: "titleAsc" })),
+      ids(getVisibleElements(items, { ...defaults, sortOrder: "titleAsc" })),
     ).toEqual([2, 1, 3]);
     expect(
-      ids(getVisibleItems(items, { ...defaults, sortOrder: "titleDesc" })),
+      ids(getVisibleElements(items, { ...defaults, sortOrder: "titleDesc" })),
     ).toEqual([3, 1, 2]);
   });
 
@@ -71,30 +74,30 @@ describe("getVisibleItems", () => {
       makeItem({ id: 1, createdAt: "1700000000000" }),
       makeItem({ id: 2, createdAt: "1800000000000" }),
     ];
-    expect(ids(getVisibleItems(list, defaults))).toEqual([2, 1]);
+    expect(ids(getVisibleElements(list, defaults))).toEqual([2, 1]);
   });
 
   it("hides private items when showPrivate is false", () => {
     expect(
-      ids(getVisibleItems(items, { ...defaults, showPrivate: false })),
+      ids(getVisibleElements(items, { ...defaults, showPrivate: false })),
     ).toEqual([1, 3]);
   });
 
   it("shows only private items when showOnlyPrivate is true", () => {
     expect(
-      ids(getVisibleItems(items, { ...defaults, showOnlyPrivate: true })),
+      ids(getVisibleElements(items, { ...defaults, showOnlyPrivate: true })),
     ).toEqual([2]);
   });
 
   it("hides archived items unless displayArchived is set", () => {
     expect(
-      ids(getVisibleItems(items, { ...defaults, displayArchived: false })),
+      ids(getVisibleElements(items, { ...defaults, displayArchived: false })),
     ).toEqual([2, 1]);
   });
 
   it("does not mutate the input array", () => {
     const copy = [...items];
-    getVisibleItems(items, { ...defaults, sortOrder: "titleAsc" });
+    getVisibleElements(items, { ...defaults, sortOrder: "titleAsc" });
     expect(items).toEqual(copy);
   });
 });

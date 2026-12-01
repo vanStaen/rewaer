@@ -10,7 +10,9 @@ import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { LookDetail } from "./LookDetail/LookDetail";
 import { LookList } from "./LookList/LookList";
-import { ToolBar } from "@components/ToolBar/ToolBar.jsx";
+import { WardrobeHeader } from "@components/Wardrobe/WardrobeHeader";
+import { WardrobeToolbar } from "@components/Wardrobe/WardrobeToolbar";
+import { getVisibleElements } from "@components/Wardrobe/getVisibleElements";
 
 import "./Looks.less";
 
@@ -51,25 +53,12 @@ export const Looks: React.FC = observer(() => {
     }
   }, [looksStore.selectedLook]);
 
-  const totalLooks = (): number => {
-    if (userStore.profilSettings.displayArchived) {
-      if (looksStore.showPrivateLooks) {
-        return looksStore.looks.length;
-      } else {
-        return looksStore.looks.length - looksStore.numberOfPrivateLook;
-      }
-    } else {
-      if (looksStore.showPrivateLooks) {
-        return looksStore.looks.length - looksStore.numberOfArchivedLook;
-      } else {
-        return (
-          looksStore.looks.length -
-          looksStore.numberOfArchivedLook -
-          looksStore.numberOfPrivateLook
-        );
-      }
-    }
-  };
+  const visibleLooks = getVisibleElements(looksStore.looks, {
+    showPrivate: looksStore.showPrivateLooks,
+    showOnlyPrivate: looksStore.showOnlyPrivateLooks,
+    displayArchived: userStore.profilSettings?.displayArchived ?? false,
+    sortOrder: looksStore.sortOrder,
+  });
 
   return (
     <div className="looks__main">
@@ -88,10 +77,28 @@ export const Looks: React.FC = observer(() => {
       ) : looksStore.selectedLook ? (
         <LookDetail />
       ) : (
-        <>
-          <ToolBar total={totalLooks()} page="looks" />
-          <LookList />
-        </>
+        <div className="wardrobe__page">
+          <WardrobeHeader page="looks" total={visibleLooks.length} />
+          <WardrobeToolbar
+            page="looks"
+            searchQuery={looksStore.searchQuery}
+            onSearchChange={looksStore.setSearchQuery}
+            visibility={
+              looksStore.showOnlyPrivateLooks
+                ? "private"
+                : looksStore.showPrivateLooks
+                  ? "all"
+                  : "public"
+            }
+            onVisibilityChange={(value) => {
+              looksStore.setShowPrivateLooks(value !== "public");
+              looksStore.setShowOnlyPrivateLooks(value === "private");
+            }}
+            sortOrder={looksStore.sortOrder}
+            onSortChange={looksStore.setSortOrder}
+          />
+          <LookList looks={visibleLooks} />
+        </div>
       )}
     </div>
   );

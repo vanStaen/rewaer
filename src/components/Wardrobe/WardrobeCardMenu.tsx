@@ -13,7 +13,10 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-export interface ItemCardMenuProps {
+import { WardrobePage } from "./wardrobeTypes";
+
+export interface WardrobeCardMenuProps {
+  page: WardrobePage;
   isActive: boolean;
   isFavorited: boolean;
   isPrivate: boolean;
@@ -23,7 +26,8 @@ export interface ItemCardMenuProps {
   onDelete: () => void;
 }
 
-export const ItemCardMenu: React.FC<ItemCardMenuProps> = ({
+export const WardrobeCardMenu: React.FC<WardrobeCardMenuProps> = ({
+  page,
   isActive,
   isFavorited,
   isPrivate,
@@ -99,19 +103,19 @@ export const ItemCardMenu: React.FC<ItemCardMenuProps> = ({
         break;
       case "archive":
         confirm(
-          t("items.archiveConfirm"),
+          t(`${page}.archiveConfirm`),
           t("main.archive"),
           () => onArchive(false),
           true,
         );
         break;
       case "restore":
-        confirm(t("items.restoreConfirm"), t("main.restore"), () =>
+        confirm(t(`${page}.restoreConfirm`), t("main.restore"), () =>
           onArchive(true),
         );
         break;
       case "delete":
-        confirm(t("items.deleteConfirm"), t("main.delete"), onDelete, true);
+        confirm(t(`${page}.deleteConfirm`), t("main.delete"), onDelete, true);
         break;
     }
   };
@@ -126,7 +130,7 @@ export const ItemCardMenu: React.FC<ItemCardMenuProps> = ({
       >
         <button
           type="button"
-          className="itemcard__menuButton"
+          className="wardrobecard__menuButton"
           aria-label={t("main.moreActions")}
           onClick={(e) => e.stopPropagation()}
         >
