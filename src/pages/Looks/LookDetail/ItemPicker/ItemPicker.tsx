@@ -17,7 +17,6 @@ export const ItemPicker: React.FC = observer(() => {
     items: [],
     active: false,
   };
-  const [isEdit, setIsEdit] = useState<boolean>(false); // TODO (isEdit should be always false if !isActive)
   const [isActive, setIsActive] = useState<boolean>(selectedLook.active);
   const [selectedItemIds, setSelectedItemIds] = useState<number[]>(
     selectedLook.items

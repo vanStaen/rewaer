@@ -1,10 +1,4 @@
-import React, {
-  useEffect,
-  useState,
-  useRef,
-  TouchEvent,
-  MouseEvent,
-} from "react";
+import React, { useEffect, useState, useRef, MouseEvent } from "react";
 import {
   CloseOutlined,
   DeleteFilled,

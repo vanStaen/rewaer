@@ -63,7 +63,6 @@ export const ElementCard: React.FC<ElementCardProps> = ({
 
   const isShared = parseInt(element.user.id.toString()) !== userStore.id;
   const isItem = type === "items";
-  const isLook = type === "looks";
 
   // Item-specific checks
   const hasMissingBrand = isItem && (element as any).brand === null;
