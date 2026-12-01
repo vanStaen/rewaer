@@ -231,6 +231,23 @@
     "notesTooltip": "Add any extra information"
   },
   "looks": {
+    "yourLooks": "Your looks",
+    "looksCount_one": "{{count}} look",
+    "looksCount_other": "{{count}} looks",
+    "tagline": "Good outfits deserve another wear.",
+    "createALook": "Create a look",
+    "searchLooks": "Search looks",
+    "allLooks": "All looks",
+    "publicLooks": "Public looks",
+    "privateLooks": "Private looks",
+    "filters": "Filters",
+    "sortBy": "Sort by",
+    "newestFirst": "Newest first",
+    "oldestFirst": "Oldest first",
+    "titleAsc": "Name (A–Z)",
+    "titleDesc": "Name (Z–A)",
+    "noLooks": "No looks to show yet.",
+    "missingTagsAlert": "Make sure to tag your looks for better organization",
     "look": "look",
     "addLook": "Add Look",
     "addNewLook": "Add a new Look",
@@ -265,7 +282,7 @@
     "newsletter": "Newsletter",
     "contact": "Contact",
     "links": "Links",
-    "tagline": "A little less buying. A lot more rewearing.",
+    "tagline": "A little less buying. A lot more rewaering.",
     "taglineRight": "Your wardrobe, thoughtfully organised."
   }
 }

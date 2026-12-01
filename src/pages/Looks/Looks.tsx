@@ -10,7 +10,10 @@ import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { LookDetail } from "./LookDetail/LookDetail";
 import { LookList } from "./LookList/LookList";
-import { ToolBar } from "@components/ToolBar/ToolBar.jsx";
+import { Banner } from "@components/Banner/Banner";
+import { LooksHeader } from "./LooksHeader/LooksHeader";
+import { LooksToolbar } from "./LooksToolbar/LooksToolbar";
+import { getVisibleLooks } from "./helpers/getVisibleLooks";
 
 import "./Looks.less";
 
@@ -38,7 +41,7 @@ export const Looks: React.FC = observer(() => {
   useEffect(() => {
     if (!looksStore.selectedLook) {
       window.scroll({
-        top: looksStore.originalScrollPosition,
+        top: looksStore.originalScrollPosition ?? 0,
         left: 0,
         behavior: "smooth",
       });
@@ -51,25 +54,12 @@ export const Looks: React.FC = observer(() => {
     }
   }, [looksStore.selectedLook]);
 
-  const totalLooks = (): number => {
-    if (userStore.profilSettings.displayArchived) {
-      if (looksStore.showPrivateLooks) {
-        return looksStore.looks.length;
-      } else {
-        return looksStore.looks.length - looksStore.numberOfPrivateLook;
-      }
-    } else {
-      if (looksStore.showPrivateLooks) {
-        return looksStore.looks.length - looksStore.numberOfArchivedLook;
-      } else {
-        return (
-          looksStore.looks.length -
-          looksStore.numberOfArchivedLook -
-          looksStore.numberOfPrivateLook
-        );
-      }
-    }
-  };
+  const visibleLooks = getVisibleLooks(looksStore.looks, {
+    showPrivate: looksStore.showPrivateLooks,
+    showOnlyPrivate: looksStore.showOnlyPrivateLooks,
+    displayArchived: userStore.profilSettings?.displayArchived ?? false,
+    sortOrder: looksStore.sortOrder,
+  });
 
   return (
     <div className="looks__main">
@@ -89,8 +79,16 @@ export const Looks: React.FC = observer(() => {
         <LookDetail />
       ) : (
         <>
-          <ToolBar total={totalLooks()} page="looks" />
-          <LookList />
+          <Banner
+            id="missingTag"
+            desc={t("looks.missingTagsAlert")}
+            show={true}
+          />
+          <div className="looks__page">
+            <LooksHeader total={visibleLooks.length} />
+            <LooksToolbar />
+            <LookList looks={visibleLooks} />
+          </div>
         </>
       )}
     </div>
