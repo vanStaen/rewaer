@@ -1,19 +1,16 @@
-import React, { useState, useEffect, useRef } from "react";
-import { notification, Spin, Tooltip } from "antd";
+import React, { useEffect, useRef, useState } from "react";
+import { notification, Tooltip } from "antd";
 import {
   DeleteOutlined,
-  ExclamationOutlined,
-  UndoOutlined,
-  StopOutlined,
-  TagOutlined,
   EyeInvisibleOutlined,
   FileImageOutlined,
+  HeartFilled,
+  StopOutlined,
+  UndoOutlined,
 } from "@ant-design/icons";
-
 import { useTranslation } from "react-i18next";
 
 import { LikeDislikeButton } from "../LikeDislikeButton/LikeDislikeButton";
-import { EditableTitle } from "../EditableTitle/EditableTitle";
 import { itemsStore } from "../../pages/Items/itemsStore";
 import { looksStore } from "../../pages/Looks/looksStore";
 import { userStore } from "@stores/userStore/userStore.js";
@@ -30,134 +27,152 @@ import { updatePrivateLook } from "../../pages/Looks/actions/updatePrivateLook";
 
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { UserAvatar } from "../UserAvatar/UserAvatar.jsx";
-import { ElementCardActions } from "./ElementCardActions";
+import { ElementCardMenu } from "./ElementCardMenu";
 import { ElementCardProps } from "./ElementCardTypes";
 
 import "./ElementCard.less";
+
+const formatDate = (createdAt: string, language: string): string => {
+  let date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) {
+    date = new Date(Number(createdAt));
+  }
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  return date.toLocaleDateString(language, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 export const ElementCard: React.FC<ElementCardProps> = ({
   type,
   element,
   showDetailView,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const cardRef = useRef<HTMLDivElement>(null);
   const [isFavorited, setIsFavorited] = useState<boolean>(element.favorite);
   const [isPrivate, setIsPrivate] = useState<boolean>(element.private);
+  const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadingError, setLoadingError] = useState<boolean>(false);
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
-  const [isVisible, setIsVisible] = useState<boolean>(false);
-  const cardRef = useRef<HTMLDivElement>(null);
 
-  const isSharedElement = parseInt(element.user.id.toString()) !== userStore.id;
+  const isShared = parseInt(element.user.id.toString()) !== userStore.id;
   const isItem = type === "items";
-  const hasMissingBrand = (element as any).brand === null;
+  const isLook = type === "looks";
+
+  // Item-specific checks
+  const hasMissingBrand = isItem && (element as any).brand === null;
   const hasMissingCategory = (element as any).category === null;
   const hasMissingColor = isItem
     ? (element as any).colors && (element as any).colors.length === 0
     : false;
-  const hasMissingPattern = isItem ? (element as any).pattern === null : false;
+  const hasMissingPattern = isItem && (element as any).pattern === null;
   const hasMissingInfo =
     hasMissingBrand ||
     hasMissingCategory ||
-    hasMissingPattern ||
-    hasMissingColor;
+    hasMissingColor ||
+    hasMissingPattern;
 
-  const spinnerFormated = (
-    <div
-      className="element__spinner"
-      onClick={() => {
-        if (element.active) {
-          showDetailView(element);
-        }
-      }}
-    >
-      <Spin />
-    </div>
-  );
-
-  const errorFormated = (
-    <div
-      className="element__mehError"
-      id={`card_element_picture_${element.id}`}
-      onClick={() => {
-        if (element.active) {
-          showDetailView(element);
-        }
-      }}
-    >
-      <FileImageOutlined />
-      <div style={{ fontSize: "15px" }}>File not found</div>
-    </div>
-  );
-
-  const imageLoadingHander = async (): Promise<void> => {
-    try {
-      const url = await getPictureUrl(element.mediaId, type, "t");
-      const isloaded = new Promise<string>((resolve, reject) => {
-        const loadImg = new Image();
-        loadImg.src = url;
-        loadImg.onload = () => resolve(url);
-        loadImg.onerror = (err) => reject(new Error(String(err)));
-      });
-      await isloaded;
-      setMediaUrl(url);
-    } catch (e) {
-      setLoadingError(true);
-      console.log(e);
-    }
-    setIsLoading(false);
-  };
-
+  // Lazy load the picture once the card is close to the viewport
   useEffect(() => {
+    const currentElement = cardRef.current;
+    if (!currentElement || typeof IntersectionObserver === "undefined") {
+      setIsVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !isVisible) {
-            setIsVisible(true);
-          }
-        });
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
       },
-      {
-        rootMargin: "100px", // Start loading 100px before the element is visible
-        threshold: 0.01,
-      },
+      { rootMargin: "200px", threshold: 0.01 },
     );
-
-    const currentElement = cardRef.current;
-
-    if (currentElement) {
-      observer.observe(currentElement);
-    }
-
-    return () => {
-      if (currentElement) {
-        observer.unobserve(currentElement);
-      }
-    };
+    observer.observe(currentElement);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (isVisible) {
-      imageLoadingHander();
-    }
-  }, [isVisible, element.mediaId]);
+    if (!isVisible) return;
+    let cancelled = false;
+    const loadImage = async (): Promise<void> => {
+      setIsLoading(true);
+      setLoadingError(false);
+      try {
+        const url = await getPictureUrl(element.mediaId, type, "t");
+        await new Promise<void>((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve();
+          img.onerror = (err) => reject(new Error(String(err)));
+          img.src = url;
+        });
+        if (!cancelled) setMediaUrl(url);
+      } catch (e) {
+        if (!cancelled) setLoadingError(true);
+        console.log(e);
+      }
+      if (!cancelled) setIsLoading(false);
+    };
+    loadImage();
+    return () => {
+      cancelled = true;
+    };
+  }, [isVisible, element.mediaId, type]);
 
-  const handleArchiveItem = (value: boolean): void => {
-    archiveItem(element.id, value)
+  const openDetail = (): void => {
+    showDetailView(element);
+  };
+
+  const handleFavoriteToggle = (): void => {
+    if (isItem) {
+      updateFavoriteItem(element.id, !isFavorited);
+    } else {
+      updateFavoriteLook(element.id, !isFavorited);
+    }
+    setIsFavorited(!isFavorited);
+  };
+
+  const handlePrivateToggle = (): void => {
+    if (isItem) {
+      itemsStore.setNumberOfPrivateItem(
+        itemsStore.numberOfPrivateItem + (isPrivate ? -1 : 1),
+      );
+      updatePrivateItem(element.id, !isPrivate);
+    } else {
+      looksStore.setNumberOfPrivateLook(
+        looksStore.numberOfPrivateLook + (isPrivate ? -1 : 1),
+      );
+      updatePrivateLook(element.id, !isPrivate);
+    }
+    setIsPrivate(!isPrivate);
+  };
+
+  const handleArchive = (restore: boolean): void => {
+    const archiveAction = isItem ? archiveItem : archiveLook;
+    const store = isItem ? itemsStore : looksStore;
+    const typeKey = isItem ? "item" : "look";
+    const successMessageKey = restore
+      ? `${typeKey}s.restoreSuccess`
+      : `${typeKey}s.archiveSuccess`;
+
+    archiveAction(element.id, restore)
       .then(() => {
         notification.success({
-          message: value
-            ? t("items.restoreSuccess")
-            : t("items.archiveSuccess"),
+          message: t(successMessageKey),
           placement: "bottomRight",
-          icon: value ? (
+          icon: restore ? (
             <UndoOutlined style={{ color: "green" }} />
           ) : (
             <StopOutlined style={{ color: "green" }} />
           ),
         });
-        itemsStore.setIsOutOfDate(true);
+        store.setIsOutOfDate(true);
       })
       .catch((error) => {
         notification.error({ message: `Error!`, placement: "bottomRight" });
@@ -165,38 +180,20 @@ export const ElementCard: React.FC<ElementCardProps> = ({
       });
   };
 
-  const handleArchiveLook = (value: boolean): void => {
-    archiveLook(element.id, value)
-      .then(() => {
-        notification.success({
-          message: value
-            ? t("looks.restoreSuccess")
-            : t("looks.archiveSuccess"),
-          placement: "bottomRight",
-          icon: value ? (
-            <UndoOutlined style={{ color: "green" }} />
-          ) : (
-            <StopOutlined style={{ color: "green" }} />
-          ),
-        });
-        looksStore.setIsOutOfDate(true);
-      })
-      .catch((error) => {
-        notification.error({ message: `Error!`, placement: "bottomRight" });
-        console.log(error.message);
-      });
-  };
+  const handleDelete = (): void => {
+    const deleteAction = isItem ? deleteItem : deleteLook;
+    const store = isItem ? itemsStore : looksStore;
+    const typeKey = isItem ? "item" : "look";
+    const successMessageKey = `${typeKey}s.deletedSuccess`;
 
-  const handleDeleteItem = (): void => {
-    deleteItem(element.id)
+    deleteAction(element.id)
       .then(() => {
         notification.success({
-          message: t("items.deletedSuccess"),
+          message: t(successMessageKey),
           placement: "bottomRight",
           icon: <DeleteOutlined style={{ color: "green" }} />,
         });
-        itemsStore.setIsOutOfDate(true);
-        console.log("Success!");
+        store.setIsOutOfDate(true);
       })
       .catch((error) => {
         notification.error({ message: `Error!`, placement: "bottomRight" });
@@ -204,274 +201,131 @@ export const ElementCard: React.FC<ElementCardProps> = ({
       });
   };
 
-  const handleDeleteLook = (): void => {
-    deleteLook(element.id)
-      .then(() => {
-        notification.success({
-          message: t("looks.deletedSuccess"),
-          placement: "bottomRight",
-          icon: <DeleteOutlined style={{ color: "green" }} />,
-        });
-        looksStore.setIsOutOfDate(true);
-        console.log("Success!");
-      })
-      .catch((error) => {
-        notification.error({ message: `Error!`, placement: "bottomRight" });
-        console.log(error.message);
-      });
-  };
+  const missingInfoLabel = isItem
+    ? [
+        hasMissingBrand && "Brand",
+        hasMissingCategory && "Category",
+        hasMissingColor && "Color",
+        hasMissingPattern && "Pattern",
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : "";
 
-  const onMouseEnterHandler = (): void => {
-    if (!isLoading) {
-      const elementPicture = document.getElementById(
-        `card_element_picture_${element.id}`,
-      );
-      const elementLogoOver = document.getElementById(
-        `card_element_logoover_${element.id}`,
-      );
-      if (elementPicture) {
-        elementPicture.style.filter = "brightness(50%)";
-      }
-      if (elementLogoOver && (!loadingError || !element.active)) {
-        elementLogoOver.style.display = "block";
-      }
-      if (!isSharedElement) {
-        const elementActionsContainer = document.getElementById(
-          `card_element_actionsContainer_${element.id}`,
-        );
-        const elementActionsLogo = document.getElementById(
-          `card_element_actionsLogo_${element.id}`,
-        );
-        if (elementActionsContainer) {
-          elementActionsContainer.style.width = "34px";
-          elementActionsContainer.style.opacity = ".85";
-        }
-        if (elementActionsLogo) {
-          elementActionsLogo.style.display = "block";
-        }
-      }
-    }
-  };
-
-  const onMouseLeaveHandler = (): void => {
-    if (!isLoading) {
-      const elementPicture = document.getElementById(
-        `card_element_picture_${element.id}`,
-      );
-      const elementLogoOver = document.getElementById(
-        `card_element_logoover_${element.id}`,
-      );
-      if (!isSharedElement) {
-        const elementActionsContainer = document.getElementById(
-          `card_element_actionsContainer_${element.id}`,
-        );
-        const elementActionsLogo = document.getElementById(
-          `card_element_actionsLogo_${element.id}`,
-        );
-        if (element.active) {
-          if (elementActionsContainer) {
-            elementActionsContainer.style.width = "0px";
-            setTimeout(() => {
-              if (elementActionsLogo) {
-                elementActionsLogo.style.display = "none";
-              }
-              if (elementActionsContainer) {
-                elementActionsContainer.style.opacity = "0";
-              }
-            }, 100);
-          }
-        } else {
-          if (elementActionsContainer) {
-            elementActionsContainer.style.width = "0px";
-            setTimeout(() => {
-              if (elementActionsLogo) {
-                elementActionsLogo.style.display = "none";
-              }
-              if (elementActionsContainer) {
-                elementActionsContainer.style.opacity = "0";
-              }
-            }, 100);
-          }
-        }
-      }
-      if (element.active) {
-        if (elementPicture) {
-          elementPicture.style.filter = "brightness(100%)";
-        }
-        if (elementLogoOver) {
-          elementLogoOver.style.display = "none";
-        }
-      }
-    }
-  };
-
-  const favoriteHandlerItem = (): void => {
-    updateFavoriteItem(element.id, !isFavorited);
-    setIsFavorited(!isFavorited);
-  };
-
-  const favoriteHandlerLook = (): void => {
-    updateFavoriteLook(element.id, !isFavorited);
-    setIsFavorited(!isFavorited);
-  };
-
-  const privateHandlerItem = (): void => {
-    if (isPrivate) {
-      itemsStore.setNumberOfPrivateItem(itemsStore.numberOfPrivateItem - 1);
-    } else {
-      itemsStore.setNumberOfPrivateItem(itemsStore.numberOfPrivateItem + 1);
-    }
-    updatePrivateItem(element.id, !isPrivate);
-    setIsPrivate(!isPrivate);
-  };
-
-  const privateHandlerLook = (): void => {
-    if (isPrivate) {
-      looksStore.setNumberOfPrivateLook(looksStore.numberOfPrivateLook - 1);
-    } else {
-      looksStore.setNumberOfPrivateLook(looksStore.numberOfPrivateLook + 1);
-    }
-    updatePrivateLook(element.id, !isPrivate);
-    setIsPrivate(!isPrivate);
-  };
-
-  const createdDate = new Date(element.createdAt);
+  const className = `card card--${type} ${element.active ? "" : "card--archived"}`;
+  const testId = `${type}-card-${element.id}`;
+  const likeDislikeType = isItem ? "item" : "look";
 
   return (
-    <>
+    <div
+      ref={cardRef}
+      className={className}
+      data-testid={testId}
+    >
       <div
-        ref={cardRef}
-        className="elementcard__container"
-        onMouseEnter={onMouseEnterHandler}
-        onMouseLeave={onMouseLeaveHandler}
+        className="card__media"
+        role="button"
+        tabIndex={0}
+        onClick={openDetail}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") openDetail();
+        }}
       >
         {loadingError ? (
-          errorFormated
-        ) : isLoading ? (
-          spinnerFormated
+          <div className="card__mediaError">
+            <FileImageOutlined />
+            <span>{t(`${isItem ? "item" : "look"}s.pictureNotFound`)}</span>
+          </div>
         ) : (
-          <div
-            className="elementcard__picture"
-            id={`card_element_picture_${element.id}`}
-            style={{
-              background: `url(${mediaUrl})`,
-            }}
-            onClick={() => {
-              if (element.active) {
-                showDetailView(element);
-              }
-            }}
-          ></div>
-        )}
-        {hasMissingInfo && !isSharedElement && (
-          <Tooltip
-            title={`Missing${hasMissingBrand ? " Brand" : ""}
-                           ${hasMissingCategory ? " Category" : ""}
-                           ${hasMissingColor ? " Color" : ""}
-                           ${hasMissingPattern ? " Pattern" : ""}`}
-          >
-            <ExclamationOutlined
-              className="elementcard__missingInfo"
-              onClick={() => {
-                onMouseLeaveHandler();
-                showDetailView(element);
-              }}
+          !isLoading &&
+          mediaUrl && (
+            <img
+              className="card__image"
+              src={mediaUrl}
+              alt={element.title}
+              draggable={false}
             />
-          </Tooltip>
-        )}
-        {element.active ? (
-          <div
-            className="elementcard__logoover"
-            id={`card_element_logoover_${element.id}`}
-            onClick={() => {
-              if (element.active) {
-                showDetailView(element);
-              }
-            }}
-          >
-            <TagOutlined />
-            <div style={{ fontSize: "12px" }}>{t("main.detailView")}</div>
-          </div>
-        ) : (
-          <div
-            className="elementcard__archived"
-            id={`card_element_logoover_${element.id}`}
-            onClick={() => {
-              onMouseLeaveHandler();
-              showDetailView(element);
-            }}
-          >
-            <StopOutlined />
-            <div style={{ fontSize: "12px" }}>{t("main.archived")}</div>
-          </div>
+          )
         )}
 
-        {!isSharedElement && (
-          <ElementCardActions
-            elementId={element.id}
-            isActive={element.active}
-            isFavorited={isFavorited}
-            isPrivate={isPrivate}
-            onFavoriteToggle={
-              type === "items" ? favoriteHandlerItem : favoriteHandlerLook
-            }
-            onPrivateToggle={
-              type === "items" ? privateHandlerItem : privateHandlerLook
-            }
-            onArchive={type === "items" ? handleArchiveItem : handleArchiveLook}
-            onDelete={type === "items" ? handleDeleteItem : handleDeleteLook}
-          />
-        )}
-        <div
-          className={
-            isPrivate
-              ? isFavorited
-                ? "elementcard__meta elementcard__metaPrivate elementcard__metaPrivateFavorite"
-                : "elementcard__meta elementcard__metaPrivate"
-              : isFavorited
-                ? "elementcard__meta elementcard__metaFavorite"
-                : "elementcard__meta"
-          }
-        >
-          <EditableTitle
-            title={element.title}
-            id={element.id}
-            type={"item"}
-            active={element.active}
-            disabled={isSharedElement}
-          />
-          {isSharedElement ? (
-            <Tooltip placement="bottom" title={element.user.userName}>
-              <div className="elementcard__sharedItem">
-                <UserAvatar user={element.user} page={"items"} />
-              </div>
-            </Tooltip>
-          ) : isPrivate ? (
-            <Tooltip placement="bottom" title={t("main.isPrivate")}>
-              <div className="elementcard__private">
+        <div className="card__badges">
+          {!element.active && (
+            <span className="card__badge">
+              <StopOutlined /> {t("main.archived")}
+            </span>
+          )}
+          {isPrivate && (
+            <Tooltip title={t("main.isPrivate")}>
+              <span className="card__badge">
                 <EyeInvisibleOutlined />
+              </span>
+            </Tooltip>
+          )}
+          {isFavorited && (
+            <span className="card__badge card__badge--favorite">
+              <HeartFilled />
+            </span>
+          )}
+        </div>
+
+        {hasMissingInfo && !isShared && (
+          <Tooltip
+            title={`${t(`${isItem ? "item" : "look"}s.missing`)}: ${missingInfoLabel}`}
+          >
+            <span className="card__missingInfo">
+              {/* Missing info icon */}
+            </span>
+          </Tooltip>
+        )}
+      </div>
+
+      <div className="card__meta">
+        <div className="card__row">
+          <div
+            className={`card__title ${element.active ? "" : "striked"}`}
+            title={element.title}
+            onClick={openDetail}
+          >
+            {element.title}
+          </div>
+          {isShared ? (
+            <Tooltip placement="bottom" title={element.user.userName}>
+              <div className="card__owner">
+                <UserAvatar
+                  user={element.user}
+                  page={type === "items" ? "items" : "looks"}
+                />
               </div>
             </Tooltip>
           ) : (
-            element.active && (
+            <ElementCardMenu
+              isActive={element.active}
+              isFavorited={isFavorited}
+              isPrivate={isPrivate}
+              onFavoriteToggle={handleFavoriteToggle}
+              onPrivateToggle={handlePrivateToggle}
+              onArchive={handleArchive}
+              onDelete={handleDelete}
+            />
+          )}
+        </div>
+        <div className="card__row">
+          <div className="card__date">
+            {formatDate(element.createdAt, i18n.language)}
+          </div>
+          {element.active && !isPrivate && (
+            <div className="card__likes">
               <LikeDislikeButton
                 id={element.id}
                 mediaId={element.mediaId}
                 arrayLikes={element.likes}
                 arrayDislikes={element.dislikes}
-                type="item"
+                type={likeDislikeType}
               />
-            )
+            </div>
           )}
-          <div
-            className={
-              element.active ? "elementcard__date" : "elementcard__date striked"
-            }
-          >
-            {createdDate.toLocaleDateString()}
-          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };

@@ -20,19 +20,19 @@ jest.mock("../itemsStore", () => ({
   },
 }));
 
-jest.mock("../ItemCard/ItemCard", () => ({
-  ItemCard: ({
-    item,
+jest.mock("@components/ElementCard/ElementCard", () => ({
+  ElementCard: ({
+    element,
     showDetailView,
   }: {
-    item: Item;
+    element: Item;
     showDetailView: (item: Item) => void;
   }) => (
     <div
-      data-testid={`item-card-${item.id}`}
-      onClick={() => showDetailView(item)}
+      data-testid={`items-card-${element.id}`}
+      onClick={() => showDetailView(element)}
     >
-      {item.title}
+      {element.title}
     </div>
   ),
 }));
@@ -63,7 +63,7 @@ describe("ItemList", () => {
 
   it("renders one card per item, in the given order", () => {
     render(<ItemList items={[makeItem(2, "B"), makeItem(1, "A")]} />);
-    const cards = screen.getAllByTestId(/item-card-/);
+    const cards = screen.getAllByTestId(/items-card-/);
     expect(cards.map((c) => c.textContent)).toEqual(["B", "A"]);
   });
 
@@ -82,7 +82,7 @@ describe("ItemList", () => {
   it("opens the detail view and stores the scroll position", () => {
     const item = makeItem(1, "A");
     render(<ItemList items={[item]} />);
-    fireEvent.click(screen.getByTestId("item-card-1"));
+    fireEvent.click(screen.getByTestId("items-card-1"));
     expect(mockItemsStore.setSelectedItem).toHaveBeenCalledWith(item);
     expect(mockItemsStore.setOriginalScrollPosition).toHaveBeenCalledWith(120);
   });

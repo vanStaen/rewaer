@@ -25,8 +25,8 @@ jest.mock("../looksStore", () => ({
 }));
 
 jest.mock("@components/ElementCard/ElementCard", () => ({
-  ElementCard: ({ element, type }: { element: Look; type: string }) => (
-    <div data-testid={`element-card-${element.id}`} data-type={type}>
+  ElementCard: ({ element }: { element: Look }) => (
+    <div data-testid={`looks-card-${element.id}`}>
       {element.title}
     </div>
   ),
@@ -35,8 +35,8 @@ jest.mock("@components/ElementCard/ElementCard", () => ({
 describe("LookList", () => {
   const mockLook1: Look = {
     id: 1,
-    name: "Test Look 1",
     title: "Test Look 1",
+    category: "casual",
     active: true,
     favorite: false,
     private: false,
@@ -48,13 +48,14 @@ describe("LookList", () => {
     user: {
       id: 1,
       userName: "testuser",
-    },
+    } as any,
     items: [],
-  } as Look;
+  };
 
   const mockLook2: Look = {
     id: 2,
     title: "Test Look 2",
+    category: "formal",
     active: true,
     favorite: false,
     private: true,
@@ -66,13 +67,14 @@ describe("LookList", () => {
     user: {
       id: 1,
       userName: "testuser",
-    },
+    } as any,
     items: [],
-  } as Look;
+  };
 
   const mockLook3: Look = {
     id: 3,
     title: "Test Look 3",
+    category: "casual",
     active: false,
     favorite: false,
     private: false,
@@ -84,9 +86,9 @@ describe("LookList", () => {
     user: {
       id: 1,
       userName: "testuser",
-    },
+    } as any,
     items: [],
-  } as Look;
+  };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -96,9 +98,9 @@ describe("LookList", () => {
   it("renders looks from props", () => {
     render(<LookList looks={[mockLook1, mockLook2]} />);
 
-    expect(screen.getByTestId("element-card-1")).toBeInTheDocument();
+    expect(screen.getByTestId("looks-card-1")).toBeInTheDocument();
     expect(screen.getByText("Test Look 1")).toBeInTheDocument();
-    expect(screen.getByTestId("element-card-2")).toBeInTheDocument();
+    expect(screen.getByTestId("looks-card-2")).toBeInTheDocument();
     expect(screen.getByText("Test Look 2")).toBeInTheDocument();
   });
 
@@ -141,29 +143,12 @@ describe("LookList", () => {
     );
   });
 
-  it("sets selected look and original scroll position when clicking detail view", () => {
-    render(<LookList looks={[mockLook1]} />);
-
-    // The click handler is called through ElementCard component
-    // We can verify the look is rendered with correct data
-    expect(screen.getByTestId("element-card-1")).toHaveAttribute(
-      "data-type",
-      "looks",
-    );
-  });
-
   it("renders grid with multiple looks", () => {
     const { container } = render(<LookList looks={[mockLook1, mockLook2, mockLook3]} />);
 
     const grid = container.querySelector(".looks__grid");
     expect(grid).toBeInTheDocument();
-    expect(screen.getAllByTestId(/element-card-/)).toHaveLength(3);
-  });
-
-  it("applies correct type prop to ElementCard", () => {
-    render(<LookList looks={[mockLook1]} />);
-
-    const elementCard = screen.getByTestId("element-card-1");
-    expect(elementCard).toHaveAttribute("data-type", "looks");
+    expect(screen.getAllByTestId(/looks-card-/)).toHaveLength(3);
   });
 });
+

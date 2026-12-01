@@ -13,7 +13,7 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-export interface ItemCardMenuProps {
+export interface ElementCardMenuProps {
   isActive: boolean;
   isFavorited: boolean;
   isPrivate: boolean;
@@ -23,7 +23,7 @@ export interface ItemCardMenuProps {
   onDelete: () => void;
 }
 
-export const ItemCardMenu: React.FC<ItemCardMenuProps> = ({
+export const ElementCardMenu: React.FC<ElementCardMenuProps> = ({
   isActive,
   isFavorited,
   isPrivate,
@@ -98,10 +98,8 @@ export const ItemCardMenu: React.FC<ItemCardMenuProps> = ({
         onPrivateToggle();
         break;
       case "archive":
-        confirm(
-          t("items.archiveConfirm"),
-          t("main.archive"),
-          () => onArchive(false),
+        confirm(t("items.archiveConfirm"), t("main.archive"), () =>
+          onArchive(false),
           true,
         );
         break;
@@ -126,7 +124,7 @@ export const ItemCardMenu: React.FC<ItemCardMenuProps> = ({
       >
         <button
           type="button"
-          className="itemcard__menuButton"
+          className="card__menuButton"
           aria-label={t("main.moreActions")}
           onClick={(e) => e.stopPropagation()}
         >

@@ -3,7 +3,7 @@ import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "../itemsStore";
-import { ItemCard } from "../ItemCard/ItemCard";
+import { ElementCard } from "@components/ElementCard/ElementCard";
 import { Item } from "@type/itemTypes";
 
 export interface ItemListProps {
@@ -39,7 +39,12 @@ export const ItemList: React.FC<ItemListProps> = observer(({ items }) => {
   return (
     <div className="items__grid">
       {items.map((item) => (
-        <ItemCard key={item.id} item={item} showDetailView={showDetailView} />
+        <ElementCard
+          key={item.id}
+          element={item}
+          type="items"
+          showDetailView={showDetailView}
+        />
       ))}
     </div>
   );

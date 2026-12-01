@@ -42,8 +42,8 @@ export const LookList: React.FC<LookListProps> = observer(({ looks }) => {
         <ElementCard
           key={look.id}
           element={look}
-          showDetailView={showDetailView}
           type="looks"
+          showDetailView={showDetailView}
         />
       ))}
     </div>
