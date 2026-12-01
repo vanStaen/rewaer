@@ -3,6 +3,7 @@ import { notification, Tooltip } from "antd";
 import {
   DeleteOutlined,
   EyeInvisibleOutlined,
+  ExclamationOutlined,
   FileImageOutlined,
   HeartFilled,
   StopOutlined,
@@ -267,7 +268,9 @@ export const ElementCard: React.FC<ElementCardProps> = ({
           <Tooltip
             title={`${t(`${isItem ? "item" : "look"}s.missing`)}: ${missingInfoLabel}`}
           >
-            <span className="card__missingInfo">{/* Missing info icon */}</span>
+            <span className="card__missingInfo">
+              <ExclamationOutlined />
+            </span>
           </Tooltip>
         )}
       </div>
