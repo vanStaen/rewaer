@@ -12,7 +12,7 @@ import { LookDetail } from "./LookDetail/LookDetail";
 import { LookList } from "./LookList/LookList";
 import { Banner } from "@components/Banner/Banner";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
-import { LooksToolbar } from "./LooksToolbar/LooksToolbar";
+import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
 import { getVisibleLooks } from "./helpers/getVisibleLooks";
 
 import "./Looks.less";
@@ -86,7 +86,19 @@ export const Looks: React.FC = observer(() => {
           />
           <div className="looks__page">
             <ElementHeader type="looks" total={visibleLooks.length} />
-            <LooksToolbar />
+            <ElementToolbar
+              type="looks"
+              searchQuery={looksStore.searchQuery}
+              sortOrder={looksStore.sortOrder}
+              showPrivateElements={looksStore.showPrivateLooks}
+              showOnlyPrivateElements={looksStore.showOnlyPrivateLooks}
+              onSearchChange={(query) => looksStore.setSearchQuery(query)}
+              onVisibilityChange={(showPrivate, showOnlyPrivate) => {
+                looksStore.setShowPrivateLooks(showPrivate);
+                looksStore.setShowOnlyPrivateLooks(showOnlyPrivate);
+              }}
+              onSortChange={(sortOrder) => looksStore.setSortOrder(sortOrder)}
+            />
             <LookList looks={visibleLooks} />
           </div>
         </>

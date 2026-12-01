@@ -12,7 +12,7 @@ import { ItemDetail } from "./ItemDetail/ItemDetail";
 import { ItemList } from "./ItemList/ItemList";
 import { Banner } from "@components/Banner/Banner";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
-import { ItemsToolbar } from "./ItemsToolbar/ItemsToolbar";
+import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
 import { getVisibleItems } from "./helpers/getVisibleItems";
 
 import "./Items.less";
@@ -88,7 +88,19 @@ export const Items: React.FC = observer(() => {
           />
           <div className="items__page">
             <ElementHeader type="items" total={visibleItems.length} />
-            <ItemsToolbar />
+            <ElementToolbar
+              type="items"
+              searchQuery={itemsStore.searchQuery}
+              sortOrder={itemsStore.sortOrder}
+              showPrivateElements={itemsStore.showPrivateItems}
+              showOnlyPrivateElements={itemsStore.showOnlyPrivateItems}
+              onSearchChange={(query) => itemsStore.setSearchQuery(query)}
+              onVisibilityChange={(showPrivate, showOnlyPrivate) => {
+                itemsStore.setShowPrivateItems(showPrivate);
+                itemsStore.setShowOnlyPrivateItems(showOnlyPrivate);
+              }}
+              onSortChange={(sortOrder) => itemsStore.setSortOrder(sortOrder)}
+            />
             <ItemList items={visibleItems} />
           </div>
         </>
