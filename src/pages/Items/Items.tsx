@@ -11,7 +11,7 @@ import { pageStore } from "@stores/pageStore/pageStore.js";
 import { ItemDetail } from "./ItemDetail/ItemDetail";
 import { ItemList } from "./ItemList/ItemList";
 import { Banner } from "@components/Banner/Banner";
-import { ItemsHeader } from "./ItemsHeader/ItemsHeader";
+import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ItemsToolbar } from "./ItemsToolbar/ItemsToolbar";
 import { getVisibleItems } from "./helpers/getVisibleItems";
 
@@ -87,7 +87,7 @@ export const Items: React.FC = observer(() => {
             show={true}
           />
           <div className="items__page">
-            <ItemsHeader total={visibleItems.length} />
+            <ElementHeader type="items" total={visibleItems.length} />
             <ItemsToolbar />
             <ItemList items={visibleItems} />
           </div>

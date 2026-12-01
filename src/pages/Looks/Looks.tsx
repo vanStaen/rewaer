@@ -11,7 +11,7 @@ import { userStore } from "@stores/userStore/userStore.js";
 import { LookDetail } from "./LookDetail/LookDetail";
 import { LookList } from "./LookList/LookList";
 import { Banner } from "@components/Banner/Banner";
-import { LooksHeader } from "./LooksHeader/LooksHeader";
+import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { LooksToolbar } from "./LooksToolbar/LooksToolbar";
 import { getVisibleLooks } from "./helpers/getVisibleLooks";
 
@@ -85,7 +85,7 @@ export const Looks: React.FC = observer(() => {
             show={true}
           />
           <div className="looks__page">
-            <LooksHeader total={visibleLooks.length} />
+            <ElementHeader type="looks" total={visibleLooks.length} />
             <LooksToolbar />
             <LookList looks={visibleLooks} />
           </div>
