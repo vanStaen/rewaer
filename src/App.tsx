@@ -5,6 +5,7 @@ import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
 import { Looks } from "./pages/Looks/Looks";
+import { CreateLook } from "./pages/Looks/CreateLook/CreateLook";
 import { Items } from "./pages/Items/Items";
 import { Info } from "./pages/Info/Info";
 import { Profile } from "./pages/Profile/Profile";
@@ -99,6 +100,7 @@ const App: React.FC = observer(() => {
           <Route path="emailverify/:verifyCode" element={<EmailVerified />} />
           <Route path="info/" element={<Info />} />
           <Route path="looks/" element={<Looks />} />
+          <Route path="looks/create" element={<CreateLook />} />
           <Route path="items/" element={<Items />} />
           <Route path="profile/" element={<Profile />} />
           <Route path="editsettings/" element={<EditSettings />} />

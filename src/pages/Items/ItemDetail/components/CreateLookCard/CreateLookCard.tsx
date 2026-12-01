@@ -1,22 +1,35 @@
 import React from "react";
+import { Button } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-
-import { UploadModal } from "@components/UploadModal/UploadModal";
+import { useNavigate } from "react-router-dom";
 
 import "./CreateLookCard.less";
 
-export const CreateLookCard: React.FC = () => {
+interface CreateLookCardProps {
+  /** Item pre-selected when opening the "Create a look" page */
+  itemId?: number | string;
+}
+
+export const CreateLookCard: React.FC<CreateLookCardProps> = ({ itemId }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   return (
     <section className="createLookCard">
       <h2 className="createLookCard__title">{t("itemDetail.ctaTitle")}</h2>
       <p className="createLookCard__text">{t("itemDetail.ctaText")}</p>
-      <UploadModal
-        page="looks"
-        trigger="button"
-        triggerLabel={t("looks.createALook")}
-      />
+      <Button
+        type="primary"
+        size="large"
+        icon={<PlusOutlined />}
+        className="upload-button"
+        onClick={() =>
+          navigate(itemId ? `/looks/create?item=${itemId}` : "/looks/create")
+        }
+      >
+        {t("looks.createALook")}
+      </Button>
     </section>
   );
 };

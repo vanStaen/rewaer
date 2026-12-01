@@ -119,4 +119,39 @@ router.post("/crop/", async (req, res) => {
   }
 });
 
+// Copy a picture from one bucket to another (e.g. an item photo used as look cover)
+router.post("/copy/", async (req, res) => {
+  try {
+    if (!req.isAuth) {
+      throw new Error("Unauthorized!");
+    }
+    const { path, fromBucket, toBucket } = req.body;
+    if (!path) {
+      throw new Error("Please provide a path!");
+    }
+    const allowedBuckets = ["items", "looks"];
+    if (
+      !allowedBuckets.includes(fromBucket) ||
+      !allowedBuckets.includes(toBucket)
+    ) {
+      throw new Error("Please provide valid buckets!");
+    }
+    // Only allow copying pictures owned by the user
+    if (!String(path).startsWith(`${req.userId}/`)) {
+      throw new Error("Unauthorized!");
+    }
+    const newPath = await pictureService.copyPicture(
+      path,
+      fromBucket,
+      toBucket,
+      req.userId,
+    );
+    res.status(200).json({ newPath });
+  } catch (err) {
+    res.status(400).json({
+      error: `${err}`,
+    });
+  }
+});
+
 export { router };
