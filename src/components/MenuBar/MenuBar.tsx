@@ -1,19 +1,16 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useRef, useState, FormEvent } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 import { Avatar, Badge, Spin } from "antd";
 import {
   UserOutlined,
-  CameraOutlined,
-  SkinOutlined,
-  NotificationOutlined,
-  QuestionOutlined,
+  BellOutlined,
+  QuestionCircleOutlined,
   LogoutOutlined,
   SearchOutlined,
   SettingOutlined,
-  // RobotOutlined,
-  // MailOutlined,
+  DownOutlined,
 } from "@ant-design/icons";
 
 import { authStore } from "@stores/authStore/authStore.js";
@@ -31,247 +28,229 @@ interface MenuBarProps {
 
 export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [avatarLoading, setAvatarLoading] = useState<boolean>(true);
-  const bucket = "users";
-
-  const getAvatarUrl = async (path: string | null) => {
-    try {
-      setAvatarUrl(null);
-      if (path) {
-        const url = await getPictureUrl(path, bucket, "t");
-        const isloaded = new Promise<string>((resolve, reject) => {
-          const loadImg = new window.Image();
-          loadImg.src = url;
-          loadImg.onload = () => resolve(url);
-          loadImg.onerror = (err) => reject(new Error(String(err)));
-        });
-        await isloaded;
-        setAvatarUrl(url);
-      }
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error(e);
-    }
-    setAvatarLoading(false);
-  };
+  const [accountOpen, setAccountOpen] = useState<boolean>(false);
+  const [searchValue, setSearchValue] = useState<string>("");
+  const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    getAvatarUrl(userStore.avatar);
+    let cancelled = false;
+    setAvatarUrl(null);
+    if (userStore.avatar) {
+      getPictureUrl(userStore.avatar, "users", "t")
+        .then((url: string) => !cancelled && setAvatarUrl(url))
+        .catch((e: unknown) => {
+          // eslint-disable-next-line no-console
+          console.error(e);
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
   }, [userStore.avatar]);
 
-  const handlerShowSubMenu = () => {
-    const subMenu = document.getElementById("subMenu");
-    const subMenuBackGround = document.getElementById("subMenuBackGround");
-    if (subMenu) subMenu.style.display = "block";
-    if (subMenuBackGround) subMenuBackGround.style.display = "block";
+  // Close the account menu on outside click and on Escape
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (!accountRef.current?.contains(e.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" && setAccountOpen(false);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [accountOpen]);
+
+  // Close the account menu when navigating
+  useEffect(() => setAccountOpen(false), [location.pathname]);
+
+  const path = location.pathname;
+  const isActive = (key: string) =>
+    pageStore.menuSelected === key ||
+    path.startsWith(`/${key}`) ||
+    (key === "looks" && path === "/");
+
+  const handleSearch = (e: FormEvent) => {
+    e.preventDefault();
+    pageStore.setMenuSelected("search");
+    const query = searchValue.trim();
+    navigate(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
   };
 
-  const handlerHideSubMenu = () => {
-    const subMenu = document.getElementById("subMenu");
-    const subMenuBackGround = document.getElementById("subMenuBackGround");
-    if (subMenu) subMenu.style.display = "none";
-    if (subMenuBackGround) subMenuBackGround.style.display = "none";
-  };
+  const navLink = (key: "looks" | "items") => (
+    <Link
+      to={`/${key}`}
+      className={`menu__navLink ${isActive(key) ? "menu__navLink--active" : ""} ${
+        props.visitor ? "menu__navLink--disabled" : ""
+      }`}
+      aria-current={isActive(key) ? "page" : undefined}
+      onClick={() => pageStore.setMenuSelected(key)}
+    >
+      {t(`menu.${key}`)}
+    </Link>
+  );
 
   return (
     <>
-      <div
-        className="menu__background"
-        onClick={handlerHideSubMenu}
-        id="subMenuBackGround"
-      ></div>
-      <div className="menu__spacer"></div>
-      <div className="menu__main">
-        <span className="menu__RewaerMotto left">Rewaer</span>
-
-        <Link to="/looks">
-          <div
-            key="looks"
-            className={`left 
-            ${pageStore.menuSelected === "looks" && "selected"}
-            ${props.visitor ? "menu__elementDisabled" : "menu__element"}`}
+      <div className="menu__spacer" />
+      <header className="menu__main">
+        <div className="menu__inner">
+          <Link
+            to="/"
+            className="menu__logo"
             onClick={() => pageStore.setMenuSelected("looks")}
-            style={{ float: "left" }}
           >
-            <CameraOutlined />
-            <span className="menu__elementName">{t("menu.looks")}</span>
-          </div>
-        </Link>
+            Rewaer
+          </Link>
 
-        <Link to="/items">
-          <div
-            key="items"
-            className={`left 
-            ${pageStore.menuSelected === "items" && "selected"}
-            ${props.visitor ? "menu__elementDisabled" : "menu__element"}`}
-            onClick={() => pageStore.setMenuSelected("items")}
-            style={{ float: "left" }}
-          >
-            <SkinOutlined />
-            <span className="menu__elementName">{t("menu.items")}</span>
-          </div>
-        </Link>
+          <nav className="menu__nav" aria-label="Main">
+            {navLink("looks")}
+            {navLink("items")}
+          </nav>
 
-        <Link to="/notifications">
-          <div
-            key="notifications"
-            className={`notifications menu__element left ${
-              pageStore.menuSelected === "notifications" && "selected"
-            }`}
-            onClick={() => {
-              pageStore.setMenuSelected("notifications");
-              pageStore.fetchNotifications();
-            }}
-          >
-            <NotificationOutlined />
-            <Badge
-              dot
-              count={pageStore.unseenNotificationsCount}
-              offset={[5, 0]}
+          <div className="menu__actions">
+            <form
+              className="menu__search"
+              role="search"
+              onSubmit={handleSearch}
             >
-              <span className="menu__elementNameWithBadge">
-                {t("menu.notifications")}
-              </span>
-            </Badge>
-          </div>
-        </Link>
+              <SearchOutlined className="menu__searchIcon" />
+              <input
+                type="search"
+                className="menu__searchInput"
+                placeholder={t("menu.searchPlaceholder")}
+                aria-label={t("menu.search")}
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+              />
+            </form>
 
-        <Link to="/search">
-          <div
-            key="search"
-            className={`menu__element left ${
-              pageStore.menuSelected === "search" && "selected"
-            }`}
-            onClick={() => {
-              pageStore.setMenuSelected("search");
-            }}
-          >
-            <SearchOutlined />
-            <span className="menu__elementName">{t("menu.search")}</span>
-          </div>
-        </Link>
+            <Link
+              to="/search"
+              className={`menu__iconButton menu__searchMobile ${
+                isActive("search") ? "menu__iconButton--active" : ""
+              }`}
+              aria-label={t("menu.search")}
+              title={t("menu.search")}
+              onClick={() => pageStore.setMenuSelected("search")}
+            >
+              <SearchOutlined />
+            </Link>
 
-        {/* 
-          <div
-            key="mail"
-            className={`menu__elementDisabled left ${
-              pageStore.menuSelected === "mail" && "selected"
-            }`}
-            onClick={() => {
-              // pageStore.setMenuSelected("mail");
-            }}
-          >
-            <MailOutlined />
-            <span className="menu__elementName">{t("menu.mail")}</span>
-          </div>
+            <Link
+              to="/notifications"
+              className={`menu__iconButton ${
+                isActive("notifications") ? "menu__iconButton--active" : ""
+              }`}
+              aria-label={t("menu.notifications")}
+              title={t("menu.notifications")}
+              onClick={() => {
+                pageStore.setMenuSelected("notifications");
+                pageStore.fetchNotifications();
+              }}
+            >
+              <Badge dot count={pageStore.unseenNotificationsCount}>
+                <BellOutlined />
+              </Badge>
+            </Link>
 
-          <div
-            key="assistant"
-            className={`menu__elementDisabled left ${
-              pageStore.menuSelected === "assistant" && "selected"
-            }`}
-            onClick={() => {
-              // pageStore.setMenuSelected("assistant");
-            }}
-          >
-            <RobotOutlined />
-            <span className="menu__elementName">{t("menu.assistant")}</span>
-          </div> 
-        */}
+            <Link
+              to="/info"
+              className={`menu__iconButton ${
+                isActive("info") ? "menu__iconButton--active" : ""
+              }`}
+              aria-label={t("menu.help")}
+              title={t("menu.help")}
+              onClick={() => pageStore.setMenuSelected("info")}
+            >
+              <QuestionCircleOutlined />
+            </Link>
 
-        <Link to="/info">
-          <div
-            key="info"
-            className={`info menu__element left ${
-              pageStore.menuSelected === "info" && "selected"
-            }`}
-            onClick={() => {
-              pageStore.setMenuSelected("info");
-            }}
-          >
-            <QuestionOutlined />
-          </div>
-        </Link>
-
-        <div
-          key="profile"
-          className={`menu__element right ${
-            pageStore.menuSelected === "profile" && "selected"
-          }`}
-          onMouseEnter={handlerShowSubMenu}
-          onMouseLeave={handlerHideSubMenu}
-        >
-          <Avatar
-            src={userStore.avatar && avatarUrl}
-            icon={
-              userStore.isLoading || avatarLoading ? (
-                <Spin size="small" />
-              ) : (
-                !userStore.avatar && (
-                  <UserOutlined style={{ fontSize: "22px" }} />
-                )
-              )
-            }
-            style={
-              userStore.isLoading ? { backgroundColor: "#FFF" } : undefined
-            }
-            size={36}
-          />
-          <div className="customSubMenu__container" id="subMenu">
-            {userStore.isLoading ? (
-              <div key="spinner" aria-disabled>
-                <Spin
-                  style={{ width: "100%", padding: "10px" }}
-                  size="default"
+            <div className="menu__account" ref={accountRef}>
+              <button
+                type="button"
+                className={`menu__accountButton ${
+                  accountOpen ? "menu__accountButton--open" : ""
+                }`}
+                aria-haspopup="menu"
+                aria-expanded={accountOpen}
+                onClick={() => setAccountOpen((open) => !open)}
+              >
+                <Avatar
+                  className="menu__accountAvatar"
+                  src={avatarUrl ?? undefined}
+                  icon={!avatarUrl && <UserOutlined />}
+                  size={28}
                 />
+                <span className="menu__accountLabel">
+                  {t("menu.myAccount")}
+                </span>
+                <DownOutlined className="menu__accountChevron" />
+              </button>
+
+              {/* Always mounted: AddToHomeScreen must catch beforeinstallprompt */}
+              <div
+                className={`menu__dropdown ${
+                  accountOpen ? "menu__dropdown--open" : ""
+                }`}
+                role="menu"
+                hidden={!accountOpen}
+              >
+                {userStore.isLoading ? (
+                  <div className="menu__dropdownSpinner">
+                    <Spin size="small" />
+                  </div>
+                ) : (
+                  <>
+                    <Link
+                      to="/profile"
+                      role="menuitem"
+                      className="menu__dropdownItem"
+                      onClick={() => {
+                        pageStore.setMenuSelected("profile");
+                        profileStore.fetchProfileData(userStore.userName);
+                      }}
+                    >
+                      <UserOutlined />
+                      {t("menu.profile")}
+                    </Link>
+                    <Link
+                      to="/editsettings/"
+                      role="menuitem"
+                      className="menu__dropdownItem"
+                      onClick={() => pageStore.setMenuSelected("settings")}
+                    >
+                      <SettingOutlined />
+                      {t("menu.editSetting")}
+                    </Link>
+                    <div className="menu__dropdownDivider" />
+                    <div className="menu__dropdownA2hs">
+                      <AddToHomeScreen />
+                    </div>
+                    <Link
+                      to="/"
+                      role="menuitem"
+                      className="menu__dropdownItem"
+                      onClick={authStore.logout}
+                    >
+                      <LogoutOutlined />
+                      {t("menu.logout")}
+                    </Link>
+                  </>
+                )}
               </div>
-            ) : (
-              <>
-                <Link to="/profile">
-                  <div
-                    key="profile"
-                    onClick={() => {
-                      pageStore.setMenuSelected("profile");
-                      profileStore.fetchProfileData(userStore.userName);
-                    }}
-                    className="customSubMenu__element"
-                  >
-                    <UserOutlined style={{ marginRight: "10px" }} />
-                    {t("menu.profile")}
-                  </div>
-                </Link>
-                <Link to="/editsettings/">
-                  <div
-                    key="settings"
-                    className="customSubMenu__element"
-                    onClick={() => pageStore.setMenuSelected("settings")}
-                  >
-                    <SettingOutlined style={{ marginRight: "10px" }} />
-                    {t("menu.editSetting")}
-                  </div>
-                </Link>
-                <div className="menu__customDivider"></div>
-
-                <div key="add2hs">
-                  <AddToHomeScreen />
-                </div>
-
-                <Link to="/">
-                  <div
-                    key="logout"
-                    className="customSubMenu__element"
-                    onClick={authStore.logout}
-                  >
-                    <LogoutOutlined style={{ marginRight: "10px" }} />
-                    {t("menu.logout")}
-                  </div>
-                </Link>
-              </>
-            )}
+            </div>
           </div>
         </div>
-      </div>
+      </header>
     </>
   );
 });
