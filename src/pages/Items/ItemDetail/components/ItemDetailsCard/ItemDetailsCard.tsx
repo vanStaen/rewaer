@@ -1,0 +1,39 @@
+import React from "react";
+import { useTranslation } from "react-i18next";
+
+import { DetailCard } from "../DetailCard/DetailCard";
+
+import "./ItemDetailsCard.less";
+
+export interface ItemDetailField {
+  key: string;
+  label: string;
+  value: string | null;
+}
+
+interface ItemDetailsCardProps {
+  fields: ItemDetailField[];
+}
+
+export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({ fields }) => {
+  const { t } = useTranslation();
+
+  return (
+    <DetailCard title={t("itemDetail.itemDetails")}>
+      <dl className="itemDetailsCard__grid">
+        {fields.map(({ key, label, value }) => (
+          <div className="itemDetailsCard__field" key={key}>
+            <dt className="itemDetailsCard__label">{label}</dt>
+            <dd
+              className={`itemDetailsCard__value ${
+                value ? "" : "itemDetailsCard__value--empty"
+              }`.trim()}
+            >
+              {value ?? "—"}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </DetailCard>
+  );
+};

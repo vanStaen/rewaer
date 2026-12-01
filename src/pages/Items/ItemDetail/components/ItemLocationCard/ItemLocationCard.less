@@ -1,0 +1,86 @@
+@import url("../../../itemsTokens.less");
+
+.itemLocationCard__rows {
+  margin-top: 2px;
+
+  .detailRow__value {
+    padding-right: 30px;
+  }
+
+  .detailRow--editing {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 0;
+
+    .detailRow__value {
+      padding-right: 0;
+    }
+  }
+}
+
+.editableTextRow {
+  &__display {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  &__text {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+    text-align: right;
+  }
+
+  &__empty {
+    color: @items-text-muted;
+  }
+
+  &__editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  &__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  &__save.ant-btn.ant-btn-primary {
+    background-color: @items-accent !important;
+    border-color: @items-accent !important;
+  }
+}
+
+@media (width <= 600px) {
+  .itemLocationCard__rows {
+    .detailRow__value {
+      padding-right: 0;
+    }
+
+    // Long values go under their label on small screens
+    .detailRow--hasValue {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding: 12px 0;
+
+      .detailRow__value {
+        justify-content: flex-start;
+      }
+
+      .editableTextRow__display {
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .editableTextRow__text {
+        text-align: left;
+      }
+    }
+  }
+}

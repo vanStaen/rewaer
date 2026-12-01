@@ -17,6 +17,10 @@ export interface Item {
   createdAt: string;
   user: User;
   size: string | null;
+  status?: string | null;
+  notes?: string | null;
+  location?: string | null;
+  sharedWith?: number[] | null;
 }
 
 export interface getItemsGraphQLResponse {

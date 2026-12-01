@@ -1,0 +1,95 @@
+@import url("../../../itemsTokens.less");
+
+.detailCard {
+  padding: 20px 23px 22px;
+  border: 1px solid @items-border;
+  border-radius: 12px;
+  background: @items-surface;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__heading {
+    min-width: 0;
+  }
+
+  &__description {
+    margin-top: 6px;
+    color: @items-text-muted;
+    font-size: 14px;
+  }
+
+  &__action {
+    flex-shrink: 0;
+  }
+
+  &__title {
+    margin: 0;
+    color: @items-text;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+}
+
+.detailRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 2px 0;
+  border-bottom: 1px solid @items-border;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: @items-text-muted;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  &__icon {
+    display: inline-flex;
+    width: 16px;
+    justify-content: center;
+    color: @items-text-muted;
+    font-size: 15px;
+  }
+
+  &__value {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+    color: @items-text;
+    font-size: 14px;
+  }
+}
+
+/* Text-like action buttons ("Add location", "Add a note", ...) */
+.detailLink {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: @items-accent;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: @items-accent-hover;
+    text-decoration: underline;
+  }
+}

@@ -1,0 +1,40 @@
+@import url("../../../itemsTokens.less");
+
+.itemDetailsCard {
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 24px;
+    margin: 22px 0 2px;
+  }
+
+  &__field {
+    min-width: 0;
+  }
+
+  &__label {
+    margin-bottom: 6px;
+    color: @items-text-muted;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  &__value {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: @items-text;
+    font-size: 15px;
+    line-height: 1.5;
+
+    &--empty {
+      color: @items-text-muted;
+    }
+  }
+}
+
+@media (width <= 600px) {
+  .itemDetailsCard__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 20px;
+  }
+}
