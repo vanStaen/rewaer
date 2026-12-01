@@ -239,9 +239,7 @@ describe("ElementCard", () => {
     );
 
     await waitFor(() => {
-      const missingInfoIcon = document.querySelector(
-        ".card__missingInfo",
-      );
+      const missingInfoIcon = document.querySelector(".card__missingInfo");
       expect(missingInfoIcon).toBeInTheDocument();
     });
   });
@@ -304,9 +302,7 @@ describe("ElementCard", () => {
     );
 
     await waitFor(() => {
-      const missingInfoIcon = document.querySelector(
-        ".card__missingInfo",
-      );
+      const missingInfoIcon = document.querySelector(".card__missingInfo");
       expect(missingInfoIcon).not.toBeInTheDocument();
     });
   });
@@ -369,9 +365,7 @@ describe("ElementCard", () => {
     );
 
     await waitFor(() => {
-      const missingInfoIcon = document.querySelector(
-        ".card__missingInfo",
-      );
+      const missingInfoIcon = document.querySelector(".card__missingInfo");
       // Should still show missing info for brand and category, but not colors
       expect(missingInfoIcon).toBeInTheDocument();
     });
