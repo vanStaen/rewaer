@@ -7,6 +7,9 @@ import { Look } from "@type/lookTypes";
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
+    i18n: {
+      language: "en",
+    },
   }),
 }));
 
@@ -27,6 +30,7 @@ jest.mock("../../pages/Looks/looksStore.ts", () => ({
 jest.mock("../../stores/userStore/userStore.js", () => ({
   userStore: {
     id: 1,
+    language: "en",
   },
 }));
 
@@ -174,7 +178,7 @@ describe("ElementCard", () => {
     );
 
     await waitFor(() => {
-      const pictureDiv = document.querySelector(".elementcard__picture");
+      const pictureDiv = document.querySelector(".card__media");
       expect(pictureDiv).toBeInTheDocument();
     });
   });
@@ -193,7 +197,7 @@ describe("ElementCard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("File not found")).toBeInTheDocument();
+      expect(screen.getByText("items.pictureNotFound")).toBeInTheDocument();
     });
   });
 
@@ -207,11 +211,11 @@ describe("ElementCard", () => {
     );
 
     await waitFor(() => {
-      const pictureDiv = document.querySelector(".elementcard__picture");
+      const pictureDiv = document.querySelector(".card__media");
       expect(pictureDiv).toBeInTheDocument();
     });
 
-    const pictureDiv = document.querySelector(".elementcard__picture");
+    const pictureDiv = document.querySelector(".card__media");
     if (pictureDiv) {
       fireEvent.click(pictureDiv);
     }
@@ -236,7 +240,7 @@ describe("ElementCard", () => {
 
     await waitFor(() => {
       const missingInfoIcon = document.querySelector(
-        ".elementcard__missingInfo",
+        ".card__missingInfo",
       );
       expect(missingInfoIcon).toBeInTheDocument();
     });
@@ -274,10 +278,11 @@ describe("ElementCard", () => {
       />,
     );
 
-    const metaDiv = document.querySelector(
-      ".elementcard__meta.elementcard__metaPrivate.elementcard__metaPrivateFavorite",
-    );
+    const metaDiv = document.querySelector(".card__meta");
     expect(metaDiv).toBeInTheDocument();
+    // Verify badges are shown for private and favorite
+    expect(screen.getByRole("img", { hidden: true, name: "eye-invisible" }));
+    expect(screen.getByRole("img", { hidden: true, name: "heart" }));
   });
 
   it("does not show missing info for shared items", async () => {
@@ -300,7 +305,7 @@ describe("ElementCard", () => {
 
     await waitFor(() => {
       const missingInfoIcon = document.querySelector(
-        ".elementcard__missingInfo",
+        ".card__missingInfo",
       );
       expect(missingInfoIcon).not.toBeInTheDocument();
     });
@@ -316,11 +321,11 @@ describe("ElementCard", () => {
     );
 
     await waitFor(() => {
-      const container = document.querySelector(".elementcard__container");
+      const container = document.querySelector(".card");
       expect(container).toBeInTheDocument();
     });
 
-    const container = document.querySelector(".elementcard__container");
+    const container = document.querySelector(".card");
     if (container) {
       fireEvent.mouseEnter(container);
       fireEvent.mouseLeave(container);
@@ -340,12 +345,11 @@ describe("ElementCard", () => {
     );
 
     await waitFor(() => {
-      const pictureDiv = document.querySelector(".elementcard__picture");
+      const pictureDiv = document.querySelector(".card__media");
       expect(pictureDiv).toBeInTheDocument();
     });
 
-    expect(screen.getByText("EditableTitle")).toBeInTheDocument();
-    expect(screen.getByText("ElementCardActions")).toBeInTheDocument();
+    expect(screen.getByText("Test Look")).toBeInTheDocument();
   });
 
   it("does not check for missing colors when type is looks", async () => {
@@ -366,7 +370,7 @@ describe("ElementCard", () => {
 
     await waitFor(() => {
       const missingInfoIcon = document.querySelector(
-        ".elementcard__missingInfo",
+        ".card__missingInfo",
       );
       // Should still show missing info for brand and category, but not colors
       expect(missingInfoIcon).toBeInTheDocument();
@@ -411,7 +415,7 @@ describe("ElementCard", () => {
     expect(CustomIntersectionObserver).toHaveBeenCalledWith(
       expect.any(Function),
       expect.objectContaining({
-        rootMargin: "100px",
+        rootMargin: "200px",
         threshold: 0.01,
       }),
     );

@@ -27,7 +27,10 @@ const getTranslationKeys = (type: ElementHeaderType) => {
   };
 };
 
-export const ElementHeader: React.FC<ElementHeaderProps> = ({ type, total }) => {
+export const ElementHeader: React.FC<ElementHeaderProps> = ({
+  type,
+  total,
+}) => {
   const { t } = useTranslation();
   const keys = getTranslationKeys(type);
   const className = `${type}__header`;

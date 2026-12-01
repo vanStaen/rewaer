@@ -26,9 +26,7 @@ jest.mock("../looksStore", () => ({
 
 jest.mock("@components/ElementCard/ElementCard", () => ({
   ElementCard: ({ element }: { element: Look }) => (
-    <div data-testid={`looks-card-${element.id}`}>
-      {element.title}
-    </div>
+    <div data-testid={`looks-card-${element.id}`}>{element.title}</div>
   ),
 }));
 
@@ -144,11 +142,12 @@ describe("LookList", () => {
   });
 
   it("renders grid with multiple looks", () => {
-    const { container } = render(<LookList looks={[mockLook1, mockLook2, mockLook3]} />);
+    const { container } = render(
+      <LookList looks={[mockLook1, mockLook2, mockLook3]} />,
+    );
 
     const grid = container.querySelector(".looks__grid");
     expect(grid).toBeInTheDocument();
     expect(screen.getAllByTestId(/looks-card-/)).toHaveLength(3);
   });
 });
-

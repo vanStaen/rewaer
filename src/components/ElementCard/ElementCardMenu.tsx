@@ -98,8 +98,10 @@ export const ElementCardMenu: React.FC<ElementCardMenuProps> = ({
         onPrivateToggle();
         break;
       case "archive":
-        confirm(t("items.archiveConfirm"), t("main.archive"), () =>
-          onArchive(false),
+        confirm(
+          t("items.archiveConfirm"),
+          t("main.archive"),
+          () => onArchive(false),
           true,
         );
         break;

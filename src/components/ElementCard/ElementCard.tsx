@@ -217,11 +217,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   const likeDislikeType = isItem ? "item" : "look";
 
   return (
-    <div
-      ref={cardRef}
-      className={className}
-      data-testid={testId}
-    >
+    <div ref={cardRef} className={className} data-testid={testId}>
       <div
         className="card__media"
         role="button"
@@ -272,9 +268,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
           <Tooltip
             title={`${t(`${isItem ? "item" : "look"}s.missing`)}: ${missingInfoLabel}`}
           >
-            <span className="card__missingInfo">
-              {/* Missing info icon */}
-            </span>
+            <span className="card__missingInfo">{/* Missing info icon */}</span>
           </Tooltip>
         )}
       </div>
