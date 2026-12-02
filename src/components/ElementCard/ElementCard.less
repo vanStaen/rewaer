@@ -208,6 +208,8 @@
   &__likes {
     color: #6b716c;
 
+    // Items and looks use a different container class; style both the same
+    .likeContainerCard,
     .likeContainerCardItem {
       position: static;
       width: auto;
@@ -277,6 +279,7 @@
       font-size: 12px;
     }
 
+    &__likes .likeContainerCard,
     &__likes .likeContainerCardItem {
       gap: 8px;
     }

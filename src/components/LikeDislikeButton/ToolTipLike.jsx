@@ -1,64 +1,85 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Spin, Tooltip } from "antd";
+import { Avatar, Spin, Tooltip } from "antd";
+import { UserOutlined } from "@ant-design/icons";
 
 import { getUserAvatarFromId } from "./getUserAvatarFromId.js";
+import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 
 import "./LikeDislikeButton.css";
 
-const cachedUserAvatars = {};
+// Users already resolved, keyed by user id
+const cachedUsers = {};
+
+const fetchUser = async (id) => {
+  if (id in cachedUsers) return cachedUsers[id];
+  const user = { id, avatarUrl: null, username: null };
+  try {
+    const profile = await getUserAvatarFromId(id);
+    user.username = profile?.userName ?? null;
+    // The profile only holds the S3 key of the avatar: resolve it to a URL
+    if (profile?.avatar) {
+      user.avatarUrl = await getPictureUrl(profile.avatar, "users", "t");
+    }
+  } catch (e) {
+    // Show the fallback avatar rather than a never-ending spinner
+    console.error(e);
+    return user;
+  }
+  cachedUsers[id] = user;
+  return user;
+};
 
 export const TooltipLike = (props) => {
-  const [usersAvatarsState, setUsersAvatarsState] = useState([]);
+  const [users, setUsers] = useState([]);
+  const userIdsKey = props.userIds.join(",");
 
   useEffect(() => {
-    (async () => {
-      const userAvatars = [];
-      for (const id of props.userIds) {
-        if (id in cachedUserAvatars) {
-          userAvatars.push(cachedUserAvatars[id]);
-          continue;
-        }
-        const fetched = await getUserAvatarFromId(id);
-        cachedUserAvatars[id] = {
-          id,
-          avatar: fetched.avatar,
-          username: fetched.userName,
-        };
-        userAvatars.push(cachedUserAvatars[id]);
-      }
-      setUsersAvatarsState(userAvatars);
-    })();
-  }, []);
+    let cancelled = false;
+    Promise.all(props.userIds.map(fetchUser)).then((fetched) => {
+      if (!cancelled) setUsers(fetched);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userIdsKey]);
 
-  const avatars = usersAvatarsState.map((user) => {
+  if (users.length === 0) {
     return (
-      <Tooltip
-        title={
-          <Link to={`/${user.username}`} className="linkAvatarUsername">
-            {user.username}
-          </Link>
-        }
-        key={`avatar_${user.id}`}
-      >
-        <div
-          className="likeAvatar pointerCursor"
-          style={{
-            background: `url("${user.avatar}")`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        ></div>
-      </Tooltip>
+      <div className="likeAvatarSpinner">
+        <Spin size="small" />
+      </div>
     );
-  });
+  }
 
-  return usersAvatarsState.length === 0 ? (
-    <div className="likeAvatarSpinner">
-      <Spin size="small" />
+  return (
+    <div className="likeAvatarContainer">
+      {users.map((user) => {
+        const avatar = (
+          <Avatar
+            className="likeAvatar pointerCursor"
+            src={user.avatarUrl || undefined}
+            icon={<UserOutlined />}
+            shape="square"
+            size={25}
+            alt={user.username || ""}
+          />
+        );
+        return user.username ? (
+          <Tooltip
+            title={
+              <Link to={`/${user.username}`} className="linkAvatarUsername">
+                {user.username}
+              </Link>
+            }
+            key={`avatar_${user.id}`}
+          >
+            {avatar}
+          </Tooltip>
+        ) : (
+          <span key={`avatar_${user.id}`}>{avatar}</span>
+        );
+      })}
     </div>
-  ) : (
-    <div className="likeAvatarContainer">{avatars}</div>
   );
 };
