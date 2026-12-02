@@ -8,18 +8,31 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: __dirname + "/./../../.env" });
 
-const devMode = true;
+const LOOPBACK_ADDRESSES = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
+const DEV_USER_ID = "1";
+
+// The dev auth bypass must be explicitly enabled (npm run dev:backend does it)
+// and is never available in production.
+export const devBypassEnabled =
+  process.env.DEV_AUTH_BYPASS === "true" &&
+  process.env.NODE_ENV !== "production";
+
+if (devBypassEnabled) {
+  console.warn(
+    `>>>> Development mode: local requests are authenticated as user ${DEV_USER_ID} <<<<`,
+  );
+}
+
+// Uses the TCP peer address, which the client cannot spoof (unlike the Host
+// header or req.ip, which follows X-Forwarded-For since "trust proxy" is on).
+export const isLoopbackRequest = (req) =>
+  LOOPBACK_ADDRESSES.includes(req.socket?.remoteAddress);
 
 export default async (req, res, next) => {
-  // if in development mode
-  if (devMode) {
-    if (req.get("host") === "localhost:5001") {
-      console.log(">>>> Developement Mode <<<<<");
-      req.isAuth = true;
-      req.userId = "1";
-      req.email = "clement.vanstaen@gmail.com";
-      return next();
-    }
+  if (devBypassEnabled && isLoopbackRequest(req)) {
+    req.isAuth = true;
+    req.userId = DEV_USER_ID;
+    return next();
   }
 
   // Authorization: Bearer <token>
