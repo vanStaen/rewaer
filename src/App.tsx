@@ -22,6 +22,7 @@ import { Notifications } from "./pages/Notifications/Notifications";
 import { SearchPage } from "./pages/SearchPage/SearchPage";
 import { Footer } from "./components/Footer/Footer";
 import { FETCH_NEW_NOTIF_IN_MILLISECONDS } from "./lib/data/setup";
+import { LOCALES } from "./lib/data/locales";
 
 import "./lib/i18n";
 
@@ -35,7 +36,6 @@ const App: React.FC = observer(() => {
 
   useEffect(() => {
     authStore.checkAccess();
-    userStore.fetchUserData();
   }, []);
 
   useEffect(() => {
@@ -44,8 +44,11 @@ const App: React.FC = observer(() => {
 
   useEffect(() => {
     pageStore.fetchNotifications();
-    // Fetch new notification every minute
-    setInterval(pageStore.fetchNotifications, FETCH_NEW_NOTIF_IN_MILLISECONDS);
+    const interval = setInterval(
+      pageStore.fetchNotifications,
+      FETCH_NEW_NOTIF_IN_MILLISECONDS,
+    );
+    return () => clearInterval(interval);
   }, []);
 
   const resetWindowInners = useCallback(() => {
@@ -65,12 +68,9 @@ const App: React.FC = observer(() => {
   }, [resetWindowInners]);
 
   useEffect(() => {
-    if (userStore.language === "en") {
-      i18n.changeLanguage("en-US");
-    } else if (userStore.language === "fr") {
-      i18n.changeLanguage("fr-FR");
-    } else if (userStore.language === "de") {
-      i18n.changeLanguage("de-DE");
+    const locale = LOCALES[userStore.language as keyof typeof LOCALES];
+    if (locale) {
+      i18n.changeLanguage(locale);
     }
   }, [userStore.language, i18n]);
 

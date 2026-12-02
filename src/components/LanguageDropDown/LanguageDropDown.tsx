@@ -3,6 +3,8 @@ import { Dropdown } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { LOCALES } from "@lib/data/locales";
+
 import "./LanguageDropDown.less";
 
 export const LanguageDropDown: React.FC = () => {
@@ -13,15 +15,10 @@ export const LanguageDropDown: React.FC = () => {
   );
 
   const onLanguageChangeHandler = (value: string) => {
-    if (value === "en") {
-      i18n.changeLanguage("en-US");
-      setLanguage("EN");
-    } else if (value === "fr") {
-      i18n.changeLanguage("fr-FR");
-      setLanguage("FR");
-    } else if (value === "de") {
-      i18n.changeLanguage("de-DE");
-      setLanguage("DE");
+    const locale = LOCALES[value as keyof typeof LOCALES];
+    if (locale) {
+      i18n.changeLanguage(locale);
+      setLanguage(value.toUpperCase());
     }
   };
 
