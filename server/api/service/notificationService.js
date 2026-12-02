@@ -9,7 +9,7 @@ export const notificationService = {
         order: [["id", "DESC"]],
       });
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -20,7 +20,7 @@ export const notificationService = {
         where: { userId },
       });
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -39,7 +39,7 @@ export const notificationService = {
       await newNotification.save();
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -58,7 +58,7 @@ export const notificationService = {
       await newNotification.save();
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -77,7 +77,7 @@ export const notificationService = {
       await newNotification.save();
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -91,7 +91,7 @@ export const notificationService = {
         },
       });
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -122,7 +122,7 @@ export const notificationService = {
       }
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -148,7 +148,7 @@ export const notificationService = {
       await newNotification.save();
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
       return err;
     }
   },
@@ -164,7 +164,7 @@ export const notificationService = {
         },
       );
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -179,7 +179,7 @@ export const notificationService = {
         },
       });
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -194,7 +194,7 @@ export const notificationService = {
         },
       });
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -207,7 +207,7 @@ export const notificationService = {
         },
       });
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 };

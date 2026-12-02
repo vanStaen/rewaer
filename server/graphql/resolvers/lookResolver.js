@@ -58,7 +58,7 @@ export const lookResolver = {
       );
       return newLook;
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -112,7 +112,7 @@ export const lookResolver = {
       // updatedLook[1]: rows updated
       return updatedLook[1];
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 

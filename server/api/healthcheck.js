@@ -2,21 +2,12 @@ import { Router } from "express";
 const router = Router();
 
 // healthCheck
-router.get("/", async (req, res) => {
-  const healthcheck = {
+router.get("/", (req, res) => {
+  res.status(200).json({
     uptime: process.uptime(),
     message: "OK",
     timestamp: Date.now(),
-  };
-
-  console.log(healthcheck);
-
-  try {
-    res.status(200).json(healthcheck);
-  } catch (err) {
-    healthcheck.message = console.error();
-    res.status(503).send();
-  }
+  });
 });
 
 export { router };

@@ -66,7 +66,7 @@ export const mailService = {
       // Return true on success
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
       return false;
     }
   },
@@ -101,7 +101,7 @@ export const mailService = {
       // Return true on success
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
       return false;
     }
   },
@@ -148,7 +148,7 @@ export const mailService = {
       // Return true on success
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
       return false;
     }
   },

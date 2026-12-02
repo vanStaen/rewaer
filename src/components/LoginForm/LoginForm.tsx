@@ -105,7 +105,7 @@ export const LoginForm: React.FC = () => {
       }
     } catch (error) {
       // eslint-disable-next-line no-console
-      console.log(error);
+      console.error(error);
     }
     setIsLoading(false);
   };

@@ -63,7 +63,7 @@ export const NewPassword: React.FC = () => {
         message: error.message,
         placement: "topLeft",
       });
-      console.log(error);
+      console.error(error);
     }
 
     if (isMountedRef.current) {

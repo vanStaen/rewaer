@@ -52,7 +52,7 @@ export const EditableTitle = (props) => {
         })
         .catch((error) => {
           notification.error({ description: `Unauthorized! Please login.` });
-          console.log("error", error.message);
+          console.error("error", error.message);
         });
     }
   };

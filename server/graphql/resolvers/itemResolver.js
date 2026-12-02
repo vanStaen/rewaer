@@ -58,7 +58,7 @@ export const itemResolver = {
       );
       return newItem;
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -114,7 +114,7 @@ export const itemResolver = {
       // updatedItem[1]: rows updated
       return updatedItem[1];
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 

@@ -73,7 +73,7 @@ export const ProfileActions = observer(() => {
       }
       profileStore.fetchProfileData(profileStore.userName, false);
     } catch (e) {
-      console.log("error:", e);
+      console.error("error:", e);
     }
   };
 

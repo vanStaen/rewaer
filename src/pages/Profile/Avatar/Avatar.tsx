@@ -51,7 +51,7 @@ export const Avatar: React.FC = observer(() => {
             message: t("profile.avatarUpdateFail"),
             placement: "bottomRight",
           });
-          console.log(error.message);
+          console.error(error.message);
         });
       setIsUploading(false);
     } catch (err: any) {
@@ -61,7 +61,7 @@ export const Avatar: React.FC = observer(() => {
         placement: "bottomRight",
       });
       setIsUploading(false);
-      console.log(err);
+      console.error(err);
     }
   };
 

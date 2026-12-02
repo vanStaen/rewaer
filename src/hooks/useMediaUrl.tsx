@@ -28,7 +28,7 @@ export function useMediaUrl(
           if (isMounted) setMediaS3Url(url);
         }
       } catch (e) {
-        console.log(e);
+        console.error(e);
         if (isMounted) setMediaError(e as Error);
       }
       if (isMounted) setMediaLoading(false);

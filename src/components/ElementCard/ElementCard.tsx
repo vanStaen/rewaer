@@ -114,7 +114,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
         if (!cancelled) setMediaUrl(url);
       } catch (e) {
         if (!cancelled) setLoadingError(true);
-        console.log(e);
+        console.error(e);
       }
       if (!cancelled) setIsLoading(false);
     };
@@ -168,7 +168,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
       })
       .catch((error) => {
         notification.error({ message: `Error!`, placement: "bottomRight" });
-        console.log(error.message);
+        console.error(error.message);
       });
   };
 
@@ -187,7 +187,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
       })
       .catch((error) => {
         notification.error({ message: `Error!`, placement: "bottomRight" });
-        console.log(error.message);
+        console.error(error.message);
       });
   };
 

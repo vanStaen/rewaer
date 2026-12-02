@@ -197,7 +197,7 @@ describe("NewPassword", () => {
   it("handles API error gracefully", async () => {
     const error = new Error("API Error");
     mockPostChangePassword.mockRejectedValue(error);
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = jest.spyOn(console, "error").mockImplementation(() => {});
 
     renderWithRouter(<NewPassword />);
 
