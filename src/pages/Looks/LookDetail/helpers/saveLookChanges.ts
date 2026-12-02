@@ -23,7 +23,7 @@ export const saveLookChanges = async (
   const selectedLook = looksStore.selectedLook;
   if (selectedLook && selectedLook.id === id) {
     const updatedLook = { ...selectedLook, ...changes } as unknown as Look;
-    // Look without photo: refresh its patchwork cover right away
+    // Refresh the item grid (patchwork) right away
     if (changes.items) {
       updatedLook.itemMediaIds = changes.items
         .map(
