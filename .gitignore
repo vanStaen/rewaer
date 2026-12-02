@@ -5,3 +5,4 @@ server/public/uploads
 server/ressources/items
 server/ressources/looks
 build
+.DS_Store
