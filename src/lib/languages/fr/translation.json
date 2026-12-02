@@ -218,6 +218,7 @@
     "addNewItem": "Ajoute une nouvelle piéces",
     "itemAdded": "Piéce ajoutée avec succès!",
     "link": "lien",
+    "material": "matière",
     "linkPlaceholder": "https://…",
     "linkInvalid": "Ce lien ne semble pas valide.",
     "missingTagsAlert": "Certaines piéces n'ont pas tous les tags nécessaires. Cliquez ici pour les ajouter.",

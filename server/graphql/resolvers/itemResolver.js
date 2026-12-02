@@ -48,6 +48,7 @@ export const itemResolver = {
         colors: args.itemInput.colors,
         size: args.itemInput.size,
         brand: args.itemInput.brand,
+        material: args.itemInput.material,
         link: args.itemInput.link,
       });
       const newItem = await item.save();

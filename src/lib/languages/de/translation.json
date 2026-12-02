@@ -217,6 +217,7 @@
     "addNewItem": "Neue Item hinzufügen",
     "itemAdded": "Item erfolgreich hinzugefügt!",
     "link": "Link",
+    "material": "Material",
     "linkPlaceholder": "https://…",
     "linkInvalid": "Das scheint kein gültiger Link zu sein.",
     "missingTagsAlert": "Bei einigen Item fehlen obligatorische Tags/Attribute. Klicken Sie hier, um diese hinzuzufügen.",

@@ -218,6 +218,7 @@
     "addNewItem": "Add a new Item",
     "itemAdded": "Item successfully added!",
     "link": "link",
+    "material": "material",
     "linkPlaceholder": "https://…",
     "linkInvalid": "This doesn't look like a valid link.",
     "missingTagsAlert": "Some items are missing mandatory tags/attributes. Click here to add those.",

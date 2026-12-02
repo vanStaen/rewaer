@@ -36,6 +36,7 @@ export const ItemForm = ({
       colors: [],
       pattern: null,
       size: null,
+      material: null,
       link: null,
       active: false,
     };
@@ -90,6 +91,14 @@ export const ItemForm = ({
         value={displayItem.pattern}
         handleChange={handleItemInputChange}
         multiSelect={false}
+      />
+      <StringElement
+        element="material"
+        title={t("items.material")}
+        value={displayItem.material || ""}
+        handleChange={handleItemInputChange}
+        placeholder={t("itemDetail.materialPlaceholder")}
+        raw
       />
       <StringElement
         element="size"
