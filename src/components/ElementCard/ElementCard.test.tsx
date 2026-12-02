@@ -127,6 +127,17 @@ describe("ElementCard", () => {
     );
   });
 
+  it("shows the like/dislike buttons on look cards", () => {
+    render(
+      <ElementCard
+        element={mockLook}
+        type="looks"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+    expect(screen.getByText("LikeDislikeButton")).toBeInTheDocument();
+  });
+
   it("renders loading spinner initially", () => {
     render(
       <ElementCard
