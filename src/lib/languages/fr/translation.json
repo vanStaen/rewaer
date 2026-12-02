@@ -39,7 +39,9 @@
     "errorLoadingImage": "Impossible de charger l'image. Veuillez réessayer.",
     "success": "Succès",
     "imageCropped": "Image recadrée avec succès.",
-    "errorCroppingImage": "Impossible de recadrer l'image. Veuillez réessayer."
+    "errorCroppingImage": "Impossible de recadrer l'image. Veuillez réessayer.",
+    "backgroundRemoved": "Arrière-plan supprimé avec succès.",
+    "errorRemovingBackground": "Impossible de supprimer l'arrière-plan. Veuillez réessayer."
   },
   "login": {
     "newHere": "Premiére fois",

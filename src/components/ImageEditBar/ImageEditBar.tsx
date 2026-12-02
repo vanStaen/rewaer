@@ -8,6 +8,7 @@ import {
   LoadingOutlined,
   BorderOuterOutlined,
   HistoryOutlined,
+  ScissorOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -17,9 +18,13 @@ import {
   cropHandler,
   fileSelectHandler,
   restoreHandler,
+  removeBackgroundHandler,
 } from "./imageEditHandlers";
 
 import "./ImageEditBar.less";
+
+// Cropping is hidden until it gets a proper UI (crop values are hardcoded)
+const SHOW_CROP_OPTION = false;
 
 interface ImageEditBarProps {
   page: "looks" | "items";
@@ -41,16 +46,24 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
         <div className="imageEditBar__imageEditBar">
           {!error && (
             <>
-              <div
-                className="imageEditBar__imageEditBarItem"
-                onClick={() =>
-                  cropHandler(page, selectedElement, isLoading, setIsLoading, t)
-                }
-              >
-                <Tooltip title="Crop">
-                  {isLoading ? <LoadingOutlined /> : <BorderOuterOutlined />}
-                </Tooltip>
-              </div>
+              {SHOW_CROP_OPTION && (
+                <div
+                  className="imageEditBar__imageEditBarItem"
+                  onClick={() =>
+                    cropHandler(
+                      page,
+                      selectedElement,
+                      isLoading,
+                      setIsLoading,
+                      t,
+                    )
+                  }
+                >
+                  <Tooltip title="Crop">
+                    {isLoading ? <LoadingOutlined /> : <BorderOuterOutlined />}
+                  </Tooltip>
+                </div>
+              )}
               <div
                 className="imageEditBar__imageEditBarItem"
                 onClick={() =>
@@ -101,6 +114,25 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
                   {isLoading ? <LoadingOutlined /> : <RedoOutlined />}
                 </Tooltip>
               </div>
+              {page === "items" && (
+                <div
+                  className="imageEditBar__imageEditBarItem"
+                  onClick={() =>
+                    removeBackgroundHandler(
+                      page,
+                      selectedElement,
+                      isLoading,
+                      setIsLoading,
+                      t,
+                    )
+                  }
+                  aria-label={"Remove background"}
+                >
+                  <Tooltip title="Remove background">
+                    {isLoading ? <LoadingOutlined /> : <ScissorOutlined />}
+                  </Tooltip>
+                </div>
+              )}
               {!isOriginalPicture && (
                 <div
                   className="imageEditBar__imageEditBarItem"

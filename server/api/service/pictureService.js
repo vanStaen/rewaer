@@ -3,6 +3,7 @@ import {
   flipImage,
   mirrorImage,
   cropImage,
+  removeImageBackground,
 } from "../../lib/processImageSharp.js";
 
 import { getObjectFromS3 } from "../../lib/S3/getObjectFromS3.js";
@@ -61,6 +62,25 @@ export const pictureService = {
 
   async tintPicture(url, red, green, blue) {
     return true;
+  },
+
+  async removeBackgroundPicture(path, bucket, userId, tolerance) {
+    // download picture
+    const originalImageBuffer = await getObjectFromS3(path, bucket);
+    // make the background transparent (always returns a PNG)
+    const transparentImageBuffer = await removeImageBackground(
+      originalImageBuffer,
+      tolerance,
+    );
+    // upload new picture and return new path
+    // (deletion of the old file is handled by the updateLook/updateItem resolver,
+    // which checks whether the file is the originalMediaId before deleting)
+    const newPath = await uploadFileToS3(
+      { buffer: transparentImageBuffer, mimetype: "image/png" },
+      bucket,
+      userId,
+    );
+    return newPath;
   },
 
   async cropPicture(path, bucket, userId, left, top, width, height) {

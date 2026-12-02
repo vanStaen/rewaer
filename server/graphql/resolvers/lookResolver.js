@@ -79,21 +79,33 @@ export const lookResolver = {
       "likes",
       "dislikes",
       "mediaId",
-      "originalMediaId",
+      // "originalMediaId" is deliberately not updatable: the original picture
+      // must always stay available to be restored.
     ];
     updatableFields.forEach((field) => {
       if (field in args.lookInput) {
         updateFields[field] = args.lookInput[field];
       }
     });
+    let mediaIdToDelete = null;
     if (args.lookInput.mediaId) {
       const oldLook = await Look.findOne({ where: { id: args.lookId } });
-      if (oldLook.mediaId && oldLook.mediaId !== oldLook.originalMediaId) {
-        deleteFileFromS3(oldLook.mediaId, "looks");
+      if (!oldLook.originalMediaId) {
+        // Legacy looks have no originalMediaId: their current picture is the
+        // original. For a look created from items (no picture yet), the
+        // first photo added becomes the original.
+        updateFields.originalMediaId =
+          oldLook.mediaId || args.lookInput.mediaId;
       }
-      // First photo added to a look created from items: it is the original
-      if (!oldLook.mediaId && !oldLook.originalMediaId) {
-        updateFields.originalMediaId = args.lookInput.mediaId;
+      const originalMediaId = oldLook.originalMediaId || oldLook.mediaId;
+      // Delete the replaced (edited) picture, but never the original one,
+      // nor the one that is being set again.
+      if (
+        oldLook.mediaId &&
+        oldLook.mediaId !== originalMediaId &&
+        oldLook.mediaId !== args.lookInput.mediaId
+      ) {
+        mediaIdToDelete = oldLook.mediaId;
       }
     }
     try {
@@ -104,6 +116,9 @@ export const lookResolver = {
         returning: true,
         plain: true,
       });
+      if (mediaIdToDelete) {
+        deleteFileFromS3(mediaIdToDelete, "looks");
+      }
       // if look set to private, delete all notification about it
       if (args.lookInput.private) {
         await notificationService.deleteNotificationLook(args.lookId);

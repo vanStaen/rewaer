@@ -119,6 +119,37 @@ router.post("/crop/", async (req, res) => {
   }
 });
 
+router.post("/removebg/", async (req, res) => {
+  try {
+    if (!req.isAuth) {
+      throw new Error("Unauthorized!");
+    }
+    const { path, bucket } = req.body;
+    if (!path) {
+      throw new Error("Please provide a path!");
+    }
+    if (!bucket) {
+      throw new Error("Please provide a bucket!");
+    }
+    // Optional colour tolerance (0-255), how far a pixel may be from the
+    // background colour to still be considered background
+    const tolerance = Number(req.body.tolerance);
+    const newPath = await pictureService.removeBackgroundPicture(
+      path,
+      bucket,
+      req.userId,
+      Number.isFinite(tolerance) && tolerance >= 0 && tolerance <= 255
+        ? tolerance
+        : undefined,
+    );
+    res.status(200).json({ newPath });
+  } catch (err) {
+    res.status(400).json({
+      error: `${err}`,
+    });
+  }
+});
+
 // Copy a picture from one bucket to another (e.g. an item photo used as look cover)
 router.post("/copy/", async (req, res) => {
   try {

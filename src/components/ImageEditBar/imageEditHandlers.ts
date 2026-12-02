@@ -2,7 +2,12 @@ import React from "react";
 import { notification } from "antd";
 
 import { postPicture } from "@helpers/picture/postPicture";
-import { pictureCrop, pictureFlip, pictureRotate } from "./pictureTransform";
+import {
+  pictureCrop,
+  pictureFlip,
+  pictureRemoveBackground,
+  pictureRotate,
+} from "./pictureTransform";
 import { updateLook } from "../../pages/Looks/lookApi";
 import { updateItem } from "../../pages/Items/itemApi";
 import { looksStore } from "../../pages/Looks/looksStore";
@@ -96,6 +101,37 @@ export const cropHandler = async (
       notification.error({
         message: t("main.error"),
         description: t("main.errorCroppingImage"),
+        placement: "bottomRight",
+      });
+      throw e;
+    }
+  });
+};
+
+export const removeBackgroundHandler = async (
+  page: Page,
+  selectedElement: any,
+  isLoading: boolean,
+  setIsLoading: SetLoading,
+  t: (key: string) => string,
+): Promise<void> => {
+  if (isLoading) return;
+  await withLoading(setIsLoading, async () => {
+    try {
+      const mediaId = await pictureRemoveBackground(
+        selectedElement.mediaId,
+        page,
+      );
+      await setElementMedia(page, selectedElement.id, mediaId);
+      notification.success({
+        message: t("main.success"),
+        description: t("main.backgroundRemoved"),
+        placement: "bottomRight",
+      });
+    } catch (e) {
+      notification.error({
+        message: t("main.error"),
+        description: t("main.errorRemovingBackground"),
         placement: "bottomRight",
       });
       throw e;
