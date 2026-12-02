@@ -5,7 +5,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { CreateLook } from "./CreateLook";
 import { postNewLook } from "@components/UploadModal/UploadForm/postNewLook";
 import { postPicture } from "@helpers/picture/postPicture";
-import { copyPicture } from "./api/copyPicture";
 import { looksStore } from "../looksStore";
 
 jest.mock("react-i18next", () => ({
@@ -86,10 +85,6 @@ jest.mock("@helpers/picture/getPictureUrl", () => ({
 
 jest.mock("@helpers/picture/deletePicture", () => ({
   deletePicture: jest.fn(() => Promise.resolve(true)),
-}));
-
-jest.mock("./api/copyPicture", () => ({
-  copyPicture: jest.fn(() => Promise.resolve("1/cover")),
 }));
 
 jest.mock("@hooks/useMediaUrl", () => ({
@@ -195,14 +190,16 @@ describe("CreateLook", () => {
     fireEvent.click(screen.getByTestId("create-look-submit"));
 
     await waitFor(() => expect(postNewLook).toHaveBeenCalled());
-    expect(copyPicture).toHaveBeenCalledWith("1/tee", "items", "looks");
-    expect(postNewLook).toHaveBeenCalledWith(
+    const lookInput = (postNewLook as jest.Mock).mock.calls[0][0];
+    expect(lookInput).toEqual(
       expect.objectContaining({
         title: "Casual Friday",
-        mediaId: "1/cover",
         items: [7],
       }),
     );
+    // No picture is stored: the look shows a patchwork of its items
+    expect(lookInput.mediaId).toBeUndefined();
+    expect(lookInput.originalMediaId).toBeUndefined();
   });
 
   it("adds and removes items with the picker", async () => {

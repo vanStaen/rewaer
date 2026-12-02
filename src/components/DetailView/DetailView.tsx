@@ -3,6 +3,7 @@ import { Spin } from "antd";
 
 import { DetailReturnArrow } from "@components/DetailReturnArrow/DetailReturnArrow";
 import { ImageEditBar } from "@components/ImageEditBar/ImageEditBar";
+import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { useDetailNavigation } from "./useDetailNavigation";
 
@@ -33,6 +34,9 @@ export const DetailView = ({
     "m",
   );
 
+  // Looks created from wardrobe items have no photo: show a patchwork instead
+  const isPatchwork = page === "looks" && !selectedElement.mediaId;
+
   const { onTouchStart, onTouchMove, onTouchEnd } = useDetailNavigation({
     page,
     showPrivate,
@@ -52,11 +56,23 @@ export const DetailView = ({
           <ImageEditBar
             page={page}
             loading={isLoadingMedia}
-            error={!!loadingMediaError}
+            // Without photo, only "replace" (= add a photo) makes sense
+            error={!!loadingMediaError || isPatchwork}
             selectedElement={selectedElement}
           />
         )}
-        {isLoadingMedia ? (
+        {isPatchwork ? (
+          <div
+            className="detailview__picture"
+            id={`selected_item_picture_${selectedElement.id}`}
+          >
+            <LookPatchwork
+              mediaIds={selectedElement.itemMediaIds}
+              size="m"
+              alt={selectedElement.title}
+            />
+          </div>
+        ) : isLoadingMedia ? (
           <div
             className="detailview__picture"
             id={`selected_item_picture_${selectedElement.id}`}

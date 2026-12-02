@@ -4,6 +4,7 @@ import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import { notificationService } from "../../api/service/notificationService.js";
+import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { Op } from "sequelize";
 
 export const userResolver = {
@@ -34,10 +35,12 @@ export const userResolver = {
     if (!req.isAuth) {
       throw new Error("Unauthorized!");
     }
-    return await User.findOne({
+    const user = await User.findOne({
       where: { id: req.userId },
       include: [Look],
     });
+    await attachItemMediaIds(user?.looks);
+    return user;
   },
 
   // TODO: split get user call into smaller
@@ -52,7 +55,7 @@ export const userResolver = {
   },
 
   async getProfileByName(args, req) {
-    return await User.findOne({
+    const user = await User.findOne({
       where: { userName: args.userName },
       include: [
         {
@@ -81,10 +84,12 @@ export const userResolver = {
         "followed",
       ],
     });
+    await attachItemMediaIds(user?.looks);
+    return user;
   },
 
   async getProfileById(args, req) {
-    return await User.findOne({
+    const user = await User.findOne({
       where: { id: args.id },
       include: [
         {
@@ -112,6 +117,8 @@ export const userResolver = {
         "followed",
       ],
     });
+    await attachItemMediaIds(user?.looks);
+    return user;
   },
 
   // addUser(userInput: UserInputData!): User!

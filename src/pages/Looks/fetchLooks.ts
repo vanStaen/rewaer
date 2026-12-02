@@ -18,6 +18,7 @@ export async function fetchLooks(): Promise<Look[]> {
           createdAt,
           mediaId,
           originalMediaId,
+          itemMediaIds,
           user {
               id,
           }

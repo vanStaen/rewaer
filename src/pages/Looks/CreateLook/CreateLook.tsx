@@ -22,7 +22,6 @@ import { deletePicture } from "@helpers/picture/deletePicture";
 import { getCategoryLabel } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { Item } from "@type/itemTypes";
 
-import { copyPicture } from "./api/copyPicture";
 import {
   CreateLookMode,
   canCreateLook,
@@ -175,21 +174,15 @@ export const CreateLook: React.FC = observer(() => {
     if (!isReady) return;
     setIsSubmitting(true);
     try {
-      let coverMediaId = mediaId;
-      if (mode === "items") {
-        // The first selected item becomes the cover of the look
-        coverMediaId = await copyPicture(
-          selectedItems[0].mediaId,
-          "items",
-          "looks",
-        );
-      }
+      // A look created from items has no photo of its own: a patchwork of
+      // the item pictures is displayed as cover instead.
+      const photoMediaId = mode === "photo" ? mediaId : undefined;
       const res = await postNewLook({
         title: title.trim(),
         category,
         season: season ?? undefined,
-        mediaId: coverMediaId,
-        originalMediaId: coverMediaId,
+        mediaId: photoMediaId,
+        originalMediaId: photoMediaId,
         items: mode === "items" ? selectedItemIds : [],
       });
       if (res.errors?.length || !res.data?.addLook) {

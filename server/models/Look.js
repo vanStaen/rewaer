@@ -12,13 +12,19 @@ export const Look = sequelize.sequelize.define("look", {
     type: DataTypes.STRING,
     required: false,
   },
+  // null when the look was created from wardrobe items (no photo):
+  // a patchwork of the item pictures is displayed instead.
   mediaId: {
     type: DataTypes.STRING,
-    required: true,
+    allowNull: true,
   },
   originalMediaId: {
     type: DataTypes.STRING,
     required: false,
+  },
+  // Computed (not stored): mediaIds of the items, for looks without photo
+  itemMediaIds: {
+    type: DataTypes.VIRTUAL,
   },
   category: {
     type: DataTypes.STRING,
