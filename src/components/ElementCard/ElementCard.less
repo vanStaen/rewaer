@@ -53,6 +53,39 @@
     transform: scale(1.02);
   }
 
+  // Switch between the photo and the item grid of a look
+  &__viewToggle {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    color: #1f2a24;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    transition:
+      background 0.2s,
+      transform 0.2s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.92);
+      transform: scale(1.08);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #2f5442;
+      outline-offset: 2px;
+    }
+  }
+
   &__mediaError {
     display: flex;
     flex-direction: column;

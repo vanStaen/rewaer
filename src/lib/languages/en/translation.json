@@ -237,6 +237,8 @@
     "notesTooltip": "Add any extra information"
   },
   "looks": {
+    "showItemGrid": "Show items",
+    "showPhoto": "Show photo",
     "yourLooks": "Your looks",
     "looksCount_one": "{{count}} look",
     "looksCount_other": "{{count}} looks",

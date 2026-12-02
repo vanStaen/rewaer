@@ -235,6 +235,8 @@
     "backToItems": "Retourner aux Piéces"
   },
   "looks": {
+    "showItemGrid": "Afficher les pièces",
+    "showPhoto": "Afficher la photo",
     "yourLooks": "Tes looks",
     "looksCount_one": "{{count}} look",
     "looksCount_other": "{{count}} looks",
