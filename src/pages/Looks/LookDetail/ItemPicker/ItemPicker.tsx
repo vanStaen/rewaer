@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "../../../Items/itemsStore";
 import { looksStore } from "../../looksStore";
-import { updateItemsLook } from "../../actions/updateItemsLook";
+import { updateLook } from "../../lookApi";
 import { ItemPickerCard } from "./ItemPickerCard";
 
 import "./ItemPicker.less";
@@ -54,7 +54,7 @@ export const ItemPicker: React.FC = observer(() => {
         ? [...selectedItemIds, valueAsInt]
         : selectedItemIds.filter((itemId) => itemId !== valueAsInt);
     setSelectedItemIds(newItemIds);
-    updateItemsLook(selectedLook.id, newItemIds)
+    updateLook(selectedLook.id, { items: newItemIds })
       .catch((error) => console.error(error))
       .finally(() => looksStore.setIsOutOfDate(true));
     // Look without photo: refresh its patchwork cover right away

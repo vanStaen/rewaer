@@ -1,4 +1,5 @@
 import { notification } from "antd";
+import { graphqlRequest } from "@helpers/api";
 import { ItemInput } from "@type/itemTypes";
 
 interface AddItemResponse {
@@ -15,32 +16,20 @@ interface AddItemResponse {
 export async function postNewItem(
   itemInput: ItemInput,
 ): Promise<AddItemResponse> {
-  const requestBody = {
-    query: `
-        mutation ($itemInput: ItemInputData!) {
-          addItem(itemInput: $itemInput) {
-            id
-          }
+  try {
+    return await graphqlRequest<AddItemResponse>(
+      `mutation ($itemInput: ItemInputData!) {
+        addItem(itemInput: $itemInput) {
+          id
         }
-      `,
-    variables: {
-      itemInput,
-    },
-  };
-  const response = await fetch(process.env.API_URL + `/graphql`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(requestBody),
-  });
-  if (response.status !== 200 && response.status !== 201) {
+      }`,
+      { itemInput },
+    );
+  } catch (err) {
     notification.error({
       message: `Unauthenticated!`,
       placement: "bottomRight",
     });
-    throw new Error("Unauthenticated!");
+    throw err;
   }
-  const newItem: AddItemResponse = await response.json();
-  return newItem;
 }

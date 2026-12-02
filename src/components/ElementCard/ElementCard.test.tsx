@@ -34,36 +34,14 @@ jest.mock("../../stores/userStore/userStore.js", () => ({
   },
 }));
 
-jest.mock("../../pages/Items/actions/archiveItem", () => ({
-  archiveItem: jest.fn(() => Promise.resolve()),
-}));
-
-jest.mock("../../pages/Looks/actions/archiveLook", () => ({
-  archiveLook: jest.fn(() => Promise.resolve()),
-}));
-
-jest.mock("../../pages/Items/actions/deleteItem", () => ({
+jest.mock("../../pages/Items/itemApi", () => ({
+  updateItem: jest.fn(() => Promise.resolve()),
   deleteItem: jest.fn(() => Promise.resolve()),
 }));
 
-jest.mock("../../pages/Looks/actions/deleteLook", () => ({
+jest.mock("../../pages/Looks/lookApi", () => ({
+  updateLook: jest.fn(() => Promise.resolve()),
   deleteLook: jest.fn(() => Promise.resolve()),
-}));
-
-jest.mock("../../pages/Items/actions/updateFavoriteItem", () => ({
-  updateFavoriteItem: jest.fn(() => Promise.resolve()),
-}));
-
-jest.mock("../../pages/Looks/actions/updateFavoriteLook", () => ({
-  updateFavoriteLook: jest.fn(() => Promise.resolve()),
-}));
-
-jest.mock("../../pages/Items/actions/updatePrivateItem", () => ({
-  updatePrivateItem: jest.fn(() => Promise.resolve()),
-}));
-
-jest.mock("../../pages/Looks/actions/updatePrivateLook", () => ({
-  updatePrivateLook: jest.fn(() => Promise.resolve()),
 }));
 
 jest.mock("../../helpers/picture/getPictureUrl", () => ({

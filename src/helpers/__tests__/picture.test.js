@@ -116,7 +116,7 @@ describe("Picture helpers", () => {
     });
 
     it("should log errors", async () => {
-      const consoleSpy = jest.spyOn(console, "log").mockImplementation();
+      const consoleSpy = jest.spyOn(console, "error").mockImplementation();
       const mockError = new Error("Request failed");
       fetch.mockRejectedValueOnce(mockError);
 

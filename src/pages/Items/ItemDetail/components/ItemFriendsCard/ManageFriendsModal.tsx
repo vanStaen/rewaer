@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { userStore } from "@stores/userStore/userStore.js";
 import { Item } from "@type/itemTypes";
 import { itemsStore } from "../../../itemsStore";
-import { updateItemSharedWith } from "../../api/updateItemSharedWith";
+import { updateItem } from "../../../itemApi";
 import { postNotificationItemShared } from "../../api/postNotificationItemShared";
 import { Friend, FriendAvatar } from "./FriendAvatar";
 
@@ -33,7 +33,7 @@ export const ManageFriendsModal: React.FC<ManageFriendsModalProps> = observer(
     ) => {
       setPendingId(friendId);
       try {
-        await updateItemSharedWith(item.id, newSharedWith);
+        await updateItem(item.id, { sharedWith: newSharedWith });
         if (notify) {
           await postNotificationItemShared(
             NOTIFICATION_ITEM_SHARED,

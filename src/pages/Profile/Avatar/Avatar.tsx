@@ -5,7 +5,7 @@ import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
 import { userStore } from "@stores/userStore/userStore.js";
-import { updateAvatar } from "./updateAvatar";
+import { updateAvatar } from "@stores/userStore/userApi";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { postPicture } from "@helpers/picture/postPicture";
 import { useMediaUrl } from "@hooks/useMediaUrl";

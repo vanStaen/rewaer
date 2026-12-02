@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 
 import { Item } from "@type/itemTypes";
 import { itemsStore } from "../../../itemsStore";
-import { deleteItem } from "../../../actions/deleteItem";
+import { deleteItem } from "../../../itemApi";
 import { useItemUpdater } from "../../hooks/useItemUpdater";
 
 interface ItemActionsMenuProps {

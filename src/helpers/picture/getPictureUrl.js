@@ -1,3 +1,5 @@
+import { apiFetch } from "@helpers/api";
+
 // In-memory cache for picture URLs
 // Structure: { "path_size_bucket": { url: string, timestamp: number } }
 const pictureCache = new Map();
@@ -10,30 +12,21 @@ const CACHE_VALIDITY_PERIOD = 24 * 60 * 60 * 1000;
  * @param {string} url - The URL to validate
  * @returns {Promise<boolean>} - True if URL is valid, false otherwise
  */
-const validateImageUrl = async (url) => {
-  try {
-    return await new Promise((resolve) => {
-      const img = new window.Image();
-      img.onload = () => resolve(true);
-      img.onerror = () => resolve(false);
-      // Set a timeout in case the image takes too long to load
-      const timeout = setTimeout(() => {
-        resolve(false);
-      }, 5000);
-      img.src = url;
-      img.onload = () => {
-        clearTimeout(timeout);
-        resolve(true);
-      };
-      img.onerror = () => {
-        clearTimeout(timeout);
-        resolve(false);
-      };
-    });
-  } catch {
-    return false;
-  }
-};
+const validateImageUrl = (url) =>
+  new Promise((resolve) => {
+    const img = new window.Image();
+    // Give up if the image takes too long to load
+    const timeout = setTimeout(() => resolve(false), 5000);
+    img.onload = () => {
+      clearTimeout(timeout);
+      resolve(true);
+    };
+    img.onerror = () => {
+      clearTimeout(timeout);
+      resolve(false);
+    };
+    img.src = url;
+  });
 
 /**
  * Gets a picture URL with caching and validation
@@ -67,19 +60,10 @@ export const getPictureUrl = async (path, bucket, size) => {
     }
 
     // Fetch new URL from API
-    const data = {
+    const response = await apiFetch("/upload/url", "POST", {
       path: `${path}_${size}`,
       bucket,
-    };
-    const endpoint = process.env.API_URL + "/upload/url";
-    const options = {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    };
-    const response = await fetch(endpoint, options);
+    });
     const responseJson = await response.json();
     const url = responseJson.url;
 
@@ -91,7 +75,7 @@ export const getPictureUrl = async (path, bucket, size) => {
 
     return url;
   } catch (error) {
-    console.log(error);
+    console.error(error);
     throw error;
   }
 };

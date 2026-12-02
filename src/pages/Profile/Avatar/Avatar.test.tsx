@@ -20,7 +20,7 @@ jest.mock("../../../stores/profileStore/profileStore", () => ({
 jest.mock("../../../helpers/picture/postPicture", () => ({
   postPicture: jest.fn(() => Promise.resolve({ path: "newAvatar.jpg" })),
 }));
-jest.mock("./updateAvatar", () => ({
+jest.mock("@stores/userStore/userApi", () => ({
   updateAvatar: jest.fn(() => Promise.resolve(true)),
 }));
 jest.mock("../../../hooks/useMediaUrl", () => ({
@@ -56,7 +56,7 @@ describe("Avatar component", () => {
   it("calls upload logic when a file is selected", async () => {
     const { postPicture } =
       await import("../../../helpers/picture/postPicture");
-    const { updateAvatar } = await import("./updateAvatar");
+    const { updateAvatar } = await import("@stores/userStore/userApi");
     const { userStore } =
       await import("../../../stores/userStore/userStore.js");
     const { profileStore } =

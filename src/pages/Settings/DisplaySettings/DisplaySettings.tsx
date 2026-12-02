@@ -8,9 +8,11 @@ import { RadioChangeEvent } from "antd/es/radio";
 import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { LOCALES } from "@lib/data/locales";
-import { updateSettings } from "../actions/updateSettings";
-import { updateLanguage } from "../actions/updateLanguage";
-import { updateGender } from "../actions/updateGender";
+import {
+  updateSettings,
+  updateLanguage,
+  updateGender,
+} from "@stores/userStore/userApi";
 
 type ProfilSettingsKey = keyof typeof userStore.profilSettings;
 

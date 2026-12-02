@@ -3,9 +3,11 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import { DisplaySettings } from "./DisplaySettings";
 import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
-import { updateSettings } from "../actions/updateSettings";
-import { updateLanguage } from "../actions/updateLanguage";
-import { updateGender } from "../actions/updateGender";
+import {
+  updateSettings,
+  updateLanguage,
+  updateGender,
+} from "@stores/userStore/userApi";
 
 // Mock dependencies
 const mockI18n = {
@@ -54,15 +56,9 @@ jest.mock("../../../stores/pageStore/pageStore.js", () => ({
   },
 }));
 
-jest.mock("../actions/updateSettings", () => ({
+jest.mock("@stores/userStore/userApi", () => ({
   updateSettings: jest.fn(),
-}));
-
-jest.mock("../actions/updateLanguage", () => ({
   updateLanguage: jest.fn(),
-}));
-
-jest.mock("../actions/updateGender", () => ({
   updateGender: jest.fn(),
 }));
 

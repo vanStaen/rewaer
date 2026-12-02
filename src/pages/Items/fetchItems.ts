@@ -1,8 +1,8 @@
 import { Item, getItemsGraphQLResponse } from "@type/itemTypes";
+import { graphqlRequest } from "@helpers/api";
 
 export async function fetchItems(): Promise<Item[]> {
-  const requestBody = {
-    query: `
+  const data = await graphqlRequest<getItemsGraphQLResponse>(`
       {
         getItems {
           id,
@@ -31,23 +31,6 @@ export async function fetchItems(): Promise<Item[]> {
           }
         }
       }
-      `,
-  };
-
-  const response = await fetch(process.env.API_URL + `/graphql/`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(requestBody),
-  });
-
-  if (response.status !== 200 && response.status !== 201) {
-    throw new Error("Unauthenticated!");
-  }
-
-  const data: getItemsGraphQLResponse = await response.json();
-  const items: Item[] = data.data.getItems;
-
-  return items;
+      `);
+  return data.data.getItems;
 }

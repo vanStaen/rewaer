@@ -1,0 +1,133 @@
+import React from "react";
+import { notification } from "antd";
+
+import { postPicture } from "@helpers/picture/postPicture";
+import { pictureCrop, pictureFlip, pictureRotate } from "./pictureTransform";
+import { updateLook } from "../../pages/Looks/lookApi";
+import { updateItem } from "../../pages/Items/itemApi";
+import { looksStore } from "../../pages/Looks/looksStore";
+import { itemsStore } from "../../pages/Items/itemsStore";
+
+type Page = "looks" | "items";
+type SetLoading = (loading: boolean) => void;
+
+/** Saves the new picture on the element and flags its list for a refresh. */
+const setElementMedia = async (
+  page: Page,
+  elementId: number | string,
+  mediaId: string,
+): Promise<void> => {
+  if (page === "looks") {
+    await updateLook(elementId, { mediaId });
+    looksStore.setIsOutOfDate(true);
+  } else {
+    await updateItem(elementId, { mediaId });
+    itemsStore.setIsOutOfDate(true);
+  }
+};
+
+/** Runs `action` with the loading flag set, logging any error. */
+const withLoading = async (
+  setIsLoading: SetLoading,
+  action: () => Promise<void>,
+): Promise<void> => {
+  setIsLoading(true);
+  try {
+    await action();
+  } catch (e) {
+    console.error(e);
+  }
+  setIsLoading(false);
+};
+
+export const rotateHandler = async (
+  page: Page,
+  selectedElement: any,
+  isLoading: boolean,
+  setIsLoading: SetLoading,
+): Promise<void> => {
+  if (isLoading) return;
+  await withLoading(setIsLoading, async () => {
+    const mediaId = await pictureRotate(selectedElement.mediaId, page, 1);
+    await setElementMedia(page, selectedElement.id, mediaId);
+  });
+};
+
+export const flipHandler = async (
+  page: Page,
+  selectedElement: any,
+  isMirror: boolean,
+  isLoading: boolean,
+  setIsLoading: SetLoading,
+): Promise<void> => {
+  if (isLoading) return;
+  await withLoading(setIsLoading, async () => {
+    const mediaId = await pictureFlip(selectedElement.mediaId, page, isMirror);
+    await setElementMedia(page, selectedElement.id, mediaId);
+  });
+};
+
+export const cropHandler = async (
+  page: Page,
+  selectedElement: any,
+  isLoading: boolean,
+  setIsLoading: SetLoading,
+  t: (key: string) => string,
+): Promise<void> => {
+  if (isLoading) return;
+  await withLoading(setIsLoading, async () => {
+    try {
+      // Hardcoded crop values
+      const mediaId = await pictureCrop(
+        selectedElement.mediaId,
+        page,
+        50,
+        50,
+        400,
+        300,
+      );
+      await setElementMedia(page, selectedElement.id, mediaId);
+      notification.success({
+        message: t("main.success"),
+        description: t("main.imageCropped"),
+        placement: "bottomRight",
+      });
+    } catch (e) {
+      notification.error({
+        message: t("main.error"),
+        description: t("main.errorCroppingImage"),
+        placement: "bottomRight",
+      });
+      throw e;
+    }
+  });
+};
+
+export const restoreHandler = async (
+  page: Page,
+  selectedElement: any,
+  isLoading: boolean,
+  setIsLoading: SetLoading,
+): Promise<void> => {
+  const canRestore =
+    selectedElement.originalMediaId &&
+    selectedElement.originalMediaId !== selectedElement.mediaId;
+  if (isLoading || !canRestore) return;
+  await withLoading(setIsLoading, () =>
+    setElementMedia(page, selectedElement.id, selectedElement.originalMediaId),
+  );
+};
+
+export const fileSelectHandler = async (
+  event: React.ChangeEvent<HTMLInputElement>,
+  page: Page,
+  selectedElement: any,
+  setIsLoading: SetLoading,
+): Promise<void> => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  await withLoading(setIsLoading, async () => {
+    const res = await postPicture(file, page);
+    await setElementMedia(page, selectedElement.id, res.path);
+  });
+};

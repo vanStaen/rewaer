@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import { notification } from "antd";
 import { DeleteAccountButton } from "./DeleteAccountButton";
 import { authStore } from "@stores/authStore/authStore";
-import { archiveAccount } from "../../actions/archiveAccount";
+import { archiveAccount } from "@stores/userStore/userApi";
 
 // Mock dependencies
 jest.mock("react-i18next", () => ({
@@ -20,7 +20,7 @@ jest.mock("react-i18next", () => ({
   }),
 }));
 
-jest.mock("../../actions/archiveAccount", () => ({
+jest.mock("@stores/userStore/userApi", () => ({
   archiveAccount: jest.fn(),
 }));
 

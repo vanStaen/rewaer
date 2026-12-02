@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import { Tooltip } from "antd";
 import { observer } from "mobx-react";
 import {
-  // BulbOutlined,
-  // FormatPainterOutlined,
   UploadOutlined,
   RedoOutlined,
   VerticalAlignMiddleOutlined,
@@ -13,11 +11,13 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-import { rotateHandler } from "./handlers/rotateHandler";
-import { flipHandler } from "./handlers/flipHandler";
-import { cropHandler } from "./handlers/cropHandler";
-import { fileSelectHandler } from "./handlers/replaceHandler";
-import { restoreHandler } from "./handlers/restoreHandler";
+import {
+  rotateHandler,
+  flipHandler,
+  cropHandler,
+  fileSelectHandler,
+  restoreHandler,
+} from "./imageEditHandlers";
 
 import "./ImageEditBar.less";
 

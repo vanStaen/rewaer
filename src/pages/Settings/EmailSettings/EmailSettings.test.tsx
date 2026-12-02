@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { EmailSettings } from "./EmailSettings";
 import { userStore } from "@stores/userStore/userStore.js";
-import { updateSettings } from "../actions/updateSettings";
+import { updateSettings } from "@stores/userStore/userApi";
 
 // Mock dependencies
 jest.mock("react-i18next", () => ({
@@ -33,7 +33,7 @@ jest.mock("../../../stores/userStore/userStore.js", () => ({
   },
 }));
 
-jest.mock("../actions/updateSettings", () => ({
+jest.mock("@stores/userStore/userApi", () => ({
   updateSettings: jest.fn(),
 }));
 

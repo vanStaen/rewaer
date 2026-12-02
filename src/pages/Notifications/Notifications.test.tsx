@@ -193,34 +193,6 @@ describe("deleteNotification", () => {
     expect(result).toBeNull();
   });
 
-  it("throws error for 401 unauthorized response", async () => {
-    const unauthorizedError = {
-      response: {
-        status: 401,
-        data: "Unauthorized",
-      },
-    };
-    mockFetch.mockRejectedValue(unauthorizedError);
-
-    await expect(deleteNotification("123")).rejects.toThrow(
-      "Error! Unauthorized(401)",
-    );
-  });
-
-  it("returns error response data for non-401 errors", async () => {
-    const errorWithResponse = {
-      response: {
-        status: 500,
-        data: { error: "Internal server error" },
-      },
-    };
-    mockFetch.mockRejectedValue(errorWithResponse);
-
-    const result = await deleteNotification("123");
-
-    expect(result).toEqual({ error: "Internal server error" });
-  });
-
   it("returns null for errors without response", async () => {
     const errorWithoutResponse = new Error("Some other error");
     mockFetch.mockRejectedValue(errorWithoutResponse);

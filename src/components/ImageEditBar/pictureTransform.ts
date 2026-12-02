@@ -1,0 +1,35 @@
+import { apiFetch, isOk } from "@helpers/api";
+
+type Bucket = "looks" | "items";
+
+/** Applies a server-side transformation and returns the path of the new picture. */
+const transformPicture = async (
+  action: "rotate" | "flip" | "crop",
+  params: Record<string, unknown>,
+): Promise<string> => {
+  const response = await apiFetch(`/picture/${action}`, "POST", params);
+  if (!isOk(response)) {
+    throw new Error("Unauthenticated!");
+  }
+  const data = await response.json();
+  return data.newPath;
+};
+
+export const pictureRotate = (
+  path: string,
+  bucket: Bucket,
+  numberOfQuarterTurnToTheRight: number,
+) =>
+  transformPicture("rotate", { path, bucket, numberOfQuarterTurnToTheRight });
+
+export const pictureFlip = (path: string, bucket: Bucket, isMirror: boolean) =>
+  transformPicture("flip", { path, bucket, isMirror });
+
+export const pictureCrop = (
+  path: string,
+  bucket: Bucket,
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+) => transformPicture("crop", { path, bucket, left, top, width, height });

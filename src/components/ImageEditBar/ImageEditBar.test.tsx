@@ -3,27 +3,25 @@ import { render, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 import { ImageEditBar } from "./ImageEditBar";
-import { pictureRotate } from "./pictureRotate";
-import { pictureFlip } from "./pictureFlip";
-import { updateMediaLook } from "./updateMediaLook";
-import { updateMediaItem } from "./updateMediaItem";
-import * as restoreHandlerModule from "./handlers/restoreHandler";
+import { pictureRotate, pictureFlip } from "./pictureTransform";
+import { updateLook } from "../../pages/Looks/lookApi";
+import { updateItem } from "../../pages/Items/itemApi";
+import * as imageEditHandlers from "./imageEditHandlers";
 import { postPicture } from "@helpers/picture/postPicture";
 import { looksStore } from "../../pages/Looks/looksStore";
 import { itemsStore } from "../../pages/Items/itemsStore";
 
 // Mock dependencies BEFORE importing component
-jest.mock("./pictureRotate", () => ({
+jest.mock("./pictureTransform", () => ({
   pictureRotate: jest.fn(),
-}));
-jest.mock("./pictureFlip", () => ({
   pictureFlip: jest.fn(),
+  pictureCrop: jest.fn(),
 }));
-jest.mock("./updateMediaLook", () => ({
-  updateMediaLook: jest.fn(),
+jest.mock("../../pages/Looks/lookApi", () => ({
+  updateLook: jest.fn(),
 }));
-jest.mock("./updateMediaItem", () => ({
-  updateMediaItem: jest.fn(),
+jest.mock("../../pages/Items/itemApi", () => ({
+  updateItem: jest.fn(),
 }));
 jest.mock("../../helpers/picture/postPicture", () => ({
   postPicture: jest.fn(),
@@ -65,8 +63,8 @@ describe("ImageEditBar", () => {
     jest.clearAllMocks();
     (pictureRotate as jest.Mock).mockResolvedValue("new-media-id-rotated");
     (pictureFlip as jest.Mock).mockResolvedValue("new-media-id-flipped");
-    (updateMediaLook as jest.Mock).mockResolvedValue(undefined);
-    (updateMediaItem as jest.Mock).mockResolvedValue(undefined);
+    (updateLook as jest.Mock).mockResolvedValue(undefined);
+    (updateItem as jest.Mock).mockResolvedValue(undefined);
     (postPicture as jest.Mock).mockResolvedValue({
       path: "new-uploaded-media-id",
     });
@@ -143,7 +141,9 @@ describe("ImageEditBar", () => {
           "looks",
           1,
         );
-        expect(updateMediaLook).toHaveBeenCalledWith(1, "new-media-id-rotated");
+        expect(updateLook).toHaveBeenCalledWith(1, {
+          mediaId: "new-media-id-rotated",
+        });
         expect(looksStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
     });
@@ -166,7 +166,9 @@ describe("ImageEditBar", () => {
           "items",
           1,
         );
-        expect(updateMediaItem).toHaveBeenCalledWith(2, "new-media-id-rotated");
+        expect(updateItem).toHaveBeenCalledWith(2, {
+          mediaId: "new-media-id-rotated",
+        });
         expect(itemsStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
     });
@@ -215,7 +217,9 @@ describe("ImageEditBar", () => {
           "looks",
           true,
         );
-        expect(updateMediaLook).toHaveBeenCalledWith(1, "new-media-id-flipped");
+        expect(updateLook).toHaveBeenCalledWith(1, {
+          mediaId: "new-media-id-flipped",
+        });
         expect(looksStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
     });
@@ -238,7 +242,9 @@ describe("ImageEditBar", () => {
           "items",
           false,
         );
-        expect(updateMediaItem).toHaveBeenCalledWith(2, "new-media-id-flipped");
+        expect(updateItem).toHaveBeenCalledWith(2, {
+          mediaId: "new-media-id-flipped",
+        });
         expect(itemsStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
     });
@@ -258,10 +264,9 @@ describe("ImageEditBar", () => {
       fireEvent.click(restoreButton);
 
       await waitFor(() => {
-        expect(updateMediaLook).toHaveBeenCalledWith(
-          1,
-          "look-original-media-000",
-        );
+        expect(updateLook).toHaveBeenCalledWith(1, {
+          mediaId: "look-original-media-000",
+        });
         expect(looksStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
     });
@@ -279,16 +284,15 @@ describe("ImageEditBar", () => {
       fireEvent.click(restoreButton);
 
       await waitFor(() => {
-        expect(updateMediaItem).toHaveBeenCalledWith(
-          2,
-          "item-original-media-000",
-        );
+        expect(updateItem).toHaveBeenCalledWith(2, {
+          mediaId: "item-original-media-000",
+        });
         expect(itemsStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
     });
 
     it("should not restore when mediaId already equals originalMediaId", async () => {
-      const restoreSpy = jest.spyOn(restoreHandlerModule, "restoreHandler");
+      const restoreSpy = jest.spyOn(imageEditHandlers, "restoreHandler");
       const elementAtOriginal = {
         id: 1,
         mediaId: "same-media-id",
@@ -306,7 +310,7 @@ describe("ImageEditBar", () => {
 
       await waitFor(() => {
         expect(restoreSpy).not.toHaveBeenCalled();
-        expect(updateMediaLook).not.toHaveBeenCalled();
+        expect(updateLook).not.toHaveBeenCalled();
       });
       restoreSpy.mockRestore();
     });
@@ -325,10 +329,9 @@ describe("ImageEditBar", () => {
 
       await waitFor(() => {
         expect(postPicture).toHaveBeenCalledWith(file, "looks");
-        expect(updateMediaLook).toHaveBeenCalledWith(
-          1,
-          "new-uploaded-media-id",
-        );
+        expect(updateLook).toHaveBeenCalledWith(1, {
+          mediaId: "new-uploaded-media-id",
+        });
         expect(looksStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
     });
@@ -345,10 +348,9 @@ describe("ImageEditBar", () => {
 
       await waitFor(() => {
         expect(postPicture).toHaveBeenCalledWith(file, "items");
-        expect(updateMediaItem).toHaveBeenCalledWith(
-          2,
-          "new-uploaded-media-id",
-        );
+        expect(updateItem).toHaveBeenCalledWith(2, {
+          mediaId: "new-uploaded-media-id",
+        });
         expect(itemsStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
     });

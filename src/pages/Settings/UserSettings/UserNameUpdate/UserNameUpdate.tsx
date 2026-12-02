@@ -8,7 +8,7 @@ import {
 } from "@ant-design/icons";
 
 import { userStore } from "@stores/userStore/userStore";
-import { updateUserName } from "./updateUserName";
+import { updateUserName } from "@stores/userStore/userApi";
 import { postUsernameTaken } from "@components/SignUpForm/postUsernameTaken";
 import { MAX_USERNAME_CHANGE_ALLOWED } from "@lib/data/setup";
 

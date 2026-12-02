@@ -7,8 +7,7 @@ import { looksStore } from "../../looksStore";
 import { userStore } from "@stores/userStore/userStore.js";
 import { EditableTitle } from "@components/EditableTitle/EditableTitle";
 import { convertCodeToObjectString } from "@helpers/convertCodeTo";
-import { updateCategoryLook } from "../../actions/updateCategoryLook";
-import { updateSeasonLook } from "../../actions/updateSeasonLook";
+import { updateLook } from "../../lookApi";
 import { lookCategory } from "@lib/data/categories";
 import { seasons } from "@lib/data/seasons";
 
@@ -55,12 +54,12 @@ export const LookDetailHeader: React.FC = observer(() => {
   }, [selectedLook]);
 
   const categoryChangeHandler = (value: string): void => {
-    updateCategoryLook(selectedLook.id, value);
+    updateLook(selectedLook.id, { category: value });
     looksStore.setIsOutOfDate(true);
   };
 
   const seasonChangeHandler = (value: string): void => {
-    updateSeasonLook(selectedLook.id, value);
+    updateLook(selectedLook.id, { season: value });
     looksStore.setIsOutOfDate(true);
   };
 
