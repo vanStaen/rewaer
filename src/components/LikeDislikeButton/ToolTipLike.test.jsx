@@ -31,7 +31,7 @@ describe("TooltipLike", () => {
     });
     getPictureUrl.mockResolvedValue("https://example.com/alice.jpg");
 
-    renderTooltip([101]);
+    const { container } = renderTooltip([101]);
 
     await waitFor(() =>
       expect(screen.getByRole("img")).toHaveAttribute(
@@ -40,6 +40,7 @@ describe("TooltipLike", () => {
       ),
     );
     expect(getPictureUrl).toHaveBeenCalledWith("avatar-key", "users", "t");
+    expect(container.querySelector(".ant-avatar-square")).toBeInTheDocument();
   });
 
   it("shows a fallback avatar when the user has no avatar", async () => {

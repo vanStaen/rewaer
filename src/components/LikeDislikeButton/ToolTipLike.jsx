@@ -60,6 +60,7 @@ export const TooltipLike = (props) => {
             className="likeAvatar pointerCursor"
             src={user.avatarUrl || undefined}
             icon={<UserOutlined />}
+            shape="square"
             size={25}
             alt={user.username || ""}
           />
