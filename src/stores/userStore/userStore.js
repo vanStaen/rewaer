@@ -4,7 +4,7 @@ import defaultEmailSettings from "./defaultEmailSettings.json";
 import defaultProfilSettings from "./defaultProfilSettings.json";
 import { getUserInfo } from "./getUserInfo.js";
 import { getPending } from "./getPending.js";
-import { updateSettings } from "./userApi";
+import { updateSettings } from "./userApi.ts";
 
 export class UserStore {
   isLoading = true;

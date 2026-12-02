@@ -1,7 +1,7 @@
 import { notification } from "antd";
 
-import { updateItem } from "../../pages/Items/itemApi";
-import { updateLook } from "../../pages/Looks/lookApi";
+import { updateItem } from "../../pages/Items/itemApi.ts";
+import { updateLook } from "../../pages/Looks/lookApi.ts";
 
 export async function patchTitle(title, id, type) {
   if (type !== "look" && type !== "item") {
