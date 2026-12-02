@@ -25,6 +25,7 @@ interface EditItemModalProps {
 interface EditItemFormValues {
   title: string;
   brand?: string;
+  material?: string;
   category?: string;
   colors?: string[];
   pattern?: string;
@@ -34,6 +35,7 @@ interface EditItemFormValues {
 const getInitialValues = (item: Item): EditItemFormValues => ({
   title: item.title ?? "",
   brand: item.brand ?? undefined,
+  material: item.material ?? undefined,
   category: item.category ?? undefined,
   colors: item.colors ?? [],
   pattern: item.pattern ?? undefined,
@@ -139,6 +141,12 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
           </Form.Item>
           <Form.Item name="size" label={t("itemDetail.size")}>
             <Input maxLength={20} />
+          </Form.Item>
+          <Form.Item name="material" label={t("itemDetail.material")}>
+            <Input
+              maxLength={100}
+              placeholder={t("itemDetail.materialPlaceholder")}
+            />
           </Form.Item>
         </div>
       </Form>

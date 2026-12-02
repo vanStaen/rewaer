@@ -12,6 +12,7 @@ import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { deletePicture } from "@helpers/picture/deletePicture";
 import { UploadForm } from "./UploadForm/UploadForm";
 import { capitalizeFirstLetter } from "@helpers/capitalizeFirstLetter";
+import { normalizeLink } from "@helpers/normalizeLink";
 import { SimpleSubMenu } from "@components/SimpleSubMenu/SimpleSubMenu";
 import { ItemInput } from "@type/itemTypes";
 import { LookInput } from "@type/lookTypes";
@@ -64,6 +65,7 @@ export const UploadModal = observer((props: UploadProps) => {
       } else if (page === "items") {
         await postNewItem({
           ...itemInput,
+          link: normalizeLink(itemInput.link) ?? undefined,
           mediaId,
           originalMediaId: mediaId,
         }).then(() => {
@@ -146,7 +148,12 @@ export const UploadModal = observer((props: UploadProps) => {
     if (page === "looks") {
       return !lookInput.title || !mediaId;
     } else if (page === "items") {
-      return !itemInput.title || !itemInput.category || !mediaId;
+      return (
+        !itemInput.title ||
+        !itemInput.category ||
+        !mediaId ||
+        (!!itemInput.link && !normalizeLink(itemInput.link))
+      );
     }
   };
 

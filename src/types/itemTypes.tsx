@@ -4,6 +4,7 @@ export interface Item {
   id: number | string;
   title: string;
   brand: string | null;
+  material?: string | null;
   category: string | null;
   colors: string[];
   pattern: string | null;
@@ -20,6 +21,7 @@ export interface Item {
   status?: string | null;
   notes?: string | null;
   location?: string | null;
+  link?: string | null;
   sharedWith?: number[] | null;
 }
 
@@ -36,10 +38,12 @@ export interface ItemInput {
   category?: string;
   notes?: string;
   location?: string;
+  link?: string;
   size?: string;
   colors?: string[];
   pattern?: string;
   brand?: string;
+  material?: string;
   active?: boolean;
   status?: string;
   favorite?: boolean;

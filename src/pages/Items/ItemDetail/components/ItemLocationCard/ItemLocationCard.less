@@ -1,5 +1,15 @@
 @import url("../../../itemsTokens.less");
 
+.itemLocationCard__link {
+  color: @items-accent;
+  text-decoration: underline;
+
+  &:hover {
+    color: @items-accent;
+    opacity: 0.8;
+  }
+}
+
 .itemLocationCard__rows {
   margin-top: 2px;
 
@@ -31,6 +41,14 @@
     overflow-wrap: anywhere;
     white-space: pre-line;
     text-align: right;
+
+    &--singleLine {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow-wrap: normal;
+    }
   }
 
   &__empty {

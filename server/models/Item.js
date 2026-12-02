@@ -32,6 +32,10 @@ export const Item = sequelize.sequelize.define("item", {
     type: DataTypes.STRING,
     required: false,
   },
+  link: {
+    type: DataTypes.TEXT,
+    required: false,
+  },
   colors: {
     type: DataTypes.ARRAY(DataTypes.STRING),
     defaultValue: [],
@@ -41,6 +45,10 @@ export const Item = sequelize.sequelize.define("item", {
     required: false,
   },
   brand: {
+    type: DataTypes.STRING,
+    required: false,
+  },
+  material: {
     type: DataTypes.STRING,
     required: false,
   },

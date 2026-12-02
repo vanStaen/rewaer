@@ -12,6 +12,10 @@ interface EditableTextRowProps {
   placeholder: string;
   multiline?: boolean;
   disabled?: boolean;
+  /** Custom rendering of the (non-empty) value, e.g. as a link */
+  renderValue?: (value: string) => React.ReactNode;
+  /** Show the value on one line, truncated with an ellipsis */
+  singleLine?: boolean;
   onSave: (value: string) => Promise<boolean>;
 }
 
@@ -24,6 +28,8 @@ export const EditableTextRow: React.FC<EditableTextRowProps> = ({
   placeholder,
   multiline = false,
   disabled = false,
+  renderValue,
+  singleLine = false,
   onSave,
 }) => {
   const { t } = useTranslation();
@@ -109,7 +115,13 @@ export const EditableTextRow: React.FC<EditableTextRowProps> = ({
     >
       {value ? (
         <div className="editableTextRow__display">
-          <span className="editableTextRow__text">{value}</span>
+          <span
+            className={`editableTextRow__text ${
+              singleLine ? "editableTextRow__text--singleLine" : ""
+            }`.trim()}
+          >
+            {renderValue ? renderValue(value) : value}
+          </span>
           {!disabled && (
             <button
               type="button"

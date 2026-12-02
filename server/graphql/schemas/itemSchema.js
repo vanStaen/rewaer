@@ -8,10 +8,12 @@ type Item {
     category: String
     notes: String
     location: String
+    link: String
     size: String
     colors: [String]
     pattern: String
     brand: String
+    material: String
     active: Boolean!
     status: String
     favorite: Boolean!
@@ -32,10 +34,12 @@ input ItemInputData {
     category: String
     notes: String
     location: String
+    link: String
     size: String
     colors: [String]
     pattern: String
     brand: String
+    material: String
     active: Boolean
     status: String
     favorite: Boolean
