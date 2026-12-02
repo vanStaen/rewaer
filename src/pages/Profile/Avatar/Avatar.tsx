@@ -5,7 +5,7 @@ import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
 import { userStore } from "@stores/userStore/userStore.js";
-import { updateAvatar } from "./updateAvatar";
+import { updateAvatar } from "@stores/userStore/userApi";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { postPicture } from "@helpers/picture/postPicture";
 import { useMediaUrl } from "@hooks/useMediaUrl";
@@ -51,7 +51,7 @@ export const Avatar: React.FC = observer(() => {
             message: t("profile.avatarUpdateFail"),
             placement: "bottomRight",
           });
-          console.log(error.message);
+          console.error(error.message);
         });
       setIsUploading(false);
     } catch (err: any) {
@@ -61,7 +61,7 @@ export const Avatar: React.FC = observer(() => {
         placement: "bottomRight",
       });
       setIsUploading(false);
-      console.log(err);
+      console.error(err);
     }
   };
 

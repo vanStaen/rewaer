@@ -1,30 +1,21 @@
+import { apiRequest } from "@helpers/api";
+
 export async function postNotificationItemShared(
   notificationType,
   mediaId,
   userNotifiedId,
   actionData,
 ) {
-  const requestBody = {
-    mediaId,
-    notificationType,
-    userNotifiedId,
-    actionData,
-  };
-
   try {
-    const response = await fetch(process.env.API_URL + `/notification`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody),
+    await apiRequest(`/notification`, "POST", {
+      mediaId,
+      notificationType,
+      userNotifiedId,
+      actionData,
     });
-    if (response.status !== 200 && response.status !== 201) {
-      throw new Error("Unauthenticated!");
-    }
     return true;
   } catch (e) {
-    console.log("error", e);
+    console.error(e);
     return false;
   }
 }

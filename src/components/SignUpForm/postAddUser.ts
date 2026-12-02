@@ -1,4 +1,6 @@
-export const postAddUser = async (
+import { fetchJson } from "@helpers/api";
+
+export const postAddUser = (
   firstName: string,
   lastName: string,
   userName: string,
@@ -6,8 +8,8 @@ export const postAddUser = async (
   password: string,
   language: string,
   honeypot: string,
-): Promise<any> => {
-  const requestBody = {
+): Promise<any> =>
+  fetchJson(`/graphql`, "POST", {
     query: `mutation ( $firstName: String, 
                        $lastName: String, 
                        $userName: String, 
@@ -39,22 +41,4 @@ export const postAddUser = async (
       language,
       honeypot,
     },
-  };
-
-  try {
-    const response = await fetch((process.env.API_URL as string) + `/graphql`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody),
-    });
-    const data = await response.json();
-    return data;
-  } catch (err: any) {
-    if (err.response && err.response.status === 401) {
-      throw new Error(`Error! Unauthorized(401)`);
-    }
-    return err.response ? err.response.data : null;
-  }
-};
+  });

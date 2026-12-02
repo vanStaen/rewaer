@@ -1,4 +1,5 @@
 import { notification } from "antd";
+import { graphqlRequest } from "@helpers/api";
 import { LookInput } from "@type/lookTypes";
 
 interface AddLookResponse {
@@ -15,32 +16,20 @@ interface AddLookResponse {
 export async function postNewLook(
   lookInput: LookInput,
 ): Promise<AddLookResponse> {
-  const requestBody = {
-    query: `
-        mutation ($lookInput: LookInputData!) {
-            addLook(lookInput: $lookInput) {
-              id
-            }
-          }
-          `,
-    variables: {
-      lookInput,
-    },
-  };
-  const response = await fetch(process.env.API_URL + `/graphql`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(requestBody),
-  });
-  if (response.status !== 200 && response.status !== 201) {
+  try {
+    return await graphqlRequest<AddLookResponse>(
+      `mutation ($lookInput: LookInputData!) {
+        addLook(lookInput: $lookInput) {
+          id
+        }
+      }`,
+      { lookInput },
+    );
+  } catch (err) {
     notification.error({
       message: `Unauthenticated!`,
       placement: "bottomRight",
     });
-    throw new Error("Unauthenticated!");
+    throw err;
   }
-  const newLook: AddLookResponse = await response.json();
-  return newLook;
 }

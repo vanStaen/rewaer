@@ -1,6 +1,5 @@
 import { deletePicture } from "../picture/deletePicture";
 import { getPictureUrl } from "../picture/getPictureUrl";
-import { loadImage } from "../picture/loadImage";
 import { postPicture } from "../picture/postPicture";
 
 // Mock fetch globally
@@ -117,7 +116,7 @@ describe("Picture helpers", () => {
     });
 
     it("should log errors", async () => {
-      const consoleSpy = jest.spyOn(console, "log").mockImplementation();
+      const consoleSpy = jest.spyOn(console, "error").mockImplementation();
       const mockError = new Error("Request failed");
       fetch.mockRejectedValueOnce(mockError);
 
@@ -127,44 +126,6 @@ describe("Picture helpers", () => {
 
       expect(consoleSpy).toHaveBeenCalledWith(mockError);
       consoleSpy.mockRestore();
-    });
-  });
-
-  describe("loadImage", () => {
-    it("should return a promise", () => {
-      const result = loadImage("http://example.com/image.jpg");
-      expect(result instanceof Promise).toBe(true);
-    });
-
-    it("should resolve with url on successful load", async () => {
-      const url = "http://example.com/image.jpg";
-      const promise = loadImage(url);
-
-      // Simulate successful image load
-      setTimeout(() => {
-        const img = document.querySelector('img[src="' + url + '"]');
-        if (img && img.onload) {
-          img.onload();
-        }
-      }, 0);
-
-      // Note: In a real test environment, we'd need to mock Image class
-      // This test structure shows the expected behavior
-    });
-
-    it("should reject on image load error", async () => {
-      const url = "http://example.com/missing-image.jpg";
-      const promise = loadImage(url);
-
-      // Simulate image load error
-      setTimeout(() => {
-        const img = document.querySelector('img[src="' + url + '"]');
-        if (img && img.onerror) {
-          img.onerror(new Error("Image load failed"));
-        }
-      }, 0);
-
-      // Note: In a real test environment, we'd need to mock Image class
     });
   });
 

@@ -2,12 +2,9 @@ export const postPicture = async (file, bucket) => {
   const data = new FormData();
   data.append("file", file);
   data.append("bucket", bucket);
-  const endpoint = process.env.API_URL + "/upload";
-  const options = {
+  const response = await fetch(process.env.API_URL + "/upload", {
     method: "POST",
     body: data,
-  };
-  const response = await fetch(endpoint, options);
-  const path = await response.json();
-  return path;
+  });
+  return response.json();
 };

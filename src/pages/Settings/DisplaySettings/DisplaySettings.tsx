@@ -7,9 +7,12 @@ import { RadioChangeEvent } from "antd/es/radio";
 
 import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
-import { updateSettings } from "../actions/updateSettings";
-import { updateLanguage } from "../actions/updateLanguage";
-import { updateGender } from "../actions/updateGender";
+import { LOCALES } from "@lib/data/locales";
+import {
+  updateSettings,
+  updateLanguage,
+  updateGender,
+} from "@stores/userStore/userApi";
 
 type ProfilSettingsKey = keyof typeof userStore.profilSettings;
 
@@ -29,12 +32,9 @@ export const DisplaySettings: React.FC = observer(() => {
 
   const changeLanguageHandler = (event: RadioChangeEvent): void => {
     const value = event.target.value;
-    if (value === "en") {
-      i18n.changeLanguage("en-US");
-    } else if (value === "fr") {
-      i18n.changeLanguage("fr-FR");
-    } else if (value === "de") {
-      i18n.changeLanguage("de-DE");
+    const locale = LOCALES[value as keyof typeof LOCALES];
+    if (locale) {
+      i18n.changeLanguage(locale);
     }
     updateLanguage(value);
   };

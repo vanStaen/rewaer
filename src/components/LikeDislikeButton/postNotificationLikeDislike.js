@@ -1,3 +1,10 @@
+import { apiRequest } from "@helpers/api";
+
+const NOTIFICATION_TYPES = {
+  item: { like: 12, dislike: 15 },
+  look: { like: 13, dislike: 16 },
+};
+
 export async function postNotificationLikeDislike(
   type,
   isLike,
@@ -5,38 +12,18 @@ export async function postNotificationLikeDislike(
   userNotifiedId,
   actionData,
 ) {
-  let notificationType;
-  if (type === "item" && isLike) {
-    notificationType = 12;
-  } else if (type === "look" && isLike) {
-    notificationType = 13;
-  } else if (type === "item" && !isLike) {
-    notificationType = 15;
-  } else if (type === "look" && !isLike) {
-    notificationType = 16;
-  }
-
-  const requestBody = {
-    mediaId,
-    notificationType,
-    userNotifiedId,
-    actionData,
-  };
-
+  const notificationType =
+    NOTIFICATION_TYPES[type]?.[isLike ? "like" : "dislike"];
   try {
-    const response = await fetch(process.env.API_URL + `/notification`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody),
+    await apiRequest(`/notification`, "POST", {
+      mediaId,
+      notificationType,
+      userNotifiedId,
+      actionData,
     });
-    if (response.status !== 200 && response.status !== 201) {
-      throw new Error("Unauthenticated!");
-    }
     return true;
   } catch (e) {
-    console.log("error", e);
+    console.error(e);
     return false;
   }
 }

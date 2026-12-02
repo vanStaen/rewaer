@@ -16,15 +16,8 @@ import { itemsStore } from "../../pages/Items/itemsStore";
 import { looksStore } from "../../pages/Looks/looksStore";
 import { userStore } from "@stores/userStore/userStore.js";
 
-import { archiveItem } from "../../pages/Items/actions/archiveItem";
-import { deleteItem } from "../../pages/Items/actions/deleteItem";
-import { updateFavoriteItem } from "../../pages/Items/actions/updateFavoriteItem";
-import { updatePrivateItem } from "../../pages/Items/actions/updatePrivateItem";
-
-import { archiveLook } from "../../pages/Looks/actions/archiveLook";
-import { deleteLook } from "../../pages/Looks/actions/deleteLook";
-import { updateFavoriteLook } from "../../pages/Looks/actions/updateFavoriteLook";
-import { updatePrivateLook } from "../../pages/Looks/actions/updatePrivateLook";
+import { updateItem, deleteItem } from "../../pages/Items/itemApi";
+import { updateLook, deleteLook } from "../../pages/Looks/lookApi";
 
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { UserAvatar } from "../UserAvatar/UserAvatar.jsx";
@@ -65,6 +58,9 @@ export const ElementCard: React.FC<ElementCardProps> = ({
 
   const isShared = parseInt(element.user.id.toString()) !== userStore.id;
   const isItem = type === "items";
+  const updateElement = isItem ? updateItem : updateLook;
+  const deleteElement = isItem ? deleteItem : deleteLook;
+  const store = isItem ? itemsStore : looksStore;
   // Looks created from wardrobe items have no photo: show a patchwork instead
   const isPatchwork = !isItem && !element.mediaId;
 
@@ -118,7 +114,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
         if (!cancelled) setMediaUrl(url);
       } catch (e) {
         if (!cancelled) setLoadingError(true);
-        console.log(e);
+        console.error(e);
       }
       if (!cancelled) setIsLoading(false);
     };
@@ -133,11 +129,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   };
 
   const handleFavoriteToggle = (): void => {
-    if (isItem) {
-      updateFavoriteItem(element.id, !isFavorited);
-    } else {
-      updateFavoriteLook(element.id, !isFavorited);
-    }
+    updateElement(element.id, { favorite: !isFavorited });
     setIsFavorited(!isFavorited);
   };
 
@@ -146,25 +138,22 @@ export const ElementCard: React.FC<ElementCardProps> = ({
       itemsStore.setNumberOfPrivateItem(
         itemsStore.numberOfPrivateItem + (isPrivate ? -1 : 1),
       );
-      updatePrivateItem(element.id, !isPrivate);
     } else {
       looksStore.setNumberOfPrivateLook(
         looksStore.numberOfPrivateLook + (isPrivate ? -1 : 1),
       );
-      updatePrivateLook(element.id, !isPrivate);
     }
+    updateElement(element.id, { private: !isPrivate });
     setIsPrivate(!isPrivate);
   };
 
   const handleArchive = (restore: boolean): void => {
-    const archiveAction = isItem ? archiveItem : archiveLook;
-    const store = isItem ? itemsStore : looksStore;
     const typeKey = isItem ? "item" : "look";
     const successMessageKey = restore
       ? `${typeKey}s.restoreSuccess`
       : `${typeKey}s.archiveSuccess`;
 
-    archiveAction(element.id, restore)
+    updateElement(element.id, { active: restore })
       .then(() => {
         notification.success({
           message: t(successMessageKey),
@@ -179,17 +168,15 @@ export const ElementCard: React.FC<ElementCardProps> = ({
       })
       .catch((error) => {
         notification.error({ message: `Error!`, placement: "bottomRight" });
-        console.log(error.message);
+        console.error(error.message);
       });
   };
 
   const handleDelete = (): void => {
-    const deleteAction = isItem ? deleteItem : deleteLook;
-    const store = isItem ? itemsStore : looksStore;
     const typeKey = isItem ? "item" : "look";
     const successMessageKey = `${typeKey}s.deletedSuccess`;
 
-    deleteAction(element.id)
+    deleteElement(element.id)
       .then(() => {
         notification.success({
           message: t(successMessageKey),
@@ -200,7 +187,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
       })
       .catch((error) => {
         notification.error({ message: `Error!`, placement: "bottomRight" });
-        console.log(error.message);
+        console.error(error.message);
       });
   };
 

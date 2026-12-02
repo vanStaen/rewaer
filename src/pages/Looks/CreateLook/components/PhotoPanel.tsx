@@ -43,7 +43,7 @@ export const PhotoPanel: React.FC<PhotoPanelProps> = ({
         message: t("main.uploadFail"),
         placement: "bottomRight",
       });
-      console.log(err);
+      console.error(err);
     }
     setIsUploading(false);
   };

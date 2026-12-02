@@ -33,7 +33,7 @@ export const friendService = {
       );
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -57,7 +57,7 @@ export const friendService = {
       await notificationService.createNotificationNewFriend(userId, friendId);
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -75,7 +75,7 @@ export const friendService = {
       );
       return true;
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 

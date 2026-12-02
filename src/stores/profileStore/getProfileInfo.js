@@ -1,8 +1,10 @@
+import { graphqlRequest } from "@helpers/api";
+
 export const getProfileInfo = async (username) => {
-  const requestBody = {
-    query: `
-        {
-            getProfileByName (userName: "${username}"){
+  const data = await graphqlRequest(
+    `
+        query ($userName: String) {
+            getProfileByName(userName: $userName) {
               id,
               firstName,
               lastName,
@@ -42,20 +44,7 @@ export const getProfileInfo = async (username) => {
             }
           }
           `,
-  };
-
-  const response = await fetch(process.env.API_URL + `/graphql`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(requestBody),
-  });
-
-  if (response.status !== 200 && response.status !== 201) {
-    throw new Error("Unauthenticated!");
-  }
-
-  const data = await response.json();
+    { userName: username },
+  );
   return data.data.getProfileByName;
 };

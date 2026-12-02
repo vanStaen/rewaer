@@ -100,7 +100,7 @@ export class PageStore {
       ).length;
       this.setUnseenNotificationsCount(unSeenCount);
     } catch (e) {
-      console.log("error loading notification: ", e);
+      console.error("error loading notification: ", e);
     }
   };
 }

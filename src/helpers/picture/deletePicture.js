@@ -1,16 +1,6 @@
+import { apiFetch } from "@helpers/api";
+
 export const deletePicture = async (path, bucket) => {
-  const data = {
-    path,
-    bucket,
-  };
-  const endpoint = process.env.API_URL + "/upload/";
-  const options = {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  };
-  await fetch(endpoint, options);
+  await apiFetch("/upload/", "DELETE", { path, bucket });
   return true;
 };

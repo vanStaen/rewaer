@@ -64,7 +64,6 @@ export class AuthStore {
   checkAccess = async () => {
     this.setIsCheckingAccess(true);
     const hasAccess = await getHasAccess();
-    // console.log("Check if user has valid credentials.")
     this.setHasAccess(hasAccess);
     this.setIsCheckingAccess(false);
   };

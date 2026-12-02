@@ -163,7 +163,7 @@ export const userResolver = {
       });
       return await user.save();
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 
@@ -212,7 +212,7 @@ export const userResolver = {
       // updatedUser[1]: rows updated
       return updatedUser[1];
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   },
 

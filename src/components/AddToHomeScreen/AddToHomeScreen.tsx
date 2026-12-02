@@ -34,8 +34,6 @@ export const AddToHomeScreen: React.FC = () => {
           if (a2hsButton) a2hsButton.style.display = "none";
           deferredPrompt = null;
         } else {
-          // eslint-disable-next-line no-console
-          console.log("User dismissed the A2HS prompt");
           if (a2hsButton) a2hsButton.style.display = "block";
         }
       });

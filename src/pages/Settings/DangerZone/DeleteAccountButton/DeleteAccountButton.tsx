@@ -4,7 +4,7 @@ import { DeleteOutlined, WarningOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { authStore } from "@stores/authStore/authStore";
-import { archiveAccount } from "../../actions/archiveAccount";
+import { archiveAccount } from "@stores/userStore/userApi";
 
 import "./DeleteAccountButton.less";
 

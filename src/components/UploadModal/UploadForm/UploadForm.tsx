@@ -48,7 +48,7 @@ export const UploadForm = observer((props: UploadFormProps) => {
         placement: "bottomRight",
       });
       setIsUploading(false);
-      console.log(err);
+      console.error(err);
     }
   };
 
