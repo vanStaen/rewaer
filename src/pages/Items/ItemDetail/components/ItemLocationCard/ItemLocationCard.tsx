@@ -76,6 +76,7 @@ export const ItemLocationCard: React.FC<ItemLocationCardProps> = ({
           placeholder={t("itemDetail.linkPlaceholder")}
           disabled={disabled}
           renderValue={renderLink}
+          singleLine
           onSave={saveLink}
         />
         <EditableTextRow
