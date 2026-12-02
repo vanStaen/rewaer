@@ -84,7 +84,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      expect(items.length).toBe(6); // crop, flip, mirror, rotate, restore, upload
+      expect(items.length).toBe(5); // flip, mirror, rotate, restore, upload (crop hidden)
     });
 
     it("should render all edit buttons for items", () => {
@@ -95,7 +95,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      expect(items.length).toBe(7); // + remove background (items only)
+      expect(items.length).toBe(6); // + remove background (items only)
     });
 
     it("should not render edit buttons when error is true", () => {
@@ -136,7 +136,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const rotateButton = items[3]; // Fourth button is rotate
+      const rotateButton = items[2]; // Third button is rotate
 
       fireEvent.click(rotateButton);
 
@@ -161,7 +161,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const rotateButton = items[3];
+      const rotateButton = items[2];
 
       fireEvent.click(rotateButton);
 
@@ -191,7 +191,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const rotateButton = items[3];
+      const rotateButton = items[2];
 
       fireEvent.click(rotateButton);
 
@@ -212,7 +212,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const flipButton = items[1]; // Second button is flip
+      const flipButton = items[0]; // First button is flip
 
       fireEvent.click(flipButton);
 
@@ -237,7 +237,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const mirrorButton = items[2]; // Third button is mirror
+      const mirrorButton = items[1]; // Second button is mirror
 
       fireEvent.click(mirrorButton);
 
@@ -264,7 +264,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const restoreButton = items[4]; // Fifth button is restore
+      const restoreButton = items[3]; // Fourth button is restore
 
       fireEvent.click(restoreButton);
 
@@ -284,7 +284,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const restoreButton = items[5]; // Sixth button is restore (items)
+      const restoreButton = items[4]; // Fifth button is restore (items)
 
       fireEvent.click(restoreButton);
 
@@ -310,8 +310,8 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      // Should only have 5 buttons (crop, flip, mirror, rotate, upload) - NO restore button
-      expect(items.length).toBe(5);
+      // Should only have 4 buttons (flip, mirror, rotate, upload) - NO restore button
+      expect(items.length).toBe(4);
 
       await waitFor(() => {
         expect(restoreSpy).not.toHaveBeenCalled();
@@ -435,7 +435,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const rotateButton = items[3];
+      const rotateButton = items[2];
 
       // Click multiple times quickly
       fireEvent.click(rotateButton);
@@ -455,7 +455,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const flipButton = items[1];
+      const flipButton = items[0];
 
       // Click multiple times quickly
       fireEvent.click(flipButton);

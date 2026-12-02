@@ -23,6 +23,9 @@ import {
 
 import "./ImageEditBar.less";
 
+// Cropping is hidden until it gets a proper UI (crop values are hardcoded)
+const SHOW_CROP_OPTION = false;
+
 interface ImageEditBarProps {
   page: "looks" | "items";
   loading?: boolean;
@@ -43,16 +46,24 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
         <div className="imageEditBar__imageEditBar">
           {!error && (
             <>
-              <div
-                className="imageEditBar__imageEditBarItem"
-                onClick={() =>
-                  cropHandler(page, selectedElement, isLoading, setIsLoading, t)
-                }
-              >
-                <Tooltip title="Crop">
-                  {isLoading ? <LoadingOutlined /> : <BorderOuterOutlined />}
-                </Tooltip>
-              </div>
+              {SHOW_CROP_OPTION && (
+                <div
+                  className="imageEditBar__imageEditBarItem"
+                  onClick={() =>
+                    cropHandler(
+                      page,
+                      selectedElement,
+                      isLoading,
+                      setIsLoading,
+                      t,
+                    )
+                  }
+                >
+                  <Tooltip title="Crop">
+                    {isLoading ? <LoadingOutlined /> : <BorderOuterOutlined />}
+                  </Tooltip>
+                </div>
+              )}
               <div
                 className="imageEditBar__imageEditBarItem"
                 onClick={() =>
