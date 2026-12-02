@@ -1,6 +1,7 @@
 import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
+import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { Op } from "sequelize";
 
 export const searchService = {
@@ -32,7 +33,7 @@ export const searchService = {
   },
 
   async searchLooksAll(searchText) {
-    return await Look.findAll({
+    const looks = await Look.findAll({
       where: {
         [Op.and]: {
           [Op.or]: [{ title: { [Op.iLike]: `%${searchText}%` } }],
@@ -40,6 +41,7 @@ export const searchService = {
         },
       },
     });
+    return await attachItemMediaIds(looks);
   },
 
   async searchUsersStartingWith(searchText) {
@@ -69,7 +71,7 @@ export const searchService = {
   },
 
   async searchLooksStartingWith(searchText) {
-    return await Look.findAll({
+    const looks = await Look.findAll({
       where: {
         [Op.and]: {
           [Op.or]: [{ title: { [Op.iLike]: `${searchText}%` } }],
@@ -77,5 +79,6 @@ export const searchService = {
         },
       },
     });
+    return await attachItemMediaIds(looks);
   },
 };

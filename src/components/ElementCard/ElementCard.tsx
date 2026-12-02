@@ -28,6 +28,7 @@ import { updatePrivateLook } from "../../pages/Looks/actions/updatePrivateLook";
 
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { UserAvatar } from "../UserAvatar/UserAvatar.jsx";
+import { LookPatchwork } from "../LookPatchwork/LookPatchwork";
 import { ElementCardMenu } from "./ElementCardMenu";
 import { ElementCardProps } from "./ElementCardTypes";
 
@@ -64,6 +65,8 @@ export const ElementCard: React.FC<ElementCardProps> = ({
 
   const isShared = parseInt(element.user.id.toString()) !== userStore.id;
   const isItem = type === "items";
+  // Looks created from wardrobe items have no photo: show a patchwork instead
+  const isPatchwork = !isItem && !element.mediaId;
 
   // Item-specific checks
   const hasMissingBrand = isItem && (element as any).brand === null;
@@ -99,13 +102,13 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible || isPatchwork) return;
     let cancelled = false;
     const loadImage = async (): Promise<void> => {
       setIsLoading(true);
       setLoadingError(false);
       try {
-        const url = await getPictureUrl(element.mediaId, type, "t");
+        const url = await getPictureUrl(element.mediaId as string, type, "t");
         await new Promise<void>((resolve, reject) => {
           const img = new Image();
           img.onload = () => resolve();
@@ -123,7 +126,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isVisible, element.mediaId, type]);
+  }, [isVisible, isPatchwork, element.mediaId, type]);
 
   const openDetail = (): void => {
     showDetailView(element);
@@ -227,7 +230,16 @@ export const ElementCard: React.FC<ElementCardProps> = ({
           if (e.key === "Enter") openDetail();
         }}
       >
-        {loadingError ? (
+        {isPatchwork ? (
+          isVisible && (
+            <LookPatchwork
+              className="card__patchwork"
+              mediaIds={(element as any).itemMediaIds}
+              size="t"
+              alt={element.title}
+            />
+          )
+        ) : loadingError ? (
           <div className="card__mediaError">
             <FileImageOutlined />
             <span>{t(`${isItem ? "item" : "look"}s.pictureNotFound`)}</span>

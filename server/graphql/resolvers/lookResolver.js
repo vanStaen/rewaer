@@ -2,6 +2,7 @@ import { User } from "../../models/User.js";
 import { Look } from "../../models/Look.js";
 import { notificationService } from "../../api/service/notificationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
+import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 
 export const lookResolver = {
   async getLooks(args, req) {
@@ -19,21 +20,29 @@ export const lookResolver = {
     });
     // HACK: Temporary fallback for existing looks that have no originalMediaId.
     // TODO: Remove this once all existing looks have been migrated with originalMediaId.
-    return looks.map((look) => {
+    looks.forEach((look) => {
       if (!look.originalMediaId) {
         look.setDataValue("originalMediaId", look.mediaId);
       }
-      return look;
     });
+    return await attachItemMediaIds(looks);
   },
 
   // addLook(lookInput: LookInputData!): Look!
   async addLook(args, req) {
+    if (!req.isAuth) {
+      throw new Error("Unauthorized!");
+    }
+    // Looks created from wardrobe items have no picture of their own
+    const mediaId = args.lookInput.mediaId || null;
+    if (!mediaId && !args.lookInput.items?.length) {
+      throw new Error("A look needs either a picture or some items.");
+    }
     try {
       const look = new Look({
         title: args.lookInput.title,
-        mediaId: args.lookInput.mediaId,
-        originalMediaId: args.lookInput.mediaId,
+        mediaId,
+        originalMediaId: mediaId,
         category: args.lookInput.category,
         private: args.lookInput.private,
         season: args.lookInput.season,
@@ -43,7 +52,7 @@ export const lookResolver = {
       const newLook = await look.save();
       await notificationService.createNotificationBasic(
         req.userId,
-        args.lookInput.mediaId,
+        mediaId,
         5,
         newLook.id,
       );
@@ -79,8 +88,12 @@ export const lookResolver = {
     });
     if (args.lookInput.mediaId) {
       const oldLook = await Look.findOne({ where: { id: args.lookId } });
-      if (oldLook.mediaId !== oldLook.originalMediaId) {
+      if (oldLook.mediaId && oldLook.mediaId !== oldLook.originalMediaId) {
         deleteFileFromS3(oldLook.mediaId, "looks");
+      }
+      // First photo added to a look created from items: it is the original
+      if (!oldLook.mediaId && !oldLook.originalMediaId) {
+        updateFields.originalMediaId = args.lookInput.mediaId;
       }
     }
     try {
@@ -110,7 +123,9 @@ export const lookResolver = {
     }
     const lookToDelete = await Look.findOne({ where: { id: args.lookId } });
     try {
-      await deleteFileFromS3(lookToDelete.mediaId, "looks");
+      if (lookToDelete.mediaId) {
+        await deleteFileFromS3(lookToDelete.mediaId, "looks");
+      }
       if (
         lookToDelete.originalMediaId &&
         lookToDelete.originalMediaId !== lookToDelete.mediaId

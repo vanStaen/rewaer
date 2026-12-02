@@ -348,6 +348,32 @@ describe("ElementCard", () => {
     expect(screen.getByText("Test Look")).toBeInTheDocument();
   });
 
+  it("displays a patchwork of the item pictures for a look without photo", async () => {
+    const { getPictureUrl } =
+      await import("../../helpers/picture/getPictureUrl");
+    render(
+      <ElementCard
+        element={{
+          ...mockLook,
+          mediaId: null,
+          itemMediaIds: ["1/tee", "1/jeans"],
+        }}
+        type="looks"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    const patchwork = await screen.findByTestId("look-patchwork");
+    expect(patchwork).toHaveClass("lookPatchwork--2");
+    expect(screen.getAllByTestId("look-patchwork-tile")).toHaveLength(2);
+    // The look itself has no picture to fetch from the looks bucket
+    expect(getPictureUrl).not.toHaveBeenCalledWith(
+      expect.anything(),
+      "looks",
+      expect.anything(),
+    );
+  });
+
   it("does not check for missing colors when type is looks", async () => {
     const lookWithMissingData: Look = {
       ...mockLook,

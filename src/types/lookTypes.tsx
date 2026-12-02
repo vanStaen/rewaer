@@ -9,8 +9,11 @@ export interface Look {
   active: boolean;
   favorite: boolean;
   private: boolean;
-  mediaId: string;
+  // null when the look was created from wardrobe items (no photo)
+  mediaId: string | null;
   originalMediaId: string | null;
+  // mediaIds of the items, provided for looks without photo (patchwork cover)
+  itemMediaIds?: string[] | null;
   likes: string[];
   dislikes: string[];
   createdAt: string;

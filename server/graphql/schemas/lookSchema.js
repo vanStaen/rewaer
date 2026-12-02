@@ -3,8 +3,9 @@ type Look {
     id: ID!
     userId: Int!
     title: String
-    mediaId: String!
+    mediaId: String
     originalMediaId: String
+    itemMediaIds: [String]
     category: String
     season: String
     items: [Int]

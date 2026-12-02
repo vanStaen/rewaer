@@ -49,19 +49,29 @@ export const ItemPicker: React.FC = observer(() => {
     if (!isActive) {
       return;
     }
-    if (indexOfValue < 0) {
-      setSelectedItemIds([...selectedItemIds, valueAsInt]);
-      updateItemsLook(selectedLook.id, [...selectedItemIds, valueAsInt]);
-    } else {
-      setSelectedItemIds(
-        selectedItemIds.filter((itemId) => itemId !== valueAsInt),
-      );
-      updateItemsLook(
-        selectedLook.id,
-        selectedItemIds.filter((itemId) => itemId !== valueAsInt),
-      );
+    const newItemIds =
+      indexOfValue < 0
+        ? [...selectedItemIds, valueAsInt]
+        : selectedItemIds.filter((itemId) => itemId !== valueAsInt);
+    setSelectedItemIds(newItemIds);
+    updateItemsLook(selectedLook.id, newItemIds)
+      .catch((error) => console.error(error))
+      .finally(() => looksStore.setIsOutOfDate(true));
+    // Look without photo: refresh its patchwork cover right away
+    if (looksStore.selectedLook && !looksStore.selectedLook.mediaId) {
+      looksStore.setSelectedLook({
+        ...looksStore.selectedLook,
+        items: newItemIds as any,
+        itemMediaIds: newItemIds
+          .map(
+            (itemId) =>
+              itemsStore.items.find(
+                (item) => parseInt(item.id.toString()) === itemId,
+              )?.mediaId,
+          )
+          .filter((mediaId): mediaId is string => Boolean(mediaId)),
+      });
     }
-    looksStore.setIsOutOfDate(true);
   };
 
   const itemList = itemsStore.items.map((item) => {
