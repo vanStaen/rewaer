@@ -1,0 +1,95 @@
+name: Owner approval
+
+# Sets the commit status "owner-approval" on the PR head commit.
+# It is green once @vanStaen has either:
+#   - submitted an approving review, or
+#   - reacted with 👍 on the PR description, or
+#   - commented with a 👍 (or "LGTM" / "/approve") on the PR.
+#
+# GitHub sends no event for reactions: after adding a 👍 reaction,
+# re-run this workflow (Actions tab) or simply comment "👍".
+#
+# Runs on pull_request_target / issue_comment so the token can write
+# statuses even for fork PRs. It never checks out or runs PR code.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+    branches: [master]
+  pull_request_review:
+    types: [submitted, dismissed]
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+
+permissions:
+  statuses: write
+  pull-requests: read
+  issues: read
+
+jobs:
+  check:
+    if: github.event_name != 'issue_comment' || github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          OWNER_LOGIN: vanStaen
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const approver = process.env.OWNER_LOGIN.toLowerCase();
+            const prNumber =
+              context.payload.pull_request?.number ??
+              context.payload.issue?.number ??
+              Number(context.payload.inputs?.pr);
+
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
+            if (pr.base.ref !== 'master') {
+              core.info(`PR #${prNumber} does not target master, skipping.`);
+              return;
+            }
+            const isOwner = (u) => u?.login?.toLowerCase() === approver;
+
+            // 1. Latest review state from the owner is APPROVED
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner, repo, pull_number: prNumber, per_page: 100,
+            });
+            const ownerStates = reviews
+              .filter((r) => isOwner(r.user) && ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(r.state))
+              .map((r) => r.state);
+            const approved = ownerStates.at(-1) === 'APPROVED';
+
+            // 2. 👍 reaction on the PR description
+            const reactions = await github.paginate(github.rest.reactions.listForIssue, {
+              owner, repo, issue_number: prNumber, content: '+1', per_page: 100,
+            });
+            const thumbReaction = reactions.some((r) => isOwner(r.user));
+
+            // 3. 👍 / LGTM / /approve comment
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: prNumber, per_page: 100,
+            });
+            const thumbComment = comments.some(
+              (c) => isOwner(c.user) && /(^|\s)(👍|:\+1:|:thumbsup:|lgtm|\/approve)(\s|$)/i.test(c.body.trim()),
+            );
+
+            const ok = approved || thumbReaction || thumbComment;
+            const how = approved ? 'approving review' : thumbReaction ? '👍 reaction' : thumbComment ? '👍 comment' : null;
+            core.info(`approved=${approved} thumbReaction=${thumbReaction} thumbComment=${thumbComment}`);
+
+            await github.rest.repos.createCommitStatus({
+              owner, repo,
+              sha: pr.head.sha,
+              context: 'owner-approval',
+              state: ok ? 'success' : 'pending',
+              description: ok
+                ? `Approved by @${process.env.OWNER_LOGIN} (${how})`
+                : `Waiting for @${process.env.OWNER_LOGIN} to approve or 👍`,
+              target_url: `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`,
+            });
