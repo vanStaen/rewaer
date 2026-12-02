@@ -78,6 +78,7 @@ export const itemResolver = {
       "location",
       "link",
       "brand",
+      "material",
       "size",
       "active",
       "private",

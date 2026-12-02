@@ -15,6 +15,7 @@ export async function fetchItems(): Promise<Item[]> {
           pattern,
           size,
           brand,
+          material,
           active,
           favorite,
           private,

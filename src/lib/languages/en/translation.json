@@ -302,6 +302,8 @@
     "size": "Size",
     "color": "Color",
     "pattern": "Pattern",
+    "material": "Material",
+    "materialPlaceholder": "e.g. 100% cotton",
     "statusVisibility": "Status & visibility",
     "availability": "Availability",
     "visibility": "Visibility",

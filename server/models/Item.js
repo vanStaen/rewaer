@@ -48,6 +48,10 @@ export const Item = sequelize.sequelize.define("item", {
     type: DataTypes.STRING,
     required: false,
   },
+  material: {
+    type: DataTypes.STRING,
+    required: false,
+  },
   size: {
     type: DataTypes.STRING,
     required: false,

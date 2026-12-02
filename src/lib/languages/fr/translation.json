@@ -304,6 +304,8 @@
     "size": "Taille",
     "color": "Couleur",
     "pattern": "Motif",
+    "material": "Matière",
+    "materialPlaceholder": "ex. 100 % coton",
     "statusVisibility": "Statut & visibilité",
     "availability": "Disponibilité",
     "visibility": "Visibilité",

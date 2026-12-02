@@ -100,6 +100,11 @@ export const ItemDetail: React.FC = observer(() => {
                 label: t("itemDetail.pattern"),
                 value: pattern,
               },
+              {
+                key: "material",
+                label: t("itemDetail.material"),
+                value: item.material || null,
+              },
             ]}
           />
           <ItemStatusCard

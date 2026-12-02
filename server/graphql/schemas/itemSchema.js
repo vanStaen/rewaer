@@ -13,6 +13,7 @@ type Item {
     colors: [String]
     pattern: String
     brand: String
+    material: String
     active: Boolean!
     status: String
     favorite: Boolean!
@@ -38,6 +39,7 @@ input ItemInputData {
     colors: [String]
     pattern: String
     brand: String
+    material: String
     active: Boolean
     status: String
     favorite: Boolean

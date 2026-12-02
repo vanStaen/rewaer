@@ -300,6 +300,8 @@
     "size": "Größe",
     "color": "Farbe",
     "pattern": "Muster",
+    "material": "Material",
+    "materialPlaceholder": "z. B. 100 % Baumwolle",
     "statusVisibility": "Status & Sichtbarkeit",
     "availability": "Verfügbarkeit",
     "visibility": "Sichtbarkeit",
