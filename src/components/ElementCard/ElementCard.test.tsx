@@ -82,10 +82,6 @@ jest.mock("../UserAvatar/UserAvatar.jsx", () => ({
   UserAvatar: () => <div>UserAvatar</div>,
 }));
 
-jest.mock("./ElementCardActions", () => ({
-  ElementCardActions: () => <div>ElementCardActions</div>,
-}));
-
 // Mock Image to simulate onload event
 class MockImage {
   onload: (() => void) | null = null;
