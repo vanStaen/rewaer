@@ -6,4 +6,3 @@ export interface ElementCardProps {
   type: "items" | "looks";
   showDetailView: (element: Item | Look) => void;
 }
-
