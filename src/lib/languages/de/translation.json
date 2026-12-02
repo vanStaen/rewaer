@@ -39,7 +39,9 @@
     "errorLoadingImage": "Bild konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
     "success": "Erfolg",
     "imageCropped": "Bild erfolgreich zugeschnitten.",
-    "errorCroppingImage": "Bild konnte nicht zugeschnitten werden. Bitte versuchen Sie es erneut."
+    "errorCroppingImage": "Bild konnte nicht zugeschnitten werden. Bitte versuchen Sie es erneut.",
+    "backgroundRemoved": "Hintergrund erfolgreich entfernt.",
+    "errorRemovingBackground": "Hintergrund konnte nicht entfernt werden. Bitte versuchen Sie es erneut."
   },
   "login": {
     "newHere": "Erstes mal hier",

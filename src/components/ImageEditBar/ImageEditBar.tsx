@@ -8,6 +8,7 @@ import {
   LoadingOutlined,
   BorderOuterOutlined,
   HistoryOutlined,
+  ScissorOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -17,6 +18,7 @@ import {
   cropHandler,
   fileSelectHandler,
   restoreHandler,
+  removeBackgroundHandler,
 } from "./imageEditHandlers";
 
 import "./ImageEditBar.less";
@@ -101,6 +103,25 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
                   {isLoading ? <LoadingOutlined /> : <RedoOutlined />}
                 </Tooltip>
               </div>
+              {page === "items" && (
+                <div
+                  className="imageEditBar__imageEditBarItem"
+                  onClick={() =>
+                    removeBackgroundHandler(
+                      page,
+                      selectedElement,
+                      isLoading,
+                      setIsLoading,
+                      t,
+                    )
+                  }
+                  aria-label={"Remove background"}
+                >
+                  <Tooltip title="Remove background">
+                    {isLoading ? <LoadingOutlined /> : <ScissorOutlined />}
+                  </Tooltip>
+                </div>
+              )}
               {!isOriginalPicture && (
                 <div
                   className="imageEditBar__imageEditBarItem"

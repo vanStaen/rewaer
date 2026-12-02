@@ -3,7 +3,11 @@ import { render, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 import { ImageEditBar } from "./ImageEditBar";
-import { pictureRotate, pictureFlip } from "./pictureTransform";
+import {
+  pictureRotate,
+  pictureFlip,
+  pictureRemoveBackground,
+} from "./pictureTransform";
 import { updateLook } from "../../pages/Looks/lookApi";
 import { updateItem } from "../../pages/Items/itemApi";
 import * as imageEditHandlers from "./imageEditHandlers";
@@ -16,6 +20,7 @@ jest.mock("./pictureTransform", () => ({
   pictureRotate: jest.fn(),
   pictureFlip: jest.fn(),
   pictureCrop: jest.fn(),
+  pictureRemoveBackground: jest.fn(),
 }));
 jest.mock("../../pages/Looks/lookApi", () => ({
   updateLook: jest.fn(),
@@ -90,7 +95,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      expect(items.length).toBe(6);
+      expect(items.length).toBe(7); // + remove background (items only)
     });
 
     it("should not render edit buttons when error is true", () => {
@@ -279,7 +284,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const restoreButton = items[4]; // Fifth button is restore
+      const restoreButton = items[5]; // Sixth button is restore (items)
 
       fireEvent.click(restoreButton);
 
@@ -313,6 +318,37 @@ describe("ImageEditBar", () => {
         expect(updateLook).not.toHaveBeenCalled();
       });
       restoreSpy.mockRestore();
+    });
+  });
+
+  describe("remove background functionality", () => {
+    it("should remove the background of an item image", async () => {
+      (pictureRemoveBackground as jest.Mock).mockResolvedValue(
+        "new-media-id-transparent",
+      );
+      const { getByLabelText } = render(
+        <ImageEditBar page="items" selectedElement={mockItemElement} />,
+      );
+
+      fireEvent.click(getByLabelText("Remove background"));
+
+      await waitFor(() => {
+        expect(pictureRemoveBackground).toHaveBeenCalledWith(
+          "item-media-456",
+          "items",
+        );
+        expect(updateItem).toHaveBeenCalledWith(2, {
+          mediaId: "new-media-id-transparent",
+        });
+        expect(itemsStore.setIsOutOfDate).toHaveBeenCalledWith(true);
+      });
+    });
+
+    it("should not offer background removal for looks", () => {
+      const { queryByLabelText } = render(
+        <ImageEditBar page="looks" selectedElement={mockLookElement} />,
+      );
+      expect(queryByLabelText("Remove background")).toBeNull();
     });
   });
 

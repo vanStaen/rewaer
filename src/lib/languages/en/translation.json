@@ -39,7 +39,9 @@
     "errorLoadingImage": "Failed to load image. Please try again.",
     "success": "Success",
     "imageCropped": "Image cropped successfully.",
-    "errorCroppingImage": "Failed to crop image. Please try again."
+    "errorCroppingImage": "Failed to crop image. Please try again.",
+    "backgroundRemoved": "Background removed successfully.",
+    "errorRemovingBackground": "Failed to remove the background. Please try again."
   },
   "login": {
     "newHere": "New here",
