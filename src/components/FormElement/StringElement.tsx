@@ -14,18 +14,30 @@ interface StringElementProps {
   title: string;
   disabled?: boolean;
   tooltip?: string;
+  /** Keep the value as typed (no capitalization, no "/" -> "-" replacement) */
+  raw?: boolean;
+  placeholder?: string;
 }
 
 export const StringElement: React.FC<StringElementProps> = observer(
-  ({ value, handleChange, element, title, disabled, tooltip }) => {
+  ({
+    value,
+    handleChange,
+    element,
+    title,
+    disabled,
+    tooltip,
+    raw = false,
+    placeholder,
+  }) => {
     const originalValue = useRef<string | null | undefined>(value);
     const inputRef = useRef<any>(null);
     const [valueSelected, setValueSelected] = useState<string | null>(
-      value ? value.replace("-", "/") : null,
+      value ? (raw ? value : value.replace("-", "/")) : null,
     );
     const [isEditMode, setIsEditmode] = useState<boolean>(false);
     const [editInputValue, setEditInputValue] = useState<string | null>(
-      value ? value.replace("-", "/") : null,
+      value ? (raw ? value : value.replace("-", "/")) : null,
     );
 
     useEffect(() => {
@@ -39,7 +51,12 @@ export const StringElement: React.FC<StringElementProps> = observer(
     };
 
     const handleEditConfirm = (): void => {
-      if (editInputValue) {
+      if (raw) {
+        const newValue = (editInputValue ?? "").trim();
+        if (newValue !== (valueSelected ?? "")) {
+          handleChangeInternal(newValue, element);
+        }
+      } else if (editInputValue) {
         const newValue = capitalizeFirstLetter(
           editInputValue.replace("/", "-"),
         );
@@ -77,6 +94,7 @@ export const StringElement: React.FC<StringElementProps> = observer(
               onChange={handleEditChange}
               onBlur={handleEditConfirm}
               onPressEnter={handleEditConfirm}
+              placeholder={placeholder}
             />
           ) : (
             <div
@@ -91,7 +109,7 @@ export const StringElement: React.FC<StringElementProps> = observer(
                 }
               }}
             >
-              {valueSelected || "Enter a value"}
+              {valueSelected || placeholder || "Enter a value"}
             </div>
           )}
         </div>

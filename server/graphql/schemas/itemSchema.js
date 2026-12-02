@@ -8,6 +8,7 @@ type Item {
     category: String
     notes: String
     location: String
+    link: String
     size: String
     colors: [String]
     pattern: String
@@ -32,6 +33,7 @@ input ItemInputData {
     category: String
     notes: String
     location: String
+    link: String
     size: String
     colors: [String]
     pattern: String

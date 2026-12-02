@@ -9,6 +9,7 @@ export async function fetchItems(): Promise<Item[]> {
           title,
           notes,
           location,
+          link,
           category,
           colors,
           pattern,

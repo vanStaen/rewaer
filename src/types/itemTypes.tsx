@@ -20,6 +20,7 @@ export interface Item {
   status?: string | null;
   notes?: string | null;
   location?: string | null;
+  link?: string | null;
   sharedWith?: number[] | null;
 }
 
@@ -36,6 +37,7 @@ export interface ItemInput {
   category?: string;
   notes?: string;
   location?: string;
+  link?: string;
   size?: string;
   colors?: string[];
   pattern?: string;

@@ -48,6 +48,7 @@ export const itemResolver = {
         colors: args.itemInput.colors,
         size: args.itemInput.size,
         brand: args.itemInput.brand,
+        link: args.itemInput.link,
       });
       const newItem = await item.save();
       await notificationService.createNotificationBasic(
@@ -75,6 +76,7 @@ export const itemResolver = {
       "colors",
       "pattern",
       "location",
+      "link",
       "brand",
       "size",
       "active",
