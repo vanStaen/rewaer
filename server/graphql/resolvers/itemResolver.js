@@ -85,17 +85,31 @@ export const itemResolver = {
       "likes",
       "dislikes",
       "mediaId",
-      "originalMediaId",
+      // "originalMediaId" is deliberately not updatable: the original picture
+      // must always stay available to be restored.
     ];
     updatableFields.forEach((field) => {
       if (field in args.itemInput) {
         updateFields[field] = args.itemInput[field];
       }
     });
+    let mediaIdToDelete = null;
     if (args.itemInput.mediaId) {
       const oldItem = await Item.findOne({ where: { id: args.itemId } });
-      if (oldItem.mediaId !== oldItem.originalMediaId) {
-        deleteFileFromS3(oldItem.mediaId, "items");
+      // Legacy items have no originalMediaId: their current picture is the
+      // original, so save it as such before it gets replaced.
+      if (!oldItem.originalMediaId && oldItem.mediaId) {
+        updateFields.originalMediaId = oldItem.mediaId;
+      }
+      const originalMediaId = oldItem.originalMediaId || oldItem.mediaId;
+      // Delete the replaced (edited) picture, but never the original one,
+      // nor the one that is being set again.
+      if (
+        oldItem.mediaId &&
+        oldItem.mediaId !== originalMediaId &&
+        oldItem.mediaId !== args.itemInput.mediaId
+      ) {
+        mediaIdToDelete = oldItem.mediaId;
       }
     }
     try {
@@ -106,6 +120,9 @@ export const itemResolver = {
         returning: true,
         plain: true,
       });
+      if (mediaIdToDelete) {
+        deleteFileFromS3(mediaIdToDelete, "items");
+      }
       // if item set to private, delete all notification about it
       if (args.itemInput.private) {
         await notificationService.deleteNotificationItem(args.itemId);
