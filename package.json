@@ -29,6 +29,8 @@
     "lint:js": "eslint -c ./.eslintrc.json '**/*.js' '**/*.jsx' '**/*.ts' '**/*.tsx' --fix",
     "style:css": "stylelint '**/*.less' '**/*.css' --fix",
     "prettier:less": "prettier --write '**/*.less' '**/*.css'",
+    "lint:check": "stylelint '**/*.less' '**/*.css' && eslint -c ./.eslintrc.json '**/*.js' '**/*.jsx' '**/*.ts' '**/*.tsx'",
+    "prettier:check": "prettier --check '**/*.{js,jsx,ts,tsx,less,css}'",
     "pushbackup": "cd ../database-backups; git pull; git add -A; git commit -m 'Rewaer - database backup files'; git push; cd ../rewaer",
     "test": "jest"
   },
