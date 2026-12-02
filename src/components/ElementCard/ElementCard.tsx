@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { notification, Tooltip } from "antd";
 import {
+  AppstoreOutlined,
   DeleteOutlined,
   EyeInvisibleOutlined,
   ExclamationOutlined,
   FileImageOutlined,
   HeartFilled,
+  PictureOutlined,
   StopOutlined,
   UndoOutlined,
 } from "@ant-design/icons";
@@ -69,12 +71,11 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   const hasPhoto = !!element.mediaId;
   const hasItemGrid = itemMediaIds.length > 0;
   const canSwitchView = !isItem && hasPhoto && hasItemGrid;
-  // null until the user picks a view: default to the grid when there is one
-  const [chosenLookView, setLookView] = useState<"grid" | "photo" | null>(null);
-  const lookView = chosenLookView ?? (hasItemGrid ? "grid" : "photo");
+  // The photo is shown by default; the user can switch to the item grid
+  const [lookView, setLookView] = useState<"grid" | "photo">("photo");
   // Looks without a photo always show the patchwork (empty if no item)
   const isPatchwork =
-    !isItem && (!hasPhoto || (hasItemGrid && lookView === "grid"));
+    !isItem && (!hasPhoto || (canSwitchView && lookView === "grid"));
   // Once the photo has been requested, keep it loaded when switching back
   const [isPhotoRequested, setIsPhotoRequested] = useState<boolean>(false);
 
@@ -142,14 +143,14 @@ export const ElementCard: React.FC<ElementCardProps> = ({
     };
   }, [isPhotoRequested, element.mediaId, type]);
 
-  const switchLookView = (
-    event: React.MouseEvent | React.KeyboardEvent,
-    view: "grid" | "photo",
-  ): void => {
-    // Do not open the detail view when switching between grid and photo
+  const toggleLookView = (event: React.MouseEvent): void => {
+    // Do not open the detail view when switching between photo and grid
     event.stopPropagation();
-    setLookView(view);
+    setLookView(lookView === "photo" ? "grid" : "photo");
   };
+  const lookViewToggleLabel = t(
+    lookView === "photo" ? "looks.showItemGrid" : "looks.showPhoto",
+  );
 
   const openDetail = (): void => {
     showDetailView(element);
@@ -271,23 +272,22 @@ export const ElementCard: React.FC<ElementCardProps> = ({
         )}
 
         {canSwitchView && (
-          <div className="card__viewDots" data-testid="card-view-dots">
-            {(["grid", "photo"] as const).map((view) => (
-              <button
-                key={view}
-                type="button"
-                className={`card__viewDot ${
-                  lookView === view ? "card__viewDot--active" : ""
-                }`}
-                aria-label={t(
-                  view === "grid" ? "looks.showItemGrid" : "looks.showPhoto",
-                )}
-                aria-pressed={lookView === view}
-                onClick={(e) => switchLookView(e, view)}
-                onKeyDown={(e) => e.stopPropagation()}
-              />
-            ))}
-          </div>
+          <Tooltip title={lookViewToggleLabel} placement="left">
+            <button
+              type="button"
+              className="card__viewToggle"
+              data-testid="card-view-toggle"
+              aria-label={lookViewToggleLabel}
+              onClick={toggleLookView}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              {lookView === "photo" ? (
+                <AppstoreOutlined />
+              ) : (
+                <PictureOutlined />
+              )}
+            </button>
+          </Tooltip>
         )}
 
         <div className="card__badges">

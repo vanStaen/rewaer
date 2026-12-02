@@ -344,7 +344,7 @@ describe("ElementCard", () => {
     );
   });
 
-  it("shows the item grid first for a look with items and a photo, and switches to the photo", async () => {
+  it("shows the photo first for a look with items and a photo, and toggles to the item grid", async () => {
     render(
       <ElementCard
         element={{ ...mockLook, itemMediaIds: ["1/tee", "1/jeans"] }}
@@ -353,24 +353,25 @@ describe("ElementCard", () => {
       />,
     );
 
-    expect(await screen.findByTestId("look-patchwork")).toBeInTheDocument();
-    const gridDot = screen.getByLabelText("looks.showItemGrid");
-    const photoDot = screen.getByLabelText("looks.showPhoto");
-    expect(gridDot).toHaveAttribute("aria-pressed", "true");
-    expect(photoDot).toHaveAttribute("aria-pressed", "false");
-
-    fireEvent.click(photoDot);
-
     await waitFor(() => {
       expect(document.querySelector(".card__image")).toBeInTheDocument();
     });
     expect(screen.queryByTestId("look-patchwork")).not.toBeInTheDocument();
-    expect(photoDot).toHaveAttribute("aria-pressed", "true");
+
+    const toggle = screen.getByTestId("card-view-toggle");
+    expect(toggle).toHaveAttribute("aria-label", "looks.showItemGrid");
+
+    fireEvent.click(toggle);
+
+    expect(screen.getByTestId("look-patchwork")).toBeInTheDocument();
+    expect(document.querySelector(".card__image")).not.toBeInTheDocument();
+    expect(toggle).toHaveAttribute("aria-label", "looks.showPhoto");
     // Switching view must not open the detail view
     expect(mockShowDetailView).not.toHaveBeenCalled();
 
-    fireEvent.click(gridDot);
-    expect(screen.getByTestId("look-patchwork")).toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(document.querySelector(".card__image")).toBeInTheDocument();
+    expect(screen.queryByTestId("look-patchwork")).not.toBeInTheDocument();
   });
 
   it("does not show the view switch for a look with a photo but no items", async () => {
@@ -385,7 +386,7 @@ describe("ElementCard", () => {
     await waitFor(() => {
       expect(document.querySelector(".card__image")).toBeInTheDocument();
     });
-    expect(screen.queryByTestId("card-view-dots")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("card-view-toggle")).not.toBeInTheDocument();
     expect(screen.queryByTestId("look-patchwork")).not.toBeInTheDocument();
   });
 
@@ -399,7 +400,7 @@ describe("ElementCard", () => {
     );
 
     expect(await screen.findByTestId("look-patchwork")).toBeInTheDocument();
-    expect(screen.queryByTestId("card-view-dots")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("card-view-toggle")).not.toBeInTheDocument();
   });
 
   it("does not check for missing colors when type is looks", async () => {
