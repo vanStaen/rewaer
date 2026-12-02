@@ -52,10 +52,6 @@ jest.mock("../LikeDislikeButton/LikeDislikeButton", () => ({
   LikeDislikeButton: () => <div>LikeDislikeButton</div>,
 }));
 
-jest.mock("../EditableTitle/EditableTitle", () => ({
-  EditableTitle: () => <div>EditableTitle</div>,
-}));
-
 jest.mock("../UserAvatar/UserAvatar.jsx", () => ({
   UserAvatar: () => <div>UserAvatar</div>,
 }));

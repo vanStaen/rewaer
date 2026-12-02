@@ -13,13 +13,18 @@ export interface ItemDetailField {
 
 interface ItemDetailsCardProps {
   fields: ItemDetailField[];
+  /** Card title, "Item details" by default */
+  title?: string;
 }
 
-export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({ fields }) => {
+export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
+  fields,
+  title,
+}) => {
   const { t } = useTranslation();
 
   return (
-    <DetailCard title={t("itemDetail.itemDetails")}>
+    <DetailCard title={title ?? t("itemDetail.itemDetails")}>
       <dl className="itemDetailsCard__grid">
         {fields.map(({ key, label, value }) => (
           <div className="itemDetailsCard__field" key={key}>

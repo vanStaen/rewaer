@@ -1,0 +1,121 @@
+@import url("../../../looksTokens.less");
+
+.lookHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 2px;
+
+  &__text {
+    min-width: 0;
+  }
+
+  &__eyebrow {
+    margin: 0 0 10px;
+    color: @looks-accent;
+    font-size: 14px;
+  }
+
+  &__title {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: @looks-text;
+    font-size: 38px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  &__favorite {
+    margin-left: 14px;
+    color: @looks-accent;
+    font-size: 24px;
+    vertical-align: middle;
+  }
+
+  &__subtitle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 0;
+    color: @looks-text-muted;
+    font-size: 15px;
+  }
+
+  &__sharedBy {
+    margin: 8px 0 0;
+    color: @looks-text-muted;
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 42px;
+    padding: 0 20px 0 14px;
+    border: 1px solid @looks-border;
+    border-radius: 8px;
+    background: @looks-surface;
+    color: @looks-text;
+    font-size: 14px;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      color 0.15s;
+
+    .anticon {
+      font-size: 16px;
+    }
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      border-color: @looks-accent;
+      color: @looks-accent;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &--icon {
+      width: 42px;
+      padding: 0;
+
+      .anticon {
+        font-size: 18px;
+      }
+    }
+  }
+}
+
+@media (width <= 900px) {
+  .lookHeader {
+    flex-direction: column;
+    gap: 16px;
+
+    &__title {
+      font-size: 30px;
+    }
+
+    &__actions {
+      width: 100%;
+      margin-top: 0;
+    }
+
+    &__button:not(.lookHeader__button--icon) {
+      flex: 1;
+    }
+  }
+}
