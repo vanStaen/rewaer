@@ -61,8 +61,22 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   const updateElement = isItem ? updateItem : updateLook;
   const deleteElement = isItem ? deleteItem : deleteLook;
   const store = isItem ? itemsStore : looksStore;
-  // Looks created from wardrobe items have no photo: show a patchwork instead
-  const isPatchwork = !isItem && !element.mediaId;
+  // Looks linked to wardrobe items show a grid of the item pictures. When the
+  // look also has a photo, the user can switch between the grid and the photo.
+  const itemMediaIds = isItem
+    ? []
+    : ((element as any).itemMediaIds ?? []).filter(Boolean);
+  const hasPhoto = !!element.mediaId;
+  const hasItemGrid = itemMediaIds.length > 0;
+  const canSwitchView = !isItem && hasPhoto && hasItemGrid;
+  const [lookView, setLookView] = useState<"grid" | "photo">(
+    hasItemGrid ? "grid" : "photo",
+  );
+  // Looks without a photo always show the patchwork (empty if no item)
+  const isPatchwork =
+    !isItem && (!hasPhoto || (hasItemGrid && lookView === "grid"));
+  // Once the photo has been requested, keep it loaded when switching back
+  const [isPhotoRequested, setIsPhotoRequested] = useState<boolean>(false);
 
   // Item-specific checks
   const hasMissingBrand = isItem && (element as any).brand === null;
@@ -98,7 +112,11 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!isVisible || isPatchwork) return;
+    if (isVisible && hasPhoto && !isPatchwork) setIsPhotoRequested(true);
+  }, [isVisible, hasPhoto, isPatchwork]);
+
+  useEffect(() => {
+    if (!isPhotoRequested) return;
     let cancelled = false;
     const loadImage = async (): Promise<void> => {
       setIsLoading(true);
@@ -122,7 +140,16 @@ export const ElementCard: React.FC<ElementCardProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isVisible, isPatchwork, element.mediaId, type]);
+  }, [isPhotoRequested, element.mediaId, type]);
+
+  const switchLookView = (
+    event: React.MouseEvent | React.KeyboardEvent,
+    view: "grid" | "photo",
+  ): void => {
+    // Do not open the detail view when switching between grid and photo
+    event.stopPropagation();
+    setLookView(view);
+  };
 
   const openDetail = (): void => {
     showDetailView(element);
@@ -221,7 +248,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
           isVisible && (
             <LookPatchwork
               className="card__patchwork"
-              mediaIds={(element as any).itemMediaIds}
+              mediaIds={itemMediaIds}
               size="t"
               alt={element.title}
             />
@@ -241,6 +268,26 @@ export const ElementCard: React.FC<ElementCardProps> = ({
               draggable={false}
             />
           )
+        )}
+
+        {canSwitchView && (
+          <div className="card__viewDots" data-testid="card-view-dots">
+            {(["grid", "photo"] as const).map((view) => (
+              <button
+                key={view}
+                type="button"
+                className={`card__viewDot ${
+                  lookView === view ? "card__viewDot--active" : ""
+                }`}
+                aria-label={t(
+                  view === "grid" ? "looks.showItemGrid" : "looks.showPhoto",
+                )}
+                aria-pressed={lookView === view}
+                onClick={(e) => switchLookView(e, view)}
+                onKeyDown={(e) => e.stopPropagation()}
+              />
+            ))}
+          </div>
         )}
 
         <div className="card__badges">

@@ -53,6 +53,46 @@
     transform: scale(1.02);
   }
 
+  // Switch between the item grid and the photo of a look
+  &__viewDots {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.25);
+  }
+
+  &__viewDot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      transform 0.2s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    &--active {
+      background: #fff;
+      transform: scale(1.15);
+    }
+  }
+
   &__mediaError {
     display: flex;
     flex-direction: column;

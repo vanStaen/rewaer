@@ -234,6 +234,8 @@
     "backToItems": "Zurück zu alle Items"
   },
   "looks": {
+    "showItemGrid": "Teile anzeigen",
+    "showPhoto": "Foto anzeigen",
     "yourLooks": "Deine Looks",
     "looksCount_one": "{{count}} look",
     "looksCount_other": "{{count}} looks",
