@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { Item } from "@type/itemTypes";
 import { ItemImage } from "./ItemImage";
 
+import "../CreateLook.less";
+
 interface ItemPickerModalProps {
   open: boolean;
   items: Item[];

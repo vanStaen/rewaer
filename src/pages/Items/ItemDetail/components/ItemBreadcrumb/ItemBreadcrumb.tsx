@@ -7,11 +7,14 @@ import "./ItemBreadcrumb.less";
 interface ItemBreadcrumbProps {
   title: string;
   onBack: () => void;
+  /** Label of the back link, "All items" by default */
+  backLabel?: string;
 }
 
 export const ItemBreadcrumb: React.FC<ItemBreadcrumbProps> = ({
   title,
   onBack,
+  backLabel,
 }) => {
   const { t } = useTranslation();
 
@@ -19,7 +22,7 @@ export const ItemBreadcrumb: React.FC<ItemBreadcrumbProps> = ({
     <nav className="itemBreadcrumb" aria-label="Breadcrumb">
       <button type="button" className="itemBreadcrumb__back" onClick={onBack}>
         <ArrowLeftOutlined className="itemBreadcrumb__arrow" />
-        {t("itemDetail.allItems")}
+        {backLabel ?? t("itemDetail.allItems")}
       </button>
       <span className="itemBreadcrumb__separator" aria-hidden="true">
         /

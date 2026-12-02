@@ -1,27 +1,7 @@
 import React from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
-import { DetailView } from "./DetailView";
+import { render, fireEvent, act } from "@testing-library/react";
+import { useDetailNavigation } from "./useDetailNavigation";
 import * as switchElementModule from "./switchElement";
-import * as useMediaUrlModule from "@hooks/useMediaUrl";
-
-jest.mock("@components/DetailReturnArrow/DetailReturnArrow", () => ({
-  DetailReturnArrow: ({ page }: any) => (
-    <div data-testid="detail-return-arrow">DetailReturnArrow-{page}</div>
-  ),
-}));
-
-jest.mock("@components/ImageEditBar/ImageEditBar", () => ({
-  ImageEditBar: ({ loading, error }: any) => (
-    <div data-testid="image-edit-bar">
-      ImageEditBar-loading:{loading ? "true" : "false"}-error:
-      {error ? "true" : "false"}
-    </div>
-  ),
-}));
-
-jest.mock("@hooks/useMediaUrl", () => ({
-  useMediaUrl: jest.fn(() => ["http://example.com/image.jpg", false, null]),
-}));
 
 jest.mock("./switchElement.js", () => ({
   switchElement: jest.fn(),
@@ -31,143 +11,55 @@ type TouchEventOptions = {
   targetTouches: Array<{ clientX: number }>;
 };
 
+interface HarnessProps {
+  page: "items" | "looks";
+  showPrivate: boolean;
+  setSelectedElement: (element: unknown) => void;
+}
+
+/** Minimal detail page wiring the navigation handlers on its container */
+const Harness: React.FC<HarnessProps> = ({
+  page,
+  showPrivate,
+  setSelectedElement,
+}) => {
+  const handlers = useDetailNavigation({
+    page,
+    showPrivate,
+    onClose: () => setSelectedElement(null),
+  });
+  return <div className="detailview__container" {...handlers} />;
+};
+
 const defaultProps = {
-  isLoading: false,
   page: "items" as const,
-  canEdit: false,
-  selectedElement: { id: 1, mediaId: "123" },
   setSelectedElement: jest.fn(),
   showPrivate: false,
 };
 
-describe("DetailView", () => {
+describe("useDetailNavigation", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Mock history.pushState
     jest.spyOn(window.history, "pushState").mockImplementation(() => {});
-    // Reset useMediaUrl to default mock
-    (useMediaUrlModule.useMediaUrl as jest.Mock).mockReturnValue([
-      "http://example.com/image.jpg",
-      false,
-      null,
-    ]);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  describe("Rendering", () => {
-    it("renders without crashing with default props", () => {
-      render(<DetailView {...defaultProps} />);
-      expect(screen.getByTestId("detail-return-arrow")).toBeInTheDocument();
-    });
-
-    it("renders the container with correct class", () => {
-      const { container } = render(<DetailView {...defaultProps} />);
-      expect(
-        container.querySelector(".detailview__container"),
-      ).toBeInTheDocument();
-    });
-
-    it("renders DetailReturnArrow with correct page prop", () => {
-      render(<DetailView {...defaultProps} page="looks" />);
-      expect(screen.getByText("DetailReturnArrow-looks")).toBeInTheDocument();
-    });
-
-    it("renders ImageEditBar when canEdit is true", () => {
-      render(<DetailView {...defaultProps} canEdit={true} />);
-      expect(screen.getByTestId("image-edit-bar")).toBeInTheDocument();
-    });
-
-    it("does not render ImageEditBar when canEdit is false", () => {
-      render(<DetailView {...defaultProps} canEdit={false} />);
-      expect(screen.queryByTestId("image-edit-bar")).not.toBeInTheDocument();
-    });
-
-    it("renders children when isLoading is false", () => {
-      render(
-        <DetailView {...defaultProps} isLoading={false} page="items">
-          <div data-testid="test-child">Test Child Content</div>
-        </DetailView>,
-      );
-      expect(screen.getByTestId("test-child")).toBeInTheDocument();
-    });
-
-    it("renders loading spinner when isLoading is true", () => {
-      const { container } = render(
-        <DetailView {...defaultProps} isLoading={true}>
-          <div data-testid="test-child">Test Child Content</div>
-        </DetailView>,
-      );
-      expect(screen.queryByTestId("test-child")).not.toBeInTheDocument();
-      expect(
-        container.querySelector(".detailview__spinner"),
-      ).toBeInTheDocument();
-    });
-  });
-
-  describe("Media Loading States", () => {
-    it("renders media error message when loadingMediaError is present", () => {
-      (useMediaUrlModule.useMediaUrl as jest.Mock).mockReturnValue([
-        "",
-        false,
-        new Error("Error"),
-      ]);
-      const { container } = render(<DetailView {...defaultProps} />);
-      expect(screen.getByText("MEDIA ERROR TODO")).toBeInTheDocument();
-      expect(
-        container.querySelector(".detailview__picture"),
-      ).toBeInTheDocument();
-    });
-
-    it("renders spinner when media is loading", () => {
-      (useMediaUrlModule.useMediaUrl as jest.Mock).mockReturnValue([
-        "",
-        true,
-        null,
-      ]);
-      const { container } = render(<DetailView {...defaultProps} />);
-      expect(
-        container.querySelectorAll(".detailview__spinner").length,
-      ).toBeGreaterThan(0);
-    });
-
-    it("renders picture with background image URL when media is loaded", () => {
-      const { container } = render(<DetailView {...defaultProps} />);
-      const picture = container.querySelector(".detailview__picture");
-      expect(picture).toHaveStyle({
-        background: "url(http://example.com/image.jpg)",
-      });
-    });
-
-    it("renders picture with correct id attribute", () => {
-      const { container } = render(
-        <DetailView
-          {...defaultProps}
-          selectedElement={{ id: 42, mediaId: "456" }}
-        />,
-      );
-      const picture = container.querySelector("#selected_item_picture_42");
-      expect(picture).toBeInTheDocument();
-    });
-  });
-
   describe("Keyboard Events", () => {
     it("calls setSelectedElement(null) when Escape key is pressed", () => {
       const setSelectedElement = jest.fn();
       render(
-        <DetailView
-          {...defaultProps}
-          setSelectedElement={setSelectedElement}
-        />,
+        <Harness {...defaultProps} setSelectedElement={setSelectedElement} />,
       );
       fireEvent.keyDown(window, { key: "Escape" });
       expect(setSelectedElement).toHaveBeenCalledWith(null);
     });
 
     it("calls switchElement(false, showPrivate) when ArrowLeft is pressed", () => {
-      render(<DetailView {...defaultProps} showPrivate={true} />);
+      render(<Harness {...defaultProps} showPrivate={true} />);
       fireEvent.keyDown(window, { key: "ArrowLeft" });
       expect(switchElementModule.switchElement).toHaveBeenCalledWith(
         false,
@@ -177,7 +69,7 @@ describe("DetailView", () => {
     });
 
     it("calls switchElement(true, showPrivate) when ArrowRight is pressed", () => {
-      render(<DetailView {...defaultProps} showPrivate={false} />);
+      render(<Harness {...defaultProps} showPrivate={false} />);
       fireEvent.keyDown(window, { key: "ArrowRight" });
       expect(switchElementModule.switchElement).toHaveBeenCalledWith(
         true,
@@ -187,7 +79,7 @@ describe("DetailView", () => {
     });
 
     it("does not call switchElement for other key presses", () => {
-      render(<DetailView {...defaultProps} />);
+      render(<Harness {...defaultProps} />);
       fireEvent.keyDown(window, { key: "Enter" });
       expect(switchElementModule.switchElement).not.toHaveBeenCalled();
     });
@@ -195,10 +87,7 @@ describe("DetailView", () => {
     it("handles uppercase key names", () => {
       const setSelectedElement = jest.fn();
       render(
-        <DetailView
-          {...defaultProps}
-          setSelectedElement={setSelectedElement}
-        />,
+        <Harness {...defaultProps} setSelectedElement={setSelectedElement} />,
       );
       fireEvent.keyDown(window, { key: "ESCAPE" });
       expect(setSelectedElement).toHaveBeenCalledWith(null);
@@ -208,7 +97,7 @@ describe("DetailView", () => {
   describe("Touch Swipe Events", () => {
     it("handles right swipe gesture (swipe right with distance > MIN_SWIPE_DISTANCE)", () => {
       const { container } = render(
-        <DetailView {...defaultProps} showPrivate={true} />,
+        <Harness {...defaultProps} showPrivate={true} />,
       );
       const detailviewContainer = container.querySelector(
         ".detailview__container",
@@ -239,7 +128,7 @@ describe("DetailView", () => {
 
     it("handles left swipe gesture (swipe left with distance > MIN_SWIPE_DISTANCE)", () => {
       const { container } = render(
-        <DetailView {...defaultProps} showPrivate={true} />,
+        <Harness {...defaultProps} showPrivate={true} />,
       );
       const detailviewContainer = container.querySelector(
         ".detailview__container",
@@ -269,7 +158,7 @@ describe("DetailView", () => {
     });
 
     it("does not call switchElement for small swipe distances", () => {
-      const { container } = render(<DetailView {...defaultProps} />);
+      const { container } = render(<Harness {...defaultProps} />);
       const detailviewContainer = container.querySelector(
         ".detailview__container",
       );
@@ -294,7 +183,7 @@ describe("DetailView", () => {
     });
 
     it("handles case when touchStart is null", () => {
-      const { container } = render(<DetailView {...defaultProps} />);
+      const { container } = render(<Harness {...defaultProps} />);
       const detailviewContainer = container.querySelector(
         ".detailview__container",
       );
@@ -309,7 +198,7 @@ describe("DetailView", () => {
     });
 
     it("handles case when touchEnd is null", () => {
-      const { container } = render(<DetailView {...defaultProps} />);
+      const { container } = render(<Harness {...defaultProps} />);
       const detailviewContainer = container.querySelector(
         ".detailview__container",
       );
@@ -330,7 +219,7 @@ describe("DetailView", () => {
   describe("Swipe Throttling", () => {
     it("throttles swipe events to prevent multiple rapid calls", () => {
       jest.useFakeTimers();
-      const { container } = render(<DetailView {...defaultProps} />);
+      const { container } = render(<Harness {...defaultProps} />);
       const detailviewContainer = container.querySelector(
         ".detailview__container",
       );
@@ -397,7 +286,7 @@ describe("DetailView", () => {
   describe("Event Listeners", () => {
     it("adds keydown and popstate event listeners on mount", () => {
       const addEventListenerSpy = jest.spyOn(window, "addEventListener");
-      render(<DetailView {...defaultProps} />);
+      render(<Harness {...defaultProps} />);
       expect(addEventListenerSpy).toHaveBeenCalledWith(
         "keydown",
         expect.any(Function),
@@ -411,7 +300,7 @@ describe("DetailView", () => {
 
     it("removes keydown and popstate event listeners on unmount", () => {
       const removeEventListenerSpy = jest.spyOn(window, "removeEventListener");
-      const { unmount } = render(<DetailView {...defaultProps} />);
+      const { unmount } = render(<Harness {...defaultProps} />);
       unmount();
       expect(removeEventListenerSpy).toHaveBeenCalledWith(
         "keydown",
@@ -426,7 +315,7 @@ describe("DetailView", () => {
 
     it("calls pushState on mount", () => {
       const pushStateSpy = jest.spyOn(window.history, "pushState");
-      render(<DetailView {...defaultProps} />);
+      render(<Harness {...defaultProps} />);
       expect(pushStateSpy).toHaveBeenCalled();
       pushStateSpy.mockRestore();
     });
@@ -434,55 +323,10 @@ describe("DetailView", () => {
     it("calls setSelectedElement(null) on popstate event", () => {
       const setSelectedElement = jest.fn();
       render(
-        <DetailView
-          {...defaultProps}
-          setSelectedElement={setSelectedElement}
-        />,
+        <Harness {...defaultProps} setSelectedElement={setSelectedElement} />,
       );
       fireEvent.popState(window);
       expect(setSelectedElement).toHaveBeenCalledWith(null);
-    });
-  });
-
-  describe("useMediaUrl Hook", () => {
-    it("calls useMediaUrl with correct parameters", () => {
-      render(
-        <DetailView
-          {...defaultProps}
-          selectedElement={{ id: 1, mediaId: "test-media-id" }}
-        />,
-      );
-      expect(useMediaUrlModule.useMediaUrl).toHaveBeenCalledWith(
-        "test-media-id",
-        "items",
-        "m",
-      );
-    });
-
-    it("updates when selectedElement.mediaId changes", () => {
-      const { rerender } = render(
-        <DetailView
-          {...defaultProps}
-          selectedElement={{ id: 1, mediaId: "first-id" }}
-        />,
-      );
-      expect(useMediaUrlModule.useMediaUrl).toHaveBeenCalledWith(
-        "first-id",
-        "items",
-        "m",
-      );
-
-      rerender(
-        <DetailView
-          {...defaultProps}
-          selectedElement={{ id: 1, mediaId: "second-id" }}
-        />,
-      );
-      expect(useMediaUrlModule.useMediaUrl).toHaveBeenCalledWith(
-        "second-id",
-        "items",
-        "m",
-      );
     });
   });
 });

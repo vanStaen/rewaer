@@ -1,0 +1,83 @@
+@import url("../looksTokens.less");
+
+/* Longhand grid properties are easier to read than the `grid-template` shorthand */
+/* stylelint-disable declaration-block-no-redundant-longhand-properties */
+
+.lookDetail {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 26px 64px 48px;
+  color: @looks-text;
+  letter-spacing: normal;
+
+  &__layout {
+    display: grid;
+    grid-template-areas:
+      "photo info"
+      "cta info";
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 24px 64px;
+    align-items: start;
+  }
+
+  &__photo {
+    grid-area: photo;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    grid-area: info;
+    min-width: 0;
+  }
+
+  &__cta {
+    grid-area: cta;
+  }
+
+  // The header needs more room before the first card
+  .lookHeader {
+    margin-bottom: 12px;
+  }
+}
+
+@media (width <= 1100px) {
+  .lookDetail {
+    padding: 32px 32px 48px;
+
+    &__layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 32px;
+    }
+  }
+}
+
+@media (width <= 900px) {
+  .lookDetail {
+    padding: 20px 16px 32px;
+
+    &__layout {
+      grid-template-areas:
+        "photo"
+        "info"
+        "cta";
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      row-gap: 24px;
+    }
+
+    &__info {
+      gap: 16px;
+    }
+
+    .lookHeader {
+      margin-bottom: 4px;
+    }
+
+    .detailCard {
+      padding: 20px 16px;
+    }
+  }
+}
