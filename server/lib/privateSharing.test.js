@@ -1,0 +1,107 @@
+import {
+  areFriends,
+  parseProfilSettings,
+  showsPrivateToFriend,
+  showsPrivateToFriendById,
+} from "./privateSharing.js";
+import { User } from "../models/User.js";
+import { Usersfriend } from "../models/Usersfriend.js";
+
+jest.mock("../models/User.js", () => ({ User: { findOne: jest.fn() } }));
+jest.mock("../models/Usersfriend.js", () => ({
+  Usersfriend: { findOne: jest.fn() },
+}));
+
+const owner = (settings) => ({
+  id: 1,
+  profilSettings: JSON.stringify(settings),
+});
+
+describe("privateSharing", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe("parseProfilSettings", () => {
+    it.each([undefined, null, "", "not json", "null"])(
+      "returns no settings for %p",
+      (value) => {
+        expect(parseProfilSettings(value)).toEqual({});
+      },
+    );
+
+    it("parses the saved settings", () => {
+      expect(parseProfilSettings('{"showPrivateToFriends":true}')).toEqual({
+        showPrivateToFriends: true,
+      });
+    });
+  });
+
+  describe("areFriends", () => {
+    it("looks for an accepted friendship", async () => {
+      Usersfriend.findOne.mockResolvedValue({ id: 3 });
+      await expect(areFriends(1, 2)).resolves.toBe(true);
+      expect(Usersfriend.findOne).toHaveBeenCalledWith({
+        where: { userId: 1, friendId: 2, pending: false },
+      });
+    });
+
+    it("is false without accepted friendship", async () => {
+      Usersfriend.findOne.mockResolvedValue(null);
+      await expect(areFriends(1, 2)).resolves.toBe(false);
+    });
+
+    it("is false for the user themself", async () => {
+      await expect(areFriends(1, "1")).resolves.toBe(false);
+      expect(Usersfriend.findOne).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("showsPrivateToFriend", () => {
+    it("is true for a friend when the setting is on", async () => {
+      Usersfriend.findOne.mockResolvedValue({ id: 3 });
+      await expect(
+        showsPrivateToFriend(owner({ showPrivateToFriends: true }), 2),
+      ).resolves.toBe(true);
+    });
+
+    it("is false when the setting is off", async () => {
+      Usersfriend.findOne.mockResolvedValue({ id: 3 });
+      await expect(
+        showsPrivateToFriend(owner({ showPrivateToFriends: false }), 2),
+      ).resolves.toBe(false);
+      await expect(showsPrivateToFriend(owner({}), 2)).resolves.toBe(false);
+      expect(Usersfriend.findOne).not.toHaveBeenCalled();
+    });
+
+    it("is false for someone who is not a friend", async () => {
+      Usersfriend.findOne.mockResolvedValue(null);
+      await expect(
+        showsPrivateToFriend(owner({ showPrivateToFriends: true }), 2),
+      ).resolves.toBe(false);
+    });
+
+    it("is false for a visitor who is not logged in", async () => {
+      await expect(
+        showsPrivateToFriend(owner({ showPrivateToFriends: true }), undefined),
+      ).resolves.toBe(false);
+    });
+  });
+
+  describe("showsPrivateToFriendById", () => {
+    it("loads the settings of the owner", async () => {
+      User.findOne.mockResolvedValue(owner({ showPrivateToFriends: true }));
+      Usersfriend.findOne.mockResolvedValue({ id: 3 });
+      await expect(showsPrivateToFriendById(1, 2)).resolves.toBe(true);
+      expect(User.findOne).toHaveBeenCalledWith({
+        where: { id: 1 },
+        attributes: ["id", "profilSettings"],
+      });
+    });
+
+    it("is false when the owner does not exist", async () => {
+      User.findOne.mockResolvedValue(null);
+      await expect(showsPrivateToFriendById(1, 2)).resolves.toBe(false);
+    });
+  });
+});

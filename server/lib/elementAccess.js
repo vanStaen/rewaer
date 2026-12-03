@@ -1,4 +1,5 @@
 import { literal } from "sequelize";
+import { showsPrivateToFriendById } from "./privateSharing.js";
 
 /** Reactions a user can give to a look or an item */
 export const REACTIONS = ["like", "dislike"];
@@ -65,7 +66,15 @@ export const reactToElement = async (model, id, rawUserId, reaction) => {
     throw new Error("Unknown reaction!");
   }
   const element = await model.findOne({ where: { id } });
-  if (!element || !canSee(element, userId)) {
+  if (!element) {
+    throw new Error("Not found!");
+  }
+  // Friends can react to the private looks and items shown on the profile
+  const visible =
+    canSee(element, userId) ||
+    (element.active &&
+      (await showsPrivateToFriendById(element.userId, userId)));
+  if (!visible) {
     throw new Error("Not found!");
   }
   const [, rows] = await model.update(

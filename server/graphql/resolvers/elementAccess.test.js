@@ -3,6 +3,7 @@ import { lookResolver } from "./lookResolver.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
+import { showsPrivateToFriendById } from "../../lib/privateSharing.js";
 
 jest.mock("../../models/User.js", () => ({ User: {} }));
 jest.mock("../../models/Item.js", () => ({
@@ -19,6 +20,9 @@ jest.mock("../../api/service/notificationService.js", () => ({
 }));
 jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
   deleteFileFromS3: jest.fn(),
+}));
+jest.mock("../../lib/privateSharing.js", () => ({
+  showsPrivateToFriendById: jest.fn().mockResolvedValue(false),
 }));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
@@ -210,5 +214,37 @@ describe("item shared with a friend", () => {
         req(VISITOR),
       ),
     ).rejects.toThrow("Forbidden!");
+  });
+});
+
+describe.each(cases)("private $name shown to friends", ({ model, react }) => {
+  const privateElement = { id: 5, userId: OWNER, active: true, private: true };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    model.findOne.mockResolvedValue(privateElement);
+    model.update.mockResolvedValue([1, [{ likes: [VISITOR], dislikes: [] }]]);
+  });
+
+  it("can be liked by a friend when the owner allows it", async () => {
+    showsPrivateToFriendById.mockResolvedValueOnce(true);
+    await expect(react(VISITOR, "like")).resolves.toEqual({
+      likes: [VISITOR],
+      dislikes: [],
+    });
+    expect(showsPrivateToFriendById).toHaveBeenCalledWith(OWNER, VISITOR);
+  });
+
+  it("cannot be liked when the owner does not allow it", async () => {
+    showsPrivateToFriendById.mockResolvedValueOnce(false);
+    await expect(react(VISITOR, "like")).rejects.toThrow("Not found!");
+    expect(model.update).not.toHaveBeenCalled();
+  });
+
+  it("cannot be liked by a friend when archived", async () => {
+    model.findOne.mockResolvedValue({ ...privateElement, active: false });
+    showsPrivateToFriendById.mockResolvedValue(true);
+    await expect(react(VISITOR, "like")).rejects.toThrow("Not found!");
+    showsPrivateToFriendById.mockResolvedValue(false);
   });
 });

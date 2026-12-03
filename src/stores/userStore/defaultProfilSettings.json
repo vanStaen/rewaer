@@ -3,6 +3,7 @@
   "hideProfilToStrangers": false,
   "hideLooksToStrangers": false,
   "hideItemsToStrangers": false,
+  "showPrivateToFriends": false,
   "displayArchived": true,
   "displayPrivate": false,
   "showLastName": false

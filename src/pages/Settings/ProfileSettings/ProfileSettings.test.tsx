@@ -18,6 +18,7 @@ jest.mock("../../../stores/userStore/userStore.js", () => ({
       hideProfilToStrangers: false,
       hideLooksToStrangers: true,
       hideItemsToStrangers: false,
+      showPrivateToFriends: false,
     },
     emailSettings: { sendEmailMarketing: true },
     setProfilSettings: jest.fn(),
@@ -38,6 +39,7 @@ const SETTINGS: [string, string][] = [
   ["hideProfilToStrangers", "profile.settingHideAccount"],
   ["hideLooksToStrangers", "profile.hideLooksToStrangers"],
   ["hideItemsToStrangers", "profile.hideItemsToStrangers"],
+  ["showPrivateToFriends", "profile.showPrivateToFriends"],
 ];
 
 describe("ProfileSettings", () => {

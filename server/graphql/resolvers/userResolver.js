@@ -5,7 +5,45 @@ import { Look } from "../../models/Look.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import { notificationService } from "../../api/service/notificationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
+import { showsPrivateToFriend } from "../../lib/privateSharing.js";
 import { Op } from "sequelize";
+
+const notPrivate = { private: { [Op.or]: [false, null] } };
+
+/**
+ * Finds a profile with its active looks and items. The private ones are
+ * only included for the friends of the user, if the user allows it.
+ */
+const findProfile = async (where, req, associations) => {
+  const owner = await User.findOne({
+    where,
+    attributes: ["id", "profilSettings"],
+  });
+  if (!owner) {
+    return null;
+  }
+  const withPrivate =
+    !!req?.isAuth && (await showsPrivateToFriend(owner, req.userId));
+  const visibility = withPrivate ? {} : notPrivate;
+  const user = await User.findOne({
+    where: { id: owner.id },
+    include: [
+      {
+        model: Item,
+        required: false,
+        where: { active: true, status: "S0", ...visibility },
+      },
+      {
+        model: Look,
+        required: false,
+        where: { active: true, ...visibility },
+      },
+      ...associations,
+    ],
+  });
+  await attachItemMediaIds(user?.looks);
+  return user;
+};
 
 export const userResolver = {
   // TODO: split get user call into smaller
@@ -55,70 +93,15 @@ export const userResolver = {
   },
 
   async getProfileByName(args, req) {
-    const user = await User.findOne({
-      where: { userName: args.userName },
-      include: [
-        {
-          model: Item,
-          required: false,
-          where: {
-            active: true,
-            status: "S0",
-            private: {
-              [Op.or]: [false, null],
-            },
-          },
-        },
-        {
-          model: Look,
-          required: false,
-          where: {
-            active: true,
-            private: {
-              [Op.or]: [false, null],
-            },
-          },
-        },
-        "friends",
-        "followers",
-        "followed",
-      ],
-    });
-    await attachItemMediaIds(user?.looks);
-    return user;
+    return await findProfile({ userName: args.userName }, req, [
+      "friends",
+      "followers",
+      "followed",
+    ]);
   },
 
   async getProfileById(args, req) {
-    const user = await User.findOne({
-      where: { id: args.id },
-      include: [
-        {
-          model: Item,
-          required: false,
-          where: {
-            active: true,
-            status: "S0",
-            private: {
-              [Op.or]: [false, null],
-            },
-          },
-        },
-        {
-          model: Look,
-          required: false,
-          where: {
-            active: true,
-            private: {
-              [Op.or]: [false, null],
-            },
-          },
-        },
-        "followers",
-        "followed",
-      ],
-    });
-    await attachItemMediaIds(user?.looks);
-    return user;
+    return await findProfile({ id: args.id }, req, ["followers", "followed"]);
   },
 
   // addUser(userInput: UserInputData!): User!
