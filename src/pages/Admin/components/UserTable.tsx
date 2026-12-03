@@ -1,11 +1,20 @@
 import React, { useMemo, useState } from "react";
-import { Input, Segmented, Table, Tag } from "antd";
+import {
+  Button,
+  Input,
+  Popconfirm,
+  Segmented,
+  Table,
+  Tag,
+  message,
+} from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
 import {
   CheckCircleOutlined,
   ClockCircleOutlined,
   InboxOutlined,
+  RollbackOutlined,
 } from "@ant-design/icons";
 
 import { AdminUserRow } from "../adminTypes";
@@ -16,6 +25,7 @@ import {
   formatRelative,
 } from "../helpers/format";
 import { genderLabel, languageLabel } from "../helpers/labels";
+import { isAdminUser } from "../helpers/isAdmin";
 
 type Filter = "all" | "unverified" | "archived" | "inactive" | "noContent";
 
@@ -33,11 +43,35 @@ const byDate = (a: string | null, b: string | null) =>
 interface UserTableProps {
   users: AdminUserRow[];
   now: Date;
+  onArchive: (userId: number, archived: boolean) => Promise<void>;
 }
 
-export const UserTable: React.FC<UserTableProps> = ({ users, now }) => {
+export const UserTable: React.FC<UserTableProps> = ({
+  users,
+  now,
+  onArchive,
+}) => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  // Id of the user being archived / restored
+  const [pending, setPending] = useState<number | null>(null);
+
+  const toggleArchive = async (user: AdminUserRow) => {
+    const archived = !user.archived;
+    setPending(user.id);
+    try {
+      await onArchive(user.id, archived);
+      message.success(
+        archived
+          ? `${user.userName} has been archived`
+          : `${user.userName} has been restored`,
+      );
+    } catch {
+      message.error(`${user.userName} could not be updated, please try again`);
+    } finally {
+      setPending(null);
+    }
+  };
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -80,8 +114,13 @@ export const UserTable: React.FC<UserTableProps> = ({ users, now }) => {
     {
       title: "Email",
       dataIndex: "email",
+      width: 230,
       ellipsis: true,
-      render: (email: string) => <a href={`mailto:${email}`}>{email}</a>,
+      render: (email: string) => (
+        <a className="userTable__email" href={`mailto:${email}`}>
+          {email}
+        </a>
+      ),
     },
     {
       title: "Status",
@@ -149,7 +188,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, now }) => {
     {
       title: "Followers",
       dataIndex: "followers",
-      width: 96,
+      width: 108,
       align: "right",
       sorter: (a, b) => a.followers - b.followers,
       render: formatNumber,
@@ -161,6 +200,53 @@ export const UserTable: React.FC<UserTableProps> = ({ users, now }) => {
       align: "right",
       sorter: (a, b) => a.likesReceived - b.likesReceived,
       render: formatNumber,
+    },
+    {
+      title: "",
+      key: "actions",
+      width: 116,
+      fixed: "right",
+      render: (_, u) =>
+        // The admin account can't be archived
+        isAdminUser(u.id) ? null : u.archived ? (
+          <Popconfirm
+            title={`Restore ${u.userName}?`}
+            description="The account shows up in the search again."
+            okText="Restore"
+            onConfirm={() => toggleArchive(u)}
+          >
+            <Button
+              size="small"
+              className="userTable__action"
+              icon={<RollbackOutlined />}
+              loading={pending === u.id}
+            >
+              Restore
+            </Button>
+          </Popconfirm>
+        ) : (
+          <Popconfirm
+            title={`Archive ${u.userName}?`}
+            description={
+              <span className="userTable__confirm">
+                The account no longer shows up in the search. It is reactivated
+                if {u.userName} logs in again.
+              </span>
+            }
+            okText="Archive"
+            okButtonProps={{ className: "userTable__confirmDanger" }}
+            onConfirm={() => toggleArchive(u)}
+          >
+            <Button
+              size="small"
+              className="userTable__action userTable__action--danger"
+              icon={<InboxOutlined />}
+              loading={pending === u.id}
+            >
+              Archive
+            </Button>
+          </Popconfirm>
+        ),
     },
   ];
 
@@ -175,6 +261,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, now }) => {
           onChange={(e) => setSearch(e.target.value)}
         />
         <Segmented
+          className="userTable__filter"
           options={FILTERS}
           value={filter}
           onChange={(value) => setFilter(value as Filter)}
@@ -185,6 +272,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, now }) => {
       </div>
       <Table<AdminUserRow>
         rowKey="id"
+        rowClassName={(u) => (u.archived ? "userTable__row--archived" : "")}
         size="small"
         columns={columns}
         dataSource={filtered}
@@ -193,7 +281,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, now }) => {
           showSizeChanger: true,
           hideOnSinglePage: true,
         }}
-        scroll={{ x: 1100 }}
+        scroll={{ x: 1360 }}
         expandable={{
           expandedRowRender: (u) => (
             <dl className="userTable__details">

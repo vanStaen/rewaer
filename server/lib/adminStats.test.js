@@ -247,19 +247,16 @@ describe("computeAdminStats", () => {
     expect(stats.notifications.byType[0]).toEqual({ key: 12, count: 2 });
   });
 
-  it("builds signup cohorts", () => {
-    expect(stats.cohorts.map((c) => c.month)).toEqual([
-      "2024-01",
-      "2024-03",
-      "2024-06",
-    ]);
-    expect(stats.cohorts[0]).toMatchObject({
-      size: 1,
-      verified: 1,
-      activated: 1,
-      retained30d: 1,
-    });
-    expect(stats.cohorts[1].retained30d).toBe(0);
+  it("gives the names of the users who signed up or were last seen", () => {
+    const june = stats.timeline[stats.timeline.length - 1];
+    expect(june.signupUsers).toEqual(["bob"]);
+    expect(june.lastSeenUsers).toEqual(["admin", "bob"]);
+    const march = stats.timeline[2];
+    expect(march.signupUsers).toEqual(["carl"]);
+    expect(march.lastSeenUsers).toEqual(["carl"]);
+    const signupDay = stats.daily.find((d) => d.signups > 0);
+    expect(signupDay.signupUsers).toEqual(["bob"]);
+    expect(stats.daily[89].lastSeenUsers).toEqual(["admin"]);
   });
 
   it("works with an empty database", () => {
@@ -267,6 +264,5 @@ describe("computeAdminStats", () => {
     expect(empty.kpis.totalUsers).toBe(0);
     expect(empty.kpis.verificationRate).toBe(0);
     expect(empty.timeline).toHaveLength(1);
-    expect(empty.cohorts).toEqual([]);
   });
 });

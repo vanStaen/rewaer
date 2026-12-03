@@ -6,6 +6,7 @@ import { Usersfollower } from "../../models/Usersfollower.js";
 import { Notification } from "../../models/Notification.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import { computeAdminStats } from "../../lib/adminStats.js";
+import { ADMIN_USER_ID } from "../../middleware/isAdmin.js";
 
 // Never load the password (nor any secret) of the users
 const USER_ATTRIBUTES = [
@@ -57,7 +58,36 @@ const LOOK_ATTRIBUTES = [
   "createdAt",
 ];
 
+export class AdminError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export const adminService = {
+  // Archive (or restore) the account of a user. As when users archive their
+  // own account, it is reactivated when they log in again.
+  async setArchived(userId, archived) {
+    if (!Number.isInteger(userId) || userId <= 0) {
+      throw new AdminError("Invalid user id", 400);
+    }
+    if (typeof archived !== "boolean") {
+      throw new AdminError("'archived' must be a boolean", 400);
+    }
+    if (userId === ADMIN_USER_ID) {
+      throw new AdminError("The admin account can't be archived", 400);
+    }
+    const [updated] = await User.update(
+      { archived },
+      { where: { id: userId } },
+    );
+    if (updated === 0) {
+      throw new AdminError("User not found", 404);
+    }
+    return { id: userId, archived };
+  },
+
   async getStats() {
     const raw = { raw: true };
     const [

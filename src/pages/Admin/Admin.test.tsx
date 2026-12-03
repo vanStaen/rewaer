@@ -4,9 +4,11 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { Admin } from "./Admin";
 import { fetchAdminStats } from "./fetchAdminStats";
+import { archiveUser } from "./archiveUser";
 import { computeAdminStats } from "../../../server/lib/adminStats.js";
 
 jest.mock("./fetchAdminStats");
+jest.mock("./archiveUser");
 jest.mock("../../stores/authStore/authStore", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
 }));
@@ -21,6 +23,7 @@ const { userStore } = jest.requireMock("../../stores/userStore/userStore");
 const mockFetch = fetchAdminStats as jest.MockedFunction<
   typeof fetchAdminStats
 >;
+const mockArchive = archiveUser as jest.MockedFunction<typeof archiveUser>;
 
 const NOW = new Date("2024-06-15T12:00:00Z");
 const stats = computeAdminStats(
@@ -78,6 +81,7 @@ const renderPage = () =>
 describe("Admin page", () => {
   beforeEach(() => {
     mockFetch.mockReset();
+    mockArchive.mockReset();
     userStore.id = 1;
   });
 
@@ -91,7 +95,9 @@ describe("Admin page", () => {
   it("shows the KPIs and charts to the admin", async () => {
     mockFetch.mockResolvedValue(stats as never);
     renderPage();
-    expect(await screen.findByText("Admin dashboard")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Admin" }),
+    ).toBeInTheDocument();
     expect(await screen.findByText("Total users")).toBeInTheDocument();
     const verification = screen.getByText("Email verification rate");
     expect(verification.parentElement).toHaveTextContent("50%");
@@ -104,11 +110,44 @@ describe("Admin page", () => {
   it("lists the users in the users tab", async () => {
     mockFetch.mockResolvedValue(stats as never);
     renderPage();
-    fireEvent.click(await screen.findByText("Users (2)"));
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
     expect(await screen.findByText("newbie")).toBeInTheDocument();
     expect(screen.getByText("new@rewaer.com")).toBeInTheDocument();
     // The tag of the user, besides the "Unverified" filter
     expect(screen.getAllByText("Unverified")).toHaveLength(2);
+  });
+
+  it("archives a user from the users table", async () => {
+    mockFetch.mockResolvedValue(stats as never);
+    mockArchive.mockResolvedValue();
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    await screen.findByText("newbie");
+    // The admin can't be archived: a single archive button, for "newbie"
+    const buttons = screen.getAllByRole("button", { name: /Archive/ });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]);
+    fireEvent.click(await screen.findByRole("button", { name: "Archive" }));
+    await waitFor(() => expect(mockArchive).toHaveBeenCalledWith(2, true));
+    // The row is updated in place: it can now be restored
+    expect(
+      await screen.findByRole("button", { name: /Restore/ }),
+    ).toBeInTheDocument();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists the user names when hovering the signups per day", async () => {
+    mockFetch.mockResolvedValue(stats as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    const chart = await screen.findByRole("img", { name: "Signups per day" });
+    // Hit targets are the transparent rects of each day (90 days)
+    const targets = chart.querySelectorAll('rect[fill="transparent"]');
+    // newbie signed up on 2024-06-01, 14 days before the last day
+    fireEvent.mouseEnter(targets[targets.length - 1 - 14]);
+    const tooltip = await screen.findByRole("status");
+    expect(tooltip).toHaveTextContent("1 Jun 2024");
+    expect(tooltip).toHaveTextContent("newbie");
   });
 
   it("can show a chart as a table", async () => {

@@ -17,6 +17,8 @@ interface ColumnChartProps {
   ariaLabel: string;
   // Show the total on top of the columns (when there is room for it)
   showValues?: boolean;
+  // Names listed in the tooltip of a column (e.g. the users behind a count)
+  names?: (row: Row) => string[];
 }
 
 const MARGIN = { top: 16, right: 8, bottom: 26, left: 44 };
@@ -39,6 +41,7 @@ export const ColumnChart: React.FC<ColumnChartProps> = ({
   height = 220,
   ariaLabel,
   showValues = false,
+  names,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const width = useElementWidth(ref);
@@ -192,6 +195,7 @@ export const ColumnChart: React.FC<ColumnChartProps> = ({
                 ? [{ label: "Total", value: formatNumber(totals[hover]) }]
                 : []),
             ]}
+            names={names?.(data[hover])}
           />
         )}
       </div>

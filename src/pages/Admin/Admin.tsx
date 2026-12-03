@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { observer } from "mobx-react";
-import { Alert, Button, Segmented, Spin, Tabs } from "antd";
+import { Alert, Button, ConfigProvider, Segmented, Spin, Tabs } from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
 
 import { authStore } from "@stores/authStore/authStore";
@@ -9,8 +9,9 @@ import { userStore } from "@stores/userStore/userStore";
 import { pageStore } from "@stores/pageStore/pageStore";
 import { AdminStats } from "./adminTypes";
 import { fetchAdminStats } from "./fetchAdminStats";
+import { archiveUser } from "./archiveUser";
 import { isAdminUser } from "./helpers/isAdmin";
-import { formatDate } from "./helpers/format";
+import { formatDate, formatNumber } from "./helpers/format";
 import { OverviewTab } from "./components/OverviewTab";
 import { UsersTab } from "./components/UsersTab";
 import { WardrobeTab } from "./components/WardrobeTab";
@@ -19,6 +20,9 @@ import { EngagementTab } from "./components/EngagementTab";
 import "./Admin.less";
 
 type Range = "6" | "12" | "24" | "all";
+
+// Accent of the app (--rw-accent), for the antd controls of the page
+const ACCENT = { light: "#2f5442", dark: "#8fc0a6" };
 
 const RANGES: { label: string; value: Range }[] = [
   { label: "6 months", value: "6" },
@@ -62,6 +66,34 @@ export const Admin: React.FC = observer(() => {
       : stats.timeline.slice(-Number(range));
   }, [stats, range]);
 
+  // Archive / restore a user, then update the page without reloading it all
+  const handleArchive = useCallback(
+    async (userId: number, archived: boolean) => {
+      await archiveUser(userId, archived);
+      setStats((current) => {
+        if (!current) return current;
+        const user = current.users.list.find((u) => u.id === userId);
+        if (!user || user.archived === archived) return current;
+        return {
+          ...current,
+          kpis: {
+            ...current.kpis,
+            archivedUsers: current.kpis.archivedUsers + (archived ? 1 : -1),
+          },
+          users: {
+            ...current.users,
+            list: current.users.list.map((u) =>
+              u.id === userId ? { ...u, archived } : u,
+            ),
+          },
+        };
+      });
+    },
+    [],
+  );
+
+  const isDarkMode = authStore.hasAccess && pageStore.darkMode;
+
   const now = useMemo(
     () => (stats ? new Date(stats.generatedAt) : new Date()),
     [stats],
@@ -73,8 +105,10 @@ export const Admin: React.FC = observer(() => {
     (authStore.hasAccess && userStore.isLoading)
   ) {
     return (
-      <div className="admin__loading">
-        <Spin size="large" />
+      <div className="admin__main">
+        <div className="spinner">
+          <Spin size="large" />
+        </div>
       </div>
     );
   }
@@ -85,81 +119,111 @@ export const Admin: React.FC = observer(() => {
   }
 
   return (
-    <div className="admin">
-      <header className="admin__header">
-        <div>
-          <h1 className="admin__title">Admin dashboard</h1>
-          <p className="admin__subtitle">
-            {stats
-              ? `Data as of ${formatDate(stats.generatedAt)}, ${new Date(
-                  stats.generatedAt,
-                ).toLocaleTimeString()}`
-              : "Users and usage of Rewaer"}
-          </p>
-        </div>
-        <div className="admin__controls">
-          <Segmented
-            options={RANGES}
-            value={range}
-            onChange={(value) => setRange(value as Range)}
-            aria-label="Time range of the monthly charts"
-          />
-          <Button icon={<ReloadOutlined />} onClick={load} loading={loading}>
-            Refresh
-          </Button>
-        </div>
-      </header>
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: isDarkMode ? ACCENT.dark : ACCENT.light,
+          colorLink: isDarkMode ? ACCENT.dark : ACCENT.light,
+        },
+      }}
+    >
+      <div className="admin__main">
+        <div className="admin">
+          <header className="admin__header">
+            <div>
+              <div className="admin__titleRow">
+                <h1 className="admin__title">Admin</h1>
+                {stats && (
+                  <span className="admin__count">
+                    {formatNumber(stats.kpis.totalUsers)} users
+                  </span>
+                )}
+              </div>
+              <p className="admin__tagline">
+                {stats
+                  ? `Users and usage of Rewaer, as of ${formatDate(
+                      stats.generatedAt,
+                    )}, ${new Date(stats.generatedAt).toLocaleTimeString()}`
+                  : "Users and usage of Rewaer"}
+              </p>
+            </div>
+            <div className="admin__controls">
+              <Segmented
+                className="admin__range"
+                options={RANGES}
+                value={range}
+                onChange={(value) => setRange(value as Range)}
+                aria-label="Time range of the monthly charts"
+              />
+              <Button
+                className="admin__refresh"
+                icon={<ReloadOutlined />}
+                onClick={load}
+                loading={loading}
+              >
+                Refresh
+              </Button>
+            </div>
+          </header>
 
-      {error && (
-        <Alert
-          type="error"
-          showIcon
-          message="The statistics could not be loaded"
-          description={error}
-          action={
-            <Button size="small" onClick={load}>
-              Retry
-            </Button>
-          }
-        />
-      )}
+          {error && (
+            <Alert
+              className="admin__error"
+              type="error"
+              showIcon
+              message="The statistics could not be loaded"
+              description={error}
+              action={
+                <Button size="small" onClick={load}>
+                  Retry
+                </Button>
+              }
+            />
+          )}
 
-      {!stats && !error && (
-        <div className="admin__loading">
-          <Spin size="large" />
+          {!stats && !error && (
+            <div className="admin__loading">
+              <Spin size="large" />
+            </div>
+          )}
+
+          {stats && (
+            <Tabs
+              className="admin__tabs"
+              defaultActiveKey="overview"
+              items={[
+                {
+                  key: "overview",
+                  label: "Overview",
+                  children: <OverviewTab stats={stats} timeline={timeline} />,
+                },
+                {
+                  key: "users",
+                  label: "Users",
+                  children: (
+                    <UsersTab
+                      stats={stats}
+                      timeline={timeline}
+                      now={now}
+                      onArchive={handleArchive}
+                    />
+                  ),
+                },
+                {
+                  key: "wardrobe",
+                  label: "Items & Looks",
+                  children: <WardrobeTab stats={stats} timeline={timeline} />,
+                },
+                {
+                  key: "engagement",
+                  label: "Engagement",
+                  children: <EngagementTab stats={stats} timeline={timeline} />,
+                },
+              ]}
+            />
+          )}
         </div>
-      )}
-
-      {stats && (
-        <Tabs
-          className="admin__tabs"
-          defaultActiveKey="overview"
-          items={[
-            {
-              key: "overview",
-              label: "Overview",
-              children: <OverviewTab stats={stats} timeline={timeline} />,
-            },
-            {
-              key: "users",
-              label: `Users (${stats.kpis.totalUsers})`,
-              children: (
-                <UsersTab stats={stats} timeline={timeline} now={now} />
-              ),
-            },
-            {
-              key: "wardrobe",
-              label: "Items & Looks",
-              children: <WardrobeTab stats={stats} timeline={timeline} />,
-            },
-            {
-              key: "engagement",
-              label: "Engagement",
-              children: <EngagementTab stats={stats} timeline={timeline} />,
-            },
-          ]}
-        />
-      )}
-    </div>
+      </div>
+    </ConfigProvider>
   );
 });

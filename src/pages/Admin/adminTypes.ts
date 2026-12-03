@@ -102,6 +102,9 @@ export interface MonthPoint {
   notifications: number;
   honeypots: number;
   lastSeen: number;
+  // Names of the users who signed up / were last seen that month
+  signupUsers: string[];
+  lastSeenUsers: string[];
   cumulativeUsers: number;
   cumulativeItems: number;
   cumulativeLooks: number;
@@ -113,14 +116,8 @@ export interface DayPoint {
   items: number;
   looks: number;
   lastSeen: number;
-}
-
-export interface Cohort {
-  month: string;
-  size: number;
-  verified: number;
-  activated: number;
-  retained30d: number;
+  signupUsers: string[];
+  lastSeenUsers: string[];
 }
 
 export interface TopUser {
@@ -135,7 +132,6 @@ export interface AdminStats {
   timeline: MonthPoint[];
   daily: DayPoint[];
   heatmap: number[][];
-  cohorts: Cohort[];
   users: {
     list: AdminUserRow[];
     recency: CountEntry<string>[];

@@ -1,12 +1,11 @@
 import React from "react";
 
-import { AdminStats, MonthPoint } from "../adminTypes";
+import { AdminStats, DayPoint, MonthPoint } from "../adminTypes";
 import { ChartCard } from "../charts/ChartCard";
 import { ColumnChart } from "../charts/ColumnChart";
 import { BarList } from "../charts/BarList";
 import { KpiTile } from "../charts/KpiTile";
 import { ProportionBar } from "../charts/ProportionBar";
-import { CohortTable } from "./CohortTable";
 import { UserTable } from "./UserTable";
 import {
   formatDay,
@@ -22,9 +21,20 @@ interface TabProps {
   stats: AdminStats;
   timeline: MonthPoint[];
   now: Date;
+  onArchive: (userId: number, archived: boolean) => Promise<void>;
 }
 
-export const UsersTab: React.FC<TabProps> = ({ stats, timeline, now }) => {
+// User names shown in the tooltips (and in the table view)
+const lastSeenNames = (row: object) =>
+  (row as DayPoint | MonthPoint).lastSeenUsers;
+const signupNames = (row: object) => (row as DayPoint | MonthPoint).signupUsers;
+
+export const UsersTab: React.FC<TabProps> = ({
+  stats,
+  timeline,
+  now,
+  onArchive,
+}) => {
   const { kpis } = stats;
 
   const lastSeen = [{ key: "lastSeen", label: "Users", color: VIZ.users }];
@@ -160,8 +170,13 @@ export const UsersTab: React.FC<TabProps> = ({ stats, timeline, now }) => {
         <ChartCard
           title="Users last seen per day"
           subtitle="Day of the last activity of each user, last 90 days"
-          table={seriesTable(stats.daily, "day", "Day", lastSeen, (d) =>
-            formatDay(d, true),
+          table={seriesTable(
+            stats.daily,
+            "day",
+            "Day",
+            lastSeen,
+            (d) => formatDay(d, true),
+            lastSeenNames,
           )}
         >
           <ColumnChart
@@ -171,13 +186,19 @@ export const UsersTab: React.FC<TabProps> = ({ stats, timeline, now }) => {
             formatX={(d) => formatDay(d)}
             formatXLong={(d) => formatDay(d, true)}
             ariaLabel="Users by day of last activity"
+            names={lastSeenNames}
           />
         </ChartCard>
         <ChartCard
           title="Signups per day"
           subtitle="Last 90 days"
-          table={seriesTable(stats.daily, "day", "Day", signupsDaily, (d) =>
-            formatDay(d, true),
+          table={seriesTable(
+            stats.daily,
+            "day",
+            "Day",
+            signupsDaily,
+            (d) => formatDay(d, true),
+            signupNames,
           )}
         >
           <ColumnChart
@@ -187,12 +208,20 @@ export const UsersTab: React.FC<TabProps> = ({ stats, timeline, now }) => {
             formatX={(d) => formatDay(d)}
             formatXLong={(d) => formatDay(d, true)}
             ariaLabel="Signups per day"
+            names={signupNames}
           />
         </ChartCard>
         <ChartCard
           title="Users last seen per month"
           subtitle="Month of the last activity of each user"
-          table={seriesTable(timeline, "month", "Month", lastSeen, formatMonth)}
+          table={seriesTable(
+            timeline,
+            "month",
+            "Month",
+            lastSeen,
+            formatMonth,
+            lastSeenNames,
+          )}
         >
           <ColumnChart
             data={timeline}
@@ -202,6 +231,7 @@ export const UsersTab: React.FC<TabProps> = ({ stats, timeline, now }) => {
             formatXLong={formatMonth}
             showValues
             ariaLabel="Users by month of last activity"
+            names={lastSeenNames}
           />
         </ChartCard>
         <ChartCard
@@ -261,18 +291,11 @@ export const UsersTab: React.FC<TabProps> = ({ stats, timeline, now }) => {
           />
         </ChartCard>
         <ChartCard
-          title="Signup cohorts"
-          subtitle="Per signup month: share of the users who verified their email, added content, and are still active"
-          wide
-        >
-          <CohortTable cohorts={stats.cohorts} />
-        </ChartCard>
-        <ChartCard
           title="All users"
           subtitle="Click a row for details, a username to open the profile"
           wide
         >
-          <UserTable users={stats.users.list} now={now} />
+          <UserTable users={stats.users.list} now={now} onArchive={onArchive} />
         </ChartCard>
       </div>
     </>

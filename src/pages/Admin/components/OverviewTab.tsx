@@ -123,7 +123,14 @@ export const OverviewTab: React.FC<TabProps> = ({ stats, timeline }) => {
         <ChartCard
           title="Signups per month"
           subtitle="New accounts created"
-          table={seriesTable(timeline, "month", "Month", signups, formatMonth)}
+          table={seriesTable(
+            timeline,
+            "month",
+            "Month",
+            signups,
+            formatMonth,
+            (row) => (row as MonthPoint).signupUsers,
+          )}
         >
           <ColumnChart
             data={timeline}
@@ -133,6 +140,7 @@ export const OverviewTab: React.FC<TabProps> = ({ stats, timeline }) => {
             formatXLong={formatMonth}
             showValues
             ariaLabel="Signups per month"
+            names={(row) => (row as MonthPoint).signupUsers}
           />
         </ChartCard>
         <ChartCard

@@ -48,6 +48,18 @@ const countBy = (rows, getKey) => {
   return counts;
 };
 
+// Map of key -> sorted user names
+const namesBy = (users, getKey) => {
+  const names = new Map();
+  users.forEach((u) => {
+    const key = getKey(u);
+    if (!names.has(key)) names.set(key, []);
+    names.get(key).push(u.userName);
+  });
+  names.forEach((list) => list.sort((a, b) => a.localeCompare(b)));
+  return names;
+};
+
 // [{ key, count }] sorted by count (desc), the null key last
 const toSortedList = (counts, limit) => {
   const list = [...counts.entries()]
@@ -103,6 +115,11 @@ const bucketize = (values, buckets) =>
     count: values.filter((v) => v >= min && v <= max).length,
   }));
 
+/**
+ * @param {Record<string, any[]>} data rows of the users, items, looks,
+ *   friendships, follows, notifications and honeypots tables
+ * @param {Date} [now]
+ */
 export const computeAdminStats = (
   {
     users = [],
@@ -393,6 +410,14 @@ export const computeAdminStats = (
   const followsByMonth = monthCounts(follows);
   const notificationsByMonth = monthCounts(notifications);
   const honeypotsByMonth = monthCounts(honeypots);
+  const signupNamesByMonth = namesBy(
+    users.filter((u) => u.createdAt),
+    (u) => monthKey(u.createdAt),
+  );
+  const lastSeenNamesByMonth = namesBy(
+    users.filter((u) => u.lastActive),
+    (u) => monthKey(u.lastActive),
+  );
   const lastActiveByMonth = countBy(
     users.filter((u) => u.lastActive),
     (u) => monthKey(u.lastActive),
@@ -419,6 +444,9 @@ export const computeAdminStats = (
       notifications: notificationsByMonth.get(month) ?? 0,
       honeypots: honeypotsByMonth.get(month) ?? 0,
       lastSeen: lastActiveByMonth.get(month) ?? 0,
+      // User names, for the tooltips
+      signupUsers: signupNamesByMonth.get(month) ?? [],
+      lastSeenUsers: lastSeenNamesByMonth.get(month) ?? [],
       cumulativeUsers,
       cumulativeItems,
       cumulativeLooks,
@@ -440,12 +468,21 @@ export const computeAdminStats = (
   const itemsByDay = dayCounts(items);
   const looksByDay = dayCounts(looks);
   const lastSeenByDay = dayCounts(users, "lastActive");
+  const recentNames = (field) =>
+    namesBy(
+      users.filter((u) => u[field] && within(u[field], DAYS + 1)),
+      (u) => dayKey(u[field]),
+    );
+  const signupNamesByDay = recentNames("createdAt");
+  const lastSeenNamesByDay = recentNames("lastActive");
   const daily = dayKeys.map((day) => ({
     day,
     signups: signupsByDay.get(day) ?? 0,
     items: itemsByDay.get(day) ?? 0,
     looks: looksByDay.get(day) ?? 0,
     lastSeen: lastSeenByDay.get(day) ?? 0,
+    signupUsers: signupNamesByDay.get(day) ?? [],
+    lastSeenUsers: lastSeenNamesByDay.get(day) ?? [],
   }));
 
   // ---------- When is content created (weekday x hour, UTC) ----------
@@ -456,35 +493,6 @@ export const computeAdminStats = (
     // Monday = 0 ... Sunday = 6
     heatmap[(d.getUTCDay() + 6) % 7][d.getUTCHours()] += 1;
   });
-
-  // ---------- Signup cohorts ----------
-  const cohorts = months
-    .map((month) => {
-      const cohortUsers = userList.filter(
-        (u) => u.createdAt && monthKey(u.createdAt) === month,
-      );
-      const size = cohortUsers.length;
-      return {
-        month,
-        size,
-        verified: round(
-          ratio(cohortUsers.filter((u) => u.verifiedEmail).length, size),
-          4,
-        ),
-        activated: round(
-          ratio(cohortUsers.filter((u) => u.items + u.looks > 0).length, size),
-          4,
-        ),
-        retained30d: round(
-          ratio(
-            cohortUsers.filter((u) => within(u.lastActive, 30)).length,
-            size,
-          ),
-          4,
-        ),
-      };
-    })
-    .filter((c) => c.size > 0);
 
   // ---------- Distributions ----------
   const recency = RECENCY_BUCKETS.map((bucket, index) => {
@@ -519,7 +527,6 @@ export const computeAdminStats = (
     timeline,
     daily,
     heatmap,
-    cohorts,
     users: {
       list: userList,
       recency,

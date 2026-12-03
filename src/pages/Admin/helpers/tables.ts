@@ -10,14 +10,18 @@ export const seriesTable = (
   xLabel: string,
   series: Series[],
   formatX: (x: string) => string,
+  // Optional last column listing names (e.g. the users behind a count)
+  names?: (row: Row) => string[],
 ): TableView => ({
-  columns: [xLabel, ...series.map((s) => s.label)],
+  columns: [xLabel, ...series.map((s) => s.label), ...(names ? ["Users"] : [])],
   rows: [...data]
     .reverse()
     .map((d) => [
       formatX(str(d, xKey)),
       ...series.map((s) => formatNumber(num(d, s.key))),
+      ...(names ? [names(d).join(", ")] : []),
     ]),
+  namesColumn: !!names,
 });
 
 // Table view of a bar list

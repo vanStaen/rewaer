@@ -13,7 +13,12 @@ interface TooltipProps {
   containerWidth: number;
   title: string;
   lines: TooltipLine[];
+  // Optional list of names (e.g. users), shown under the values
+  names?: string[];
 }
+
+// Above this, the list is cut and ends with "+ N more"
+export const MAX_TOOLTIP_NAMES = 15;
 
 export const Tooltip: React.FC<TooltipProps> = ({
   x,
@@ -21,6 +26,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   containerWidth,
   title,
   lines,
+  names,
 }) => {
   const flip = x > containerWidth * 0.6;
   return (
@@ -46,6 +52,18 @@ export const Tooltip: React.FC<TooltipProps> = ({
           <span className="viz__tooltipValue">{line.value}</span>
         </div>
       ))}
+      {names && names.length > 0 && (
+        <ul className="viz__tooltipNames">
+          {names.slice(0, MAX_TOOLTIP_NAMES).map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+          {names.length > MAX_TOOLTIP_NAMES && (
+            <li className="viz__tooltipMore">
+              + {names.length - MAX_TOOLTIP_NAMES} more
+            </li>
+          )}
+        </ul>
+      )}
     </div>
   );
 };

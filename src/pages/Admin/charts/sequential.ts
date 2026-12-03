@@ -9,6 +9,3 @@ export const seqStep = (value: number, max: number): number | null => {
 
 export const seqFill = (step: number | null): string =>
   step === null ? "var(--viz-empty)" : `var(--seq-${step})`;
-
-export const seqInk = (step: number | null): string =>
-  step === null ? "var(--rw-text-faint)" : `var(--seq-ink-${step})`;

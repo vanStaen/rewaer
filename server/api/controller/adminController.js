@@ -1,6 +1,6 @@
 import { Router } from "express";
 import isAdmin from "../../middleware/isAdmin.js";
-import { adminService } from "../service/adminService.js";
+import { adminService, AdminError } from "../service/adminService.js";
 const router = Router();
 
 // Statistics about the users and the usage of the app.
@@ -13,6 +13,21 @@ router.get("/stats", isAdmin, async (req, res) => {
   } catch (err) {
     res.status(400).json({
       error: `${err}`,
+    });
+  }
+});
+
+// Archive or restore a user account: { archived: true | false }
+router.post("/users/:id/archive", isAdmin, async (req, res) => {
+  try {
+    const result = await adminService.setArchived(
+      Number(req.params.id),
+      req.body?.archived,
+    );
+    res.status(200).json(result);
+  } catch (err) {
+    res.status(err instanceof AdminError ? err.status : 400).json({
+      error: err.message,
     });
   }
 });
