@@ -139,7 +139,8 @@
     "assistant": "Kreator (KI)",
     "searchPlaceholder": "Kleiderschrank durchsuchen",
     "myAccount": "Mein Konto",
-    "help": "Hilfe"
+    "help": "Hilfe",
+    "admin": "Admin"
   },
   "profile": {
     "hello": "Hallo",

@@ -11,6 +11,7 @@ import {
   SearchOutlined,
   SettingOutlined,
   DownOutlined,
+  DashboardOutlined,
 } from "@ant-design/icons";
 
 import { authStore } from "@stores/authStore/authStore.js";
@@ -19,6 +20,7 @@ import { pageStore } from "@stores/pageStore/pageStore";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { AddToHomeScreen } from "../AddToHomeScreen/AddToHomeScreen";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
+import { isAdminUser } from "@pages/Admin/helpers/isAdmin";
 
 import "./MenuBar.less";
 
@@ -231,6 +233,17 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                       <SettingOutlined />
                       {t("menu.editSetting")}
                     </Link>
+                    {isAdminUser(userStore.id) && (
+                      <Link
+                        to="/admin"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={() => pageStore.setMenuSelected("admin")}
+                      >
+                        <DashboardOutlined />
+                        {t("menu.admin")}
+                      </Link>
+                    )}
                     <div className="menu__dropdownDivider" />
                     <div className="menu__dropdownA2hs">
                       <AddToHomeScreen />
