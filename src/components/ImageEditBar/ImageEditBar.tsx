@@ -21,10 +21,10 @@ import {
   removeBackgroundHandler,
 } from "./imageEditHandlers";
 
-import "./ImageEditBar.less";
+import { ImageCropModal } from "./ImageCropModal/ImageCropModal";
+import { CropArea } from "./ImageCropModal/cropArea";
 
-// Cropping is hidden until it gets a proper UI (crop values are hardcoded)
-const SHOW_CROP_OPTION = false;
+import "./ImageEditBar.less";
 
 interface ImageEditBarProps {
   page: "looks" | "items";
@@ -37,6 +37,7 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
   ({ page, loading, error, selectedElement }) => {
     const { t } = useTranslation();
     const [isLoading, setIsLoading] = useState<boolean>(loading || false);
+    const [isCropOpen, setIsCropOpen] = useState<boolean>(false);
     const isOriginalPicture =
       !selectedElement?.originalMediaId ||
       selectedElement.originalMediaId === selectedElement.mediaId;
@@ -46,24 +47,6 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
         <div className="imageEditBar__imageEditBar">
           {!error && (
             <>
-              {SHOW_CROP_OPTION && (
-                <div
-                  className="imageEditBar__imageEditBarItem"
-                  onClick={() =>
-                    cropHandler(
-                      page,
-                      selectedElement,
-                      isLoading,
-                      setIsLoading,
-                      t,
-                    )
-                  }
-                >
-                  <Tooltip title="Crop">
-                    {isLoading ? <LoadingOutlined /> : <BorderOuterOutlined />}
-                  </Tooltip>
-                </div>
-              )}
               <div
                 className="imageEditBar__imageEditBarItem"
                 onClick={() =>
@@ -112,6 +95,15 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
               >
                 <Tooltip title="Rotate">
                   {isLoading ? <LoadingOutlined /> : <RedoOutlined />}
+                </Tooltip>
+              </div>
+              <div
+                className="imageEditBar__imageEditBarItem"
+                onClick={() => !isLoading && setIsCropOpen(true)}
+                aria-label={"Crop"}
+              >
+                <Tooltip title="Crop">
+                  {isLoading ? <LoadingOutlined /> : <BorderOuterOutlined />}
                 </Tooltip>
               </div>
               {page === "items" && (
@@ -175,6 +167,25 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
             </Tooltip>
           </div>
         </div>
+        {isCropOpen && (
+          <ImageCropModal
+            page={page}
+            mediaId={selectedElement.mediaId}
+            isLoading={isLoading}
+            onCancel={() => setIsCropOpen(false)}
+            onConfirm={async (area: CropArea) => {
+              await cropHandler(
+                page,
+                selectedElement,
+                area,
+                isLoading,
+                setIsLoading,
+                t,
+              );
+              setIsCropOpen(false);
+            }}
+          />
+        )}
       </>
     );
   },

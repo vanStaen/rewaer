@@ -98,10 +98,21 @@ router.post("/crop/", async (req, res) => {
     }
     const path = req.body.path;
     const bucket = req.body.bucket;
-    const left = req.body.left;
-    const top = req.body.top;
-    const width = req.body.width;
-    const height = req.body.height;
+    // Crop area, as fractions (0-1) of the picture's width and height
+    const [left, top, width, height] = ["left", "top", "width", "height"].map(
+      (key) => Number(req.body[key]),
+    );
+    const isFraction = (value) =>
+      Number.isFinite(value) && value >= 0 && value <= 1;
+    if (
+      ![left, top, width, height].every(isFraction) ||
+      width === 0 ||
+      height === 0 ||
+      left + width > 1.0001 ||
+      top + height > 1.0001
+    ) {
+      throw new Error("Please provide a valid crop area!");
+    }
     const newPath = await pictureService.cropPicture(
       path,
       bucket,

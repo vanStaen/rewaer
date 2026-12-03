@@ -3,6 +3,7 @@ import {
   flipImage,
   mirrorImage,
   cropImage,
+  getImageMimetype,
   removeImageBackground,
 } from "../../lib/processImageSharp.js";
 
@@ -84,24 +85,27 @@ export const pictureService = {
   },
 
   async cropPicture(path, bucket, userId, left, top, width, height) {
-    try {
-      // download picture
-      const originalImageBuffer = await getObjectFromS3(path, bucket);
-      // crop picture
-      const croppedImageBuffer = await cropImage(
-        originalImageBuffer,
-        left,
-        top,
-        width,
-        height,
-      );
-      // upload new picture and return new path
-      // (deletion of the old file is handled by the updateLook/updateItem resolver,
-      // which checks whether the file is the originalMediaId before deleting)
-      const newPath = await uploadFileToS3(croppedImageBuffer, bucket, userId);
-      return newPath;
-    } catch (error) {
-      console.error(error);
-    }
+    // download picture
+    const originalImageBuffer = await getObjectFromS3(path, bucket);
+    // crop picture (left/top/width/height are fractions of the picture size)
+    const croppedImageBuffer = await cropImage(
+      originalImageBuffer,
+      left,
+      top,
+      width,
+      height,
+    );
+    // upload new picture and return new path
+    // (deletion of the old file is handled by the updateLook/updateItem resolver,
+    // which checks whether the file is the originalMediaId before deleting)
+    const newPath = await uploadFileToS3(
+      {
+        buffer: croppedImageBuffer,
+        mimetype: await getImageMimetype(croppedImageBuffer),
+      },
+      bucket,
+      userId,
+    );
+    return newPath;
   },
 };

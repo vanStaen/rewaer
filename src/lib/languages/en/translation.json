@@ -41,7 +41,11 @@
     "imageCropped": "Image cropped successfully.",
     "errorCroppingImage": "Failed to crop image. Please try again.",
     "backgroundRemoved": "Background removed successfully.",
-    "errorRemovingBackground": "Failed to remove the background. Please try again."
+    "errorRemovingBackground": "Failed to remove the background. Please try again.",
+    "crop": "Crop",
+    "cropTitle": "Crop picture",
+    "cropHint": "Drag the frame or its handles to select the part of the picture to keep.",
+    "reset": "Reset"
   },
   "login": {
     "newHere": "New here",

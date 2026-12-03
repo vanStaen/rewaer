@@ -41,7 +41,11 @@
     "imageCropped": "Bild erfolgreich zugeschnitten.",
     "errorCroppingImage": "Bild konnte nicht zugeschnitten werden. Bitte versuchen Sie es erneut.",
     "backgroundRemoved": "Hintergrund erfolgreich entfernt.",
-    "errorRemovingBackground": "Hintergrund konnte nicht entfernt werden. Bitte versuchen Sie es erneut."
+    "errorRemovingBackground": "Hintergrund konnte nicht entfernt werden. Bitte versuchen Sie es erneut.",
+    "crop": "Zuschneiden",
+    "cropTitle": "Bild zuschneiden",
+    "cropHint": "Ziehen Sie den Rahmen oder seine Griffe, um den Bildausschnitt auszuwählen, der behalten werden soll.",
+    "reset": "Zurücksetzen"
   },
   "login": {
     "newHere": "Erstes mal hier",

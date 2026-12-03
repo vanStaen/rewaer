@@ -25,6 +25,7 @@ export const pictureRotate = (
 export const pictureFlip = (path: string, bucket: Bucket, isMirror: boolean) =>
   transformPicture("flip", { path, bucket, isMirror });
 
+/** Crops a picture; left/top/width/height are fractions (0-1) of its size. */
 export const pictureCrop = (
   path: string,
   bucket: Bucket,

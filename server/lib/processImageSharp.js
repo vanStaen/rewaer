@@ -83,6 +83,9 @@ export const blurImage = async (originalImageBuffer, blurValue) => {
     });
 };
 
+// Crops a picture. The crop area is given as fractions (0-1) of the picture
+// as displayed (i.e. after its EXIF orientation is applied), so the client
+// does not need to know the resolution of the original file.
 export const cropImage = async (
   originalImageBuffer,
   left,
@@ -90,13 +93,39 @@ export const cropImage = async (
   width,
   height,
 ) => {
-  return await sharp(originalImageBuffer)
-    .extract({ left, top, width, height })
-    .toBuffer()
-    .then((data) => data)
-    .catch((err) => {
-      console.error("cropImage :", err);
-    });
+  // Apply the EXIF orientation first, so the crop matches what the user saw
+  const orientedImageBuffer = await sharp(originalImageBuffer)
+    .rotate()
+    .toBuffer();
+  const { width: imageWidth, height: imageHeight } =
+    await sharp(orientedImageBuffer).metadata();
+
+  const pixelLeft = Math.min(Math.round(left * imageWidth), imageWidth - 1);
+  const pixelTop = Math.min(Math.round(top * imageHeight), imageHeight - 1);
+  const pixelWidth = Math.max(
+    1,
+    Math.min(Math.round(width * imageWidth), imageWidth - pixelLeft),
+  );
+  const pixelHeight = Math.max(
+    1,
+    Math.min(Math.round(height * imageHeight), imageHeight - pixelTop),
+  );
+
+  return await sharp(orientedImageBuffer)
+    .extract({
+      left: pixelLeft,
+      top: pixelTop,
+      width: pixelWidth,
+      height: pixelHeight,
+    })
+    .toBuffer();
+};
+
+export const getImageMimetype = async (imageBuffer) => {
+  const { format } = await sharp(imageBuffer).metadata();
+  return format === "jpeg" || format === "jpg"
+    ? "image/jpeg"
+    : `image/${format}`;
 };
 
 // Background removal for product-style photos (an item on a fairly plain
