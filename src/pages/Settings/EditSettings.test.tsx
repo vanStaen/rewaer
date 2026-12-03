@@ -77,7 +77,9 @@ describe("EditSettings", () => {
   it("lays the sections out in two columns", () => {
     render(<EditSettings />);
 
-    const columns = document.querySelectorAll(".editSettings__column");
+    const columns = document.querySelectorAll(
+      ".editSettings__main .editSettings__column",
+    );
     expect(columns).toHaveLength(2);
   });
 

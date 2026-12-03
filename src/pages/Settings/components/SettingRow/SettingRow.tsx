@@ -25,14 +25,16 @@ export const SettingRow: React.FC<SettingRowProps> = ({
   className,
 }) => (
   <div className={`settingRow ${className ?? ""}`.trim()}>
-    <span className="settingRow__icon" aria-hidden="true">
-      {icon}
-    </span>
-    <div className="settingRow__text">
-      <div className="settingRow__label">{label}</div>
-      {description && (
-        <div className="settingRow__description">{description}</div>
-      )}
+    <div className="settingRow__main">
+      <span className="settingRow__icon" aria-hidden="true">
+        {icon}
+      </span>
+      <div className="settingRow__text">
+        <div className="settingRow__label">{label}</div>
+        {description && (
+          <div className="settingRow__description">{description}</div>
+        )}
+      </div>
     </div>
     {children && <div className="settingRow__control">{children}</div>}
   </div>

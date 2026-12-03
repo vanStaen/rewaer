@@ -28,7 +28,7 @@ export const EditSettings: React.FC = observer(() => {
 
   if (userStore.isLoading) {
     return (
-      <div className="editSettings">
+      <div className="editSettings__main">
         <div className="spinner">
           <Spin size="large" />
         </div>
@@ -37,21 +37,23 @@ export const EditSettings: React.FC = observer(() => {
   }
 
   return (
-    <div className="editSettings">
-      <header className="editSettings__header">
-        <h1 className="editSettings__title">{t("settings.title")}</h1>
-        <p className="editSettings__subtitle">{t("settings.subtitle")}</p>
-      </header>
+    <div className="editSettings__main">
+      <div className="editSettings">
+        <header className="editSettings__header">
+          <h1 className="editSettings__title">{t("settings.title")}</h1>
+          <p className="editSettings__subtitle">{t("settings.subtitle")}</p>
+        </header>
 
-      <div className="editSettings__layout">
-        <div className="editSettings__column">
-          <UserSettings />
-          <DisplaySettings />
-        </div>
-        <div className="editSettings__column">
-          <ProfileSettings />
-          <EmailSettings />
-          <DangerZone />
+        <div className="editSettings__layout">
+          <div className="editSettings__column">
+            <UserSettings />
+            <DisplaySettings />
+          </div>
+          <div className="editSettings__column">
+            <ProfileSettings />
+            <EmailSettings />
+            <DangerZone />
+          </div>
         </div>
       </div>
     </div>

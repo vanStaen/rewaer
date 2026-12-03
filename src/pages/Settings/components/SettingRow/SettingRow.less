@@ -13,6 +13,15 @@
     padding-bottom: 0;
   }
 
+  // Icon stays on the first line of the label, the whole block is centred
+  &__main {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+  }
+
   &__icon {
     display: inline-flex;
     flex-shrink: 0;
@@ -20,7 +29,6 @@
     height: 20px; // line height of the label, so the icon sits on its first line
     align-items: center;
     justify-content: center;
-    align-self: flex-start;
     color: @items-text-muted;
     font-size: 15px;
   }

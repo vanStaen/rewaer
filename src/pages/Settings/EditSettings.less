@@ -1,10 +1,17 @@
 @import url("../Items/itemsTokens.less");
 
-.editSettings {
-  max-width: 1200px;
+// Full-width background, as on the items and looks pages
+.editSettings__main {
+  width: 100%;
   min-height: calc(100vh - var(--menuHeight) - var(--footerHeight));
+  background: @items-bg;
+}
+
+// Same width and padding as the item detail page
+.editSettings {
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 32px 64px 48px;
+  padding: 26px 64px 48px;
   color: @items-text;
   text-align: left;
   letter-spacing: normal;
