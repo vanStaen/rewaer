@@ -74,7 +74,14 @@ export const TooltipLike = (props) => {
             }
             key={`avatar_${user.id}`}
           >
-            {avatar}
+            <Link
+              to={`/${user.username}`}
+              className="likeAvatarLink"
+              aria-label={user.username}
+              data-testid="likeAvatarLink"
+            >
+              {avatar}
+            </Link>
           </Tooltip>
         ) : (
           <span key={`avatar_${user.id}`}>{avatar}</span>

@@ -19,6 +19,8 @@ interface LikeDislikeButtonProps {
   arrayLikes?: UserId[] | null;
   arrayDislikes?: UserId[] | null;
   profile?: boolean;
+  /** Only show the counts: the user cannot like or dislike */
+  readOnly?: boolean;
   /** Called with the saved likes and dislikes, to keep the stores in sync */
   onChange?: (reactions: Reactions) => void;
 }
@@ -36,6 +38,7 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
   arrayLikes,
   arrayDislikes,
   profile,
+  readOnly = false,
   onChange,
 }) => {
   const [reactions, setReactions] = useState<Reactions>({
@@ -50,7 +53,7 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
   const userNotifiedId = profileStore.id ? profileStore.id : userStore.id;
 
   const react = async (reaction: Reaction) => {
-    if (isSaving || !userStore.id) return;
+    if (readOnly || isSaving || !userStore.id) return;
     const previous = reactions;
     // Show the change right away, then use what the server saved
     setReactions({
@@ -94,16 +97,49 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
 
   const { likes, dislikes } = reactions;
 
+  const containerClassName = profile
+    ? "likeContainerProfile"
+    : type === "item"
+      ? "likeContainerCardItem"
+      : "likeContainerCard";
+
+  if (readOnly) {
+    // Only show the reactions there are: likes in green, dislikes in red
+    return (
+      <div className={containerClassName}>
+        {likes.length > 0 && (
+          <Tooltip title={<TooltipLike userIds={likes} />} placement="bottom">
+            <div
+              className={`like likeReadOnly iconGreen ${
+                type === "item" && dislikes.length > 0 ? "itemSpacer" : ""
+              }`}
+              data-testid="likeButton"
+            >
+              <LikeOutlined />
+              <div className="likeCount">{likes.length}</div>
+            </div>
+          </Tooltip>
+        )}
+        {dislikes.length > 0 && (
+          <Tooltip
+            title={<TooltipLike userIds={dislikes} />}
+            placement="bottom"
+          >
+            <div
+              className="like likeReadOnly iconRed"
+              data-testid="dislikeButton"
+            >
+              <DislikeOutlined />
+              <div className="likeCount">{dislikes.length}</div>
+            </div>
+          </Tooltip>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={
-        profile
-          ? "likeContainerProfile"
-          : type === "item"
-            ? "likeContainerCardItem"
-            : "likeContainerCard"
-      }
-    >
+    <div className={containerClassName}>
       <Tooltip
         title={likes.length === 0 ? null : <TooltipLike userIds={likes} />}
         placement="bottom"
