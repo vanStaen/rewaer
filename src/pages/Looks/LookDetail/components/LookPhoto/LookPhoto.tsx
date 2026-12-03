@@ -38,6 +38,8 @@ export const LookPhoto: React.FC<LookPhotoProps> = ({
 
   // Looks created from wardrobe items have no photo: show a patchwork instead
   const isPatchwork = !look.mediaId;
+  const isPictureMissing =
+    !isPatchwork && !isLoadingMedia && (!!mediaError || !mediaUrl);
 
   const renderVisual = () => {
     if (isPatchwork) {
@@ -90,7 +92,12 @@ export const LookPhoto: React.FC<LookPhotoProps> = ({
       {renderVisual()}
 
       {canEdit &&
-        (isEditing ? (
+        (isPictureMissing ? (
+          // Nothing to edit: only offer to replace the picture
+          <div className="lookPhoto__editBar">
+            <ImageEditBar page="looks" error selectedElement={look} />
+          </div>
+        ) : isEditing ? (
           <div className="lookPhoto__editBar">
             <ImageEditBar
               page="looks"
