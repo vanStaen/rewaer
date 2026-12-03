@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { itemsStore } from "../itemsStore";
 import { ElementCard } from "@components/ElementCard/ElementCard";
 import { Item } from "@type/itemTypes";
+import { Look } from "@type/lookTypes";
 
 export interface ItemListProps {
   items: Item[];
@@ -23,8 +24,9 @@ export const ItemList: React.FC<ItemListProps> = observer(({ items }) => {
     };
   }, []);
 
-  const showDetailView = (item: Item): void => {
-    itemsStore.setSelectedItem(item);
+  // The card is shared with looks, but here it only ever shows items
+  const showDetailView = (element: Item | Look): void => {
+    itemsStore.setSelectedItem(element as Item);
     itemsStore.setOriginalScrollPosition(itemsStore.lastKnownScrollPosition);
   };
 

@@ -25,6 +25,7 @@ export class UserStore {
   followed = [];
   lastActive = null;
   archived = null;
+  /** @type {number | null} */
   usernameChange = null;
 
   constructor() {
