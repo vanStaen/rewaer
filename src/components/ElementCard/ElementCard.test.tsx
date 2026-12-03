@@ -90,6 +90,7 @@ describe("ElementCard", () => {
     favorite: false,
     private: false,
     mediaId: "test-media-id",
+    originalMediaId: null,
     likes: [],
     dislikes: [],
     createdAt: "2023-01-01T00:00:00.000Z",
@@ -102,14 +103,12 @@ describe("ElementCard", () => {
   const mockLook: Look = {
     id: 2,
     title: "Test Look",
-    brand: "Test Brand",
     category: "Test Category",
-    colors: ["black", "white"],
-    pattern: "striped",
     active: true,
     favorite: false,
     private: false,
     mediaId: "test-look-media-id",
+    originalMediaId: null,
     likes: [],
     dislikes: [],
     createdAt: "2023-01-01T00:00:00.000Z",
@@ -416,12 +415,11 @@ describe("ElementCard", () => {
     expect(screen.queryByTestId("card-view-toggle")).not.toBeInTheDocument();
   });
 
-  it("does not check for missing colors when type is looks", async () => {
+  it("shows missing info for a look without category", async () => {
+    // Looks have no brand, colors or pattern: only the category is checked
     const lookWithMissingData: Look = {
       ...mockLook,
-      brand: null,
       category: null,
-      colors: [], // Empty colors should not trigger missing info for looks
     };
 
     render(
@@ -434,7 +432,6 @@ describe("ElementCard", () => {
 
     await waitFor(() => {
       const missingInfoIcon = document.querySelector(".card__missingInfo");
-      // Should still show missing info for brand and category, but not colors
       expect(missingInfoIcon).toBeInTheDocument();
     });
   });
