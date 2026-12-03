@@ -97,29 +97,62 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
 
   const { likes, dislikes } = reactions;
 
+  const containerClassName = profile
+    ? "likeContainerProfile"
+    : type === "item"
+      ? "likeContainerCardItem"
+      : "likeContainerCard";
+
+  if (readOnly) {
+    // Only show the reactions there are: likes in green, dislikes in red
+    return (
+      <div className={containerClassName}>
+        {likes.length > 0 && (
+          <Tooltip title={<TooltipLike userIds={likes} />} placement="bottom">
+            <div
+              className={`like likeReadOnly iconGreen ${
+                type === "item" && dislikes.length > 0 ? "itemSpacer" : ""
+              }`}
+              data-testid="likeButton"
+            >
+              <LikeOutlined />
+              <div className="likeCount">{likes.length}</div>
+            </div>
+          </Tooltip>
+        )}
+        {dislikes.length > 0 && (
+          <Tooltip
+            title={<TooltipLike userIds={dislikes} />}
+            placement="bottom"
+          >
+            <div
+              className="like likeReadOnly iconRed"
+              data-testid="dislikeButton"
+            >
+              <DislikeOutlined />
+              <div className="likeCount">{dislikes.length}</div>
+            </div>
+          </Tooltip>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={
-        profile
-          ? "likeContainerProfile"
-          : type === "item"
-            ? "likeContainerCardItem"
-            : "likeContainerCard"
-      }
-    >
+    <div className={containerClassName}>
       <Tooltip
         title={likes.length === 0 ? null : <TooltipLike userIds={likes} />}
         placement="bottom"
       >
         <div
-          className={`like ${readOnly ? "likeReadOnly" : ""} ${
+          className={`like ${
             userHasLiked
               ? "iconGreen"
               : likes.length === 0
-                ? `${readOnly ? "" : "iconGreenHover "}lightGreyed`
-                : `${readOnly ? "" : "iconGreenHover "}greyed`
+                ? "iconGreenHover lightGreyed"
+                : "iconGreenHover greyed"
           } ${type === "item" ? "itemSpacer" : ""}`}
-          onClick={readOnly ? undefined : likeClickHandler}
+          onClick={likeClickHandler}
           data-testid="likeButton"
         >
           <LikeOutlined />
@@ -133,14 +166,14 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
         placement="bottom"
       >
         <div
-          className={`like ${readOnly ? "likeReadOnly" : ""} ${
+          className={`like ${
             userHasDisliked
               ? "iconRed"
               : dislikes.length === 0
-                ? `${readOnly ? "" : "iconRedHover "}lightGreyed`
-                : `${readOnly ? "" : "iconRedHover "}greyed`
+                ? "iconRedHover lightGreyed"
+                : "iconRedHover greyed"
           }`}
-          onClick={readOnly ? undefined : dislikeClickHandler}
+          onClick={dislikeClickHandler}
           data-testid="dislikeButton"
         >
           <DislikeOutlined />
