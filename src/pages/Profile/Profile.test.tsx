@@ -19,6 +19,11 @@ jest.mock("../../hooks/useMediaUrl", () => ({
 jest.mock("../../components/MenuBar/MenuBar", () => ({
   MenuBar: () => null,
 }));
+jest.mock("../../components/LikeDislikeButton/LikeDislikeButton", () => ({
+  LikeDislikeButton: ({ id, type }: { id: number; type: string }) => (
+    <div data-testid="likeDislike">{`${type}-${id}`}</div>
+  ),
+}));
 jest.mock("./ProfileActions/postFriendRequest", () => ({
   postFriendRequest: jest.fn(() => Promise.resolve()),
 }));
@@ -75,6 +80,9 @@ describe("Profile page", () => {
     jest.clearAllMocks();
     profileStore.id = 2;
     profileStore.profilSettings = { showLastName: true };
+    profileStore.looks = [
+      { id: 10, title: "Summer look", mediaId: "look.jpg", likes: [1] },
+    ];
   });
 
   it("fetches the profile of the user in the url", () => {
@@ -103,7 +111,9 @@ describe("Profile page", () => {
 
   it("does not link looks of other users", () => {
     renderProfile();
-    expect(screen.getByTestId("profileCard").tagName).toBe("DIV");
+    expect(
+      screen.queryByRole("link", { name: "Summer look" }),
+    ).not.toBeInTheDocument();
   });
 
   it("sends a friend request and refreshes the stores", async () => {
@@ -120,7 +130,7 @@ describe("Profile page", () => {
     profileStore.id = 1;
     renderProfile("/profile");
     expect(profileStore.fetchProfileData).toHaveBeenCalledWith("me");
-    expect(screen.getByTestId("profileCard")).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Summer look" })).toHaveAttribute(
       "href",
       "/looks/10",
     );
@@ -135,5 +145,39 @@ describe("Profile page", () => {
     renderProfile();
     expect(screen.getByText("profile.privateProfile")).toBeInTheDocument();
     expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
+  });
+
+  it("lets visitors like and dislike looks and items", () => {
+    renderProfile();
+    expect(screen.getByTestId("likeDislike")).toHaveTextContent("look-10");
+    fireEvent.click(screen.getByRole("tab", { name: /profile.items/ }));
+    expect(screen.getByTestId("likeDislike")).toHaveTextContent("item-20");
+  });
+
+  it("paginates looks, 12 per page", () => {
+    profileStore.looks = Array.from({ length: 30 }, (_, index) => ({
+      id: 100 + index,
+      title: `Look ${index + 1}`,
+      mediaId: null,
+      likes: [],
+    }));
+    renderProfile();
+    expect(screen.getAllByTestId("profileCard")).toHaveLength(12);
+    expect(screen.getByText("Look 1")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTitle("3"));
+    expect(screen.getAllByTestId("profileCard")).toHaveLength(6);
+    expect(screen.getByText("Look 25")).toBeInTheDocument();
+    expect(screen.queryByText("Look 1")).not.toBeInTheDocument();
+
+    // The items tab has its own page, and no pagination with a single page
+    fireEvent.click(screen.getByRole("tab", { name: /profile.items/ }));
+    expect(screen.getByText("Red shoes")).toBeInTheDocument();
+    expect(screen.queryByTitle("2")).not.toBeInTheDocument();
+  });
+
+  it("has no pagination when everything fits on one page", () => {
+    renderProfile();
+    expect(document.querySelector(".ant-pagination")).toBeNull();
   });
 });

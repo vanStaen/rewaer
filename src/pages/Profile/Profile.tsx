@@ -73,9 +73,12 @@ export const Profile: React.FC = observer(() => {
                 <p className="profile__hint">{t("profile.publicOnlyHint")}</p>
               )}
               <ProfileGallery
+                // Start again from the first page on another profile
+                key={profileStore.id ?? "none"}
                 looks={profileStore.looks ?? []}
                 items={profileStore.items ?? []}
                 isMe={isMe}
+                canLike={Boolean(authStore.hasAccess && userStore.id)}
               />
             </div>
             <aside className="profile__aside">

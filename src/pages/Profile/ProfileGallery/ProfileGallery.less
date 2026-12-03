@@ -1,11 +1,33 @@
 @import url("../../Items/itemsTokens.less");
 
 .profileGallery {
+  // Tabs on the left, pagination on the right
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-bottom: 20px;
+  }
+
   &__tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 20px;
+  }
+
+  &__pagination.ant-pagination {
+    color: @items-text;
+
+    .ant-pagination-item-active {
+      border-color: @items-accent;
+      background: @items-surface;
+
+      a {
+        color: @items-accent;
+      }
+    }
   }
 
   // Same pills as the search page filters
@@ -108,6 +130,11 @@
     }
   }
 
+  &__cardLink {
+    display: block;
+    color: inherit;
+  }
+
   &__picture {
     display: flex;
     align-items: center;
@@ -153,18 +180,47 @@
     white-space: nowrap;
   }
 
-  &__cardMeta {
-    display: inline-flex;
+  // Same like / dislike buttons as on the look and item cards
+  &__likes {
     flex-shrink: 0;
-    align-items: center;
-    gap: 4px;
     color: @items-text-muted;
-    font-size: 13px;
+
+    .likeContainerCard,
+    .likeContainerCardItem {
+      position: static;
+      display: flex;
+      gap: 12px;
+      width: auto;
+      margin: 0;
+    }
+
+    .like {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 15px;
+    }
+
+    .likeCount {
+      top: 0;
+      width: auto;
+      font-size: 13px;
+    }
+
+    .itemSpacer {
+      margin-right: 0;
+    }
   }
 }
 
 @media (width <= 540px) {
   .profileGallery {
+    &__cardBody {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 10px 12px 12px;
+    }
+
     &__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
