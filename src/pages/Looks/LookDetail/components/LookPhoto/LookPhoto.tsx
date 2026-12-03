@@ -62,6 +62,9 @@ export const LookPhoto: React.FC<LookPhotoProps> = ({
         <div className="lookPhoto__placeholder">
           <PictureOutlined className="lookPhoto__placeholderIcon" />
           {t("items.pictureNotFound")}
+          {look.mediaId && (
+            <span className="lookPhoto__mediaKey">{`${look.mediaId}_m`}</span>
+          )}
         </div>
       );
     }

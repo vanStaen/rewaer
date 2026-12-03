@@ -182,6 +182,7 @@ describe("ElementCard", () => {
     await waitFor(() => {
       expect(screen.getByText("items.pictureNotFound")).toBeInTheDocument();
     });
+    expect(screen.getByText("test-media-id_t")).toBeInTheDocument();
   });
 
   it("calls showDetailView when clicking on active item", async () => {
