@@ -198,7 +198,20 @@
     "following": "Following",
     "search": "Suchen im",
     "hideLooksToStrangers": "Meine Looks dürfen nicht in einem Suche erscheinen",
-    "hideItemsToStrangers": "Meine Items dürfen nicht in einem Suche erscheinen"
+    "hideItemsToStrangers": "Meine Items dürfen nicht in einem Suche erscheinen",
+    "looks": "Looks",
+    "items": "Items",
+    "untitled": "Ohne Titel",
+    "lastSeen": "Zuletzt online am {{date}}",
+    "editSettings": "Einstellungen bearbeiten",
+    "comingSoon": "Demnächst verfügbar",
+    "noFriends": "Noch keine Freunde",
+    "noFollowers": "Noch keine Follower",
+    "noFollowing": "Folgt noch niemandem",
+    "noPublicLooks": "Noch keine öffentlichen Looks",
+    "noPublicItems": "Noch keine öffentlichen Items",
+    "privateProfile": "Dieses Profil ist nur für Freunde sichtbar",
+    "publicOnlyHint": "So sehen andere dein Profil: Nur deine öffentlichen Looks und verfügbaren Items werden angezeigt."
   },
   "items": {
     "yourItems": "Deine Teile",

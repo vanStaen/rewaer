@@ -199,7 +199,20 @@
     "following": "Following",
     "search": "Search in",
     "hideLooksToStrangers": "Do not show my looks in any search result",
-    "hideItemsToStrangers": "Do not show my items in any search result"
+    "hideItemsToStrangers": "Do not show my items in any search result",
+    "looks": "Looks",
+    "items": "Items",
+    "untitled": "Untitled",
+    "lastSeen": "Last seen {{date}}",
+    "editSettings": "Edit settings",
+    "comingSoon": "Coming soon",
+    "noFriends": "No friends yet",
+    "noFollowers": "No followers yet",
+    "noFollowing": "Not following anyone yet",
+    "noPublicLooks": "No public looks yet",
+    "noPublicItems": "No public items yet",
+    "privateProfile": "This profile is only visible to friends",
+    "publicOnlyHint": "This is how others see your profile: only your public looks and available items are shown."
   },
   "items": {
     "yourItems": "Your items",

@@ -38,6 +38,7 @@ export const getProfileInfo = async (username) => {
                 id,
                 title,
                 mediaId,
+                itemMediaIds,
                 likes, 
                 dislikes,
               }

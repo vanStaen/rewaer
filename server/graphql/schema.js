@@ -9,6 +9,7 @@ export default buildSchema(`
     ${userSchemas.User}    
     ${lookSchemas.Look}
     ${itemSchemas.Item}
+    ${lookSchemas.Reactions}
     
     ${userSchemas.UserInputData}
     ${lookSchemas.LookInputData}

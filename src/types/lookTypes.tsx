@@ -14,8 +14,8 @@ export interface Look {
   originalMediaId: string | null;
   // mediaIds of the items, provided for looks without photo (patchwork cover)
   itemMediaIds?: string[] | null;
-  likes: string[];
-  dislikes: string[];
+  likes: number[];
+  dislikes: number[];
   createdAt: string;
   user: User;
   items?: Item[];

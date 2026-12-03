@@ -1,0 +1,101 @@
+import React, { useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { observer } from "mobx-react";
+import { Spin } from "antd";
+import { LockOutlined, MehOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
+
+import { userStore } from "@stores/userStore/userStore.js";
+import { profileStore } from "@stores/profileStore/profileStore";
+import { authStore } from "@stores/authStore/authStore.js";
+import { MenuBar } from "@components/MenuBar/MenuBar";
+import { ProfileHeader } from "./ProfileHeader/ProfileHeader";
+import { ProfileGallery } from "./ProfileGallery/ProfileGallery";
+import { ProfileFriends } from "./ProfileFriends/ProfileFriends";
+import { getRelationship, ProfilSettings } from "./helpers/profileHelpers";
+
+import "./Profile.less";
+
+/** Public profile of a user: /profile for your own, /:username for others */
+export const Profile: React.FC = observer(() => {
+  const params = useParams();
+  const { t } = useTranslation();
+
+  useEffect(() => {
+    const username = params.username ?? userStore.userName;
+    if (username) {
+      profileStore.fetchProfileData(username);
+    }
+    // Refetch when navigating from one profile to another
+  }, [params.username, userStore.userName]);
+
+  useEffect(() => {
+    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
+      window.location.href = "../";
+    }
+  }, [authStore.hasAccess]);
+
+  const isMe = userStore.id !== null && userStore.id === profileStore.id;
+  const settings = (profileStore.profilSettings ?? {}) as ProfilSettings;
+  const isHidden =
+    !isMe &&
+    Boolean(settings.hideProfilToStrangers) &&
+    !getRelationship(profileStore.id, userStore).isFriend;
+
+  const renderContent = () => {
+    if (profileStore.error) {
+      return (
+        <div className="profile__state">
+          <MehOutlined className="profile__stateIcon" />
+          {t("main.pleaseReload")}
+        </div>
+      );
+    }
+    if (profileStore.isLoading) {
+      return (
+        <div className="profile__state">
+          <Spin size="large" />
+        </div>
+      );
+    }
+    return (
+      <>
+        <ProfileHeader isMe={isMe} />
+        {isHidden ? (
+          <div className="profile__state">
+            <LockOutlined className="profile__stateIcon" />
+            {t("profile.privateProfile")}
+          </div>
+        ) : (
+          <div className="profile__layout">
+            <div className="profile__content">
+              {isMe && (
+                <p className="profile__hint">{t("profile.publicOnlyHint")}</p>
+              )}
+              <ProfileGallery
+                // Start again from the first page on another profile
+                key={profileStore.id ?? "none"}
+                looks={profileStore.looks ?? []}
+                items={profileStore.items ?? []}
+                isMe={isMe}
+                canLike={Boolean(authStore.hasAccess && userStore.id)}
+              />
+            </div>
+            <aside className="profile__aside">
+              <ProfileFriends />
+            </aside>
+          </div>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <>
+      {!authStore.hasAccess && <MenuBar visitor={true} />}
+      <div className="profile__main">
+        <div className="profile">{renderContent()}</div>
+      </div>
+    </>
+  );
+});

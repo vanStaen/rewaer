@@ -1,0 +1,80 @@
+@import url("../Items/itemsTokens.less");
+
+// Full-width background, as on the items and looks pages
+.profile__main {
+  width: 100%;
+  min-height: calc(100vh - var(--menuHeight) - var(--footerHeight));
+  background: @items-bg;
+}
+
+// Same width and padding as the item detail and settings pages
+.profile {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 26px 64px 48px;
+  color: @items-text;
+  text-align: left;
+  letter-spacing: normal;
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 32px;
+    align-items: start;
+    margin-top: 32px;
+  }
+
+  &__content {
+    min-width: 0;
+  }
+
+  &__hint {
+    margin: 0 0 16px;
+    color: @items-text-muted;
+    font-size: 14px;
+  }
+
+  // Loading, error and private states
+  &__state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 80px 16px;
+    color: @items-text-muted;
+    font-size: 15px;
+    text-align: center;
+  }
+
+  &__stateIcon {
+    color: @items-border-strong;
+    font-size: 56px;
+  }
+}
+
+@media (width <= 1100px) {
+  .profile {
+    padding: 32px 32px 48px;
+
+    &__layout {
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 24px;
+    }
+  }
+}
+
+@media (width <= 900px) {
+  .profile {
+    padding: 20px 16px 32px;
+
+    &__layout {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 20px;
+    }
+
+    .detailCard {
+      padding: 20px 16px;
+    }
+  }
+}

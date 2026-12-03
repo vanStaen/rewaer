@@ -6,7 +6,6 @@ import { TooltipLike } from "./ToolTipLike";
 import { getUserAvatarFromId } from "./getUserAvatarFromId.js";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 
-jest.mock("./LikeDislikeButton.css", () => ({}));
 jest.mock("./getUserAvatarFromId.js", () => ({
   getUserAvatarFromId: jest.fn(),
 }));

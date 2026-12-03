@@ -1,0 +1,65 @@
+@import url("../../Items/itemsTokens.less");
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 28px 32px;
+  border: 1px solid @items-border;
+  border-radius: 12px;
+  background: @items-surface;
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  &__name {
+    margin: 0;
+    overflow: hidden;
+    color: @items-text;
+    font-size: 34px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+    margin-top: -6px;
+    color: @items-text-muted;
+    font-size: 14px;
+  }
+
+  &__lastSeen {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  // A bit more room between the username and the buttons
+  .profileActions {
+    margin-top: 8px;
+  }
+}
+
+@media (width <= 700px) {
+  .profileHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px 16px;
+
+    &__name {
+      font-size: 26px;
+      white-space: normal;
+    }
+  }
+}

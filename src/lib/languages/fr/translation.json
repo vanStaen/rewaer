@@ -199,7 +199,20 @@
     "following": "Suis",
     "search": "Rechercher dans",
     "hideLooksToStrangers": "Ne pas faire apparaitre mes looks lors d'une recherhe sur le site",
-    "hideItemsToStrangers": "Ne pas faire apparaitre mes piéces lors d'une recherhe sur le site"
+    "hideItemsToStrangers": "Ne pas faire apparaitre mes piéces lors d'une recherhe sur le site",
+    "looks": "Looks",
+    "items": "Pièces",
+    "untitled": "Sans titre",
+    "lastSeen": "Vu pour la dernière fois le {{date}}",
+    "editSettings": "Modifier les paramètres",
+    "comingSoon": "Bientôt disponible",
+    "noFriends": "Pas encore d'amis",
+    "noFollowers": "Personne ne suit ce profil pour l'instant",
+    "noFollowing": "Ne suit personne pour l'instant",
+    "noPublicLooks": "Pas encore de look public",
+    "noPublicItems": "Pas encore de pièce publique",
+    "privateProfile": "Ce profil n'est visible que par ses amis",
+    "publicOnlyHint": "Voici comment les autres voient votre profil : seuls vos looks publics et vos pièces disponibles sont affichés."
   },
   "items": {
     "yourItems": "Vos pièces",
