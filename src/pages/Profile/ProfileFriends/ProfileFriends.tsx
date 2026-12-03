@@ -44,7 +44,7 @@ const UserGroupCard: React.FC<UserGroupCardProps> = ({
                 className="profileFriends__user"
                 aria-label={user.userName}
               >
-                <FriendAvatar friend={user} size={44} />
+                <FriendAvatar friend={user} size={44} shape="square" />
               </Link>
             </Tooltip>
           </li>

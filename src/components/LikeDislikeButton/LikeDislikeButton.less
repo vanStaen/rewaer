@@ -51,18 +51,23 @@
 }
 
 .likeAvatar {
-  width: 25px;
-  height: 25px;
+  width: 42px;
+  height: 42px;
   margin: 0;
-  border: 1px solid #f0f0f0;
+  border: none;
+}
+
+// Larger corners to match the 42px size (overrides the 5px tooltip default)
+.ant-tooltip .ant-avatar.likeAvatar {
+  border-radius: 8px;
 }
 
 .likeAvatarSpinner {
-  border: 1px solid transparent;
-  width: 25px;
-  height: 25px;
-  padding-top: 1px;
-  padding-left: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
 }
 
 .linkAvatarUsername {
