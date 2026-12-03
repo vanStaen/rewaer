@@ -222,16 +222,14 @@ export const ElementCard: React.FC<ElementCardProps> = ({
       });
   };
 
-  const missingInfoLabel = isItem
-    ? [
-        hasMissingBrand && "Brand",
-        hasMissingCategory && "Category",
-        hasMissingColor && "Color",
-        hasMissingPattern && "Pattern",
-      ]
-        .filter(Boolean)
-        .join(", ")
-    : "";
+  const missingInfoLabel = [
+    hasMissingBrand && t("itemDetail.brand"),
+    hasMissingCategory && t("itemDetail.category"),
+    hasMissingColor && t("itemDetail.color"),
+    hasMissingPattern && t("itemDetail.pattern"),
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   const className = `card card--${type} ${element.active ? "" : "card--archived"}`;
   const testId = `${type}-card-${element.id}`;
