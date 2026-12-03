@@ -17,52 +17,12 @@
     letter-spacing: normal;
   }
 
-  // Header: same as the items and looks pages
-  &__header {
-    margin-bottom: 24px;
-  }
-
-  &__titleRow {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  &__title {
-    margin: 0;
-    color: @items-text;
-    font-size: 38px;
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
-
-  &__count {
-    display: inline-flex;
-    align-items: center;
-    height: 30px;
-    padding: 0 14px;
-    border-radius: 15px;
-    background: @items-accent-soft;
-    color: @items-accent;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-
-  &__tagline {
-    margin: 12px 0 0;
-    color: @items-text-muted;
-    font-size: 15px;
-  }
-
   &__toolbar {
     margin-bottom: 28px;
   }
 
   &__input.ant-input-affix-wrapper {
-    width: 560px;
-    max-width: 100%;
+    width: 100%;
     border-color: @items-border;
     border-radius: 6px;
     background: @items-surface;
@@ -355,10 +315,6 @@
     &__page {
       padding: 32px 24px 48px;
     }
-
-    &__input.ant-input-affix-wrapper {
-      width: 100%;
-    }
   }
 }
 
@@ -366,10 +322,6 @@
   .search {
     &__page {
       padding: 24px 16px 40px;
-    }
-
-    &__title {
-      font-size: 30px;
     }
 
     &__filters {

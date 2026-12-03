@@ -113,9 +113,9 @@ describe("SearchPage", () => {
     renderPage();
     typeQuery("red");
     await waitFor(() => expect(mockPostSearch).toHaveBeenCalledWith("red"));
-    expect(await screen.findByTestId("search-count")).toHaveTextContent(
-      'search.resultsCount {"count":5}',
-    );
+    expect(
+      await screen.findByRole("tab", { name: /search.all/ }),
+    ).toHaveTextContent("5");
   });
 
   it("runs the full search with the query of the URL", async () => {

@@ -454,15 +454,11 @@
     "deleteAccountDescription": "Dein Konto wird archiviert und nach 30 Tagen gelöscht, wenn du dich nicht erneut anmeldest."
   },
   "search": {
-    "title": "Suche",
-    "tagline": "Finde Personen, Teile und Looks.",
     "placeholder": "Nach Personen, Teilen oder Looks suchen",
     "all": "Alle",
     "users": "Personen",
     "items": "Teile",
     "looks": "Looks",
-    "resultsCount_one": "{{count}} Ergebnis",
-    "resultsCount_other": "{{count}} Ergebnisse",
     "startTyping": "Tippe, um zu suchen. Drücke Enter, um überall in den Titeln zu suchen.",
     "noResults": "Keine Ergebnisse für „{{query}}“.",
     "error": "Die Suche ist fehlgeschlagen. Bitte versuche es erneut.",

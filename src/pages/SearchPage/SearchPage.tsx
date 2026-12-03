@@ -202,18 +202,6 @@ export const SearchPage: React.FC = observer(() => {
   return (
     <div className="search__main">
       <div className="search__page">
-        <div className="search__header">
-          <div className="search__titleRow">
-            <h1 className="search__title">{t("search.title")}</h1>
-            {results && status !== "error" && (
-              <span className="search__count" data-testid="search-count">
-                {t("search.resultsCount", { count: results.count })}
-              </span>
-            )}
-          </div>
-          <p className="search__tagline">{t("search.tagline")}</p>
-        </div>
-
         <div className="search__toolbar">
           <Input
             className="search__input"
