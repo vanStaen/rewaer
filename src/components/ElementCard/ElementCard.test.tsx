@@ -49,7 +49,9 @@ jest.mock("../../helpers/picture/getPictureUrl", () => ({
 }));
 
 jest.mock("../LikeDislikeButton/LikeDislikeButton", () => ({
-  LikeDislikeButton: () => <div>LikeDislikeButton</div>,
+  LikeDislikeButton: ({ readOnly }: { readOnly?: boolean }) => (
+    <div>{readOnly ? "LikeDislikeButton readOnly" : "LikeDislikeButton"}</div>
+  ),
 }));
 
 jest.mock("../UserAvatar/UserAvatar.jsx", () => ({
@@ -127,7 +129,7 @@ describe("ElementCard", () => {
     );
   });
 
-  it("shows the like/dislike buttons on look cards", () => {
+  it("shows the like/dislike counts read-only on look cards", () => {
     render(
       <ElementCard
         element={mockLook}
@@ -135,7 +137,7 @@ describe("ElementCard", () => {
         showDetailView={mockShowDetailView}
       />,
     );
-    expect(screen.getByText("LikeDislikeButton")).toBeInTheDocument();
+    expect(screen.getByText("LikeDislikeButton readOnly")).toBeInTheDocument();
   });
 
   it("renders loading spinner initially", () => {

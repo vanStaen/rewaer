@@ -19,6 +19,8 @@ interface LikeDislikeButtonProps {
   arrayLikes?: UserId[] | null;
   arrayDislikes?: UserId[] | null;
   profile?: boolean;
+  /** Only show the counts: the user cannot like or dislike */
+  readOnly?: boolean;
   /** Called with the saved likes and dislikes, to keep the stores in sync */
   onChange?: (reactions: Reactions) => void;
 }
@@ -36,6 +38,7 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
   arrayLikes,
   arrayDislikes,
   profile,
+  readOnly = false,
   onChange,
 }) => {
   const [reactions, setReactions] = useState<Reactions>({
@@ -50,7 +53,7 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
   const userNotifiedId = profileStore.id ? profileStore.id : userStore.id;
 
   const react = async (reaction: Reaction) => {
-    if (isSaving || !userStore.id) return;
+    if (readOnly || isSaving || !userStore.id) return;
     const previous = reactions;
     // Show the change right away, then use what the server saved
     setReactions({
@@ -109,14 +112,14 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
         placement="bottom"
       >
         <div
-          className={`like ${
+          className={`like ${readOnly ? "likeReadOnly" : ""} ${
             userHasLiked
               ? "iconGreen"
               : likes.length === 0
-                ? "iconGreenHover lightGreyed"
-                : "iconGreenHover greyed"
+                ? `${readOnly ? "" : "iconGreenHover "}lightGreyed`
+                : `${readOnly ? "" : "iconGreenHover "}greyed`
           } ${type === "item" ? "itemSpacer" : ""}`}
-          onClick={likeClickHandler}
+          onClick={readOnly ? undefined : likeClickHandler}
           data-testid="likeButton"
         >
           <LikeOutlined />
@@ -130,14 +133,14 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
         placement="bottom"
       >
         <div
-          className={`like ${
+          className={`like ${readOnly ? "likeReadOnly" : ""} ${
             userHasDisliked
               ? "iconRed"
               : dislikes.length === 0
-                ? "iconRedHover lightGreyed"
-                : "iconRedHover greyed"
+                ? `${readOnly ? "" : "iconRedHover "}lightGreyed`
+                : `${readOnly ? "" : "iconRedHover "}greyed`
           }`}
-          onClick={dislikeClickHandler}
+          onClick={readOnly ? undefined : dislikeClickHandler}
           data-testid="dislikeButton"
         >
           <DislikeOutlined />

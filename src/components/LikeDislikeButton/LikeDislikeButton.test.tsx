@@ -112,4 +112,15 @@ describe("LikeDislikeButton", () => {
     resolveReaction({ likes: [3, 2], dislikes: [] });
     await waitFor(() => expect(likeCount()).toHaveTextContent("2"));
   });
+
+  it("only shows the counts when read-only", () => {
+    renderButton({ readOnly: true, arrayLikes: [3, 4], arrayDislikes: [5] });
+    expect(likeCount()).toHaveTextContent("2");
+    expect(dislikeCount()).toHaveTextContent("1");
+    fireEvent.click(screen.getByTestId("likeButton"));
+    fireEvent.click(screen.getByTestId("dislikeButton"));
+    expect(mockReact).not.toHaveBeenCalled();
+    expect(likeCount()).toHaveTextContent("2");
+    expect(dislikeCount()).toHaveTextContent("1");
+  });
 });

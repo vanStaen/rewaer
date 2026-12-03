@@ -12,7 +12,6 @@ import {
   UndoOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { runInAction } from "mobx";
 
 import { LikeDislikeButton } from "../LikeDislikeButton/LikeDislikeButton";
 import { itemsStore } from "../../pages/Items/itemsStore";
@@ -364,12 +363,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
                 arrayLikes={element.likes}
                 arrayDislikes={element.dislikes}
                 type={likeDislikeType}
-                onChange={({ likes, dislikes }) =>
-                  runInAction(() => {
-                    element.likes = likes;
-                    element.dislikes = dislikes;
-                  })
-                }
+                readOnly
               />
             </div>
           )}
