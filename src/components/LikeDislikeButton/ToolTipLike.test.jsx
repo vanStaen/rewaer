@@ -64,4 +64,27 @@ describe("TooltipLike", () => {
     );
     expect(container.querySelector(".ant-spin")).not.toBeInTheDocument();
   });
+
+  it("links the avatar to the user's profile", async () => {
+    getUserAvatarFromId.mockResolvedValue({ avatar: null, userName: "carol" });
+
+    renderTooltip([104]);
+
+    expect(await screen.findByTestId("likeAvatarLink")).toHaveAttribute(
+      "href",
+      "/carol",
+    );
+  });
+
+  it("does not link the avatar when the username is unknown", async () => {
+    getUserAvatarFromId.mockRejectedValue(new Error("network"));
+    jest.spyOn(console, "error").mockImplementation(() => {});
+
+    const { container } = renderTooltip([105]);
+
+    await waitFor(() =>
+      expect(container.querySelector(".anticon-user")).toBeInTheDocument(),
+    );
+    expect(screen.queryByTestId("likeAvatarLink")).not.toBeInTheDocument();
+  });
 });
