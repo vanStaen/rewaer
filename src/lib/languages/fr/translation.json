@@ -437,5 +437,24 @@
     "cancel": "Annuler",
     "titleRequired": "Veuillez donner un titre à ce look",
     "sharedBy": "Partagé avec vous par {{userName}}"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Gérez votre compte, l'affichage, la confidentialité et les notifications.",
+    "account": "Compte",
+    "username": "Nom d'utilisateur",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordDescription": "Nous vous enverrons un lien pour choisir un nouveau mot de passe",
+    "sendResetLink": "Envoyer le lien",
+    "change": "Modifier",
+    "display": "Affichage",
+    "wardrobe": "Garde-robe",
+    "language": "Langue",
+    "privacy": "Confidentialité",
+    "privacyDescription": "Choisissez ce que les autres peuvent voir de vous",
+    "notifications": "Notifications par e-mail",
+    "dangerZone": "Zone de danger",
+    "deleteAccountDescription": "Votre compte sera archivé, puis supprimé au bout de 30 jours si vous ne vous reconnectez pas."
   }
 }

@@ -1,37 +1,41 @@
 import React from "react";
-import { Divider, Switch, Radio, Tooltip } from "antd";
+import { Select, Switch } from "antd";
 import { observer } from "mobx-react";
-import { CloseOutlined, CheckOutlined } from "@ant-design/icons";
+import {
+  BulbOutlined,
+  ContainerOutlined,
+  LockOutlined,
+  SkinOutlined,
+  TranslationOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { RadioChangeEvent } from "antd/es/radio";
 
 import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { LOCALES } from "@lib/data/locales";
-import {
-  updateSettings,
-  updateLanguage,
-  updateGender,
-} from "@stores/userStore/userApi";
+import { updateLanguage, updateGender } from "@stores/userStore/userApi";
+import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
+import { SettingRow } from "../components/SettingRow/SettingRow";
+import { setProfilSetting } from "../actions/toggleSetting";
 
-type ProfilSettingsKey = keyof typeof userStore.profilSettings;
+const LANGUAGES = [
+  { value: "en", label: "English" },
+  { value: "fr", label: "Français" },
+  { value: "de", label: "Deutsch" },
+];
+
+const selectProps = {
+  variant: "borderless" as const,
+  popupMatchSelectWidth: false,
+  placement: "bottomRight" as const,
+  className: "settingRow__select",
+};
 
 export const DisplaySettings: React.FC = observer(() => {
   const { i18n, t } = useTranslation();
-  const initLanguage = i18n.language.slice(0, 2);
+  const language = i18n.language?.slice(0, 2);
 
-  const changeProfilSettingsHandler = (
-    setting: ProfilSettingsKey,
-    value: boolean,
-  ): void => {
-    const tempProfilSettings = { ...userStore.profilSettings };
-    tempProfilSettings[setting] = value;
-    userStore.setProfilSettings(tempProfilSettings);
-    updateSettings(userStore.emailSettings, tempProfilSettings);
-  };
-
-  const changeLanguageHandler = (event: RadioChangeEvent): void => {
-    const value = event.target.value;
+  const changeLanguageHandler = (value: string): void => {
     const locale = LOCALES[value as keyof typeof LOCALES];
     if (locale) {
       i18n.changeLanguage(locale);
@@ -39,86 +43,73 @@ export const DisplaySettings: React.FC = observer(() => {
     updateLanguage(value);
   };
 
-  const changeGenderHandler = (event: RadioChangeEvent): void => {
-    const value = parseInt(event.target.value);
+  const changeGenderHandler = (value: number): void => {
     userStore.setGender(value);
     updateGender(value);
   };
 
-  const changeDarkModeHandler = (checked: boolean): void => {
-    pageStore.setDarkMode(checked);
-  };
-
   return (
-    <div className="EditSettings__subContainer">
-      <Divider orientation="left" plain>
-        {t("profile.displaySettings")}
-      </Divider>
-      <div className="EditSettings__singleSetting">
-        {t("profile.genderBasedGarderobe")}
-        <Radio.Group
-          defaultValue={String(userStore.gender)}
-          buttonStyle="solid"
+    <DetailCard title={t("settings.display")}>
+      <SettingRow
+        icon={<SkinOutlined />}
+        label={t("settings.wardrobe")}
+        description={t("profile.genderBasedGarderobe")}
+      >
+        <Select
+          {...selectProps}
+          aria-label={t("settings.wardrobe")}
+          value={userStore.gender ?? undefined}
           onChange={changeGenderHandler}
-          className="EditSettings__radioGroup"
-        >
-          <Radio.Button value="1">{t("profile.male")}</Radio.Button>
-          <Radio.Button value="2">{t("profile.female")}</Radio.Button>
-          <Tooltip placement="top" title={t("profile.tooltipNB")}>
-            <Radio.Button value="3">{t("profile.nonbinary")}</Radio.Button>
-          </Tooltip>
-        </Radio.Group>
-      </div>
-      <div className="EditSettings__singleSetting">
-        {t("profile.displayLanguage")}
-        <Radio.Group
-          defaultValue={initLanguage}
-          buttonStyle="solid"
+          options={[
+            { value: 1, label: t("profile.male") },
+            { value: 2, label: t("profile.female") },
+            {
+              value: 3,
+              label: (
+                <span title={t("profile.tooltipNB")}>
+                  {t("profile.nonbinary")}
+                </span>
+              ),
+            },
+          ]}
+        />
+      </SettingRow>
+      <SettingRow icon={<TranslationOutlined />} label={t("settings.language")}>
+        <Select
+          {...selectProps}
+          aria-label={t("settings.language")}
+          value={language}
           onChange={changeLanguageHandler}
-          className="EditSettings__radioGroup"
-        >
-          <Radio.Button value="en">English</Radio.Button>
-          <Radio.Button value="fr">Français</Radio.Button>
-          <Radio.Button value="de">Deutsch</Radio.Button>
-        </Radio.Group>
-      </div>
-      <div className="EditSettings__singleSetting">
+          options={LANGUAGES}
+        />
+      </SettingRow>
+      <SettingRow icon={<BulbOutlined />} label={t("profile.settingDarkMode")}>
         <Switch
-          checkedChildren={<CheckOutlined />}
-          unCheckedChildren={<CloseOutlined />}
-          onChange={changeDarkModeHandler}
+          aria-label={t("profile.settingDarkMode")}
           checked={pageStore.darkMode}
-        />{" "}
-        {t("profile.settingDarkMode")}
-      </div>
-      <div className="EditSettings__singleSetting">
+          onChange={(checked) => pageStore.setDarkMode(checked)}
+        />
+      </SettingRow>
+      <SettingRow
+        icon={<ContainerOutlined />}
+        label={t("profile.settingShowArchived")}
+      >
         <Switch
-          checkedChildren={<CheckOutlined />}
-          unCheckedChildren={<CloseOutlined />}
-          onChange={() => {
-            changeProfilSettingsHandler(
-              "displayArchived",
-              !userStore.profilSettings.displayArchived,
-            );
-          }}
+          aria-label={t("profile.settingShowArchived")}
           checked={userStore.profilSettings.displayArchived}
-        />{" "}
-        {t("profile.settingShowArchived")}
-      </div>
-      <div className="EditSettings__singleSetting">
+          onChange={(checked) => setProfilSetting("displayArchived", checked)}
+        />
+      </SettingRow>
+      <SettingRow
+        icon={<LockOutlined />}
+        label={t("profile.settingDisplayPrivate")}
+      >
         <Switch
-          checkedChildren={<CheckOutlined />}
-          unCheckedChildren={<CloseOutlined />}
-          onChange={() => {
-            changeProfilSettingsHandler(
-              "displayPrivate",
-              !userStore.profilSettings.displayPrivate,
-            );
-          }}
+          aria-label={t("profile.settingDisplayPrivate")}
           checked={userStore.profilSettings.displayPrivate}
-        />{" "}
-        {t("profile.settingDisplayPrivate")}
-      </div>
-    </div>
+          onChange={(checked) => setProfilSetting("displayPrivate", checked)}
+        />
+      </SettingRow>
+    </DetailCard>
   );
 });

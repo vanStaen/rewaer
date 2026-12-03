@@ -1,0 +1,97 @@
+@import url("../../../Items/itemsTokens.less");
+
+.settingRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 10px 0;
+  border-bottom: 1px solid @items-border;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  // Icon stays on the first line of the label, the whole block is centred
+  &__main {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 16px;
+    height: 20px; // line height of the label, so the icon sits on its first line
+    align-items: center;
+    justify-content: center;
+    color: @items-text-muted;
+    font-size: 15px;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__label {
+    color: @items-text;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  &__description {
+    margin-top: 2px;
+    color: @items-text-muted;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  &__control {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-end;
+    color: @items-text;
+    font-size: 14px;
+  }
+
+  // Switches in the accent colour of the redesigned pages
+  .ant-switch.ant-switch-checked {
+    background: @items-accent;
+
+    &:hover:not(.ant-switch-disabled) {
+      background: @items-accent-hover;
+    }
+  }
+
+  // Borderless selects, as in the "Status & visibility" card
+  .settingRow__select.ant-select {
+    min-width: 128px;
+    font-size: 14px;
+
+    .ant-select-selector {
+      padding-inline: 14px 30px !important;
+    }
+
+    .ant-select-selection-item {
+      color: @items-text;
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .ant-select-arrow {
+      color: @items-text;
+    }
+  }
+}
+
+@media (width <= 600px) {
+  .settingRow .settingRow__select.ant-select {
+    min-width: 0;
+  }
+}

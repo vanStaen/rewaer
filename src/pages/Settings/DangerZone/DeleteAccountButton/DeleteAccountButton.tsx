@@ -6,10 +6,6 @@ import { useTranslation } from "react-i18next";
 import { authStore } from "@stores/authStore/authStore";
 import { archiveAccount } from "@stores/userStore/userApi";
 
-import "./DeleteAccountButton.less";
-
-// TODO : test this component
-
 export const DeleteAccountButton: React.FC = () => {
   const { t } = useTranslation();
   const [showAreYouSureButton, setShowAreYouSureButton] =
@@ -52,30 +48,23 @@ export const DeleteAccountButton: React.FC = () => {
   };
 
   return (
-    <div className="EditSettings__singleSetting">
+    <div className="deleteAccount">
       <Button
-        block
-        className="deleteButton"
+        className="deleteAccount__button"
         icon={<DeleteOutlined />}
         onClick={areYouSureHandler}
-        type="primary"
         disabled={showAreYouSureButton}
       >
-        &nbsp;{t("profile.deleteAccount")}
+        {t("profile.deleteAccount")}
       </Button>
       {showAreYouSureButton && (
-        <>
-          <div className="deleteButtonSpacer"></div>
-          <Button
-            block
-            className="deleteButton"
-            icon={<WarningOutlined />}
-            onClick={deleteAccountHandler}
-            type="primary"
-          >
-            &nbsp;{t("profile.areYouSure")} ... {secondsBeforeDisapearing}
-          </Button>
-        </>
+        <Button
+          className="deleteAccount__button deleteAccount__button--confirm"
+          icon={<WarningOutlined />}
+          onClick={deleteAccountHandler}
+        >
+          {t("profile.areYouSure")} ... {secondsBeforeDisapearing}
+        </Button>
       )}
     </div>
   );

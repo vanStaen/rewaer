@@ -1,15 +1,22 @@
-import React from "react";
-import { Divider } from "antd";
+import React, { useState } from "react";
 import { observer } from "mobx-react";
+import { KeyOutlined, MailOutlined, UserOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { userStore } from "@stores/userStore/userStore.js";
+import { MAX_USERNAME_CHANGE_ALLOWED } from "@lib/data/setup";
+import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
+import { SettingRow } from "../components/SettingRow/SettingRow";
 import { UserNameUpdate } from "./UserNameUpdate/UserNameUpdate";
 import { resetPasswordLink } from "../actions/resetPasswordLink";
 
-import "../EditSettings.less";
+import "./UserSettings.less";
 
 export const UserSettings: React.FC = observer(() => {
   const { t } = useTranslation();
+  const [isEditingUserName, setIsEditingUserName] = useState(false);
+  const changesLeft =
+    MAX_USERNAME_CHANGE_ALLOWED - (userStore.usernameChange ?? 0);
 
   const handleResetPasswordClick = (): void => {
     resetPasswordLink().catch((error) => {
@@ -18,17 +25,50 @@ export const UserSettings: React.FC = observer(() => {
   };
 
   return (
-    <div className="EditSettings__subContainer">
-      <Divider orientation="left" plain>
-        {t("profile.accountSettings")}
-      </Divider>
-      <div className="EditSettings__singleSetting">
-        {t("profile.triggerPasswordReset")}{" "}
-        <span onClick={handleResetPasswordClick} className="EditSettings__link">
-          {t("main.clickHere")}
-        </span>
-      </div>
-      <UserNameUpdate />
-    </div>
+    <DetailCard title={t("settings.account")}>
+      <SettingRow
+        icon={<UserOutlined />}
+        label={t("settings.username")}
+        description={
+          changesLeft > 0
+            ? `${changesLeft} ${t("profile.changesLeft")}`
+            : t("profile.MaxUserNameChange")
+        }
+        className={isEditingUserName ? "settingRow--editing" : undefined}
+      >
+        {isEditingUserName ? (
+          <UserNameUpdate onClose={() => setIsEditingUserName(false)} />
+        ) : (
+          <div className="userSettings__value">
+            <span className="userSettings__text">{userStore.userName}</span>
+            {changesLeft > 0 && (
+              <button
+                type="button"
+                className="detailLink"
+                onClick={() => setIsEditingUserName(true)}
+              >
+                {t("settings.change")}
+              </button>
+            )}
+          </div>
+        )}
+      </SettingRow>
+      <SettingRow icon={<MailOutlined />} label={t("settings.email")}>
+        <span className="userSettings__text">{userStore.email}</span>
+      </SettingRow>
+      <SettingRow
+        icon={<KeyOutlined />}
+        label={t("settings.password")}
+        description={t("settings.passwordDescription")}
+      >
+        <button
+          type="button"
+          className="detailLink"
+          onClick={handleResetPasswordClick}
+        >
+          {t("settings.sendResetLink")}
+        </button>
+      </SettingRow>
+    </DetailCard>
   );
 });
