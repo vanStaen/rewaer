@@ -61,7 +61,7 @@ export const TooltipLike = (props) => {
             src={user.avatarUrl || undefined}
             icon={<UserOutlined />}
             shape="square"
-            size={25}
+            size={42}
             alt={user.username || ""}
           />
         );
