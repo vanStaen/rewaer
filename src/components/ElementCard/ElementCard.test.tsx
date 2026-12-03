@@ -31,6 +31,7 @@ jest.mock("../../stores/userStore/userStore.js", () => ({
   userStore: {
     id: 1,
     language: "en",
+    profilSettings: {},
   },
 }));
 
@@ -384,6 +385,35 @@ describe("ElementCard", () => {
     fireEvent.click(toggle);
     expect(document.querySelector(".card__image")).toBeInTheDocument();
     expect(screen.queryByTestId("look-patchwork")).not.toBeInTheDocument();
+  });
+
+  it("shows the item grid first when the showLookItemGrid setting is on", async () => {
+    const { userStore } = jest.requireMock(
+      "../../stores/userStore/userStore.js",
+    );
+    userStore.profilSettings = { showLookItemGrid: true };
+    try {
+      render(
+        <ElementCard
+          element={{ ...mockLook, itemMediaIds: ["1/tee", "1/jeans"] }}
+          type="looks"
+          showDetailView={mockShowDetailView}
+        />,
+      );
+
+      expect(await screen.findByTestId("look-patchwork")).toBeInTheDocument();
+      expect(document.querySelector(".card__image")).not.toBeInTheDocument();
+      const toggle = screen.getByTestId("card-view-toggle");
+      expect(toggle).toHaveAttribute("aria-label", "looks.showPhoto");
+
+      fireEvent.click(toggle);
+      await waitFor(() => {
+        expect(document.querySelector(".card__image")).toBeInTheDocument();
+      });
+      expect(screen.queryByTestId("look-patchwork")).not.toBeInTheDocument();
+    } finally {
+      userStore.profilSettings = {};
+    }
   });
 
   it("does not show the view switch for a look with a photo but no items", async () => {

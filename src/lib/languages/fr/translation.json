@@ -158,6 +158,7 @@
     "settingKeepMeInformedAboutRewaer": "Me tenir au courant de tous les changements qui se passe sur Rewaer",
     "settingShowArchived": "Afficher les pieces et looks archivés (Archives m'apparaissent pas dans ton Profile)",
     "settingDisplayPrivate": "Afficher les looks et piéces privés par default (vous pouvez toujours les cacher sur les pages respectives)",
+    "settingShowLookItemGrid": "Afficher la grille des pièces d'un look par défaut (au lieu de la photo du look)",
     "settingShowLastName": "Afficher votre nom de famille dans le profile",
     "settingDarkMode": "Activer le mode sombre",
     "changeAvatar": "Changer d'avatar",
