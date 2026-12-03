@@ -22,6 +22,7 @@ interface TabProps {
   timeline: MonthPoint[];
   now: Date;
   onArchive: (userId: number, archived: boolean) => Promise<void>;
+  onDelete: (userId: number) => Promise<void>;
 }
 
 // User names shown in the tooltips (and in the table view)
@@ -34,6 +35,7 @@ export const UsersTab: React.FC<TabProps> = ({
   timeline,
   now,
   onArchive,
+  onDelete,
 }) => {
   const { kpis } = stats;
 
@@ -298,7 +300,12 @@ export const UsersTab: React.FC<TabProps> = ({
           subtitle="Archived accounts are listed here, but left out of every statistic. Click a row for details, a username to open the profile."
           wide
         >
-          <UserTable users={stats.users.list} now={now} onArchive={onArchive} />
+          <UserTable
+            users={stats.users.list}
+            now={now}
+            onArchive={onArchive}
+            onDelete={onDelete}
+          />
         </ChartCard>
       </div>
     </>

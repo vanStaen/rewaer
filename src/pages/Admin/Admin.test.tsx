@@ -5,10 +5,12 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Admin } from "./Admin";
 import { fetchAdminStats } from "./fetchAdminStats";
 import { archiveUser } from "./archiveUser";
+import { deleteUser } from "./deleteUser";
 import { computeAdminStats } from "../../../server/lib/adminStats.js";
 
 jest.mock("./fetchAdminStats");
 jest.mock("./archiveUser");
+jest.mock("./deleteUser");
 jest.mock("../../stores/authStore/authStore", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
 }));
@@ -24,6 +26,7 @@ const mockFetch = fetchAdminStats as jest.MockedFunction<
   typeof fetchAdminStats
 >;
 const mockArchive = archiveUser as jest.MockedFunction<typeof archiveUser>;
+const mockDelete = deleteUser as jest.MockedFunction<typeof deleteUser>;
 
 const NOW = new Date("2024-06-15T12:00:00Z");
 const input = {
@@ -88,6 +91,7 @@ describe("Admin page", () => {
   beforeEach(() => {
     mockFetch.mockReset();
     mockArchive.mockReset();
+    mockDelete.mockReset();
     userStore.id = 1;
   });
 
@@ -144,6 +148,34 @@ describe("Admin page", () => {
     // The statistics are reloaded: newbie is no longer counted as a user
     await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
     expect(await screen.findByText("1 user")).toBeInTheDocument();
+  });
+
+  it("deletes an archived user for good", async () => {
+    // The same, once "newbie" (id 2) is deleted
+    const statsDeleted = computeAdminStats(
+      { ...input, users: input.users.filter((u) => u.id !== 2) },
+      NOW,
+    );
+    mockFetch
+      .mockResolvedValueOnce(statsArchived as never)
+      .mockResolvedValueOnce(statsDeleted as never);
+    mockDelete.mockResolvedValue();
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    await screen.findByText("newbie");
+    // Only archived accounts can be deleted
+    const buttons = screen.getAllByRole("button", { name: /Delete/ });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]);
+    expect(await screen.findByText(/This can't be undone/)).toBeInTheDocument();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Delete for good" }),
+    );
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledWith(2));
+    await waitFor(() =>
+      expect(screen.queryByText("newbie")).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
   });
 
   it("lists the user names when hovering the signups per day", async () => {

@@ -10,6 +10,7 @@ import { pageStore } from "@stores/pageStore/pageStore";
 import { AdminStats } from "./adminTypes";
 import { fetchAdminStats } from "./fetchAdminStats";
 import { archiveUser } from "./archiveUser";
+import { deleteUser } from "./deleteUser";
 import { isAdminUser } from "./helpers/isAdmin";
 import { formatDate, formatNumber } from "./helpers/format";
 import { OverviewTab } from "./components/OverviewTab";
@@ -80,6 +81,26 @@ export const Admin: React.FC = observer(() => {
               list: current.users.list.map((u) =>
                 u.id === userId ? { ...u, archived } : u,
               ),
+            },
+          },
+      );
+      load();
+    },
+    [load],
+  );
+
+  // Delete an archived account for good: the row goes at once, then the
+  // statistics are reloaded.
+  const handleDelete = useCallback(
+    async (userId: number) => {
+      await deleteUser(userId);
+      setStats(
+        (current) =>
+          current && {
+            ...current,
+            users: {
+              ...current.users,
+              list: current.users.list.filter((u) => u.id !== userId),
             },
           },
       );
@@ -203,6 +224,7 @@ export const Admin: React.FC = observer(() => {
                       timeline={timeline}
                       now={now}
                       onArchive={handleArchive}
+                      onDelete={handleDelete}
                     />
                   ),
                 },

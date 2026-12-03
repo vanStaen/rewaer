@@ -32,4 +32,16 @@ router.post("/users/:id/archive", isAdmin, async (req, res) => {
   }
 });
 
+// Delete an archived account and all its data, for good
+router.delete("/users/:id", isAdmin, async (req, res) => {
+  try {
+    const result = await adminService.deleteUser(Number(req.params.id));
+    res.status(200).json(result);
+  } catch (err) {
+    res.status(err instanceof AdminError ? err.status : 400).json({
+      error: err.message,
+    });
+  }
+});
+
 export { router };

@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 import {
   CheckCircleOutlined,
   ClockCircleOutlined,
+  DeleteOutlined,
   InboxOutlined,
   RollbackOutlined,
 } from "@ant-design/icons";
@@ -44,21 +45,26 @@ interface UserTableProps {
   users: AdminUserRow[];
   now: Date;
   onArchive: (userId: number, archived: boolean) => Promise<void>;
+  onDelete: (userId: number) => Promise<void>;
 }
 
 export const UserTable: React.FC<UserTableProps> = ({
   users,
   now,
   onArchive,
+  onDelete,
 }) => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  // Id of the user being archived / restored
-  const [pending, setPending] = useState<number | null>(null);
+  // Id of the user being archived / restored / deleted, and what is done
+  const [pending, setPending] = useState<{
+    id: number;
+    action: "archive" | "delete";
+  } | null>(null);
 
   const toggleArchive = async (user: AdminUserRow) => {
     const archived = !user.archived;
-    setPending(user.id);
+    setPending({ id: user.id, action: "archive" });
     try {
       await onArchive(user.id, archived);
       message.success(
@@ -72,6 +78,21 @@ export const UserTable: React.FC<UserTableProps> = ({
       setPending(null);
     }
   };
+
+  const remove = async (user: AdminUserRow) => {
+    setPending({ id: user.id, action: "delete" });
+    try {
+      await onDelete(user.id);
+      message.success(`${user.userName} has been deleted`);
+    } catch {
+      message.error(`${user.userName} could not be deleted, please try again`);
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const isPending = (user: AdminUserRow, action: "archive" | "delete") =>
+    pending?.id === user.id && pending.action === action;
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -204,26 +225,54 @@ export const UserTable: React.FC<UserTableProps> = ({
     {
       title: "",
       key: "actions",
-      width: 116,
+      width: 196,
       fixed: "right",
       render: (_, u) =>
-        // The admin account can't be archived
+        // The admin account can't be archived nor deleted
         isAdminUser(u.id) ? null : u.archived ? (
-          <Popconfirm
-            title={`Restore ${u.userName}?`}
-            description="The account shows up in the search again."
-            okText="Restore"
-            onConfirm={() => toggleArchive(u)}
-          >
-            <Button
-              size="small"
-              className="userTable__action"
-              icon={<RollbackOutlined />}
-              loading={pending === u.id}
+          <div className="userTable__actions">
+            <Popconfirm
+              title={`Restore ${u.userName}?`}
+              description="The account shows up in the search again."
+              okText="Restore"
+              onConfirm={() => toggleArchive(u)}
             >
-              Restore
-            </Button>
-          </Popconfirm>
+              <Button
+                size="small"
+                className="userTable__action"
+                icon={<RollbackOutlined />}
+                loading={isPending(u, "archive")}
+                disabled={pending?.id === u.id}
+              >
+                Restore
+              </Button>
+            </Popconfirm>
+            <Popconfirm
+              title={`Delete ${u.userName} for good?`}
+              description={
+                <span className="userTable__confirm">
+                  The account, its {formatNumber(u.items)}{" "}
+                  {u.items === 1 ? "item" : "items"}, {formatNumber(u.looks)}{" "}
+                  {u.looks === 1 ? "look" : "looks"}, photos, friendships,
+                  follows, likes and notifications are deleted. This can&apos;t
+                  be undone.
+                </span>
+              }
+              okText="Delete for good"
+              okButtonProps={{ className: "userTable__confirmDanger" }}
+              onConfirm={() => remove(u)}
+            >
+              <Button
+                size="small"
+                className="userTable__action userTable__action--danger"
+                icon={<DeleteOutlined />}
+                loading={isPending(u, "delete")}
+                disabled={pending?.id === u.id}
+              >
+                Delete
+              </Button>
+            </Popconfirm>
+          </div>
         ) : (
           <Popconfirm
             title={`Archive ${u.userName}?`}
@@ -241,7 +290,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               size="small"
               className="userTable__action userTable__action--danger"
               icon={<InboxOutlined />}
-              loading={pending === u.id}
+              loading={isPending(u, "archive")}
             >
               Archive
             </Button>
@@ -282,7 +331,7 @@ export const UserTable: React.FC<UserTableProps> = ({
           showSizeChanger: true,
           hideOnSinglePage: true,
         }}
-        scroll={{ x: 1360 }}
+        scroll={{ x: 1440 }}
         expandable={{
           expandedRowRender: (u) => (
             <dl className="userTable__details">
