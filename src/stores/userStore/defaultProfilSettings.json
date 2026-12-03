@@ -5,5 +5,6 @@
   "hideItemsToStrangers": false,
   "displayArchived": true,
   "displayPrivate": false,
+  "showLookItemGrid": false,
   "showLastName": false
 }

@@ -2,6 +2,7 @@ import React from "react";
 import { Select, Switch } from "antd";
 import { observer } from "mobx-react";
 import {
+  AppstoreOutlined,
   BulbOutlined,
   ContainerOutlined,
   LockOutlined,
@@ -108,6 +109,16 @@ export const DisplaySettings: React.FC = observer(() => {
           aria-label={t("profile.settingDisplayPrivate")}
           checked={userStore.profilSettings.displayPrivate}
           onChange={(checked) => setProfilSetting("displayPrivate", checked)}
+        />
+      </SettingRow>
+      <SettingRow
+        icon={<AppstoreOutlined />}
+        label={t("profile.settingShowLookItemGrid")}
+      >
+        <Switch
+          aria-label={t("profile.settingShowLookItemGrid")}
+          checked={!!userStore.profilSettings.showLookItemGrid}
+          onChange={(checked) => setProfilSetting("showLookItemGrid", checked)}
         />
       </SettingRow>
     </DetailCard>

@@ -32,6 +32,7 @@ jest.mock("../../../stores/userStore/userStore.js", () => ({
     profilSettings: {
       displayArchived: false,
       displayPrivate: true,
+      showLookItemGrid: false,
     },
     emailSettings: {},
     setProfilSettings: jest.fn(),
@@ -91,7 +92,7 @@ describe("DisplaySettings", () => {
   it("renders switches with their current value", () => {
     render(<DisplaySettings />);
 
-    expect(screen.getAllByRole("switch")).toHaveLength(3);
+    expect(screen.getAllByRole("switch")).toHaveLength(4);
     expect(
       screen.getByRole("switch", { name: "profile.settingDarkMode" }),
     ).not.toBeChecked();
@@ -101,6 +102,9 @@ describe("DisplaySettings", () => {
     expect(
       screen.getByRole("switch", { name: "profile.settingDisplayPrivate" }),
     ).toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: "profile.settingShowLookItemGrid" }),
+    ).not.toBeChecked();
   });
 
   it("updates the gender", () => {
@@ -140,6 +144,7 @@ describe("DisplaySettings", () => {
     expect(updateSettings).toHaveBeenLastCalledWith(userStore.emailSettings, {
       displayArchived: true,
       displayPrivate: true,
+      showLookItemGrid: false,
     });
 
     fireEvent.click(
@@ -148,6 +153,20 @@ describe("DisplaySettings", () => {
     expect(updateSettings).toHaveBeenLastCalledWith(userStore.emailSettings, {
       displayArchived: false,
       displayPrivate: false,
+      showLookItemGrid: false,
+    });
+  });
+
+  it("toggles the look item grid display setting", () => {
+    render(<DisplaySettings />);
+
+    fireEvent.click(
+      screen.getByRole("switch", { name: "profile.settingShowLookItemGrid" }),
+    );
+    expect(updateSettings).toHaveBeenLastCalledWith(userStore.emailSettings, {
+      displayArchived: false,
+      displayPrivate: true,
+      showLookItemGrid: true,
     });
   });
 });

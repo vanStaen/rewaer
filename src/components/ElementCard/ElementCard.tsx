@@ -71,8 +71,11 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   const hasPhoto = !!element.mediaId;
   const hasItemGrid = itemMediaIds.length > 0;
   const canSwitchView = !isItem && hasPhoto && hasItemGrid;
-  // The photo is shown by default; the user can switch to the item grid
-  const [lookView, setLookView] = useState<"grid" | "photo">("photo");
+  // The initial view follows the "showLookItemGrid" display setting; the user
+  // can still switch between the photo and the item grid on each card
+  const [lookView, setLookView] = useState<"grid" | "photo">(() =>
+    userStore.profilSettings?.showLookItemGrid ? "grid" : "photo",
+  );
   // Looks without a photo always show the patchwork (empty if no item)
   const isPatchwork =
     !isItem && (!hasPhoto || (canSwitchView && lookView === "grid"));
