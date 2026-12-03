@@ -1,9 +1,14 @@
 export interface Series {
   key: string;
   label: string;
-  // A CSS color, usually one of the --viz-N variables
+  // A CSS color, usually one of the --viz-* variables
   color: string;
+  // Dash pattern of a line (SVG stroke-dasharray), solid when not set
+  dash?: string;
 }
+
+// Lines drawn together differ by their dash pattern, not only their shade
+export const LINE_DASHES = [undefined, "7 4", "2 3"];
 
 // Any record: the values are read by key
 export type Row = object;

@@ -3,7 +3,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { formatNumber, formatTick, niceTicks } from "../helpers/format";
 import { Legend } from "./Legend";
 import { Tooltip } from "./Tooltip";
-import { Row, Series, num, str } from "./types";
+import { LINE_DASHES, Row, Series, num, str } from "./types";
 import { useElementWidth } from "./useElementWidth";
 
 interface TimeSeriesChartProps {
@@ -25,7 +25,7 @@ const LABEL_GAP = 13;
 export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
   data,
   xKey,
-  series,
+  series: seriesProp,
   formatX,
   formatXLong = formatX,
   height = 240,
@@ -35,6 +35,15 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
   const ref = useRef<HTMLDivElement>(null);
   const width = useElementWidth(ref);
   const [hover, setHover] = useState<number | null>(null);
+
+  // Several lines: each one gets its own dash pattern, besides its shade
+  const series = useMemo(
+    () =>
+      seriesProp.length > 1
+        ? seriesProp.map((s, i) => ({ ...s, dash: s.dash ?? LINE_DASHES[i] }))
+        : seriesProp,
+    [seriesProp],
+  );
 
   const innerW = Math.max(10, width - MARGIN.left - MARGIN.right);
   const innerH = height - MARGIN.top - MARGIN.bottom;
@@ -54,22 +63,21 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
   // About one x label every 80px
   const labelEvery = Math.max(1, Math.ceil(data.length / (innerW / 80)));
 
-  // Direct labels at the end of the lines, pushed apart so they don't collide
+  // Direct labels at the end of the lines. Equal values share one label;
+  // labels are pushed apart so they don't collide, and kept in the plot.
   const last = data[data.length - 1];
   const endLabels = (() => {
     if (!last || series.length > 4) return [];
-    const labels = series
-      .map((s) => ({
-        key: s.key,
-        value: num(last, s.key),
-        y: y(num(last, s.key)),
-      }))
-      .sort((a, b) => a.y - b.y);
+    const values = [...new Set(series.map((s) => num(last, s.key)))];
+    const labels = values
+      .map((value) => ({ key: String(value), value, y: y(value) }))
+      .sort((p, q) => p.y - q.y);
     for (let i = 1; i < labels.length; i += 1) {
-      if (labels[i].y - labels[i - 1].y < LABEL_GAP) {
-        labels[i].y = labels[i - 1].y + LABEL_GAP;
-      }
+      labels[i].y = Math.max(labels[i].y, labels[i - 1].y + LABEL_GAP);
     }
+    const bottom = MARGIN.top + innerH;
+    const overflow = labels.length ? labels[labels.length - 1].y - bottom : 0;
+    if (overflow > 0) labels.forEach((l) => (l.y -= overflow));
     return labels;
   })();
 
@@ -93,7 +101,7 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
 
   return (
     <div className="viz" ref={ref}>
-      {series.length > 1 && <Legend series={series} />}
+      {series.length > 1 && <Legend series={series} variant="line" />}
       <div className="viz__plot">
         <svg
           width={width}
@@ -156,6 +164,7 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
               fill="none"
               stroke={s.color}
               strokeWidth={2}
+              strokeDasharray={s.dash}
               strokeLinejoin="round"
               strokeLinecap="round"
             />

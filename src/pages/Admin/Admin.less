@@ -1,9 +1,10 @@
 @import url("../Items/itemsTokens.less");
 
 // Admin dashboard, styled as the items, looks and settings pages.
-// Chart colors follow the entity on every chart. They are validated
-// (color-blind safe for the series drawn together) on the light card
-// surface (#fff) and on the dark one (#2f3632).
+// Charts only use shades of green. Each entity keeps its shade on every
+// chart; the shades drawn together differ in lightness (color-blind safe,
+// checked on the light #fff and dark #2f3632 card surfaces), and lines
+// also differ by their dash pattern.
 
 // Full-width background, as on the items and looks pages
 .admin__main {
@@ -13,12 +14,17 @@
 }
 
 .admin {
-  --viz-items: #f47230;
-  --viz-looks: #257de0;
-  --viz-users: #00a383;
-  --viz-friends: #f2a600;
-  --viz-follows: #ee7fac;
-  --viz-rest: #d9d9d3;
+  // Only greens: three steps far apart in lightness (dark, mid, light).
+  // Series drawn together always use different steps.
+  --viz-dark: #1f5a3d;
+  --viz-mid: #3f9a6a;
+  --viz-light: #95d0ad;
+  --viz-items: var(--viz-dark);
+  --viz-looks: var(--viz-light);
+  --viz-users: var(--viz-mid);
+  --viz-friends: var(--viz-dark);
+  --viz-follows: var(--viz-light);
+  --viz-rest: #e1ebe4;
   --viz-empty: var(--rw-surface-muted);
   --viz-grid: #ececea;
   --viz-axis: #c9c9c3;
@@ -194,12 +200,11 @@
 }
 
 [data-theme="dark"] .admin {
-  --viz-items: #e76624;
-  --viz-looks: #338ced;
-  --viz-users: #00a888;
-  --viz-friends: #d28e05;
-  --viz-follows: #e24d8b;
-  --viz-rest: #525c56;
+  // On the dark surface the order is reversed: light is the strongest
+  --viz-dark: #c2e6d0;
+  --viz-mid: #5fb886;
+  --viz-light: #2f7a52;
+  --viz-rest: #414d46;
   --viz-grid: #3d4641;
   --viz-axis: #5a645e;
 
@@ -409,6 +414,11 @@
     gap: 6px;
   }
 
+  &__swatchLine {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
   &__swatch {
     display: inline-block;
     flex-shrink: 0;
@@ -517,7 +527,6 @@
 
   &__bar {
     flex-shrink: 0;
-    min-width: 2px;
     max-width: calc(100% - 48px);
     height: 16px;
     border-radius: 0 4px 4px 0;

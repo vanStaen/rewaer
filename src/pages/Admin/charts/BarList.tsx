@@ -59,6 +59,8 @@ export const BarList: React.FC<BarListProps> = ({
               className="barList__bar"
               style={{
                 width: `${max > 0 ? (row.value / max) * 100 : 0}%`,
+                // A zero has no bar, any other value stays visible
+                minWidth: row.value > 0 ? 2 : 0,
                 background: color,
               }}
             />
