@@ -261,6 +261,9 @@ export const ElementCard: React.FC<ElementCardProps> = ({
           <div className="card__mediaError">
             <FileImageOutlined />
             <span>{t(`${isItem ? "item" : "look"}s.pictureNotFound`)}</span>
+            {element.mediaId && (
+              <span className="card__mediaKey">{`${element.mediaId}_t`}</span>
+            )}
           </div>
         ) : (
           !isLoading &&

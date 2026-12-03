@@ -49,6 +49,9 @@ export const ItemPhoto: React.FC<ItemPhotoProps> = ({
         <div className="itemPhoto__placeholder">
           <PictureOutlined className="itemPhoto__placeholderIcon" />
           {t("items.pictureNotFound")}
+          {item.mediaId && (
+            <span className="itemPhoto__mediaKey">{`${item.mediaId}_m`}</span>
+          )}
         </div>
       ) : (
         <img
