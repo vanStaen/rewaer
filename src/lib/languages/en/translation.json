@@ -45,7 +45,9 @@
     "crop": "Crop",
     "cropTitle": "Crop picture",
     "cropHint": "Drag the frame or its handles to select the part of the picture to keep.",
-    "reset": "Reset"
+    "reset": "Reset",
+    "whiteBalanceAdjusted": "White balance adjusted successfully.",
+    "errorAdjustingWhiteBalance": "Failed to adjust the white balance. Please try again."
   },
   "login": {
     "newHere": "New here",

@@ -161,6 +161,31 @@ router.post("/removebg/", async (req, res) => {
   }
 });
 
+router.post("/whitebalance/", async (req, res) => {
+  try {
+    if (!req.isAuth) {
+      throw new Error("Unauthorized!");
+    }
+    const { path, bucket } = req.body;
+    if (!path) {
+      throw new Error("Please provide a path!");
+    }
+    if (!bucket) {
+      throw new Error("Please provide a bucket!");
+    }
+    const newPath = await pictureService.whiteBalancePicture(
+      path,
+      bucket,
+      req.userId,
+    );
+    res.status(200).json({ newPath });
+  } catch (err) {
+    res.status(400).json({
+      error: `${err}`,
+    });
+  }
+});
+
 // Copy a picture from one bucket to another (e.g. an item photo used as look cover)
 router.post("/copy/", async (req, res) => {
   try {

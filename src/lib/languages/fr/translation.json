@@ -45,7 +45,9 @@
     "crop": "Recadrer",
     "cropTitle": "Recadrer l'image",
     "cropHint": "Déplacez le cadre ou ses poignées pour sélectionner la partie de l'image à conserver.",
-    "reset": "Réinitialiser"
+    "reset": "Réinitialiser",
+    "whiteBalanceAdjusted": "Balance des blancs ajustée avec succès.",
+    "errorAdjustingWhiteBalance": "Impossible d'ajuster la balance des blancs. Veuillez réessayer."
   },
   "login": {
     "newHere": "Premiére fois",

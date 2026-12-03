@@ -5,6 +5,7 @@ import {
   cropImage,
   getImageMimetype,
   removeImageBackground,
+  autoWhiteBalanceImage,
 } from "../../lib/processImageSharp.js";
 
 import { getObjectFromS3 } from "../../lib/S3/getObjectFromS3.js";
@@ -81,6 +82,18 @@ export const pictureService = {
       bucket,
       userId,
     );
+    return newPath;
+  },
+
+  async whiteBalancePicture(path, bucket, userId) {
+    // download picture
+    const originalImageBuffer = await getObjectFromS3(path, bucket);
+    // correct its colour cast (keeps the original image format)
+    const balancedImage = await autoWhiteBalanceImage(originalImageBuffer);
+    // upload new picture and return new path
+    // (deletion of the old file is handled by the updateLook/updateItem resolver,
+    // which checks whether the file is the originalMediaId before deleting)
+    const newPath = await uploadFileToS3(balancedImage, bucket, userId);
     return newPath;
   },
 
