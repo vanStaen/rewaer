@@ -168,6 +168,24 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
       }
     };
 
+    // Shown above and under the gallery
+    const pagination = elements.length > PAGE_SIZE && (
+      <Pagination
+        className="profileGallery__pagination"
+        current={page}
+        pageSize={PAGE_SIZE}
+        total={elements.length}
+        onChange={changePage}
+        showSizeChanger={false}
+        showLessItems
+        simple={
+          (pageStore.windowInnerWidth ?? Infinity) <=
+          SIMPLE_PAGINATION_MAX_WIDTH
+        }
+        size="small"
+      />
+    );
+
     return (
       <section className="profileGallery" ref={galleryRef}>
         <div className="profileGallery__toolbar">
@@ -189,22 +207,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
               </button>
             ))}
           </div>
-          {elements.length > PAGE_SIZE && (
-            <Pagination
-              className="profileGallery__pagination"
-              current={page}
-              pageSize={PAGE_SIZE}
-              total={elements.length}
-              onChange={changePage}
-              showSizeChanger={false}
-              showLessItems
-              simple={
-                (pageStore.windowInnerWidth ?? Infinity) <=
-                SIMPLE_PAGINATION_MAX_WIDTH
-              }
-              size="small"
-            />
-          )}
+          {pagination}
         </div>
 
         {elements.length === 0 ? (
@@ -228,6 +231,9 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
               />
             ))}
           </div>
+        )}
+        {pagination && (
+          <div className="profileGallery__footer">{pagination}</div>
         )}
       </section>
     );

@@ -165,15 +165,24 @@ describe("Profile page", () => {
     expect(screen.getAllByTestId("profileCard")).toHaveLength(12);
     expect(screen.getByText("Look 1")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByTitle("3"));
+    // Same control above and under the gallery
+    expect(document.querySelectorAll(".ant-pagination")).toHaveLength(2);
+    fireEvent.click(screen.getAllByTitle("3")[0]);
     expect(screen.getAllByTestId("profileCard")).toHaveLength(6);
     expect(screen.getByText("Look 25")).toBeInTheDocument();
     expect(screen.queryByText("Look 1")).not.toBeInTheDocument();
 
+    // The control under the gallery changes the page too, and both follow
+    fireEvent.click(screen.getAllByTitle("2")[1]);
+    expect(screen.getByText("Look 13")).toBeInTheDocument();
+    document
+      .querySelectorAll(".ant-pagination-item-active")
+      .forEach((item) => expect(item).toHaveAttribute("title", "2"));
+
     // The items tab has its own page, and no pagination with a single page
     fireEvent.click(screen.getByRole("tab", { name: /profile.items/ }));
     expect(screen.getByText("Red shoes")).toBeInTheDocument();
-    expect(screen.queryByTitle("2")).not.toBeInTheDocument();
+    expect(document.querySelector(".ant-pagination")).toBeNull();
   });
 
   it("has no pagination when everything fits on one page", () => {
