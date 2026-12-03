@@ -19,6 +19,13 @@ type Look {
     user: User
 }`;
 
+/** Likes and dislikes of a look or item, after a reaction */
+export const Reactions = `
+type Reactions {
+    likes: [Int]!
+    dislikes: [Int]!
+}`;
+
 export const LookInputData = `
 input LookInputData {
     title: String
@@ -30,8 +37,6 @@ input LookInputData {
     active: Boolean
     favorite: Boolean
     private: Boolean
-    likes: [Int]
-    dislikes: [Int]
 }`;
 
 export const LookQueries = `
@@ -42,4 +47,5 @@ export const LookMutations = `
     addLook(lookInput: LookInputData!): Look!
     updateLook(lookId: ID!, lookInput: LookInputData!): Look!
     deleteLook(lookId: ID!): Boolean!
+    reactLook(lookId: ID!, reaction: String): Reactions!
 `;

@@ -6,7 +6,7 @@ import { UserOutlined } from "@ant-design/icons";
 import { getUserAvatarFromId } from "./getUserAvatarFromId.js";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 
-import "./LikeDislikeButton.css";
+import "./LikeDislikeButton.less";
 
 // Users already resolved, keyed by user id
 const cachedUsers = {};

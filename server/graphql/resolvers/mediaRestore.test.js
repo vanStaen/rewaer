@@ -47,6 +47,7 @@ describe.each(cases)(
 
     it("keeps the original when the original picture is edited", async () => {
       model.findOne.mockResolvedValue({
+        userId: 1,
         mediaId: "orig",
         originalMediaId: "orig",
       });
@@ -58,6 +59,7 @@ describe.each(cases)(
 
     it("deletes the previous edit, never the original, on a further edit", async () => {
       model.findOne.mockResolvedValue({
+        userId: 1,
         mediaId: "edit1",
         originalMediaId: "orig",
       });
@@ -68,6 +70,7 @@ describe.each(cases)(
 
     it("deletes the edit when restoring the original", async () => {
       model.findOne.mockResolvedValue({
+        userId: 1,
         mediaId: "edit1",
         originalMediaId: "orig",
       });
@@ -78,6 +81,7 @@ describe.each(cases)(
 
     it("saves the current picture as original for legacy rows", async () => {
       model.findOne.mockResolvedValue({
+        userId: 1,
         mediaId: "legacy",
         originalMediaId: null,
       });
@@ -88,6 +92,7 @@ describe.each(cases)(
 
     it("does not delete the picture when the same mediaId is set again", async () => {
       model.findOne.mockResolvedValue({
+        userId: 1,
         mediaId: "edit1",
         originalMediaId: "orig",
       });
@@ -97,6 +102,7 @@ describe.each(cases)(
 
     it("does not let an update overwrite the original", async () => {
       model.findOne.mockResolvedValue({
+        userId: 1,
         mediaId: "edit1",
         originalMediaId: "orig",
       });

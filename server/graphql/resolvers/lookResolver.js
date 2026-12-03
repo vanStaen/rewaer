@@ -2,6 +2,7 @@ import { User } from "../../models/User.js";
 import { Look } from "../../models/Look.js";
 import { notificationService } from "../../api/service/notificationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
+import { findOwnElement, reactToElement } from "../../lib/elementAccess.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 
 export const lookResolver = {
@@ -67,6 +68,9 @@ export const lookResolver = {
     if (!req.isAuth) {
       throw new Error("Unauthorized!");
     }
+    // Only the owner can change a look. Likes and dislikes have their own
+    // mutation: reactLook.
+    const oldLook = await findOwnElement(Look, args.lookId, req.userId);
     const updateFields = [];
     const updatableFields = [
       "title",
@@ -76,8 +80,6 @@ export const lookResolver = {
       "active",
       "private",
       "favorite",
-      "likes",
-      "dislikes",
       "mediaId",
       // "originalMediaId" is deliberately not updatable: the original picture
       // must always stay available to be restored.
@@ -89,7 +91,6 @@ export const lookResolver = {
     });
     let mediaIdToDelete = null;
     if (args.lookInput.mediaId) {
-      const oldLook = await Look.findOne({ where: { id: args.lookId } });
       if (!oldLook.originalMediaId) {
         // Legacy looks have no originalMediaId: their current picture is the
         // original. For a look created from items (no picture yet), the
@@ -136,7 +137,7 @@ export const lookResolver = {
     if (!req.isAuth) {
       throw new Error("Unauthorized!");
     }
-    const lookToDelete = await Look.findOne({ where: { id: args.lookId } });
+    const lookToDelete = await findOwnElement(Look, args.lookId, req.userId);
     try {
       if (lookToDelete.mediaId) {
         await deleteFileFromS3(lookToDelete.mediaId, "looks");
@@ -157,5 +158,13 @@ export const lookResolver = {
     } catch (err) {
       return err;
     }
+  },
+
+  // reactLook(lookId: ID!, reaction: String): Reactions!
+  async reactLook(args, req) {
+    if (!req.isAuth) {
+      throw new Error("Unauthorized!");
+    }
+    return reactToElement(Look, args.lookId, req.userId, args.reaction);
   },
 };

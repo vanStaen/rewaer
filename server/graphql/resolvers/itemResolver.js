@@ -3,6 +3,7 @@ import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { notificationService } from "../../api/service/notificationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
+import { findOwnElement, reactToElement } from "../../lib/elementAccess.js";
 
 export const itemResolver = {
   async getItems(args, req) {
@@ -69,6 +70,9 @@ export const itemResolver = {
     if (!req.isAuth) {
       throw new Error("Unauthorized!");
     }
+    // Only the owner can change an item. Likes and dislikes have their own
+    // mutation: reactItem.
+    const oldItem = await findOwnElement(Item, args.itemId, req.userId);
     const updateFields = [];
     const updatableFields = [
       "title",
@@ -86,8 +90,6 @@ export const itemResolver = {
       "status",
       "favorite",
       "sharedWith",
-      "likes",
-      "dislikes",
       "mediaId",
       // "originalMediaId" is deliberately not updatable: the original picture
       // must always stay available to be restored.
@@ -99,7 +101,6 @@ export const itemResolver = {
     });
     let mediaIdToDelete = null;
     if (args.itemInput.mediaId) {
-      const oldItem = await Item.findOne({ where: { id: args.itemId } });
       // Legacy items have no originalMediaId: their current picture is the
       // original, so save it as such before it gets replaced.
       if (!oldItem.originalMediaId && oldItem.mediaId) {
@@ -144,7 +145,7 @@ export const itemResolver = {
     if (!req.isAuth) {
       throw new Error("Unauthorized!");
     }
-    const itemToDelete = await Item.findOne({ where: { id: args.itemId } });
+    const itemToDelete = await findOwnElement(Item, args.itemId, req.userId);
     try {
       await deleteFileFromS3(itemToDelete.mediaId, "items");
       if (
@@ -163,5 +164,13 @@ export const itemResolver = {
     } catch (err) {
       return err;
     }
+  },
+
+  // reactItem(itemId: ID!, reaction: String): Reactions!
+  async reactItem(args, req) {
+    if (!req.isAuth) {
+      throw new Error("Unauthorized!");
+    }
+    return reactToElement(Item, args.itemId, req.userId, args.reaction);
   },
 };

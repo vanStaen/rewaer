@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Pagination, Spin } from "antd";
 import { CameraOutlined, SkinOutlined } from "@ant-design/icons";
+import { runInAction } from "mobx";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
@@ -109,10 +110,15 @@ const ElementCard: React.FC<ElementCardProps> = ({
             <LikeDislikeButton
               id={element.id}
               mediaId={element.mediaId}
-              // Copies: the button updates its arrays in place
-              arrayLikes={[...(element.likes ?? [])]}
-              arrayDislikes={[...(element.dislikes ?? [])]}
+              arrayLikes={element.likes}
+              arrayDislikes={element.dislikes}
               type={bucket === "looks" ? "look" : "item"}
+              onChange={({ likes, dislikes }) =>
+                runInAction(() => {
+                  element.likes = likes;
+                  element.dislikes = dislikes;
+                })
+              }
             />
           </div>
         )}

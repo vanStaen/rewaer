@@ -45,8 +45,6 @@ input ItemInputData {
     favorite: Boolean
     private: Boolean
     sharedWith: [Int]
-    likes: [Int]
-    dislikes: [Int]
 }`;
 
 export const ItemQueries = `
@@ -57,4 +55,5 @@ export const ItemMutations = `
     addItem(itemInput: ItemInputData!): Item!
     updateItem(itemId: ID!, itemInput: ItemInputData!): Item!
     deleteItem(itemId: ID!): Boolean!
+    reactItem(itemId: ID!, reaction: String): Reactions!
 `;

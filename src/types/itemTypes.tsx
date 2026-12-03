@@ -13,8 +13,8 @@ export interface Item {
   private: boolean;
   mediaId: string;
   originalMediaId: string | null;
-  likes: string[];
-  dislikes: string[];
+  likes: number[];
+  dislikes: number[];
   createdAt: string;
   user: User;
   size: string | null;
