@@ -88,7 +88,10 @@ export const UsersTab: React.FC<TabProps> = ({
         <KpiTile
           label="Archived accounts"
           value={formatNumber(kpis.archivedUsers)}
-          caption={`${formatPercent(kpis.totalUsers ? kpis.archivedUsers / kpis.totalUsers : 0)} of all users`}
+          caption={`${formatPercent(
+            kpis.archivedUsers /
+              Math.max(1, kpis.totalUsers + kpis.archivedUsers),
+          )} of all accounts · not counted as users`}
         />
         <KpiTile
           label="Median account age"
@@ -125,11 +128,11 @@ export const UsersTab: React.FC<TabProps> = ({
               ]}
             />
             <ProportionBar
-              title="Account state"
+              title="Accounts"
               parts={[
                 {
-                  label: "Active",
-                  value: kpis.totalUsers - kpis.archivedUsers,
+                  label: "Users",
+                  value: kpis.totalUsers,
                   color: VIZ.users,
                 },
                 {
@@ -292,7 +295,7 @@ export const UsersTab: React.FC<TabProps> = ({
         </ChartCard>
         <ChartCard
           title="All users"
-          subtitle="Click a row for details, a username to open the profile"
+          subtitle="Archived accounts are listed here, but left out of every statistic. Click a row for details, a username to open the profile."
           wide
         >
           <UserTable users={stats.users.list} now={now} onArchive={onArchive} />

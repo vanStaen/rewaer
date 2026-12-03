@@ -26,44 +26,50 @@ const mockFetch = fetchAdminStats as jest.MockedFunction<
 const mockArchive = archiveUser as jest.MockedFunction<typeof archiveUser>;
 
 const NOW = new Date("2024-06-15T12:00:00Z");
-const stats = computeAdminStats(
+const input = {
+  users: [
+    {
+      id: 1,
+      userName: "admin",
+      firstName: "Ad",
+      email: "admin@rewaer.com",
+      language: "en",
+      gender: 1,
+      verifiedEmail: true,
+      createdAt: new Date("2024-01-10T10:00:00Z"),
+      lastActive: NOW,
+    },
+    {
+      id: 2,
+      userName: "newbie",
+      firstName: "New",
+      email: "new@rewaer.com",
+      language: "de",
+      gender: 2,
+      verifiedEmail: false,
+      createdAt: new Date("2024-06-01T10:00:00Z"),
+      lastActive: new Date("2024-06-01T10:00:00Z"),
+    },
+  ],
+  items: [
+    {
+      id: 1,
+      userId: 1,
+      category: "I1",
+      colors: ["C1"],
+      brand: "Acme",
+      likes: [2],
+      createdAt: new Date("2024-02-10T10:00:00Z"),
+    },
+  ],
+  looks: [],
+};
+const stats = computeAdminStats(input, NOW);
+// The same, once "newbie" (id 2) is archived
+const statsArchived = computeAdminStats(
   {
-    users: [
-      {
-        id: 1,
-        userName: "admin",
-        firstName: "Ad",
-        email: "admin@rewaer.com",
-        language: "en",
-        gender: 1,
-        verifiedEmail: true,
-        createdAt: new Date("2024-01-10T10:00:00Z"),
-        lastActive: NOW,
-      },
-      {
-        id: 2,
-        userName: "newbie",
-        firstName: "New",
-        email: "new@rewaer.com",
-        language: "de",
-        gender: 2,
-        verifiedEmail: false,
-        createdAt: new Date("2024-06-01T10:00:00Z"),
-        lastActive: new Date("2024-06-01T10:00:00Z"),
-      },
-    ],
-    items: [
-      {
-        id: 1,
-        userId: 1,
-        category: "I1",
-        colors: ["C1"],
-        brand: "Acme",
-        likes: [2],
-        createdAt: new Date("2024-02-10T10:00:00Z"),
-      },
-    ],
-    looks: [],
+    ...input,
+    users: input.users.map((u) => (u.id === 2 ? { ...u, archived: true } : u)),
   },
   NOW,
 );
@@ -118,7 +124,9 @@ describe("Admin page", () => {
   });
 
   it("archives a user from the users table", async () => {
-    mockFetch.mockResolvedValue(stats as never);
+    mockFetch
+      .mockResolvedValueOnce(stats as never)
+      .mockResolvedValueOnce(statsArchived as never);
     mockArchive.mockResolvedValue();
     renderPage();
     fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
@@ -133,7 +141,9 @@ describe("Admin page", () => {
     expect(
       await screen.findByRole("button", { name: /Restore/ }),
     ).toBeInTheDocument();
-    expect(mockFetch).toHaveBeenCalledTimes(1);
+    // The statistics are reloaded: newbie is no longer counted as a user
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("1 user")).toBeInTheDocument();
   });
 
   it("lists the user names when hovering the signups per day", async () => {

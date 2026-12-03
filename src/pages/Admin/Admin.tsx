@@ -66,30 +66,26 @@ export const Admin: React.FC = observer(() => {
       : stats.timeline.slice(-Number(range));
   }, [stats, range]);
 
-  // Archive / restore a user, then update the page without reloading it all
+  // Archive / restore a user. The row is updated at once, then the
+  // statistics are reloaded: archived users are not counted as users.
   const handleArchive = useCallback(
     async (userId: number, archived: boolean) => {
       await archiveUser(userId, archived);
-      setStats((current) => {
-        if (!current) return current;
-        const user = current.users.list.find((u) => u.id === userId);
-        if (!user || user.archived === archived) return current;
-        return {
-          ...current,
-          kpis: {
-            ...current.kpis,
-            archivedUsers: current.kpis.archivedUsers + (archived ? 1 : -1),
+      setStats(
+        (current) =>
+          current && {
+            ...current,
+            users: {
+              ...current.users,
+              list: current.users.list.map((u) =>
+                u.id === userId ? { ...u, archived } : u,
+              ),
+            },
           },
-          users: {
-            ...current.users,
-            list: current.users.list.map((u) =>
-              u.id === userId ? { ...u, archived } : u,
-            ),
-          },
-        };
-      });
+      );
+      load();
     },
-    [],
+    [load],
   );
 
   const isDarkMode = authStore.hasAccess && pageStore.darkMode;
@@ -135,7 +131,8 @@ export const Admin: React.FC = observer(() => {
                 <h1 className="admin__title">Admin</h1>
                 {stats && (
                   <span className="admin__count">
-                    {formatNumber(stats.kpis.totalUsers)} users
+                    {formatNumber(stats.kpis.totalUsers)}{" "}
+                    {stats.kpis.totalUsers === 1 ? "user" : "users"}
                   </span>
                 )}
               </div>

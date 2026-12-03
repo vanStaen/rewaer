@@ -111,7 +111,7 @@ export const adminService = {
         ...raw,
       }),
       Notification.findAll({
-        attributes: ["type", "seen", "createdAt"],
+        attributes: ["userId", "type", "seen", "createdAt"],
         ...raw,
       }),
       Honeypot.findAll({ attributes: ["createdAt"], ...raw }),

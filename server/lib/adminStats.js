@@ -115,31 +115,8 @@ const bucketize = (values, buckets) =>
     count: values.filter((v) => v >= min && v <= max).length,
   }));
 
-/**
- * @param {Record<string, any[]>} data rows of the users, items, looks,
- *   friendships, follows, notifications and honeypots tables
- * @param {Date} [now]
- */
-export const computeAdminStats = (
-  {
-    users = [],
-    items = [],
-    looks = [],
-    friendships = [],
-    follows = [],
-    notifications = [],
-    honeypots = [],
-  },
-  now = new Date(),
-) => {
-  const nowTime = time(now);
-  const daysAgo = (value) => {
-    const t = time(value);
-    return t === null ? Infinity : (nowTime - t) / DAY;
-  };
-  const within = (value, days) => daysAgo(value) < days;
-
-  // ---------- Per user aggregates ----------
+// One row per user, with the aggregates of their content and social graph
+const buildUserList = ({ users, items, looks, friendships, follows }) => {
   const perUser = new Map(
     users.map((u) => [
       u.id,
@@ -221,7 +198,7 @@ export const computeAdminStats = (
     if (stats) stats.likesGiven = count;
   });
 
-  const userList = users
+  return users
     .map((u) => {
       const stats = perUser.get(u.id);
       return {
@@ -245,11 +222,72 @@ export const computeAdminStats = (
       };
     })
     .sort((a, b) => a.id - b.id);
+};
+
+// Archived accounts are not considered as users in the statistics: they
+// are left out, together with their items, looks, social links, likes
+// and notifications. They still are in the users list (to be restored).
+const withoutArchivedUsers = (data) => {
+  const users = (data.users ?? []).filter((u) => !u.archived);
+  const ids = new Set(users.map((u) => u.id));
+  const keepActive = (list) => (list ?? []).filter((id) => ids.has(id));
+  const content = (rows) =>
+    (rows ?? [])
+      .filter((r) => ids.has(r.userId))
+      .map((r) => ({
+        ...r,
+        likes: keepActive(r.likes),
+        dislikes: keepActive(r.dislikes),
+        ...(r.sharedWith ? { sharedWith: keepActive(r.sharedWith) } : {}),
+      }));
+  return {
+    ...data,
+    users,
+    items: content(data.items),
+    looks: content(data.looks),
+    friendships: (data.friendships ?? []).filter(
+      (f) => ids.has(f.userId) && ids.has(f.friendId),
+    ),
+    follows: (data.follows ?? []).filter(
+      (f) => ids.has(f.followerId) && ids.has(f.followedId),
+    ),
+    notifications: (data.notifications ?? []).filter((n) => ids.has(n.userId)),
+  };
+};
+
+// Statistics of the given rows (archived users already left out)
+const computeStats = (
+  {
+    users = [],
+    items = [],
+    looks = [],
+    friendships = [],
+    follows = [],
+    notifications = [],
+    honeypots = [],
+  },
+  now = new Date(),
+) => {
+  const nowTime = time(now);
+  const daysAgo = (value) => {
+    const t = time(value);
+    return t === null ? Infinity : (nowTime - t) / DAY;
+  };
+  const within = (value, days) => daysAgo(value) < days;
+
+  const userList = buildUserList({
+    users,
+    items,
+    looks,
+    friendships,
+    follows,
+  });
+  const acceptedFriendships = friendships.filter((f) => !f.pending);
+  const pendingFriendships = friendships.filter((f) => f.pending);
 
   // ---------- User KPIs ----------
   const totalUsers = users.length;
   const verifiedUsers = users.filter((u) => u.verifiedEmail).length;
-  const archivedUsers = users.filter((u) => u.archived).length;
   const dau = users.filter((u) => within(u.lastActive, 1)).length;
   const wau = users.filter((u) => within(u.lastActive, 7)).length;
   const mau = users.filter((u) => within(u.lastActive, 30)).length;
@@ -308,7 +346,6 @@ export const computeAdminStats = (
     verifiedUsers,
     verificationRate: round(ratio(verifiedUsers, totalUsers), 4),
     unverifiedUsers: totalUsers - verifiedUsers,
-    archivedUsers,
     dau,
     wau,
     mau,
@@ -582,6 +619,39 @@ export const computeAdminStats = (
       likesReceived: top("likesReceived"),
       friends: top("friends"),
       followers: top("followers"),
+    },
+  };
+};
+
+/**
+ * @param {Record<string, any[]>} data rows of the users, items, looks,
+ *   friendships, follows, notifications and honeypots tables
+ * @param {Date} [now]
+ */
+export const computeAdminStats = (data, now = new Date()) => {
+  const stats = computeStats(withoutArchivedUsers(data), now);
+  const allUsers = data.users ?? [];
+  return {
+    ...stats,
+    kpis: {
+      ...stats.kpis,
+      archivedUsers: allUsers.filter((u) => u.archived).length,
+    },
+    users: {
+      ...stats.users,
+      // Every account. The rows of the archived ones are computed on all
+      // the data, as they are not part of the statistics.
+      list: buildUserList({
+        users: allUsers,
+        items: data.items ?? [],
+        looks: data.looks ?? [],
+        friendships: data.friendships ?? [],
+        follows: data.follows ?? [],
+      }).map((row) =>
+        row.archived
+          ? row
+          : stats.users.list.find((active) => active.id === row.id),
+      ),
     },
   };
 };

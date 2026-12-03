@@ -267,7 +267,8 @@ export const UserTable: React.FC<UserTableProps> = ({
           onChange={(value) => setFilter(value as Filter)}
         />
         <span className="userTable__count">
-          {formatNumber(filtered.length)} / {formatNumber(users.length)} users
+          {formatNumber(filtered.length)} / {formatNumber(users.length)}{" "}
+          accounts
         </span>
       </div>
       <Table<AdminUserRow>

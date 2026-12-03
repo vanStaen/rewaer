@@ -38,10 +38,24 @@ const users = [
     language: "en",
     gender: 3,
     verifiedEmail: true,
-    archived: true,
+    archived: false,
     usernameChange: 0,
     createdAt: new Date("2024-03-02T10:00:00Z"),
     lastActive: daysAgo(100),
+  },
+  // Archived: not a user in the statistics
+  {
+    id: 4,
+    userName: "dora",
+    email: "d@d.com",
+    avatar: "d.jpg",
+    language: "de",
+    gender: 2,
+    verifiedEmail: true,
+    archived: true,
+    usernameChange: 2,
+    createdAt: daysAgo(20),
+    lastActive: daysAgo(0.2),
   },
 ];
 
@@ -91,6 +105,21 @@ const items = [
     dislikes: [],
     createdAt: daysAgo(9),
   },
+  {
+    id: 13,
+    userId: 4,
+    category: "I9",
+    status: "S0",
+    colors: ["C5"],
+    brand: "Dora",
+    active: true,
+    private: false,
+    favorite: true,
+    sharedWith: [],
+    likes: [1],
+    dislikes: [],
+    createdAt: daysAgo(1),
+  },
 ];
 
 const looks = [
@@ -108,18 +137,38 @@ const looks = [
     dislikes: [],
     createdAt: daysAgo(2),
   },
+  {
+    id: 21,
+    userId: 4,
+    mediaId: "x",
+    category: "L2",
+    season: "S2",
+    items: [13],
+    active: true,
+    private: false,
+    favorite: false,
+    likes: [],
+    dislikes: [],
+    createdAt: daysAgo(1),
+  },
 ];
 
 const friendships = [
   { userId: 1, friendId: 2, pending: false, createdAt: daysAgo(4) },
   { userId: 2, friendId: 1, pending: false, createdAt: daysAgo(4) },
   { userId: 3, friendId: 1, pending: true, createdAt: daysAgo(1) },
+  { userId: 1, friendId: 4, pending: false, createdAt: daysAgo(2) },
+  { userId: 4, friendId: 1, pending: false, createdAt: daysAgo(2) },
 ];
-const follows = [{ followerId: 2, followedId: 1, createdAt: daysAgo(4) }];
+const follows = [
+  { followerId: 2, followedId: 1, createdAt: daysAgo(4) },
+  { followerId: 4, followedId: 1, createdAt: daysAgo(3) },
+];
 const notifications = [
-  { type: 12, seen: true, createdAt: daysAgo(3) },
-  { type: 12, seen: false, createdAt: daysAgo(2) },
-  { type: 1, seen: false, createdAt: daysAgo(1) },
+  { userId: 1, type: 12, seen: true, createdAt: daysAgo(3) },
+  { userId: 2, type: 12, seen: false, createdAt: daysAgo(2) },
+  { userId: 1, type: 1, seen: false, createdAt: daysAgo(1) },
+  { userId: 4, type: 13, seen: false, createdAt: daysAgo(1) },
 ];
 const honeypots = [{ createdAt: daysAgo(40) }, { createdAt: daysAgo(2) }];
 
@@ -257,6 +306,47 @@ describe("computeAdminStats", () => {
     const signupDay = stats.daily.find((d) => d.signups > 0);
     expect(signupDay.signupUsers).toEqual(["bob"]);
     expect(stats.daily[89].lastSeenUsers).toEqual(["admin"]);
+  });
+
+  it("does not consider archived users as users", () => {
+    const { kpis } = stats;
+    // dora is archived: her account, content and links are left out
+    expect(kpis.totalUsers).toBe(3);
+    expect(kpis.archivedUsers).toBe(1);
+    expect(kpis.dau).toBe(1);
+    expect(kpis.totalItems).toBe(3);
+    expect(kpis.totalLooks).toBe(1);
+    expect(kpis.friendships).toBe(1);
+    expect(kpis.follows).toBe(1);
+    expect(kpis.notifications).toBe(3);
+    expect(kpis.usersWithAvatar).toBe(1);
+    expect(kpis.usernameChanges).toBe(1);
+    expect(stats.users.language.map((l) => l.key)).not.toContain("de");
+    expect(stats.items.byBrand.map((b) => b.key)).not.toContain("dora");
+    expect(stats.timeline.at(-1).cumulativeUsers).toBe(3);
+    expect(stats.timeline.at(-1).lastSeenUsers).not.toContain("dora");
+    expect(stats.top.items.map((u) => u.userName)).not.toContain("dora");
+    // The like of admin on her item is not counted either
+    const admin = stats.users.list.find((u) => u.id === 1);
+    expect(admin).toMatchObject({ friends: 1, followers: 1, likesGiven: 1 });
+  });
+
+  it("still lists the archived users, with their own content", () => {
+    expect(stats.users.list.map((u) => u.userName)).toEqual([
+      "admin",
+      "bob",
+      "carl",
+      "dora",
+    ]);
+    const dora = stats.users.list.find((u) => u.id === 4);
+    expect(dora).toMatchObject({
+      archived: true,
+      items: 1,
+      looks: 1,
+      friends: 1,
+      followed: 1,
+      likesReceived: 1,
+    });
   });
 
   it("works with an empty database", () => {
