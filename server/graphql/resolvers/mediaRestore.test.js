@@ -5,6 +5,7 @@ import { Look } from "../../models/Look.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 
 jest.mock("../../models/User.js", () => ({ User: {} }));
+jest.mock("../../models/Usersfriend.js", () => ({ Usersfriend: {} }));
 jest.mock("../../models/Item.js", () => ({
   Item: { findOne: jest.fn(), update: jest.fn() },
 }));

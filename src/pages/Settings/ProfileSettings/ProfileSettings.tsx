@@ -7,6 +7,7 @@ import {
   IdcardOutlined,
   SearchOutlined,
   SkinOutlined,
+  TeamOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -44,6 +45,11 @@ const PRIVACY_SETTINGS: {
     key: "hideItemsToStrangers",
     label: "profile.hideItemsToStrangers",
     icon: <SkinOutlined />,
+  },
+  {
+    key: "showPrivateToFriends",
+    label: "profile.showPrivateToFriends",
+    icon: <TeamOutlined />,
   },
 ];
 
