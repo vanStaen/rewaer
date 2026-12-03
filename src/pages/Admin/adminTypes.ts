@@ -1,0 +1,170 @@
+export interface CountEntry<K = string | number | null> {
+  key: K;
+  count: number;
+}
+
+export interface AdminUserRow {
+  id: number;
+  userName: string;
+  firstName: string;
+  lastName: string | null;
+  email: string;
+  hasAvatar: boolean;
+  language: string;
+  gender: number;
+  verifiedEmail: boolean;
+  archived: boolean;
+  usernameChange: number;
+  createdAt: string | null;
+  lastActive: string | null;
+  items: number;
+  activeItems: number;
+  looks: number;
+  likesReceived: number;
+  dislikesReceived: number;
+  likesGiven: number;
+  friends: number;
+  pendingRequests: number;
+  followers: number;
+  followed: number;
+  firstContentAt: string | null;
+}
+
+export interface AdminKpis {
+  totalUsers: number;
+  verifiedUsers: number;
+  verificationRate: number;
+  unverifiedUsers: number;
+  archivedUsers: number;
+  dau: number;
+  wau: number;
+  mau: number;
+  stickiness: number;
+  newUsers7d: number;
+  newUsers30d: number;
+  newUsersGrowth: number | null;
+  activationRate: number;
+  usersWithItem: number;
+  usersWithLook: number;
+  usersWithFriend: number;
+  usersWithAvatar: number;
+  medianDaysToFirstContent: number;
+  medianAccountAgeDays: number;
+  usernameChanges: number;
+  totalItems: number;
+  activeItems: number;
+  archivedItems: number;
+  privateItems: number;
+  favoriteItems: number;
+  sharedItems: number;
+  itemsWithLink: number;
+  itemsWithBrand: number;
+  itemsUsedInLooks: number;
+  itemUsageRate: number;
+  avgItemsPerUser: number;
+  avgItemsPerActiveCreator: number;
+  medianItemsPerUser: number;
+  itemLikes: number;
+  itemDislikes: number;
+  totalLooks: number;
+  activeLooks: number;
+  archivedLooks: number;
+  privateLooks: number;
+  favoriteLooks: number;
+  looksFromItems: number;
+  looksWithPhoto: number;
+  avgItemsPerLook: number;
+  avgLooksPerUser: number;
+  lookLikes: number;
+  lookDislikes: number;
+  likeRatio: number;
+  contentCreated30d: number;
+  contentGrowth: number | null;
+  friendships: number;
+  pendingFriendRequests: number;
+  follows: number;
+  avgFriendsPerUser: number;
+  notifications: number;
+  notificationsSeen: number;
+  notificationsSeenRate: number;
+  honeypotCatches: number;
+  honeypotCatches30d: number;
+}
+
+export interface MonthPoint {
+  month: string;
+  signups: number;
+  verifiedSignups: number;
+  items: number;
+  looks: number;
+  friendships: number;
+  follows: number;
+  notifications: number;
+  honeypots: number;
+  lastSeen: number;
+  cumulativeUsers: number;
+  cumulativeItems: number;
+  cumulativeLooks: number;
+}
+
+export interface DayPoint {
+  day: string;
+  signups: number;
+  items: number;
+  looks: number;
+  lastSeen: number;
+}
+
+export interface Cohort {
+  month: string;
+  size: number;
+  verified: number;
+  activated: number;
+  retained30d: number;
+}
+
+export interface TopUser {
+  id: number;
+  userName: string;
+  count: number;
+}
+
+export interface AdminStats {
+  generatedAt: string;
+  kpis: AdminKpis;
+  timeline: MonthPoint[];
+  daily: DayPoint[];
+  heatmap: number[][];
+  cohorts: Cohort[];
+  users: {
+    list: AdminUserRow[];
+    recency: CountEntry<string>[];
+    funnel: CountEntry<string>[];
+    gender: CountEntry<number | null>[];
+    language: CountEntry<string | null>[];
+    itemsPerUser: CountEntry<string>[];
+    looksPerUser: CountEntry<string>[];
+  };
+  items: {
+    byCategory: CountEntry<string | null>[];
+    byStatus: CountEntry<string | null>[];
+    byColor: CountEntry<string | null>[];
+    byPattern: CountEntry<string | null>[];
+    byBrand: CountEntry<string | null>[];
+  };
+  looks: {
+    byCategory: CountEntry<string | null>[];
+    bySeason: CountEntry<string | null>[];
+    itemsPerLook: CountEntry<number>[];
+  };
+  notifications: {
+    byType: CountEntry<number | null>[];
+  };
+  top: {
+    items: TopUser[];
+    looks: TopUser[];
+    likesReceived: TopUser[];
+    friends: TopUser[];
+    followers: TopUser[];
+  };
+}

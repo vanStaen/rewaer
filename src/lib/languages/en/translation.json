@@ -140,7 +140,8 @@
     "assistant": "Creator (AI)",
     "searchPlaceholder": "Search your wardrobe",
     "myAccount": "My account",
-    "help": "Help"
+    "help": "Help",
+    "admin": "Admin"
   },
   "profile": {
     "hello": "Hello",

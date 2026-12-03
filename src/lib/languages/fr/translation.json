@@ -140,7 +140,8 @@
     "assistant": "Createur (IA)",
     "searchPlaceholder": "Rechercher dans votre garde-robe",
     "myAccount": "Mon compte",
-    "help": "Aide"
+    "help": "Aide",
+    "admin": "Admin"
   },
   "profile": {
     "hello": "Bonjour",

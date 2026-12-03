@@ -20,6 +20,7 @@ import { MenuBar } from "./components/MenuBar/MenuBar";
 import { archiveAccount } from "./stores/userStore/userApi";
 import { Notifications } from "./pages/Notifications/Notifications";
 import { SearchPage } from "./pages/SearchPage/SearchPage";
+import { Admin } from "./pages/Admin/Admin";
 import { Footer } from "./components/Footer/Footer";
 import { FETCH_NEW_NOTIF_IN_MILLISECONDS } from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
@@ -126,6 +127,7 @@ const App: React.FC = observer(() => {
             <Route path="editsettings/" element={<EditSettings />} />
             <Route path="notifications/" element={<Notifications />} />
             <Route path="search/" element={<SearchPage />} />
+            <Route path="admin/" element={<Admin />} />
             <Route path="/:username" element={<Profile />} />
             {authStore.hasAccess ? (
               <Route path="/" element={<Looks />} />
