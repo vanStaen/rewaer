@@ -30,12 +30,16 @@
 
   &__user {
     display: inline-flex;
-    border-radius: 50%;
+    border-radius: 8px;
     transition: box-shadow 0.2s;
 
     &:hover,
     &:focus-visible {
       box-shadow: 0 0 0 2px @items-accent;
+    }
+
+    .friendAvatar {
+      border-radius: 8px;
     }
   }
 }
