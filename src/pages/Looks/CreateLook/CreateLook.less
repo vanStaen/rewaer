@@ -396,7 +396,7 @@
     max-height: 640px;
     overflow: hidden;
     border-radius: @looks-radius;
-    background: #e3e3e1;
+    background: var(--rw-surface-sunken);
   }
 
   &__previewImage {
@@ -493,7 +493,7 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: #e3e3e1;
+    background: var(--rw-surface-sunken);
 
     img {
       display: block;
@@ -606,15 +606,15 @@
 
     &--primary {
       background: @looks-accent;
-      color: #fff;
+      color: @looks-on-accent;
 
       &:not(:disabled):hover {
         background: @looks-accent-hover;
       }
 
       &:disabled {
-        background: #dbe3dc;
-        color: #7f9488;
+        background: var(--rw-surface-muted);
+        color: var(--rw-text-faint);
       }
     }
 
@@ -787,7 +787,7 @@
     border: 1px solid @looks-border-strong;
     border-radius: 50%;
     background: @looks-surface;
-    color: #fff;
+    color: @looks-on-accent;
     font-size: 12px;
   }
 

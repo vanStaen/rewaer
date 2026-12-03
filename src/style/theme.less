@@ -1,0 +1,65 @@
+// Color tokens of the app, exposed as CSS variables so the theme can be
+// switched at runtime. The dark theme is enabled by setting
+// data-theme="dark" on the <html> element (see App.tsx).
+
+:root {
+  color-scheme: light;
+
+  --rw-bg: #f8f8f6;
+  --rw-surface: #fff;
+  --rw-surface-subtle: #fafafa;
+  --rw-surface-muted: #f3f3f0;
+  --rw-surface-sunken: #e4e4e2;
+  --rw-surface-hover: #f1f5f2;
+  --rw-surface-overlay: rgba(255, 255, 255, 0.92);
+  --rw-border: #e6e6e1;
+  --rw-border-strong: #d9d9d3;
+  --rw-text: #1f2a24;
+  --rw-text-muted: #6b716c;
+  --rw-text-faint: #aaa;
+  --rw-accent: #2f5442;
+  --rw-accent-hover: #3b6853;
+  --rw-accent-soft: #e7efe9;
+  --rw-highlight: #c8d6cf;
+  --rw-on-accent: #fff;
+  --rw-skeleton: #ebece8;
+  --rw-add: #6c917d;
+  --rw-add-hover: #5d806d;
+  --rw-link: rgba(109, 145, 126, 0.75);
+  --rw-link-hover: rgba(109, 145, 126, 1);
+  --rw-danger: #b42318;
+  --rw-danger-border: #f1d3cf;
+  --rw-danger-soft: #fdf3f2;
+  --rw-shadow: rgba(31, 42, 36, 0.08);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --rw-bg: #121614;
+  --rw-surface: #1b211e;
+  --rw-surface-subtle: #1f2622;
+  --rw-surface-muted: #222925;
+  --rw-surface-sunken: #262d29;
+  --rw-surface-hover: #232c27;
+  --rw-surface-overlay: rgba(27, 33, 30, 0.92);
+  --rw-border: #2d3631;
+  --rw-border-strong: #3c4741;
+  --rw-text: #e4e9e6;
+  --rw-text-muted: #9ba59f;
+  --rw-text-faint: #69726d;
+  --rw-accent: #8fc0a6;
+  --rw-accent-hover: #a7d1ba;
+  --rw-accent-soft: #24362d;
+  --rw-highlight: #2f4a3c;
+  --rw-on-accent: #0f1c15;
+  --rw-skeleton: #252c28;
+  --rw-add: #6c917d;
+  --rw-add-hover: #7ea590;
+  --rw-link: rgba(143, 192, 166, 0.85);
+  --rw-link-hover: rgba(143, 192, 166, 1);
+  --rw-danger: #f07b6e;
+  --rw-danger-border: #5a2b26;
+  --rw-danger-soft: #2c1a18;
+  --rw-shadow: rgba(0, 0, 0, 0.45);
+}

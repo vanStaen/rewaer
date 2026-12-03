@@ -104,7 +104,7 @@ export const UploadForm = observer((props: UploadFormProps) => {
             {isUploading ? (
               <label htmlFor="file" className="upload-form-label">
                 <Spin size="large" />
-                <div className="form-upload-text" style={{ color: "#999" }}>
+                <div className="form-upload-text" style={{ color: "var(--rw-text-faint)" }}>
                   <br />
                   {t("main.uploading")}
                 </div>

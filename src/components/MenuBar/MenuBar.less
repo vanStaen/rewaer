@@ -73,7 +73,7 @@
 
   &:hover {
     color: @items-accent;
-    background: #f1f5f2;
+    background: var(--rw-surface-hover);
   }
 
   &--active,
@@ -223,7 +223,7 @@
   border: 1px solid @items-border;
   border-radius: @items-radius;
   background: @items-surface;
-  box-shadow: 0 12px 32px rgb(31 42 36 / 0.1);
+  box-shadow: 0 12px 32px var(--rw-shadow);
 
   &[hidden] {
     display: none;

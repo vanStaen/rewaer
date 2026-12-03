@@ -46,7 +46,7 @@ export const Info = () => {
         style={{ textAlign: "justify", textJustify: "inter-word" }}
       >
         Rewaer is promoting green fashion based on the principle that{" "}
-        <span style={{ background: "#C8D6CF" }}>
+        <span style={{ background: "var(--rw-highlight)" }}>
           the most sustainable piece of clothing is the one you already have
         </span>
         . Offered as a multiplatform application - Web, iOS and Android - it
@@ -69,14 +69,14 @@ export const Info = () => {
         accounts for around 10% of greenhouse gas emissions from human activity,
         but there are ways to reduce the impact your wardrobe has on the
         climate:{" "}
-        <span style={{ background: "#C8D6CF" }}>
+        <span style={{ background: "var(--rw-highlight)" }}>
           not buying new clothes you do not need
         </span>{" "}
         is one of those solutions. Or buying quality things that will last. Or
         simply getting items you can combine with the stuff you already have,
         and avoid having unworn brand new stuff laying around forever in your
         drawer. But also,{" "}
-        <span style={{ background: "#C8D6CF" }}>
+        <span style={{ background: "var(--rw-highlight)" }}>
           Rewaer is your own stylist
         </span>
         : by keeping track of your favorite styles and items, it will help you
@@ -94,7 +94,7 @@ export const Info = () => {
       >
         We are still working on a first version including the minimum viable
         features.{" "}
-        <span style={{ background: "#C8D6CF" }}>
+        <span style={{ background: "var(--rw-highlight)" }}>
           You can already create an account
         </span>
         , and we will ping out when it is ready! The first feature includes the

@@ -68,13 +68,19 @@ export const Avatar: React.FC = observer(() => {
   return (
     <div className="avatar__container">
       {isUploading || mediaLoading ? (
-        <div className="avatar__avatar" style={{ backgroundColor: "#f9f9f9" }}>
+        <div
+          className="avatar__avatar"
+          style={{ backgroundColor: "var(--rw-surface-subtle)" }}
+        >
           <div className="avatar__avatarLoading" data-testid="Spinner">
             <Spin size="large" />
           </div>
         </div>
       ) : mediaError ? (
-        <div className="avatar__avatar" style={{ backgroundColor: "#f9f9f9" }}>
+        <div
+          className="avatar__avatar"
+          style={{ backgroundColor: "var(--rw-surface-subtle)" }}
+        >
           <div className="avatar__avatarLoading">
             <CloseOutlined
               className="avatar__avatarError"

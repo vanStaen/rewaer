@@ -57,9 +57,9 @@
   }
 
   &:disabled {
-    background-color: @disabledColor !important;
-    border-color: @borderColor !important;
-    color: @borderColor !important;
+    background-color: var(--rw-surface-muted) !important;
+    border-color: var(--rw-border-strong) !important;
+    color: var(--rw-text-faint) !important;
   }
 }
 
@@ -74,14 +74,14 @@
   }
 
   .ant-checkbox-inner {
-    border-color: @borderColor !important;
-    background-color: @white !important;
+    border-color: var(--rw-border-strong) !important;
+    background-color: var(--rw-surface) !important;
   }
 }
 
 .ant-checkbox-wrapper-checked {
   .ant-checkbox-inner {
-    border-color: @borderColor !important;
+    border-color: var(--rw-border-strong) !important;
     background-color: @primaryColor !important;
   }
 }
