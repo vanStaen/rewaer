@@ -1,8 +1,8 @@
 @import url("../../Items/itemsTokens.less");
 
-@danger: #b42318;
-@danger-border: #f1d3cf;
-@danger-soft: #fdf3f2;
+@danger: var(--rw-danger);
+@danger-border: var(--rw-danger-border);
+@danger-soft: var(--rw-danger-soft);
 
 .detailCard.dangerZone {
   border-color: @danger-border;
@@ -38,15 +38,17 @@
       color: @danger !important;
     }
 
+    // Solid red in both themes
     &--confirm.ant-btn {
-      border-color: @danger;
-      background: @danger;
-      color: @items-surface;
+      border-color: #b42318;
+      background: #b42318;
+      color: #fff;
 
       &:hover:not(:disabled),
       &:focus-visible {
+        border-color: #9a1d13 !important;
         background: #9a1d13 !important;
-        color: @items-surface !important;
+        color: #fff !important;
       }
     }
   }

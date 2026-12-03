@@ -1,0 +1,72 @@
+// Color tokens of the app, exposed as CSS variables so the theme can be
+// switched at runtime. The dark theme is enabled by setting
+// data-theme="dark" on the <html> element (see App.tsx).
+
+:root {
+  color-scheme: light;
+
+  --rw-bg: #f8f8f6;
+  --rw-surface: #fff;
+  --rw-surface-subtle: #fafafa;
+  --rw-surface-muted: #f3f3f0;
+  --rw-surface-sunken: #e4e4e2;
+  --rw-surface-hover: #f1f5f2;
+  --rw-surface-overlay: rgba(255, 255, 255, 0.92);
+  --rw-border: #e6e6e1;
+  --rw-border-strong: #d9d9d3;
+  --rw-text: #1f2a24;
+  --rw-text-muted: #6b716c;
+  --rw-text-faint: #aaa;
+  --rw-accent: #2f5442;
+  --rw-accent-hover: #3b6853;
+  --rw-accent-soft: #e7efe9;
+  --rw-highlight: #c8d6cf;
+  --rw-on-accent: #fff;
+  --rw-skeleton: #ebece8;
+  --rw-add: #6c917d;
+  --rw-add-hover: #5d806d;
+  --rw-link: rgba(109, 145, 126, 0.75);
+  --rw-link-hover: rgba(109, 145, 126, 1);
+  --rw-danger: #b42318;
+  --rw-danger-border: #f1d3cf;
+  --rw-danger-soft: #fdf3f2;
+  --rw-shadow: rgba(31, 42, 36, 0.08);
+
+  // Background of the containers of item and look pictures. Not overridden
+  // in the dark theme: pictures keep their original light grey frame.
+  --rw-image-bg: #ebece8;
+  --rw-image-bg-strong: #e4e4e2;
+  --rw-image-tile: #f5f5f2;
+  --rw-image-text: #6b716c;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --rw-bg: #262c29;
+  --rw-surface: #2f3632;
+  --rw-surface-subtle: #333a36;
+  --rw-surface-muted: #373f3b;
+  --rw-surface-sunken: #3b433f;
+  --rw-surface-hover: #37413b;
+  --rw-surface-overlay: rgba(47, 54, 50, 0.92);
+  --rw-border: #424b46;
+  --rw-border-strong: #525c56;
+  --rw-text: #eef2ef;
+  --rw-text-muted: #b0b9b3;
+  --rw-text-faint: #828b86;
+  --rw-accent: #8fc0a6;
+  --rw-accent-hover: #a7d1ba;
+  --rw-accent-soft: #3a4f44;
+  --rw-highlight: #44604f;
+  --rw-on-accent: #1a2a21;
+  --rw-skeleton: #3a423e;
+  --rw-add: #6c917d;
+  --rw-add-hover: #7ea590;
+  --rw-link: rgba(143, 192, 166, 0.85);
+  --rw-link-hover: rgba(143, 192, 166, 1);
+  --rw-danger: #f07b6e;
+  --rw-danger-border: #6e3a34;
+  --rw-danger-soft: #402a27;
+  --rw-shadow: rgba(0, 0, 0, 0.3);
+}

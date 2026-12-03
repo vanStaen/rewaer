@@ -10,9 +10,9 @@
 .upload-form {
   width: 240px;
   height: 385px;
-  border: 1px dashed #d9d9d9;
-  color: rgba(0, 0, 0, 0.85);
-  background-color: #fafafa;
+  border: 1px dashed var(--rw-border);
+  color: var(--rw-text);
+  background-color: var(--rw-surface-subtle);
   border-radius: 2px;
   cursor: pointer;
   display: table-cell;
@@ -31,8 +31,8 @@
 
 .upload-form:focus,
 .upload-form:hover {
-  border: 1px dashed #999;
-  background-color: rgba(240, 240, 240, 1);
+  border: 1px dashed var(--rw-border-strong);
+  background-color: var(--rw-surface-muted);
   cursor: pointer;
 }
 
@@ -45,23 +45,23 @@
 }
 
 .form-upload-drag-icon {
-  color: #8e9e95;
+  color: var(--rw-text-muted);
   font-size: 48px;
   margin-bottom: 0 !important;
 }
 
 .form-upload-hint {
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--rw-text-muted);
   font-size: 14px;
 }
 
 .form-upload-text {
   margin: 0 0 4px;
-  color: rgba(0, 0, 0, 0.85);
+  color: var(--rw-text);
   font-size: 16px;
 }
 
 .uploadForm__avatarIsUploading {
-  background-color: #fafafa !important;
-  border: 1px solid #f0f0f0 !important;
+  background-color: var(--rw-surface-subtle) !important;
+  border: 1px solid var(--rw-border) !important;
 }

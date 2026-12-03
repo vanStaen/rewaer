@@ -54,11 +54,11 @@ html {
 
         &:visited {
           transition: color 0.3s;
-          color: rgba(109, 145, 126, 0.75);
+          color: var(--rw-link);
         }
 
         &:hover {
-          color: rgba(109, 145, 126, 1);
+          color: var(--rw-link-hover);
         }
       }
     }
@@ -68,4 +68,10 @@ html {
 // Avatars shown inside tooltips are square
 .ant-tooltip .ant-avatar {
   border-radius: 0;
+}
+
+// Page background and default text color in dark mode
+[data-theme="dark"] body {
+  background-color: var(--rw-bg);
+  color: var(--rw-text);
 }

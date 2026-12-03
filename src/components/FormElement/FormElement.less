@@ -16,7 +16,7 @@
   }
 
   .ant-select-selection-placeholder {
-    color: rgba(#c0c0c0, 0.5);
+    color: var(--rw-text-faint);
   }
 
   /* Radio button styling */
@@ -28,8 +28,8 @@
   }
 
   .ant-radio-button-wrapper-disabled {
-    background-color: #f5f5f5 !important;
-    color: rgba(#c0c0c0, 0.5) !important;
+    background-color: var(--rw-surface-muted) !important;
+    color: var(--rw-text-faint) !important;
     font-weight: 300;
   }
 
@@ -37,7 +37,7 @@
   .ant-input {
     font-size: 16px;
     font-weight: 400;
-    color: #909090;
+    color: var(--rw-text-muted);
     padding: 4px 11px;
   }
 }
@@ -48,7 +48,7 @@
   text-transform: capitalize;
   font-weight: 400;
   font-size: 16px;
-  color: #303030;
+  color: var(--rw-text);
   flex-shrink: 0;
 }
 
@@ -62,8 +62,8 @@
 /* Disabled Select styling */
 .formElement__selectDisabled {
   .ant-select-selector {
-    background-color: white !important;
-    color: rgba(#c0c0c0, 0.5) !important;
+    background-color: var(--rw-surface) !important;
+    color: var(--rw-text-faint) !important;
     font-weight: 300 !important;
     font-size: 16px !important;
   }
@@ -82,7 +82,7 @@
 
 /* Placeholder/empty state styling - for StringElement */
 .formElement__selectElement {
-  color: rgba(#c0c0c0, 0.5);
+  color: var(--rw-text-faint);
   font-weight: 300;
   font-size: 16px;
   cursor: pointer;
@@ -120,6 +120,6 @@
   .formElement__container {
     width: 100%;
     margin-left: 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--rw-border);
   }
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useCallback } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { notification } from "antd";
+import { ConfigProvider, notification, theme } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
@@ -30,9 +30,17 @@ import "./App.less";
 import "./style/colors.less";
 import "./style/customAntd.less";
 import "./style/commun.less";
+import "./style/theme.less";
 
 const App: React.FC = observer(() => {
   const { t, i18n } = useTranslation();
+
+  // Dark mode is a user setting: only applied once logged in
+  const isDarkMode = authStore.hasAccess && pageStore.darkMode;
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";
+  }, [isDarkMode]);
 
   useEffect(() => {
     authStore.checkAccess();
@@ -92,30 +100,41 @@ const App: React.FC = observer(() => {
   }, [userStore.archived, t]);
 
   return (
-    <BrowserRouter>
-      <div className="App">
-        {authStore.hasAccess && <MenuBar visitor={false} />}
-        <Routes>
-          <Route path="recoverpwd/:key" element={<NewPassword />} />
-          <Route path="emailverify/:verifyCode" element={<EmailVerified />} />
-          <Route path="info/" element={<Info />} />
-          <Route path="looks/" element={<Looks />} />
-          <Route path="looks/create" element={<CreateLook />} />
-          <Route path="items/" element={<Items />} />
-          <Route path="profile/" element={<Profile />} />
-          <Route path="editsettings/" element={<EditSettings />} />
-          <Route path="notifications/" element={<Notifications />} />
-          <Route path="search/" element={<SearchPage />} />
-          <Route path="/:username" element={<Profile />} />
-          {authStore.hasAccess ? (
-            <Route path="/" element={<Looks />} />
-          ) : (
-            <Route path="/" element={<Welcome showLogin={true} />} />
-          )}
-        </Routes>
-        {authStore.hasAccess && <Footer />}
-      </div>
-    </BrowserRouter>
+    <ConfigProvider
+      theme={
+        isDarkMode
+          ? {
+              algorithm: theme.darkAlgorithm,
+              token: { colorBgBase: "#262c29" },
+            }
+          : undefined
+      }
+    >
+      <BrowserRouter>
+        <div className="App">
+          {authStore.hasAccess && <MenuBar visitor={false} />}
+          <Routes>
+            <Route path="recoverpwd/:key" element={<NewPassword />} />
+            <Route path="emailverify/:verifyCode" element={<EmailVerified />} />
+            <Route path="info/" element={<Info />} />
+            <Route path="looks/" element={<Looks />} />
+            <Route path="looks/create" element={<CreateLook />} />
+            <Route path="items/" element={<Items />} />
+            <Route path="profile/" element={<Profile />} />
+            <Route path="editsettings/" element={<EditSettings />} />
+            <Route path="notifications/" element={<Notifications />} />
+            <Route path="search/" element={<SearchPage />} />
+            <Route path="/:username" element={<Profile />} />
+            {authStore.hasAccess ? (
+              <Route path="/" element={<Looks />} />
+            ) : (
+              <Route path="/" element={<Welcome showLogin={true} />} />
+            )}
+          </Routes>
+          {authStore.hasAccess && <Footer />}
+        </div>
+      </BrowserRouter>
+    </ConfigProvider>
   );
 });
 
