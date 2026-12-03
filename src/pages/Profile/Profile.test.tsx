@@ -90,7 +90,7 @@ describe("Profile page", () => {
     expect(profileStore.fetchProfileData).toHaveBeenCalledWith("jdoe");
   });
 
-  it("shows the name, counters, looks and friends", () => {
+  it("shows the name, looks and friends", () => {
     renderProfile();
     expect(
       screen.getByRole("heading", { level: 1, name: "John Doe" }),

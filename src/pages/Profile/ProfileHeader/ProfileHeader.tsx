@@ -18,7 +18,7 @@ interface ProfileHeaderProps {
   isMe: boolean;
 }
 
-/** Avatar, name, counters and actions of the displayed profile */
+/** Avatar, name and actions of the displayed profile */
 export const ProfileHeader: React.FC<ProfileHeaderProps> = observer(
   ({ isMe }) => {
     const { t } = useTranslation();
@@ -34,26 +34,6 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = observer(
       settings.showLastSeenOnline !== false
         ? parseDate(profileStore.lastActive)
         : null;
-
-    const stats = [
-      { key: "looks", label: t("profile.looks"), count: profileStore.looks },
-      { key: "items", label: t("profile.items"), count: profileStore.items },
-      {
-        key: "friends",
-        label: t("profile.friends"),
-        count: profileStore.friends,
-      },
-      {
-        key: "followers",
-        label: t("profile.followers"),
-        count: profileStore.followers,
-      },
-      {
-        key: "following",
-        label: t("profile.following"),
-        count: profileStore.followed,
-      },
-    ];
 
     return (
       <header className="profileHeader">
@@ -73,14 +53,6 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = observer(
               </span>
             )}
           </div>
-          <dl className="profileHeader__stats">
-            {stats.map(({ key, label, count }) => (
-              <div className="profileHeader__stat" key={key}>
-                <dt>{label}</dt>
-                <dd>{count?.length ?? 0}</dd>
-              </div>
-            ))}
-          </dl>
           <ProfileActions isMe={isMe} />
         </div>
       </header>
