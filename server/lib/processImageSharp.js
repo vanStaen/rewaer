@@ -227,3 +227,83 @@ export const removeImageBackground = async (
     .png()
     .toBuffer();
 };
+
+// Automatic white balance, based on the "grey world" assumption: on average,
+// the neutral parts of a picture should be grey. The colour cast is estimated
+// from near-neutral pixels only (so that a strongly coloured item does not
+// skew the result), ignoring transparent, very dark and clipped pixels. Each
+// colour channel is then scaled so that these pixels become neutral again.
+const WB_SAMPLE_SIZE_IN_PX = 400;
+const WB_MIN_LEVEL = 20; // ignore pixels darker than this (noisy)
+const WB_MAX_LEVEL = 250; // ignore clipped highlights
+const WB_MAX_NEUTRAL_CHROMA = 0.35; // (max - min) / max, below = near neutral
+const WB_MIN_NEUTRAL_RATIO = 0.05; // fall back to all pixels below this
+const WB_MIN_GAIN = 0.6;
+const WB_MAX_GAIN = 1.6;
+
+export const computeWhiteBalanceGains = (data, channels) => {
+  const all = [0, 0, 0, 0]; // r, g, b, count
+  const neutral = [0, 0, 0, 0];
+  for (let o = 0; o < data.length; o += channels) {
+    if (channels === 4 && data[o + 3] < 255) continue;
+    const r = data[o];
+    const g = data[o + 1];
+    const b = data[o + 2];
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    if (max < WB_MIN_LEVEL || max > WB_MAX_LEVEL) continue;
+    all[0] += r;
+    all[1] += g;
+    all[2] += b;
+    all[3]++;
+    if ((max - min) / max <= WB_MAX_NEUTRAL_CHROMA) {
+      neutral[0] += r;
+      neutral[1] += g;
+      neutral[2] += b;
+      neutral[3]++;
+    }
+  }
+  const sums =
+    neutral[3] > 0 && neutral[3] >= all[3] * WB_MIN_NEUTRAL_RATIO
+      ? neutral
+      : all;
+  if (sums[3] === 0 || sums[0] === 0 || sums[1] === 0 || sums[2] === 0) {
+    return [1, 1, 1];
+  }
+  const grey = (sums[0] + sums[1] + sums[2]) / 3;
+  return [0, 1, 2].map((c) =>
+    Math.min(Math.max(grey / sums[c], WB_MIN_GAIN), WB_MAX_GAIN),
+  );
+};
+
+export const autoWhiteBalanceImage = async (originalImageBuffer) => {
+  const { channels } = await sharp(originalImageBuffer).metadata();
+  const mimetype = await getImageMimetype(originalImageBuffer);
+
+  if (channels < 3) {
+    // Greyscale picture: no colour cast to correct
+    return { buffer: originalImageBuffer, mimetype };
+  }
+
+  // Estimate the colour cast on a small version of the picture
+  const { data, info } = await sharp(originalImageBuffer)
+    .rotate()
+    .resize(WB_SAMPLE_SIZE_IN_PX, WB_SAMPLE_SIZE_IN_PX, {
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const gains = computeWhiteBalanceGains(data, info.channels);
+
+  // Apply it to the full picture (alpha channel left untouched)
+  const multipliers = channels === 4 ? [...gains, 1] : gains;
+  const buffer = await sharp(originalImageBuffer)
+    .rotate() // bake in the EXIF orientation, as it is dropped on output
+    .linear(
+      multipliers,
+      multipliers.map(() => 0),
+    )
+    .toBuffer();
+  return { buffer, mimetype };
+};

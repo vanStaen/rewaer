@@ -7,6 +7,7 @@ import {
   pictureFlip,
   pictureRemoveBackground,
   pictureRotate,
+  pictureWhiteBalance,
 } from "./pictureTransform";
 import { CropArea } from "./ImageCropModal/cropArea";
 import { updateLook } from "../../pages/Looks/lookApi";
@@ -133,6 +134,34 @@ export const removeBackgroundHandler = async (
       notification.error({
         message: t("main.error"),
         description: t("main.errorRemovingBackground"),
+        placement: "bottomRight",
+      });
+      throw e;
+    }
+  });
+};
+
+export const whiteBalanceHandler = async (
+  page: Page,
+  selectedElement: any,
+  isLoading: boolean,
+  setIsLoading: SetLoading,
+  t: (key: string) => string,
+): Promise<void> => {
+  if (isLoading) return;
+  await withLoading(setIsLoading, async () => {
+    try {
+      const mediaId = await pictureWhiteBalance(selectedElement.mediaId, page);
+      await setElementMedia(page, selectedElement.id, mediaId);
+      notification.success({
+        message: t("main.success"),
+        description: t("main.whiteBalanceAdjusted"),
+        placement: "bottomRight",
+      });
+    } catch (e) {
+      notification.error({
+        message: t("main.error"),
+        description: t("main.errorAdjustingWhiteBalance"),
         placement: "bottomRight",
       });
       throw e;

@@ -9,6 +9,7 @@ import {
   BorderOuterOutlined,
   HistoryOutlined,
   ScissorOutlined,
+  BgColorsOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -19,6 +20,7 @@ import {
   fileSelectHandler,
   restoreHandler,
   removeBackgroundHandler,
+  whiteBalanceHandler,
 } from "./imageEditHandlers";
 
 import { ImageCropModal } from "./ImageCropModal/ImageCropModal";
@@ -104,6 +106,23 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
               >
                 <Tooltip title="Crop">
                   {isLoading ? <LoadingOutlined /> : <BorderOuterOutlined />}
+                </Tooltip>
+              </div>
+              <div
+                className="imageEditBar__imageEditBarItem"
+                onClick={() =>
+                  whiteBalanceHandler(
+                    page,
+                    selectedElement,
+                    isLoading,
+                    setIsLoading,
+                    t,
+                  )
+                }
+                aria-label={"Auto white balance"}
+              >
+                <Tooltip title="Auto white balance">
+                  {isLoading ? <LoadingOutlined /> : <BgColorsOutlined />}
                 </Tooltip>
               </div>
               {page === "items" && (

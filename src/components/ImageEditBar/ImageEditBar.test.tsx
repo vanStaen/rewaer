@@ -8,6 +8,7 @@ import {
   pictureFlip,
   pictureRemoveBackground,
   pictureCrop,
+  pictureWhiteBalance,
 } from "./pictureTransform";
 import { updateLook } from "../../pages/Looks/lookApi";
 import { updateItem } from "../../pages/Items/itemApi";
@@ -22,6 +23,7 @@ jest.mock("./pictureTransform", () => ({
   pictureFlip: jest.fn(),
   pictureCrop: jest.fn(),
   pictureRemoveBackground: jest.fn(),
+  pictureWhiteBalance: jest.fn(),
 }));
 jest.mock("../../hooks/useMediaUrl", () => ({
   useMediaUrl: () => ["https://example.com/picture.png", false, false],
@@ -88,7 +90,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      expect(items.length).toBe(6); // flip, mirror, rotate, crop, restore, upload
+      expect(items.length).toBe(7); // flip, mirror, rotate, crop, white balance, restore, upload
     });
 
     it("should render all edit buttons for items", () => {
@@ -99,7 +101,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      expect(items.length).toBe(7); // + remove background (items only)
+      expect(items.length).toBe(8); // + remove background (items only)
     });
 
     it("should not render edit buttons when error is true", () => {
@@ -268,7 +270,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const restoreButton = items[4]; // Fifth button is restore
+      const restoreButton = items[5]; // Sixth button is restore
 
       fireEvent.click(restoreButton);
 
@@ -288,7 +290,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const restoreButton = items[5]; // Sixth button is restore (items)
+      const restoreButton = items[6]; // Seventh button is restore (items)
 
       fireEvent.click(restoreButton);
 
@@ -314,8 +316,8 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      // Should only have 5 buttons (flip, mirror, rotate, crop, upload) - NO restore button
-      expect(items.length).toBe(5);
+      // Should only have 5 buttons (flip, mirror, rotate, crop, white balance, upload) - NO restore button
+      expect(items.length).toBe(6);
 
       await waitFor(() => {
         expect(restoreSpy).not.toHaveBeenCalled();
@@ -364,6 +366,48 @@ describe("ImageEditBar", () => {
 
       await waitFor(() => expect(queryByText("main.cropTitle")).toBeNull());
       expect(pictureCrop).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("white balance functionality", () => {
+    it("should adjust the white balance of a look image", async () => {
+      (pictureWhiteBalance as jest.Mock).mockResolvedValue(
+        "new-media-id-balanced",
+      );
+      const { getByLabelText } = render(
+        <ImageEditBar page="looks" selectedElement={mockLookElement} />,
+      );
+
+      fireEvent.click(getByLabelText("Auto white balance"));
+
+      await waitFor(() => {
+        expect(pictureWhiteBalance).toHaveBeenCalledWith(
+          "look-media-123",
+          "looks",
+        );
+        expect(updateLook).toHaveBeenCalledWith(1, {
+          mediaId: "new-media-id-balanced",
+        });
+        expect(looksStore.setIsOutOfDate).toHaveBeenCalledWith(true);
+      });
+    });
+
+    it("should not update the item when the white balance fails", async () => {
+      const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
+      (pictureWhiteBalance as jest.Mock).mockRejectedValue(
+        new Error("White balance failed"),
+      );
+      const { getByLabelText } = render(
+        <ImageEditBar page="items" selectedElement={mockItemElement} />,
+      );
+
+      fireEvent.click(getByLabelText("Auto white balance"));
+
+      await waitFor(() => {
+        expect(consoleErrorSpy).toHaveBeenCalledWith(expect.any(Error));
+      });
+      expect(updateItem).not.toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
     });
   });
 

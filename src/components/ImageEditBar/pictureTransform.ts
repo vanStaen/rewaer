@@ -4,7 +4,7 @@ type Bucket = "looks" | "items";
 
 /** Applies a server-side transformation and returns the path of the new picture. */
 const transformPicture = async (
-  action: "rotate" | "flip" | "crop" | "removebg",
+  action: "rotate" | "flip" | "crop" | "removebg" | "whitebalance",
   params: Record<string, unknown>,
 ): Promise<string> => {
   const response = await apiFetch(`/picture/${action}`, "POST", params);
@@ -37,3 +37,6 @@ export const pictureCrop = (
 
 export const pictureRemoveBackground = (path: string, bucket: Bucket) =>
   transformPicture("removebg", { path, bucket });
+
+export const pictureWhiteBalance = (path: string, bucket: Bucket) =>
+  transformPicture("whitebalance", { path, bucket });
