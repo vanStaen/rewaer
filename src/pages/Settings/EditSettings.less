@@ -1,76 +1,78 @@
-.EditSettings__main {
-  width: 100vw;
-  min-height: calc(
-    100vh - var(--menuHeight) - var(--footerHeight)
-  ); /* menu height */
+@import url("../Items/itemsTokens.less");
 
-  .EditSettings__container {
-    margin: 30px 40px 0;
-    text-align: left;
-    vertical-align: top;
-    font-size: 16px;
+.editSettings {
+  max-width: 1200px;
+  min-height: calc(100vh - var(--menuHeight) - var(--footerHeight));
+  margin: 0 auto;
+  padding: 32px 64px 48px;
+  color: @items-text;
+  text-align: left;
+  letter-spacing: normal;
 
-    .EditSettings__title {
-      font-size: 22px;
-      font-weight: 400;
-      margin-bottom: 20px;
-    }
+  &__header {
+    margin-bottom: 28px;
+  }
 
-    .EditSettings__subContainer {
-      margin: 30px 0;
+  &__title {
+    margin: 0;
+    color: @items-text;
+    font-size: 38px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
 
-      .EditSettings__singleSetting {
-        font-size: 14px;
-        margin-bottom: 20px;
+  &__subtitle {
+    margin: 10px 0 0;
+    color: @items-text-muted;
+    font-size: 15px;
+  }
 
-        .EditSettings__link {
-          color: #6c917d;
+  &__layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
 
-          &:hover {
-            cursor: pointer;
-          }
-        }
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
 
-        .EditSettings__radioGroup {
-          margin-left: 20px;
-        }
-      }
-
-      .ant-divider-inner-text {
-        color: rgba(0, 0, 0, 0.25) !important;
-      }
-    }
+  .detailCard__header {
+    margin-bottom: 6px;
   }
 }
 
-@media (width <= 800px) {
-  .EditSettings__main {
-    .EditSettings__container {
-      margin: 20px;
+@media (width <= 1100px) {
+  .editSettings {
+    padding: 32px 32px 48px;
+  }
+}
 
-      .EditSettings__centerDiv {
-        width: 100%;
-        text-align: center;
+@media (width <= 900px) {
+  .editSettings {
+    padding: 20px 16px 32px;
 
-        .EditSettings__title {
-          font-size: 14px;
-          font-weight: 500;
-        }
-      }
+    &__header {
+      margin-bottom: 20px;
+    }
 
-      .EditSettings__subContainer {
-        .EditSettings__singleSetting {
-          font-size: 12px;
+    &__title {
+      font-size: 28px;
+    }
 
-          .EditSettings__radioGroup {
-            margin-top: 6px;
-          }
+    &__layout,
+    &__column {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
 
-          .EditSettings__inputGroup {
-            margin-top: 6px;
-          }
-        }
-      }
+    .detailCard {
+      padding: 20px 16px;
     }
   }
 }

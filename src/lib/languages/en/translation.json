@@ -435,5 +435,24 @@
     "cancel": "Cancel",
     "titleRequired": "Please give this look a title",
     "sharedBy": "Shared with you by {{userName}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account, display preferences, privacy and notifications.",
+    "account": "Account",
+    "username": "Username",
+    "email": "Email",
+    "password": "Password",
+    "passwordDescription": "We will email you a link to choose a new password",
+    "sendResetLink": "Send reset link",
+    "change": "Change",
+    "display": "Display",
+    "wardrobe": "Wardrobe",
+    "language": "Language",
+    "privacy": "Privacy",
+    "privacyDescription": "Choose what other people can see about you",
+    "notifications": "Email notifications",
+    "dangerZone": "Danger zone",
+    "deleteAccountDescription": "Your account will be archived, then deleted after 30 days unless you log in again."
   }
 }

@@ -433,5 +433,24 @@
     "cancel": "Abbrechen",
     "titleRequired": "Bitte gib diesem Look einen Titel",
     "sharedBy": "Von {{userName}} mit dir geteilt"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "subtitle": "Verwalte dein Konto, die Anzeige, die Privatsphäre und Benachrichtigungen.",
+    "account": "Konto",
+    "username": "Benutzername",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "passwordDescription": "Wir schicken dir einen Link, um ein neues Passwort zu wählen",
+    "sendResetLink": "Link senden",
+    "change": "Ändern",
+    "display": "Anzeige",
+    "wardrobe": "Kleiderschrank",
+    "language": "Sprache",
+    "privacy": "Privatsphäre",
+    "privacyDescription": "Lege fest, was andere von dir sehen können",
+    "notifications": "E-Mail-Benachrichtigungen",
+    "dangerZone": "Gefahrenzone",
+    "deleteAccountDescription": "Dein Konto wird archiviert und nach 30 Tagen gelöscht, wenn du dich nicht erneut anmeldest."
   }
 }

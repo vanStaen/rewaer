@@ -1,0 +1,53 @@
+@import url("../../Items/itemsTokens.less");
+
+@danger: #b42318;
+@danger-border: #f1d3cf;
+@danger-soft: #fdf3f2;
+
+.detailCard.dangerZone {
+  border-color: @danger-border;
+
+  .detailCard__title {
+    color: @danger;
+  }
+}
+
+.deleteAccount {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+
+  &__button.ant-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid @danger-border;
+    border-radius: 8px;
+    background: @items-surface;
+    color: @danger;
+    font-size: 14px;
+    box-shadow: none;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      border-color: @danger !important;
+      background: @danger-soft !important;
+      color: @danger !important;
+    }
+
+    &--confirm.ant-btn {
+      border-color: @danger;
+      background: @danger;
+      color: @items-surface;
+
+      &:hover:not(:disabled),
+      &:focus-visible {
+        background: #9a1d13 !important;
+        color: @items-surface !important;
+      }
+    }
+  }
+}

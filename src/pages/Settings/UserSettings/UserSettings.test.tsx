@@ -1,25 +1,32 @@
 import React from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { UserSettings } from "./UserSettings";
 import { resetPasswordLink } from "../actions/resetPasswordLink";
+import { userStore } from "@stores/userStore/userStore.js";
 
-// Mock dependencies
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        "profile.accountSettings": "Account Settings",
-        "profile.triggerPasswordReset": "Reset your password",
-        "main.clickHere": "Click here",
-      };
-      return translations[key] || key;
-    },
+    t: (key: string) => key,
   }),
 }));
 
+jest.mock("../../../stores/userStore/userStore.js", () => ({
+  userStore: {
+    userName: "jane",
+    email: "jane@example.com",
+    usernameChange: 0,
+  },
+}));
+
+jest.mock("@lib/data/setup", () => ({
+  MAX_USERNAME_CHANGE_ALLOWED: 3,
+}));
+
 jest.mock("./UserNameUpdate/UserNameUpdate.tsx", () => ({
-  UserNameUpdate: () => (
-    <div data-testid="username-update">Username Update Component</div>
+  UserNameUpdate: ({ onClose }: { onClose: () => void }) => (
+    <button data-testid="username-update" onClick={onClose}>
+      close
+    </button>
   ),
 }));
 
@@ -34,73 +41,50 @@ jest.mock("mobx-react", () => ({
 describe("UserSettings", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    userStore.usernameChange = 0;
   });
 
-  it("renders the user settings section with correct structure", () => {
+  it("renders the account card with username and email", () => {
     render(<UserSettings />);
 
-    expect(screen.getByText("Account Settings")).toBeInTheDocument();
-    expect(screen.getByText("Reset your password")).toBeInTheDocument();
-    expect(screen.getByText("Click here")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "settings.account" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("jane")).toBeInTheDocument();
+    expect(screen.getByText("jane@example.com")).toBeInTheDocument();
+    expect(screen.getByText("3 profile.changesLeft")).toBeInTheDocument();
   });
 
-  it("renders the divider with correct orientation and style", () => {
+  it("opens and closes the username editor", () => {
     render(<UserSettings />);
 
-    const divider = document.querySelector(".ant-divider");
-    expect(divider).toBeInTheDocument();
-    expect(divider).toHaveClass("ant-divider-horizontal");
-    expect(divider).toHaveClass("ant-divider-plain");
-  });
-
-  it("includes the UserNameUpdate component", () => {
-    render(<UserSettings />);
-
+    fireEvent.click(screen.getByRole("button", { name: "settings.change" }));
     expect(screen.getByTestId("username-update")).toBeInTheDocument();
+    expect(screen.queryByText("jane")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("username-update"));
+    expect(screen.queryByTestId("username-update")).not.toBeInTheDocument();
+    expect(screen.getByText("jane")).toBeInTheDocument();
   });
 
-  it("calls resetPasswordLink when reset password link is clicked", () => {
+  it("hides the change link when no username change is left", () => {
+    userStore.usernameChange = 3;
+
     render(<UserSettings />);
 
-    const resetLink = screen.getByText("Click here");
+    expect(
+      screen.queryByRole("button", { name: "settings.change" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("profile.MaxUserNameChange")).toBeInTheDocument();
+  });
 
-    act(() => {
-      fireEvent.click(resetLink);
-    });
+  it("sends a password reset link", () => {
+    render(<UserSettings />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "settings.sendResetLink" }),
+    );
 
     expect(resetPasswordLink).toHaveBeenCalledTimes(1);
-  });
-
-  it("has proper CSS classes on elements", () => {
-    render(<UserSettings />);
-
-    const container = document.querySelector(".EditSettings__subContainer");
-    expect(container).toBeInTheDocument();
-
-    const singleSetting = document.querySelector(
-      ".EditSettings__singleSetting",
-    );
-    expect(singleSetting).toBeInTheDocument();
-
-    const resetLink = document.querySelector(".EditSettings__link");
-    expect(resetLink).toBeInTheDocument();
-    expect(resetLink).toHaveTextContent("Click here");
-  });
-
-  it("renders the reset password text and link in correct order", () => {
-    render(<UserSettings />);
-
-    const settingElement = document.querySelector(
-      ".EditSettings__singleSetting",
-    );
-    expect(settingElement).toHaveTextContent("Reset your password Click here");
-  });
-
-  it("reset password link has correct styling class", () => {
-    render(<UserSettings />);
-
-    const resetLink = screen.getByText("Click here");
-    expect(resetLink).toHaveClass("EditSettings__link");
-    expect(resetLink.tagName).toBe("SPAN");
   });
 });
