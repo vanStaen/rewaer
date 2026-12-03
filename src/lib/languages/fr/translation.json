@@ -41,7 +41,11 @@
     "imageCropped": "Image recadrée avec succès.",
     "errorCroppingImage": "Impossible de recadrer l'image. Veuillez réessayer.",
     "backgroundRemoved": "Arrière-plan supprimé avec succès.",
-    "errorRemovingBackground": "Impossible de supprimer l'arrière-plan. Veuillez réessayer."
+    "errorRemovingBackground": "Impossible de supprimer l'arrière-plan. Veuillez réessayer.",
+    "crop": "Recadrer",
+    "cropTitle": "Recadrer l'image",
+    "cropHint": "Déplacez le cadre ou ses poignées pour sélectionner la partie de l'image à conserver.",
+    "reset": "Réinitialiser"
   },
   "login": {
     "newHere": "Premiére fois",

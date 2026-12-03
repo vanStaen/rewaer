@@ -7,6 +7,7 @@ import {
   pictureRotate,
   pictureFlip,
   pictureRemoveBackground,
+  pictureCrop,
 } from "./pictureTransform";
 import { updateLook } from "../../pages/Looks/lookApi";
 import { updateItem } from "../../pages/Items/itemApi";
@@ -21,6 +22,9 @@ jest.mock("./pictureTransform", () => ({
   pictureFlip: jest.fn(),
   pictureCrop: jest.fn(),
   pictureRemoveBackground: jest.fn(),
+}));
+jest.mock("../../hooks/useMediaUrl", () => ({
+  useMediaUrl: () => ["https://example.com/picture.png", false, false],
 }));
 jest.mock("../../pages/Looks/lookApi", () => ({
   updateLook: jest.fn(),
@@ -84,7 +88,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      expect(items.length).toBe(5); // flip, mirror, rotate, restore, upload (crop hidden)
+      expect(items.length).toBe(6); // flip, mirror, rotate, crop, restore, upload
     });
 
     it("should render all edit buttons for items", () => {
@@ -95,7 +99,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      expect(items.length).toBe(6); // + remove background (items only)
+      expect(items.length).toBe(7); // + remove background (items only)
     });
 
     it("should not render edit buttons when error is true", () => {
@@ -264,7 +268,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const restoreButton = items[3]; // Fourth button is restore
+      const restoreButton = items[4]; // Fifth button is restore
 
       fireEvent.click(restoreButton);
 
@@ -284,7 +288,7 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      const restoreButton = items[4]; // Fifth button is restore (items)
+      const restoreButton = items[5]; // Sixth button is restore (items)
 
       fireEvent.click(restoreButton);
 
@@ -310,14 +314,56 @@ describe("ImageEditBar", () => {
       const items = container.querySelectorAll(
         ".imageEditBar__imageEditBarItem",
       );
-      // Should only have 4 buttons (flip, mirror, rotate, upload) - NO restore button
-      expect(items.length).toBe(4);
+      // Should only have 5 buttons (flip, mirror, rotate, crop, upload) - NO restore button
+      expect(items.length).toBe(5);
 
       await waitFor(() => {
         expect(restoreSpy).not.toHaveBeenCalled();
         expect(updateLook).not.toHaveBeenCalled();
       });
       restoreSpy.mockRestore();
+    });
+  });
+
+  describe("crop functionality", () => {
+    it("should open the crop modal and crop the image with the selected area", async () => {
+      (pictureCrop as jest.Mock).mockResolvedValue("new-media-id-cropped");
+      const { getByLabelText, findByText, queryByText } = render(
+        <ImageEditBar page="items" selectedElement={mockItemElement} />,
+      );
+
+      fireEvent.click(getByLabelText("Crop"));
+      const cropButton = await findByText("main.crop");
+      await waitFor(() => expect(cropButton.closest("button")).toBeEnabled());
+      fireEvent.click(cropButton);
+
+      await waitFor(() => {
+        expect(pictureCrop).toHaveBeenCalledWith(
+          "item-media-456",
+          "items",
+          0.1,
+          0.1,
+          0.8,
+          0.8,
+        );
+        expect(updateItem).toHaveBeenCalledWith(2, {
+          mediaId: "new-media-id-cropped",
+        });
+        expect(itemsStore.setIsOutOfDate).toHaveBeenCalledWith(true);
+      });
+      await waitFor(() => expect(queryByText("main.cropTitle")).toBeNull());
+    });
+
+    it("should close the crop modal without cropping on cancel", async () => {
+      const { getByLabelText, findByText, queryByText } = render(
+        <ImageEditBar page="looks" selectedElement={mockLookElement} />,
+      );
+
+      fireEvent.click(getByLabelText("Crop"));
+      fireEvent.click(await findByText("main.cancel"));
+
+      await waitFor(() => expect(queryByText("main.cropTitle")).toBeNull());
+      expect(pictureCrop).not.toHaveBeenCalled();
     });
   });
 

@@ -8,6 +8,7 @@ import {
   pictureRemoveBackground,
   pictureRotate,
 } from "./pictureTransform";
+import { CropArea } from "./ImageCropModal/cropArea";
 import { updateLook } from "../../pages/Looks/lookApi";
 import { updateItem } from "../../pages/Items/itemApi";
 import { looksStore } from "../../pages/Looks/looksStore";
@@ -75,6 +76,7 @@ export const flipHandler = async (
 export const cropHandler = async (
   page: Page,
   selectedElement: any,
+  area: CropArea,
   isLoading: boolean,
   setIsLoading: SetLoading,
   t: (key: string) => string,
@@ -82,14 +84,13 @@ export const cropHandler = async (
   if (isLoading) return;
   await withLoading(setIsLoading, async () => {
     try {
-      // Hardcoded crop values
       const mediaId = await pictureCrop(
         selectedElement.mediaId,
         page,
-        50,
-        50,
-        400,
-        300,
+        area.left,
+        area.top,
+        area.width,
+        area.height,
       );
       await setElementMedia(page, selectedElement.id, mediaId);
       notification.success({
