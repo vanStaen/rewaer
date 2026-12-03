@@ -119,7 +119,9 @@ const App: React.FC = observer(() => {
             <Route path="info/" element={<Info />} />
             <Route path="looks/" element={<Looks />} />
             <Route path="looks/create" element={<CreateLook />} />
+            <Route path="looks/:id" element={<Looks />} />
             <Route path="items/" element={<Items />} />
+            <Route path="items/:id" element={<Items />} />
             <Route path="profile/" element={<Profile />} />
             <Route path="editsettings/" element={<EditSettings />} />
             <Route path="notifications/" element={<Notifications />} />

@@ -454,5 +454,23 @@
     "notifications": "Email notifications",
     "dangerZone": "Danger zone",
     "deleteAccountDescription": "Your account will be archived, then deleted after 30 days unless you log in again."
+  },
+  "search": {
+    "title": "Search",
+    "tagline": "Find people, items and looks.",
+    "placeholder": "Search for people, items or looks",
+    "all": "All",
+    "users": "People",
+    "items": "Items",
+    "looks": "Looks",
+    "resultsCount_one": "{{count}} result",
+    "resultsCount_other": "{{count}} results",
+    "startTyping": "Start typing to search. Press Enter to search everywhere in the titles.",
+    "noResults": "No results for “{{query}}”.",
+    "error": "The search failed. Please try again.",
+    "by": "by {{userName}}",
+    "private": "Private",
+    "archived": "Archived",
+    "shared": "Shared with you"
   }
 }

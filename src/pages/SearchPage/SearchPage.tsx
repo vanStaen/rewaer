@@ -1,286 +1,237 @@
-import React, { useEffect, useState, ChangeEvent, KeyboardEvent } from "react";
-import { Input } from "antd";
-import { Link, useSearchParams } from "react-router-dom";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { observer } from "mobx-react";
+import { Input, Spin } from "antd";
+import { MehOutlined, SearchOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 
-import { postSearch } from "./postSearch";
+import { SearchResults, postSearch } from "./postSearch";
 import { postSearchMore } from "./postSearchMore";
-import { lookCategory } from "@lib/data/categories";
-import { colors } from "@lib/data/colors";
-import { pattern } from "@lib/data/pattern";
-import { seasons } from "@lib/data/seasons";
-import { convertCodeToObjectString } from "@helpers/convertCodeTo";
-import { userStore } from "@stores/userStore/userStore";
-import { profileStore } from "@stores/profileStore/profileStore";
+import { UserResults, ItemResults, LookResults } from "./components/Results";
 import { pageStore } from "@stores/pageStore/pageStore";
 
 import "./SearchPage.less";
 
-const { Search } = Input;
+// Delay between the last keystroke and the search as you type
+const TYPING_DELAY = 300;
 
-// TODO show zero results when no results found
-// TODO delete search input
-// TODO make searchmore clearer
+type Status = "idle" | "loading" | "done" | "error";
+type Filter = "all" | "users" | "items" | "looks";
 
-interface User {
-  id: string;
-  userName: string;
-  firstName: string;
-  lastName: string;
-  avatar: string;
-}
+const FILTERS: Filter[] = ["all", "users", "items", "looks"];
 
-interface Item {
-  id: string;
-  title: string;
-  brand?: string;
-  mediaId: string;
-  colors: string[];
-  pattern?: string;
-}
+export const SearchPage: React.FC = observer(() => {
+  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlQuery = (searchParams.get("q") ?? "").trim();
 
-interface Look {
-  id: string;
-  title: string;
-  mediaId: string;
-  category?: string;
-  season?: string;
-  items: any[];
-}
-
-interface SearchResults {
-  count: number;
-  users: User[];
-  items: Item[];
-  looks: Look[];
-}
-
-export const SearchPage: React.FC = () => {
-  const [isSearching, setIsSearching] = useState<boolean>(false);
-  const [searchValue, setSearchValue] = useState<string | false>(false);
+  const [query, setQuery] = useState<string>(urlQuery);
+  // Query of the results shown (used to highlight the matches)
+  const [resultsQuery, setResultsQuery] = useState<string>("");
   const [results, setResults] = useState<SearchResults | null>(null);
-  const [searchParams] = useSearchParams();
-  const initialQuery = searchParams.get("q") ?? "";
+  const [status, setStatus] = useState<Status>("idle");
+  const [filter, setFilter] = useState<Filter>("all");
+
+  // Only the answer of the latest request is shown
+  const requestId = useRef(0);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     pageStore.setMenuSelected("search");
+    return () => {
+      if (typingTimer.current) clearTimeout(typingTimer.current);
+    };
   }, []);
 
-  const handleEnter = async (
-    e: KeyboardEvent<HTMLInputElement>,
-  ): Promise<void> => {
-    setResults(null);
-    const target = e.target as HTMLInputElement;
-    if (!target.value) {
-      setIsSearching(false);
-      return;
-    }
-    setIsSearching(true);
-    setSearchValue(target.value);
-    const response = await postSearchMore(target.value);
-    if (response) {
-      setResults(response);
-    } else {
-      setResults(null);
-    }
-    setIsSearching(false);
+  const cancelTyping = (): void => {
+    if (typingTimer.current) clearTimeout(typingTimer.current);
+    typingTimer.current = null;
   };
 
-  const handleChange = async (
-    e: ChangeEvent<HTMLInputElement>,
-  ): Promise<void> => {
+  const reset = (): void => {
+    cancelTyping();
+    requestId.current += 1;
     setResults(null);
-    if (!e.target.value) {
-      setIsSearching(false);
-      return;
-    }
-    setIsSearching(true);
-    setSearchValue(e.target.value);
-    const response = await postSearch(e.target.value);
-    if (response) {
-      setResults(response);
-    } else {
-      setResults(null);
-    }
-    setIsSearching(false);
+    setResultsQuery("");
+    setStatus("idle");
   };
 
-  const handleSearch = async (value: string): Promise<void> => {
-    setResults(null);
-    if (!value) {
-      setIsSearching(false);
-      return;
-    }
-    setIsSearching(true);
-    setSearchValue(value);
-    const response = await postSearchMore(value);
-    if (response) {
-      setResults(response);
-    } else {
-      setResults(null);
-    }
-    setIsSearching(false);
-  };
+  const runSearch = useCallback(
+    async (text: string, fullSearch: boolean): Promise<void> => {
+      const searchText = text.trim();
+      if (!searchText) return;
+      const id = ++requestId.current;
+      setStatus("loading");
+      try {
+        const response = fullSearch
+          ? await postSearchMore(searchText)
+          : await postSearch(searchText);
+        if (id !== requestId.current) return;
+        setResults(response);
+        setResultsQuery(searchText);
+        setStatus("done");
+      } catch (error) {
+        if (id !== requestId.current) return;
+        console.error(error);
+        setResults(null);
+        setStatus("error");
+      }
+    },
+    [],
+  );
 
-  // Search submitted from the header search box (/search?q=...)
+  // Search submitted from the menu bar, or with Enter (/search?q=...)
   useEffect(() => {
-    if (initialQuery) handleSearch(initialQuery);
-  }, [initialQuery]);
-
-  useEffect(() => {
-    if (results && !isSearching && searchValue) {
-      const resultElements = document.getElementsByClassName("resultContent");
-      const regex = new RegExp(searchValue, "gi");
-      Array.from(resultElements).forEach((element) => {
-        const content = element.textContent;
-        if (content) {
-          const highlightedContent = content.replace(
-            regex,
-            (match) => `<span class="highlight">${match}</span>`,
-          );
-          element.innerHTML = highlightedContent;
-        }
-      });
+    setQuery(urlQuery);
+    if (urlQuery) {
+      cancelTyping();
+      runSearch(urlQuery, true);
+    } else {
+      reset();
     }
-  }, [results, isSearching, searchValue]);
+  }, [urlQuery]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    const value = e.target.value;
+    setQuery(value);
+    cancelTyping();
+    if (!value.trim()) {
+      reset();
+      if (urlQuery) setSearchParams({}, { replace: true });
+      return;
+    }
+    typingTimer.current = setTimeout(
+      () => runSearch(value, false),
+      TYPING_DELAY,
+    );
+  };
+
+  const handleSubmit = (): void => {
+    const value = query.trim();
+    cancelTyping();
+    if (!value) return;
+    if (value === urlQuery) {
+      runSearch(value, true);
+    } else {
+      // The effect on the URL runs the search
+      setSearchParams({ q: value }, { replace: true });
+    }
+  };
+
+  const counts: Record<Filter, number> = {
+    all: results?.count ?? 0,
+    users: results?.users.length ?? 0,
+    items: results?.items.length ?? 0,
+    looks: results?.looks.length ?? 0,
+  };
+  const activeFilter = counts[filter] > 0 ? filter : "all";
+  const shows = (type: Filter): boolean =>
+    counts[type] > 0 && (activeFilter === "all" || activeFilter === type);
+
+  const renderContent = (): React.ReactNode => {
+    if (status === "error") {
+      return (
+        <div className="search__state">
+          <MehOutlined className="search__stateIcon" />
+          {t("search.error")}
+        </div>
+      );
+    }
+    if (status === "loading" && !results) {
+      return (
+        <div className="search__state">
+          <Spin size="large" />
+        </div>
+      );
+    }
+    if (!results) {
+      return (
+        <div className="search__state">
+          <SearchOutlined className="search__stateIcon" />
+          {t("search.startTyping")}
+        </div>
+      );
+    }
+    if (results.count === 0) {
+      return (
+        <div className="search__state" data-testid="search-no-results">
+          <MehOutlined className="search__stateIcon" />
+          {t("search.noResults", { query: resultsQuery })}
+        </div>
+      );
+    }
+    return (
+      <div
+        className={`search__results ${
+          status === "loading" ? "search__results--loading" : ""
+        }`.trim()}
+      >
+        <div className="search__filters" role="tablist">
+          {FILTERS.filter((type) => type === "all" || counts[type] > 0).map(
+            (type) => (
+              <button
+                key={type}
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === type}
+                className={`search__filter ${
+                  activeFilter === type ? "search__filter--active" : ""
+                }`.trim()}
+                onClick={() => setFilter(type)}
+              >
+                {t(`search.${type}`)}
+                <span className="search__filterCount">{counts[type]}</span>
+              </button>
+            ),
+          )}
+        </div>
+
+        {shows("users") && (
+          <UserResults users={results.users} query={resultsQuery} />
+        )}
+        {shows("items") && (
+          <ItemResults items={results.items} query={resultsQuery} />
+        )}
+        {shows("looks") && (
+          <LookResults looks={results.looks} query={resultsQuery} />
+        )}
+      </div>
+    );
+  };
 
   return (
-    <div className="search__container">
-      <Search
-        key={initialQuery}
-        defaultValue={initialQuery}
-        placeholder="What are you looking for?"
-        enterButton="Search"
-        size="large"
-        onPressEnter={handleEnter}
-        onSearch={handleSearch}
-        onChange={handleChange}
-        loading={isSearching}
-      />
+    <div className="search__main">
+      <div className="search__page">
+        <div className="search__header">
+          <div className="search__titleRow">
+            <h1 className="search__title">{t("search.title")}</h1>
+            {results && status !== "error" && (
+              <span className="search__count" data-testid="search-count">
+                {t("search.resultsCount", { count: results.count })}
+              </span>
+            )}
+          </div>
+          <p className="search__tagline">{t("search.tagline")}</p>
+        </div>
 
-      {results?.count ? (
-        <div className="search__results">Results: {results.count}</div>
-      ) : (
-        <div className="search__empty">Wow, such empty</div>
-      )}
+        <div className="search__toolbar">
+          <Input
+            className="search__input"
+            size="large"
+            autoFocus
+            allowClear
+            value={query}
+            placeholder={t("search.placeholder")}
+            aria-label={t("search.placeholder")}
+            prefix={<SearchOutlined />}
+            suffix={status === "loading" ? <Spin size="small" /> : null}
+            onChange={handleChange}
+            onPressEnter={handleSubmit}
+          />
+        </div>
 
-      <div>
-        {results && results.users.length > 0 && (
-          <div className="search__subContainer">
-            <div className="search__title">Users</div>
-            {results.users.map((user: User) => {
-              return (
-                <Link
-                  to={`/${user.userName}`}
-                  onClick={() => {
-                    profileStore.fetchProfileData(user.userName);
-                  }}
-                  key={user.id}
-                >
-                  <div className="search__resultItem">
-                    <div className="search__resultItemPictures">
-                      <img
-                        src={user.avatar}
-                        className="search__picture"
-                        alt={user.userName}
-                      />
-                    </div>
-                    <div className="search__resultItemData">
-                      <div className="search__resultItemDataRow bold resultContent">
-                        {user.userName}
-                      </div>
-                      <div className="search__resultItemDataRow grey resultContent">
-                        {user.firstName} {user.lastName}
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-        {results && results.items.length > 0 && (
-          <div className="search__subContainer">
-            <div className="search__title">Items</div>
-            {results.items.map((item: Item) => {
-              return (
-                <div className="search__resultItem" key={item.id}>
-                  <div className="search__resultItemPictures">
-                    <img
-                      src={item.mediaId}
-                      className="search__picture"
-                      alt={item.title}
-                    />
-                  </div>
-                  <div className="search__resultItemData">
-                    <div className="search__resultItemDataRow bold resultContent">
-                      {item.title}
-                    </div>
-                    <div className="search__resultItemDataRow grey resultContent">
-                      {item.brand && `${item.brand}  `}
-                      {item.colors.length > 0 &&
-                        item.colors.map((color: string) => {
-                          return `${
-                            convertCodeToObjectString(color, colors)[
-                              userStore.language
-                            ]
-                          }  `;
-                        })}
-                      {item.pattern &&
-                        `${
-                          convertCodeToObjectString(item.pattern, pattern)[
-                            userStore.language
-                          ]
-                        }  `}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-        {results && results.looks.length > 0 && (
-          <div className="search__subContainer">
-            <div className="search__title">Looks</div>
-            {results.looks.map((look: Look) => {
-              return (
-                <div className="search__resultItem" key={look.id}>
-                  <div className="search__resultItemPictures">
-                    <img
-                      src={look.mediaId}
-                      className="search__picture"
-                      alt={look.title}
-                    />
-                  </div>
-                  <div className="search__resultItemData">
-                    <div className="search__resultItemDataRow bold resultContent">
-                      {look.title}
-                    </div>
-                    <div className="search__resultItemDataRow grey resultContent">
-                      {!!look.category &&
-                        `${
-                          convertCodeToObjectString(
-                            look.category,
-                            lookCategory,
-                          )[userStore.language]
-                        }  `}
-                      {!!look.season &&
-                        `${
-                          convertCodeToObjectString(look.season, seasons)[
-                            userStore.language
-                          ]
-                        }  `}
-                      {look.items.length > 0 &&
-                        `${look.items.length} item${
-                          look.items.length > 1 ? "s" : ""
-                        }  `}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {renderContent()}
       </div>
     </div>
   );
-};
+});

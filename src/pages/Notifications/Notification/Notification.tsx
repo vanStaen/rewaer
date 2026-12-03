@@ -13,8 +13,6 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { postFollow } from "@pages/Profile/ProfileActions/postFollow";
 import { postAcceptRequest } from "@pages/Profile/ProfileActions/postAcceptRequest";
 import { userStore } from "@stores/userStore/userStore.js";
-import { itemsStore } from "@pages/Items/itemsStore";
-import { looksStore } from "@pages/Looks/looksStore";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { authStore } from "@stores/authStore/authStore.js";
 import { deleteNotification } from "./deleteNotification";
@@ -84,40 +82,22 @@ export const Notification: React.FC<NotificationProps> = ({ data }) => {
     }
   };
 
-  const handleNotificationClick = async (): Promise<void> => {
+  const handleNotificationClick = (): void => {
     // Navigate to user profile
     if (type === 1 || type === 2 || type === 14 || type === 17) {
       navigate(`/${title}`);
       return;
     }
 
-    // Navigate to item
+    // Navigate to item (the items page opens its detail view)
     if (type === 12 || type === 15 || type === 6) {
-      if (itemsStore.isLoading === true) {
-        await itemsStore.loadItems();
-      }
-      const selectedItem = itemsStore.items.find(
-        (item) => parseInt(item.id.toString()) === actionData,
-      );
-      if (selectedItem) {
-        itemsStore.setSelectedItem(selectedItem);
-        navigate(`/items/`);
-      }
+      navigate(`/items/${actionData}`);
       return;
     }
 
-    // Navigate to look
+    // Navigate to look (the looks page opens its detail view)
     if (type === 13 || type === 16) {
-      if (looksStore.isLoading === true) {
-        await looksStore.loadLooks();
-      }
-      const selectedLook = looksStore.looks.find(
-        (look) => parseInt(look.id.toString()) === actionData,
-      );
-      if (selectedLook) {
-        looksStore.setSelectedLook(selectedLook);
-        navigate(`/looks/`);
-      }
+      navigate(`/looks/${actionData}`);
     }
   };
 

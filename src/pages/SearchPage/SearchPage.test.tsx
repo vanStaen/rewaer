@@ -4,267 +4,239 @@ import {
   screen,
   fireEvent,
   waitFor,
-  act,
+  within,
 } from "@testing-library/react";
-import { BrowserRouter } from "react-router-dom";
-import mockSearchResults from "../../../mocks/mockSearchResults.json";
+import { MemoryRouter } from "react-router-dom";
 
-// Import after mocks
 import { SearchPage } from "./SearchPage";
-import { profileStore } from "@stores/profileStore/profileStore.js";
-import { postSearch } from "./postSearch";
+import { postSearch, SearchResults } from "./postSearch";
+import { postSearchMore } from "./postSearchMore";
 
-// Mock external dependencies - must be before imports
-jest.mock("./postSearch");
+jest.mock("./postSearch", () => ({
+  ...jest.requireActual("./postSearch"),
+  postSearch: jest.fn(),
+}));
 jest.mock("./postSearchMore");
-jest.mock("../../stores/userStore/userStore.js", () => ({
-  userStore: {
-    language: "en",
-  },
+jest.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) =>
+      options ? `${key} ${JSON.stringify(options)}` : key,
+  }),
 }));
-jest.mock("../../stores/profileStore/profileStore.js", () => ({
-  profileStore: {
-    fetchProfileData: jest.fn(),
-  },
+jest.mock("../../stores/userStore/userStore", () => ({
+  userStore: { id: 7, language: "en", gender: null },
 }));
-jest.mock("../../helpers/convertCodeTo", () => ({
-  convertCodeToObjectString: jest
-    .fn()
-    .mockReturnValue({ en: "Translated Text" }),
+jest.mock("../../stores/pageStore/pageStore", () => ({
+  pageStore: { setMenuSelected: jest.fn() },
 }));
-jest.mock("../../lib/data/categories", () => ({
-  lookCategory: {
-    casual: { en: "Casual", fr: "Décontracté" },
-    formal: { en: "Formal", fr: "Formel" },
-    business: { en: "Business", fr: "Affaires" },
-    party: { en: "Party", fr: "Fête" },
-  },
-}));
-jest.mock("../../lib/data/colors", () => ({
-  colors: {
-    red: { en: "Red", fr: "Rouge" },
-    blue: { en: "Blue", fr: "Bleu" },
-    black: { en: "Black", fr: "Noir" },
-  },
-}));
-jest.mock("../../lib/data/pattern", () => ({
-  pattern: {
-    solid: { en: "Solid", fr: "Uni" },
-    striped: { en: "Striped", fr: "Rayé" },
-    polka: { en: "Polka Dots", fr: "Pois" },
-  },
-}));
-jest.mock("../../lib/data/seasons", () => ({
-  seasons: {
-    spring: { en: "Spring", fr: "Printemps" },
-    summer: { en: "Summer", fr: "Été" },
-    autumn: { en: "Autumn", fr: "Automne" },
-    winter: { en: "Winter", fr: "Hiver" },
-  },
+jest.mock("../../hooks/useMediaUrl", () => ({
+  useMediaUrl: () => [null, false, false],
 }));
 
 const mockPostSearch = postSearch as jest.MockedFunction<typeof postSearch>;
+const mockPostSearchMore = postSearchMore as jest.MockedFunction<
+  typeof postSearchMore
+>;
 
-const renderWithRouter = (component: React.ReactElement) => {
-  return render(<BrowserRouter>{component}</BrowserRouter>);
+const results: SearchResults = {
+  count: 5,
+  users: [
+    {
+      id: 1,
+      userName: "redsonja",
+      firstName: "Sonja",
+      lastName: "Red",
+      avatar: "avatar.jpg",
+    },
+  ],
+  items: [
+    {
+      id: 2,
+      title: "Red shoes",
+      brand: "Brand",
+      mediaId: "item.jpg",
+      colors: [],
+      user: { id: 7, userName: "me" },
+    },
+    {
+      id: 3,
+      title: "Red dress",
+      mediaId: "dress.jpg",
+      colors: [],
+      user: { id: 1, userName: "redsonja" },
+    },
+  ],
+  looks: [
+    {
+      id: 4,
+      title: "Red look",
+      mediaId: "look.jpg",
+      items: [2],
+      user: { id: 7, userName: "me" },
+    },
+    {
+      id: 5,
+      title: "Red party",
+      mediaId: null,
+      items: [],
+      user: { id: 1, userName: "redsonja" },
+    },
+  ],
 };
+
+const renderPage = (url = "/search") =>
+  render(
+    <MemoryRouter initialEntries={[url]}>
+      <SearchPage />
+    </MemoryRouter>,
+  );
+
+const typeQuery = (value: string) =>
+  fireEvent.change(screen.getByPlaceholderText("search.placeholder"), {
+    target: { value },
+  });
 
 describe("SearchPage", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockPostSearch.mockResolvedValue(results);
+    mockPostSearchMore.mockResolvedValue(results);
   });
 
-  it("renders search input with correct placeholder", () => {
-    renderWithRouter(<SearchPage />);
+  it("shows a hint before searching", () => {
+    renderPage();
+    expect(screen.getByText("search.startTyping")).toBeInTheDocument();
+    expect(mockPostSearch).not.toHaveBeenCalled();
+  });
 
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
+  it("searches as you type", async () => {
+    renderPage();
+    typeQuery("red");
+    await waitFor(() => expect(mockPostSearch).toHaveBeenCalledWith("red"));
+    expect(await screen.findByTestId("search-count")).toHaveTextContent(
+      'search.resultsCount {"count":5}',
     );
-    expect(searchInput).toBeInTheDocument();
   });
 
-  it("shows empty state when no results", () => {
-    renderWithRouter(<SearchPage />);
-
-    const emptyMessage = screen.getByText("Wow, such empty");
-    expect(emptyMessage).toBeInTheDocument();
-  });
-
-  it("calls postSearch on input change", async () => {
-    mockPostSearch.mockResolvedValue(mockSearchResults);
-    renderWithRouter(<SearchPage />);
-
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
+  it("runs the full search with the query of the URL", async () => {
+    renderPage("/search?q=red");
+    await waitFor(() => expect(mockPostSearchMore).toHaveBeenCalledWith("red"));
+    expect(screen.getByPlaceholderText("search.placeholder")).toHaveValue(
+      "red",
     );
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: "test query" } });
-    });
-
-    await waitFor(() => {
-      expect(mockPostSearch).toHaveBeenCalledWith("test query");
-    });
   });
 
-  it("displays search results count", async () => {
-    mockPostSearch.mockResolvedValue(mockSearchResults);
-    renderWithRouter(<SearchPage />);
-
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
-    );
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: "test" } });
-    });
-
-    await waitFor(() => {
-      expect(screen.getByText("Results: 3")).toBeInTheDocument();
-    });
+  it("runs the full search on Enter", async () => {
+    renderPage();
+    const input = screen.getByPlaceholderText("search.placeholder");
+    fireEvent.change(input, { target: { value: "red" } });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 13 });
+    await waitFor(() => expect(mockPostSearchMore).toHaveBeenCalledWith("red"));
   });
 
-  it("renders user results correctly", async () => {
-    mockPostSearch.mockResolvedValue(mockSearchResults);
-    renderWithRouter(<SearchPage />);
-
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
-    );
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: "test" } });
-    });
-
-    await waitFor(() => {
-      expect(screen.getByText("Users")).toBeInTheDocument();
-      expect(screen.getByText("Result user")).toBeInTheDocument();
-    });
+  it("links users to their profile", async () => {
+    renderPage("/search?q=red");
+    const user = await screen.findByTestId("search-user");
+    expect(user).toHaveAttribute("href", "/redsonja");
   });
 
-  it("renders item results correctly", async () => {
-    mockPostSearch.mockResolvedValue(mockSearchResults);
-    renderWithRouter(<SearchPage />);
-
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
-    );
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: "test" } });
-    });
-
-    await waitFor(() => {
-      expect(screen.getByText("Items")).toBeInTheDocument();
-      expect(screen.getByText("Result item")).toBeInTheDocument();
-    });
+  it("links own items and looks to their detail view", async () => {
+    renderPage("/search?q=red");
+    const items = await screen.findAllByTestId("search-item");
+    expect(items[0]).toHaveAttribute("href", "/items/2");
+    const looks = screen.getAllByTestId("search-look");
+    expect(looks[0]).toHaveAttribute("href", "/looks/4");
   });
 
-  it("renders look results correctly", async () => {
-    mockPostSearch.mockResolvedValue(mockSearchResults);
-    renderWithRouter(<SearchPage />);
-
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
-    );
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: "test" } });
-    });
-
-    await waitFor(() => {
-      expect(screen.getByText("Looks")).toBeInTheDocument();
-      expect(screen.getByText("Result look")).toBeInTheDocument();
-    });
+  it("links items and looks of other users to their owner", async () => {
+    renderPage("/search?q=red");
+    const items = await screen.findAllByTestId("search-item");
+    expect(items[1]).toHaveAttribute("href", "/redsonja");
+    expect(
+      within(items[1]).getByText('search.by {"userName":"redsonja"}'),
+    ).toBeInTheDocument();
+    const looks = screen.getAllByTestId("search-look");
+    expect(looks[1]).toHaveAttribute("href", "/redsonja");
   });
 
-  it("calls profileStore.fetchProfileData when user link is clicked", async () => {
-    mockPostSearch.mockResolvedValue(mockSearchResults);
-    renderWithRouter(<SearchPage />);
+  it("filters the results by type", async () => {
+    renderPage("/search?q=red");
+    await screen.findByTestId("search-user");
+    fireEvent.click(screen.getByRole("tab", { name: /search.items/ }));
+    expect(screen.queryByTestId("search-user")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("search-look")).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("search-item")).toHaveLength(2);
+  });
 
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
+  it("highlights the matches", async () => {
+    renderPage("/search?q=red");
+    await screen.findByTestId("search-user");
+    const marks = document.querySelectorAll("mark.search__highlight");
+    expect(marks.length).toBeGreaterThan(0);
+    expect(marks[0]).toHaveTextContent(/red/i);
+  });
+
+  it("does not break on regex characters", async () => {
+    mockPostSearchMore.mockResolvedValue({
+      ...results,
+      count: 1,
+      users: [],
+      looks: [],
+      items: [{ ...results.items[0], title: "Shirt (blue" }],
+    });
+    renderPage("/search?q=(blue");
+    expect(await screen.findByText("(blue")).toBeInTheDocument();
+  });
+
+  it("shows a message when nothing is found", async () => {
+    mockPostSearchMore.mockResolvedValue({
+      count: 0,
+      users: [],
+      items: [],
+      looks: [],
+    });
+    renderPage("/search?q=zzz");
+    expect(await screen.findByTestId("search-no-results")).toHaveTextContent(
+      'search.noResults {"query":"zzz"}',
     );
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: "test" } });
-    });
+  });
 
-    await waitFor(() => {
-      const userLink = screen.getByText("Result user").closest("a");
-      expect(userLink).toHaveAttribute("href", "/username");
-    });
+  it("shows an error when the search fails", async () => {
+    mockPostSearchMore.mockRejectedValue(new Error("Status 500"));
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    renderPage("/search?q=red");
+    expect(await screen.findByText("search.error")).toBeInTheDocument();
+  });
 
-    const userLink = screen.getByText("username").closest("a");
-    if (userLink) {
-      await act(async () => {
-        fireEvent.click(userLink);
+  it("clears the results when the input is emptied", async () => {
+    renderPage();
+    typeQuery("red");
+    await screen.findByTestId("search-user");
+    typeQuery("");
+    expect(screen.getByText("search.startTyping")).toBeInTheDocument();
+    expect(screen.queryByTestId("search-user")).not.toBeInTheDocument();
+  });
+
+  it("only shows the answer of the latest search", async () => {
+    let resolveFirst: (value: SearchResults) => void = () => {};
+    mockPostSearch
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (resolveFirst = resolve)),
+      )
+      .mockResolvedValueOnce({
+        ...results,
+        count: 0,
+        users: [],
+        items: [],
+        looks: [],
       });
-      expect(profileStore.fetchProfileData).toHaveBeenCalledWith("username");
-    }
-  });
-
-  it("shows loading state during search", async () => {
-    mockPostSearch.mockImplementation(
-      () =>
-        new Promise((resolve) =>
-          setTimeout(() => resolve(mockSearchResults), 100),
-        ),
-    );
-    renderWithRouter(<SearchPage />);
-
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
-    );
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: "test" } });
-    });
-
-    // Check if loading state is active (Ant Design Search component shows loading)
-    expect(searchInput).toBeInTheDocument();
-  });
-
-  it("handles empty search input correctly", async () => {
-    renderWithRouter(<SearchPage />);
-
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
-    );
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: "123" } });
-      fireEvent.change(searchInput, { target: { value: "" } });
-    });
-
-    expect(mockPostSearch).not.toHaveBeenCalledWith("");
-  });
-
-  it("handles API error gracefully", async () => {
-    mockPostSearch.mockResolvedValue(null);
-    renderWithRouter(<SearchPage />);
-
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
-    );
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: "test" } });
-    });
-
-    await waitFor(() => {
-      expect(screen.getByText("Wow, such empty")).toBeInTheDocument();
-    });
-  });
-
-  it("highlights search terms in results", async () => {
-    mockPostSearch.mockResolvedValue(mockSearchResults);
-    renderWithRouter(<SearchPage />);
-
-    const searchInput = screen.getByPlaceholderText(
-      "What are you looking for?",
-    );
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: "test" } });
-    });
-
-    await waitFor(() => {
-      expect(screen.getByText("Result user")).toBeInTheDocument();
-    });
-
-    // Check if highlighting effect is applied (this tests the useEffect)
-    const resultElements = document.getElementsByClassName("resultContent");
-    expect(resultElements.length).toBeGreaterThan(0);
+    renderPage();
+    typeQuery("r");
+    await waitFor(() => expect(mockPostSearch).toHaveBeenCalledTimes(1));
+    typeQuery("rz");
+    await screen.findByTestId("search-no-results");
+    resolveFirst(results);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId("search-no-results")).toBeInTheDocument();
   });
 });

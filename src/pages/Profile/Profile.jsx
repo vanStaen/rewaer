@@ -24,7 +24,8 @@ export const Profile = observer(() => {
   useEffect(() => {
     const username = params.username ? params.username : userStore.userName;
     profileStore.fetchProfileData(username);
-  }, [userStore.isLoading, userStore.userName]);
+    // Refetch when navigating from one profile to another
+  }, [params.username, userStore.isLoading, userStore.userName]);
 
   useEffect(() => {
     if (authStore.hasAccess === false && !authStore.isCheckingAccess) {

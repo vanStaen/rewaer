@@ -456,5 +456,23 @@
     "notifications": "Notifications par e-mail",
     "dangerZone": "Zone de danger",
     "deleteAccountDescription": "Votre compte sera archivé, puis supprimé au bout de 30 jours si vous ne vous reconnectez pas."
+  },
+  "search": {
+    "title": "Recherche",
+    "tagline": "Trouvez des personnes, des pièces et des looks.",
+    "placeholder": "Rechercher des personnes, des pièces ou des looks",
+    "all": "Tout",
+    "users": "Personnes",
+    "items": "Pièces",
+    "looks": "Looks",
+    "resultsCount_one": "{{count}} résultat",
+    "resultsCount_other": "{{count}} résultats",
+    "startTyping": "Commencez à taper pour rechercher. Appuyez sur Entrée pour chercher partout dans les titres.",
+    "noResults": "Aucun résultat pour « {{query}} ».",
+    "error": "La recherche a échoué. Veuillez réessayer.",
+    "by": "par {{userName}}",
+    "private": "Privé",
+    "archived": "Archivé",
+    "shared": "Partagé avec vous"
   }
 }
