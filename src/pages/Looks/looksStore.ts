@@ -97,7 +97,7 @@ export class LooksStore {
     this.selectedLook = selectedLook;
   };
 
-  setOriginalScrollPosition = (originalScrollPosition: number): void => {
+  setOriginalScrollPosition = (originalScrollPosition: number | null): void => {
     this.originalScrollPosition = originalScrollPosition;
   };
 

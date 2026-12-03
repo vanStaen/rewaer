@@ -452,5 +452,19 @@
     "notifications": "E-Mail-Benachrichtigungen",
     "dangerZone": "Gefahrenzone",
     "deleteAccountDescription": "Dein Konto wird archiviert und nach 30 Tagen gelöscht, wenn du dich nicht erneut anmeldest."
+  },
+  "search": {
+    "placeholder": "Nach Personen, Teilen oder Looks suchen",
+    "all": "Alle",
+    "users": "Personen",
+    "items": "Teile",
+    "looks": "Looks",
+    "startTyping": "Tippe, um zu suchen. Drücke Enter, um überall in den Titeln zu suchen.",
+    "noResults": "Keine Ergebnisse für „{{query}}“.",
+    "error": "Die Suche ist fehlgeschlagen. Bitte versuche es erneut.",
+    "by": "von {{userName}}",
+    "private": "Privat",
+    "archived": "Archiviert",
+    "shared": "Mit dir geteilt"
   }
 }

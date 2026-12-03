@@ -13,6 +13,7 @@ import { LookList } from "./LookList/LookList";
 import { Banner } from "@components/Banner/Banner";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
+import { useDeepLinkedElement } from "@hooks/useDeepLinkedElement";
 import { getVisibleLooks } from "./helpers/getVisibleLooks";
 
 import "./Looks.less";
@@ -23,6 +24,17 @@ export const Looks: React.FC = observer(() => {
   useEffect(() => {
     looksStore.setSelectedLook(null);
   }, []);
+
+  // Open the detail view of /looks/:id (from the search page, notifications, ...)
+  useDeepLinkedElement({
+    elements: looksStore.looks,
+    isLoading: looksStore.isLoading,
+    select: (look) => {
+      looksStore.setOriginalScrollPosition(null);
+      looksStore.setSelectedLook(look);
+    },
+    basePath: "/looks",
+  });
 
   useEffect(() => {
     looksStore.loadLooks();

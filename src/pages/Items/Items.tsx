@@ -13,6 +13,7 @@ import { ItemList } from "./ItemList/ItemList";
 import { Banner } from "@components/Banner/Banner";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
+import { useDeepLinkedElement } from "@hooks/useDeepLinkedElement";
 import { getVisibleItems } from "./helpers/getVisibleItems";
 
 import "./Items.less";
@@ -25,6 +26,17 @@ export const Items: React.FC = observer(() => {
   useEffect(() => {
     itemsStore.setSelectedItem(null);
   }, []);
+
+  // Open the detail view of /items/:id (from the search page, notifications, ...)
+  useDeepLinkedElement({
+    elements: itemsStore.items,
+    isLoading: itemsStore.isLoading,
+    select: (item) => {
+      itemsStore.setOriginalScrollPosition(null);
+      itemsStore.setSelectedItem(item);
+    },
+    basePath: "/items",
+  });
 
   useEffect(() => {
     itemsStore.loadItems();
