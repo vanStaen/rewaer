@@ -105,7 +105,7 @@ const App: React.FC = observer(() => {
         isDarkMode
           ? {
               algorithm: theme.darkAlgorithm,
-              token: { colorBgBase: "#121614" },
+              token: { colorBgBase: "#262c29" },
             }
           : undefined
       }
