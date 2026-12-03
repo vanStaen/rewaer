@@ -1,0 +1,41 @@
+@import url("../../Items/itemsTokens.less");
+
+.profileFriends {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    margin-left: 10px;
+    padding: 0 9px;
+    border-radius: 11px;
+    background: @items-accent-soft;
+    color: @items-accent;
+    font-size: 12px;
+    font-weight: 400;
+    vertical-align: middle;
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__user {
+    display: inline-flex;
+    border-radius: 50%;
+    transition: box-shadow 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      box-shadow: 0 0 0 2px @items-accent;
+    }
+  }
+}
