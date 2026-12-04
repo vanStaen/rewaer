@@ -13,8 +13,10 @@ import { Banner } from "@components/Banner/Banner";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
-import { useDeepLinkedElement } from "@hooks/useDeepLinkedElement";
 import { getVisibleItems } from "./helpers/getVisibleItems";
+import { ITEMS_PATH } from "@helpers/routes";
+import { useRoutedElement } from "@hooks/useRoutedElement";
+import { NotFound } from "@pages/NotFound/NotFound";
 
 import "./Items.less";
 
@@ -22,20 +24,11 @@ import "./Items.less";
 
 export const Items: React.FC = observer(() => {
   const { t } = useTranslation();
-
-  useEffect(() => {
-    itemsStore.setSelectedItem(null);
-  }, []);
-
-  // Open the detail view of /items/:id (from the search page, notifications, ...)
-  useDeepLinkedElement({
+  // /item/:id shows the detail view of the item, /items the item list
+  const id = useRoutedElement({
     elements: itemsStore.items,
     isLoading: itemsStore.isLoading,
-    select: (item) => {
-      itemsStore.setOriginalScrollPosition(null);
-      itemsStore.setSelectedItem(item);
-    },
-    basePath: "/items",
+    setSelected: itemsStore.setSelectedItem,
   });
 
   useEffect(() => {
@@ -85,6 +78,12 @@ export const Items: React.FC = observer(() => {
         </div>
       ) : itemsStore.selectedItem ? (
         <ItemDetail />
+      ) : id ? (
+        <NotFound
+          message={t("items.itemNotFound")}
+          backTo={ITEMS_PATH}
+          backLabel={t("items.allItems")}
+        />
       ) : (
         <>
           <Banner

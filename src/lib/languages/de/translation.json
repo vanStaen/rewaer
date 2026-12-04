@@ -230,6 +230,7 @@
     "addAnItem": "Teil hinzufügen",
     "searchItems": "Teile durchsuchen",
     "allItems": "Alle Teile",
+    "itemNotFound": "Dieses Teil existiert nicht oder du hast keinen Zugriff darauf.",
     "publicItems": "Öffentliche Teile",
     "privateItems": "Private Teile",
     "filters": "Filter",
@@ -272,6 +273,7 @@
     "createALook": "Erstelle eine Look",
     "searchLooks": "Looks durchsuchen",
     "allLooks": "Alle Looks",
+    "lookNotFound": "Dieser Look existiert nicht oder du hast keinen Zugriff darauf.",
     "publicLooks": "Öffentliche Looks",
     "privateLooks": "Private Looks",
     "filters": "Filter",
@@ -450,7 +452,6 @@
     "noItems": "Mit diesem Look sind noch keine Teile aus deiner Garderobe verknüpft.",
     "editItems": "Teile bearbeiten",
     "addItems": "Teile hinzufügen",
-    "remove": "Entfernen",
     "ctaTitle": "Bleib inspiriert.",
     "ctaText": "Kombiniere deine Lieblingsteile zu einem neuen Outfit.",
     "save": "Speichern",
@@ -600,5 +601,9 @@
       "title": "Etwas ist schiefgelaufen",
       "description": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut."
     }
+  },
+  "notFound": {
+    "text": "Diese Seite existiert nicht.",
+    "backHome": "Zurück zur Startseite"
   }
 }

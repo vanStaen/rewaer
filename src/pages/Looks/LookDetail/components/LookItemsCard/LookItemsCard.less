@@ -33,15 +33,27 @@
   }
 
   &__row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
     padding: 10px 0;
     border-bottom: 1px solid @looks-border;
 
     &:last-child {
       padding-bottom: 0;
       border-bottom: none;
+    }
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover .lookItemsCard__title,
+    &:focus-visible .lookItemsCard__title {
+      color: @looks-accent;
+      text-decoration: underline;
     }
   }
 
@@ -81,10 +93,6 @@
     display: flex;
     justify-content: center;
     padding: 24px 0 8px;
-  }
-
-  &__remove {
-    flex-shrink: 0;
   }
 }
 

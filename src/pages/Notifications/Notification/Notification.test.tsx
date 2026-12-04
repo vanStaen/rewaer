@@ -100,7 +100,7 @@ describe("Notification", () => {
     renderRow(itemLiked);
 
     fireEvent.click(screen.getByTestId("notification-row-2"));
-    expect(mockNavigate).toHaveBeenCalledWith("/items/456");
+    expect(mockNavigate).toHaveBeenCalledWith("/item/456");
   });
 
   it("opens the profile of the user for a friend request", () => {

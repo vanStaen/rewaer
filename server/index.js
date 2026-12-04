@@ -10,6 +10,7 @@ import graphqlResolver from "./graphql/resolvers.js";
 import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
+import { getSpaStatus } from "./lib/spaStatus.js";
 
 import { router as AuthRouter } from "./api/controller/authController.js";
 import { router as UserRouter } from "./api/controller/userController.js";
@@ -105,6 +106,8 @@ const __dirname = path.dirname(__filename);
 // Set up for React
 app.use(express.static(path.join(__dirname, "../build")));
 app.get("*", (req, res) => {
+  // The app renders its 404 page, the status tells it to crawlers too
+  res.status(getSpaStatus(req.path));
   res.sendFile(path.join(__dirname, "../build", "index.html"));
 });
 

@@ -18,6 +18,11 @@ const createMockLooksStore = () => ({
 
 let mockLooksStore = createMockLooksStore();
 
+const mockNavigate = jest.fn();
+jest.mock("react-router-dom", () => ({
+  useNavigate: () => mockNavigate,
+}));
+
 jest.mock("../looksStore", () => ({
   get looksStore() {
     return mockLooksStore;

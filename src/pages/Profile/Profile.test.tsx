@@ -145,7 +145,7 @@ describe("Profile page", () => {
     expect(profileStore.fetchProfileData).toHaveBeenCalledWith("me");
     expect(screen.getByRole("link", { name: "Summer look" })).toHaveAttribute(
       "href",
-      "/looks/10",
+      "/look/10",
     );
     expect(screen.getByText("profile.editSettings")).toBeInTheDocument();
     expect(

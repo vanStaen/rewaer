@@ -143,9 +143,9 @@ describe("SearchPage", () => {
   it("links own items and looks to their detail view", async () => {
     renderPage("/search?q=red");
     const items = await screen.findAllByTestId("search-item");
-    expect(items[0]).toHaveAttribute("href", "/items/2");
+    expect(items[0]).toHaveAttribute("href", "/item/2");
     const looks = screen.getAllByTestId("search-look");
-    expect(looks[0]).toHaveAttribute("href", "/looks/4");
+    expect(looks[0]).toHaveAttribute("href", "/look/4");
   });
 
   it("links items and looks of other users to their owner", async () => {

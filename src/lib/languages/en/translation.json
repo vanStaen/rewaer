@@ -231,6 +231,7 @@
     "addAnItem": "Add an item",
     "searchItems": "Search items",
     "allItems": "All items",
+    "itemNotFound": "This item doesn't exist, or you can't see it.",
     "publicItems": "Public items",
     "privateItems": "Private items",
     "filters": "Filters",
@@ -275,6 +276,7 @@
     "createALook": "Create a look",
     "searchLooks": "Search looks",
     "allLooks": "All looks",
+    "lookNotFound": "This look doesn't exist, or you can't see it.",
     "publicLooks": "Public looks",
     "privateLooks": "Private looks",
     "filters": "Filters",
@@ -452,7 +454,6 @@
     "noItems": "No wardrobe items are linked to this look yet.",
     "editItems": "Edit items",
     "addItems": "Add items",
-    "remove": "Remove",
     "ctaTitle": "Keep the inspiration going.",
     "ctaText": "Mix your favourite pieces into a new outfit.",
     "save": "Save",
@@ -602,5 +603,9 @@
       "title": "Something went wrong",
       "description": "An unexpected error occurred. Please try again."
     }
+  },
+  "notFound": {
+    "text": "This page doesn't exist.",
+    "backHome": "Back to home"
   }
 }

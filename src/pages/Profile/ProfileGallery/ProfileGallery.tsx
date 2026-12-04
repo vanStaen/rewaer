@@ -10,6 +10,7 @@ import { useMediaUrl } from "@hooks/useMediaUrl";
 import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
 import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButton";
 import { pageStore } from "@stores/pageStore/pageStore";
+import { getItemPath, getLookPath } from "@helpers/routes";
 
 import "./ProfileGallery.less";
 
@@ -226,7 +227,13 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 key={`${tab}-${element.id}`}
                 element={element}
                 bucket={tab}
-                to={isMe ? `/${tab}/${element.id}` : null}
+                to={
+                  isMe
+                    ? tab === "looks"
+                      ? getLookPath(element.id)
+                      : getItemPath(element.id)
+                    : null
+                }
                 canLike={canLike}
               />
             ))}

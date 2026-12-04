@@ -1,3 +1,5 @@
+import { getItemPath, getLookPath } from "@helpers/routes";
+
 export const NOTIFICATION_TYPE_TO_BUCKET: Record<number, string> = {
   1: "users", // New Friend request
   2: "users", // New Follower
@@ -48,7 +50,7 @@ export const getNotificationLink = (
   actionData: number,
 ): string | null => {
   if ([1, 2, 3, 14, 17].includes(type)) return `/${title}`;
-  if ([4, 6, 12, 15].includes(type)) return `/items/${actionData}`;
-  if ([5, 13, 16].includes(type)) return `/looks/${actionData}`;
+  if ([4, 6, 12, 15].includes(type)) return getItemPath(actionData);
+  if ([5, 13, 16].includes(type)) return getLookPath(actionData);
   return null;
 };

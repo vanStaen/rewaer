@@ -12,11 +12,13 @@ import {
   UndoOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import { Item } from "@type/itemTypes";
 import { itemsStore } from "../../../itemsStore";
 import { deleteItem } from "../../../itemApi";
 import { useItemUpdater } from "../../hooks/useItemUpdater";
+import { ITEMS_PATH } from "@helpers/routes";
 import { notifyError } from "@helpers/notifyError";
 
 interface ItemActionsMenuProps {
@@ -27,6 +29,7 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
   const { t } = useTranslation();
   const [modal, contextHolder] = Modal.useModal();
   const updateItem = useItemUpdater();
+  const navigate = useNavigate();
 
   const confirm = (
     title: string,
@@ -50,8 +53,8 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
         message: t("items.deletedSuccess"),
         placement: "bottomRight",
       });
-      itemsStore.setSelectedItem(null);
       itemsStore.setIsOutOfDate(true);
+      navigate(ITEMS_PATH);
     } catch (error) {
       notifyError(error);
     }

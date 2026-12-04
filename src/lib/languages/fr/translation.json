@@ -231,6 +231,7 @@
     "addAnItem": "Ajouter une pièce",
     "searchItems": "Rechercher des pièces",
     "allItems": "Toutes les pièces",
+    "itemNotFound": "Cet article n'existe pas, ou vous n'y avez pas accès.",
     "publicItems": "Pièces publiques",
     "privateItems": "Pièces privées",
     "filters": "Filtres",
@@ -273,6 +274,7 @@
     "createALook": "Créer un look",
     "searchLooks": "Rechercher des looks",
     "allLooks": "Tous les looks",
+    "lookNotFound": "Ce look n'existe pas, ou vous n'y avez pas accès.",
     "publicLooks": "Looks publics",
     "privateLooks": "Looks privés",
     "filters": "Filtres",
@@ -454,7 +456,6 @@
     "noItems": "Aucune pièce de votre garde-robe n'est encore liée à ce look.",
     "editItems": "Modifier les pièces",
     "addItems": "Ajouter des pièces",
-    "remove": "Retirer",
     "ctaTitle": "Gardez l'inspiration.",
     "ctaText": "Associez vos pièces préférées dans une nouvelle tenue.",
     "save": "Enregistrer",
@@ -604,5 +605,9 @@
       "title": "Une erreur est survenue",
       "description": "Une erreur inattendue s'est produite. Veuillez réessayer."
     }
+  },
+  "notFound": {
+    "text": "Cette page n'existe pas.",
+    "backHome": "Retour à l'accueil"
   }
 }
