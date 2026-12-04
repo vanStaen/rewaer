@@ -21,7 +21,7 @@ jest.mock("react-i18next", () => ({
 }));
 
 jest.mock("../../stores/authStore/authStore.js", () => ({
-  authStore: { hasAccess: true },
+  authStore: { hasAccess: true, isCheckingAccess: false },
 }));
 
 jest.mock("../../stores/userStore/userStore.js", () => ({
@@ -55,6 +55,7 @@ describe("EditSettings", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     authStore.hasAccess = true;
+    authStore.isCheckingAccess = false;
     userStore.isLoading = false;
   });
 
@@ -92,6 +93,16 @@ describe("EditSettings", () => {
     render(<EditSettings />);
 
     expect(mockNavigate).toHaveBeenCalledWith("/");
+  });
+
+  it("does not navigate away while the access check is pending", () => {
+    authStore.hasAccess = false;
+    authStore.isCheckingAccess = true;
+
+    render(<EditSettings />);
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(document.querySelector(".spinner")).toBeInTheDocument();
   });
 
   it("shows a spinner while the user is loading", () => {

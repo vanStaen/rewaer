@@ -22,12 +22,13 @@ export const EditSettings: React.FC = observer(() => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (authStore.hasAccess === false) {
+    // Wait for the access check: hasAccess is false until it resolves
+    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
       navigate("/");
     }
-  }, [authStore.hasAccess, navigate]);
+  }, [authStore.hasAccess, authStore.isCheckingAccess, navigate]);
 
-  if (userStore.isLoading) {
+  if (authStore.isCheckingAccess || userStore.isLoading) {
     return (
       <div className="editSettings__main">
         <div className="spinner">
