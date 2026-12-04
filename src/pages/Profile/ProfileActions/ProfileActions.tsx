@@ -1,20 +1,24 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Tooltip, notification } from "antd";
+import { Modal, Tooltip, notification } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 import {
   EyeInvisibleOutlined,
   EyeOutlined,
+  FlagOutlined,
   MailOutlined,
   SettingOutlined,
+  StopOutlined,
   UserAddOutlined,
   UserDeleteOutlined,
 } from "@ant-design/icons";
 
 import { profileStore } from "@stores/profileStore/profileStore";
 import { userStore } from "@stores/userStore/userStore.js";
+import { deleteBlock, postBlock } from "@helpers/moderationApi";
 import { getRelationship } from "../helpers/profileHelpers";
+import { ReportUserModal } from "../ReportUser/ReportUserModal";
 import { deleteFriend } from "./deleteFriend";
 import { deleteFollow } from "./deleteFollow";
 import { deleteFriendRequest } from "./deleteFriendRequest";
@@ -23,7 +27,14 @@ import { postFriendRequest } from "./postFriendRequest";
 
 import "./ProfileActions.less";
 
-type Action = "follow" | "unfollow" | "request" | "unrequest" | "unfriend";
+type Action =
+  | "follow"
+  | "unfollow"
+  | "request"
+  | "unrequest"
+  | "unfriend"
+  | "block"
+  | "unblock";
 
 const ACTIONS: Record<Action, (id: number) => Promise<unknown>> = {
   follow: postFollow,
@@ -31,6 +42,8 @@ const ACTIONS: Record<Action, (id: number) => Promise<unknown>> = {
   request: postFriendRequest,
   unrequest: deleteFriendRequest,
   unfriend: deleteFriend,
+  block: postBlock,
+  unblock: deleteBlock,
 };
 
 interface ProfileActionsProps {
@@ -42,6 +55,8 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
   ({ isMe }) => {
     const { t } = useTranslation();
     const [busy, setBusy] = useState<Action | null>(null);
+    const [reportOpen, setReportOpen] = useState(false);
+    const [modal, contextHolder] = Modal.useModal();
 
     if (isMe) {
       return (
@@ -61,6 +76,10 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
       profileStore.id,
       userStore,
     );
+    const isBlocked = (userStore.blockedUsers ?? []).some(
+      (user: { id: number | string }) =>
+        Number(user.id) === Number(profileStore.id),
+    );
 
     const handleClick = async (action: Action) => {
       if (busy || profileStore.id === null) return;
@@ -69,6 +88,7 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
         await ACTIONS[action](profileStore.id);
         await Promise.all([
           userStore.fetchUserData(false),
+          userStore.fetchBlockedUsers?.(),
           profileStore.fetchProfileData(profileStore.userName, false),
         ]);
       } catch (error) {
@@ -81,6 +101,61 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
         setBusy(null);
       }
     };
+
+    const confirmBlock = () => {
+      modal.confirm({
+        title: t("profile.blockConfirmTitle", {
+          userName: profileStore.userName,
+        }),
+        content: t("profile.blockConfirmDescription"),
+        okText: t("profile.block"),
+        okButtonProps: { danger: true },
+        cancelText: t("report.cancel"),
+        onOk: () => handleClick("block"),
+      });
+    };
+
+    const handleReported = (alsoBlock: boolean) => {
+      setReportOpen(false);
+      if (alsoBlock) handleClick("block");
+    };
+
+    const safetyButtons = (
+      <>
+        <button
+          type="button"
+          className="profileActions__button profileActions__button--subtle"
+          onClick={() => setReportOpen(true)}
+          disabled={busy !== null}
+        >
+          <FlagOutlined />
+          {t("profile.report")}
+        </button>
+        <button
+          type="button"
+          className="profileActions__button profileActions__button--danger"
+          onClick={() => (isBlocked ? handleClick("unblock") : confirmBlock())}
+          disabled={busy !== null}
+        >
+          <StopOutlined />
+          {isBlocked ? t("profile.unblock") : t("profile.block")}
+        </button>
+        <ReportUserModal
+          open={reportOpen}
+          userId={profileStore.id ?? 0}
+          userName={profileStore.userName ?? ""}
+          isBlocked={isBlocked}
+          onClose={() => setReportOpen(false)}
+          onReported={handleReported}
+        />
+        {contextHolder}
+      </>
+    );
+
+    // A blocked user can only be unblocked (or reported)
+    if (isBlocked) {
+      return <div className="profileActions">{safetyButtons}</div>;
+    }
 
     const friendAction: "unrequest" | "unfriend" | "request" = isPending
       ? "unrequest"
@@ -132,6 +207,7 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
             </span>
           </button>
         </Tooltip>
+        {safetyButtons}
       </div>
     );
   },

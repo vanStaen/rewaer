@@ -6,6 +6,7 @@ import { Honeypot } from "../../models/Honeypot.js";
 import { notificationService } from "../../api/service/notificationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { showsPrivateToFriend } from "../../lib/privateSharing.js";
+import { moderationService } from "../../api/service/moderationService.js";
 import { Op } from "sequelize";
 
 const notPrivate = { private: { [Op.or]: [false, null] } };
@@ -21,6 +22,21 @@ const findProfile = async (where, req, associations) => {
   });
   if (!owner) {
     return null;
+  }
+  // A user who blocked the visitor only shows their name and avatar
+  if (
+    req?.isAuth &&
+    (await moderationService.hasBlocked(owner.id, req.userId))
+  ) {
+    const user = await User.findOne({ where: { id: owner.id } });
+    if (user) {
+      user.items = [];
+      user.looks = [];
+      user.friends = [];
+      user.followers = [];
+      user.followed = [];
+    }
+    return user;
   }
   const withPrivate =
     !!req?.isAuth && (await showsPrivateToFriend(owner, req.userId));

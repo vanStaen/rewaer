@@ -5,6 +5,7 @@ import defaultProfilSettings from "./defaultProfilSettings.json";
 import { getUserInfo } from "./getUserInfo.js";
 import { getPending } from "./getPending.js";
 import { updateSettings } from "./userApi.ts";
+import { getBlockedUsers } from "../../helpers/moderationApi.ts";
 
 export class UserStore {
   isLoading = true;
@@ -23,6 +24,7 @@ export class UserStore {
   friendsPending = [];
   followers = [];
   followed = [];
+  blockedUsers = [];
   lastActive = null;
   archived = null;
   /** @type {number | null} */
@@ -44,6 +46,7 @@ export class UserStore {
       gender: observable,
       friends: observable,
       friendsPending: observable,
+      blockedUsers: observable,
       lastActive: observable,
       archived: observable,
       usernameChange: observable,
@@ -67,6 +70,8 @@ export class UserStore {
       setArchived: action,
       setUsernameChange: action,
       fetchUserData: action,
+      setBlockedUsers: action,
+      fetchBlockedUsers: action,
     });
   }
 
@@ -146,6 +151,24 @@ export class UserStore {
     this.followed = followed;
   };
 
+  setBlockedUsers = (blockedUsers) => {
+    this.blockedUsers = blockedUsers;
+  };
+
+  /** Whether the logged-in user blocked the user `id` */
+  hasBlocked = (id) =>
+    id !== null &&
+    id !== undefined &&
+    this.blockedUsers.some((user) => Number(user.id) === Number(id));
+
+  fetchBlockedUsers = async () => {
+    try {
+      this.setBlockedUsers(await getBlockedUsers());
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   fetchUserData = async (loader = true) => {
     try {
       if (loader) {
@@ -178,6 +201,7 @@ export class UserStore {
         this.setGender(userData.gender);
         this.setUsernameChange(userData.usernameChange);
         this.setArchived(userData.archived);
+        this.fetchBlockedUsers();
 
         if (
           userData.profilSettings === "{}" ||

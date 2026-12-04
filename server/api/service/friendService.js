@@ -1,5 +1,6 @@
 import { Usersfriend } from "../../models/Usersfriend.js";
 import { notificationService } from "./notificationService.js";
+import { moderationService } from "./moderationService.js";
 
 export const friendService = {
   async getFriends(userId) {
@@ -21,6 +22,9 @@ export const friendService = {
   },
 
   async addFriendRequest(userId, friendId) {
+    if (await moderationService.isBlockedBetween(userId, friendId)) {
+      throw new Error("This user can't be added as a friend");
+    }
     try {
       const newFriend = new Usersfriend({
         userId: parseInt(userId),
@@ -38,6 +42,9 @@ export const friendService = {
   },
 
   async validateFriendRequest(userId, friendId) {
+    if (await moderationService.isBlockedBetween(userId, friendId)) {
+      throw new Error("This user can't be added as a friend");
+    }
     try {
       await Usersfriend.update(
         { pending: false },

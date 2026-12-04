@@ -1,5 +1,6 @@
 import { Usersfollower } from "../../models/Usersfollower.js";
 import { notificationService } from "./notificationService.js";
+import { moderationService } from "./moderationService.js";
 
 export const followerService = {
   async getFollower(userId) {
@@ -15,6 +16,9 @@ export const followerService = {
   },
 
   async addFollow(follower, followed) {
+    if (await moderationService.isBlockedBetween(follower, followed)) {
+      throw new Error("This user can't be followed");
+    }
     try {
       const newFollow = new Usersfollower({
         followerId: follower,

@@ -5,6 +5,11 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { Profile } from "./Profile";
 import { postFriendRequest } from "./ProfileActions/postFriendRequest";
+import {
+  deleteBlock,
+  postBlock,
+  postReport,
+} from "../../helpers/moderationApi";
 import { profileStore as profileStoreModule } from "../../stores/profileStore/profileStore";
 import { userStore as userStoreModule } from "../../stores/userStore/userStore.js";
 
@@ -27,6 +32,11 @@ jest.mock("../../components/LikeDislikeButton/LikeDislikeButton", () => ({
 jest.mock("./ProfileActions/postFriendRequest", () => ({
   postFriendRequest: jest.fn(() => Promise.resolve()),
 }));
+jest.mock("../../helpers/moderationApi", () => ({
+  postBlock: jest.fn(() => Promise.resolve()),
+  deleteBlock: jest.fn(() => Promise.resolve()),
+  postReport: jest.fn(() => Promise.resolve()),
+}));
 jest.mock("../../stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
 }));
@@ -38,7 +48,9 @@ jest.mock("../../stores/userStore/userStore.js", () => ({
     friends: [],
     friendsPending: [],
     followed: [],
+    blockedUsers: [],
     fetchUserData: jest.fn(() => Promise.resolve()),
+    fetchBlockedUsers: jest.fn(() => Promise.resolve()),
   },
 }));
 jest.mock("../../stores/profileStore/profileStore", () => ({
@@ -79,6 +91,7 @@ describe("Profile page", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     profileStore.id = 2;
+    userStore.blockedUsers = [];
     profileStore.profilSettings = { showLastName: true };
     profileStore.looks = [
       { id: 10, title: "Summer look", mediaId: "look.jpg", likes: [1] },
@@ -188,5 +201,61 @@ describe("Profile page", () => {
   it("has no pagination when everything fits on one page", () => {
     renderProfile();
     expect(document.querySelector(".ant-pagination")).toBeNull();
+  });
+
+  it("blocks a user after confirmation", async () => {
+    renderProfile();
+    fireEvent.click(screen.getByRole("button", { name: /profile.block/ }));
+    expect(
+      await screen.findByText("profile.blockConfirmDescription"),
+    ).toBeInTheDocument();
+    const confirm = screen
+      .getAllByRole("button", { name: /profile.block/ })
+      .find((button) => button.closest(".ant-modal"));
+    fireEvent.click(confirm!);
+    await waitFor(() => expect(postBlock).toHaveBeenCalledWith(2));
+    await waitFor(() => expect(userStore.fetchBlockedUsers).toHaveBeenCalled());
+  });
+
+  it("hides the profile of a blocked user and lets you unblock them", async () => {
+    userStore.blockedUsers = [{ id: 2, userName: "jdoe" }];
+    renderProfile();
+    expect(screen.getByText("profile.blockedProfile")).toBeInTheDocument();
+    expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("profile.sendFriendRequest"),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /profile.unblock/ }));
+    await waitFor(() => expect(deleteBlock).toHaveBeenCalledWith(2));
+  });
+
+  it("reports a user with a reason and an explanation", async () => {
+    renderProfile();
+    fireEvent.click(screen.getByRole("button", { name: /profile.report/ }));
+    const send = await screen.findByRole("button", { name: "report.send" });
+    expect(send).toBeDisabled();
+
+    fireEvent.mouseDown(screen.getByRole("combobox"));
+    fireEvent.click(await screen.findByText("report.reasons.harassment"));
+    expect(
+      screen.getByText("report.reasonsHint.harassment"),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("report.detailsPlaceholder"), {
+      target: { value: "Insults under every look" },
+    });
+    // Still needs the statement of good faith
+    expect(send).toBeDisabled();
+    fireEvent.click(screen.getByText("report.goodFaith"));
+    expect(send).toBeEnabled();
+
+    fireEvent.click(send);
+    await waitFor(() =>
+      expect(postReport).toHaveBeenCalledWith(
+        2,
+        "harassment",
+        "Insults under every look",
+      ),
+    );
+    expect(postBlock).not.toHaveBeenCalled();
   });
 });

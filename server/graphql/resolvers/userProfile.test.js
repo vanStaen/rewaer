@@ -1,6 +1,7 @@
 import { userResolver } from "./userResolver.js";
 import { User } from "../../models/User.js";
 import { showsPrivateToFriend } from "../../lib/privateSharing.js";
+import { moderationService } from "../../api/service/moderationService.js";
 
 jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
 jest.mock("../../models/Item.js", () => ({ Item: "Item" }));
@@ -11,6 +12,9 @@ jest.mock("../../api/service/notificationService.js", () => ({
 }));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
+}));
+jest.mock("../../api/service/moderationService.js", () => ({
+  moderationService: { hasBlocked: jest.fn(() => Promise.resolve(false)) },
 }));
 jest.mock("../../lib/privateSharing.js", () => ({
   showsPrivateToFriend: jest.fn(),
@@ -70,4 +74,19 @@ it("returns null for an unknown profile", async () => {
     userResolver.getProfileByName({ userName: "nobody" }, { isAuth: false }),
   ).resolves.toBeNull();
   expect(User.findOne).toHaveBeenCalledTimes(1);
+});
+
+it("shows nothing but the name to a visitor blocked by the owner", async () => {
+  User.findOne
+    .mockReset()
+    .mockResolvedValueOnce(owner)
+    .mockResolvedValueOnce({ id: 1, items: [{ id: 3 }], looks: [{ id: 4 }] });
+  moderationService.hasBlocked.mockResolvedValueOnce(true);
+  const user = await userResolver.getProfileByName(
+    { userName: "owner" },
+    { isAuth: true, userId: 2 },
+  );
+  expect(moderationService.hasBlocked).toHaveBeenCalledWith(1, 2);
+  expect(user).toMatchObject({ items: [], looks: [], friends: [] });
+  expect(User.findOne.mock.calls[1][0].include).toBeUndefined();
 });

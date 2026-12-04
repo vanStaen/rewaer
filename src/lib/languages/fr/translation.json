@@ -214,7 +214,13 @@
     "noPublicLooks": "Pas encore de look public",
     "noPublicItems": "Pas encore de pièce publique",
     "privateProfile": "Ce profil n'est visible que par ses amis",
-    "publicOnlyHint": "Voici comment les autres voient votre profil : seuls vos looks publics et vos pièces disponibles sont affichés."
+    "publicOnlyHint": "Voici comment les autres voient votre profil : seuls vos looks publics et vos pièces disponibles sont affichés.",
+    "report": "Signaler",
+    "block": "Bloquer",
+    "unblock": "Débloquer",
+    "blockConfirmTitle": "Bloquer @{{userName}} ?",
+    "blockConfirmDescription": "Vous ne serez plus amis et ne vous suivrez plus. Cette personne ne pourra plus voir vos looks et vos articles, vous suivre ni vous envoyer de demande d'ami. Elle ne sera pas prévenue. Vous pouvez la débloquer à tout moment dans vos paramètres.",
+    "blockedProfile": "Vous avez bloqué cet utilisateur. Débloquez-le pour voir à nouveau son profil."
   },
   "items": {
     "yourItems": "Vos pièces",
@@ -472,7 +478,11 @@
     "privacyDescription": "Choisissez ce que les autres peuvent voir de vous",
     "notifications": "Notifications par e-mail",
     "dangerZone": "Zone de danger",
-    "deleteAccountDescription": "Votre compte sera archivé, puis supprimé au bout de 30 jours si vous ne vous reconnectez pas."
+    "deleteAccountDescription": "Votre compte sera archivé, puis supprimé au bout de 30 jours si vous ne vous reconnectez pas.",
+    "blockedUsers": "Utilisateurs bloqués",
+    "blockedUsersDescription": "Ces utilisateurs ne peuvent pas voir vos looks et vos articles, vous suivre ni vous envoyer de demande d'ami.",
+    "noBlockedUsers": "Vous n'avez bloqué personne. Vous pouvez bloquer un utilisateur depuis son profil.",
+    "deletedUser": "Compte supprimé"
   },
   "search": {
     "placeholder": "Rechercher des personnes, des pièces ou des looks",
@@ -487,5 +497,48 @@
     "private": "Privé",
     "archived": "Archivé",
     "shared": "Partagé avec vous"
+  },
+  "report": {
+    "title": "Signaler @{{userName}}",
+    "intro": "Expliquez-nous en quoi cet utilisateur enfreint la loi ou nos règles. Votre signalement est confidentiel : la personne signalée ne saura pas qui l'a envoyé. Nous examinons chaque signalement et pouvons retirer des contenus ou suspendre le compte.",
+    "reason": "Motif",
+    "reasonPlaceholder": "Choisissez un motif",
+    "reasons": {
+      "illegalContent": "Contenu illégal",
+      "harassment": "Harcèlement ou intimidation",
+      "hateSpeech": "Discours de haine ou discrimination",
+      "violence": "Violence, menaces ou incitation",
+      "sexualContent": "Contenu sexuel ou intime diffusé sans consentement",
+      "childSafety": "Abus sexuel sur mineur ou mise en danger de mineurs",
+      "impersonation": "Usurpation d'identité",
+      "privacy": "Atteinte à la vie privée (données personnelles diffusées sans consentement)",
+      "intellectualProperty": "Atteinte à la propriété intellectuelle (droit d'auteur, marque, contrefaçon)",
+      "fraud": "Spam, arnaque ou fraude",
+      "other": "Autre"
+    },
+    "reasonsHint": {
+      "illegalContent": "Contenu illégal selon le droit de votre pays ou de l'UE.",
+      "harassment": "Contacts répétés non désirés, insultes, intimidation ou humiliation.",
+      "hateSpeech": "Attaques fondées sur l'origine, la religion, le genre, l'orientation sexuelle, le handicap ou d'autres caractéristiques protégées.",
+      "violence": "Menaces de violence, apologie de la violence ou incitation à la violence.",
+      "sexualContent": "Contenu sexuel explicite, ou images intimes partagées sans le consentement de la personne représentée.",
+      "childSafety": "Tout contenu qui sexualise ou met en danger des mineurs. Si un enfant est en danger immédiat, contactez aussi la police.",
+      "impersonation": "Le compte se fait passer pour vous, pour quelqu'un d'autre ou pour une organisation.",
+      "privacy": "Adresse, numéro de téléphone, photos ou autres données personnelles publiés sans consentement.",
+      "intellectualProperty": "Photos ou contenus utilisés sans l'autorisation du titulaire des droits, ou produits contrefaits.",
+      "fraud": "Fausses offres, hameçonnage, arnaque ou publicité non sollicitée.",
+      "other": "Tout autre manquement à la loi ou à nos règles : merci de le décrire précisément."
+    },
+    "details": "Explication",
+    "detailsPlaceholder": "Expliquez ce qui s'est passé et où (par ex. quel look ou article, quand). Soyez aussi précis que possible.",
+    "detailsTooShort": "Merci d'écrire au moins {{min}} caractères.",
+    "goodFaith": "Je confirme de bonne foi que les informations de ce signalement sont exactes et complètes.",
+    "alsoBlock": "Bloquer aussi @{{userName}}",
+    "send": "Envoyer le signalement",
+    "cancel": "Annuler",
+    "sent": "Signalement envoyé",
+    "sentDescription": "Merci. Nous examinerons votre signalement dès que possible.",
+    "alreadyReported": "Vous avez déjà signalé cet utilisateur. Votre signalement est en cours d'examen.",
+    "failed": "Le signalement n'a pas pu être envoyé. Veuillez réessayer."
   }
 }

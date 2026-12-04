@@ -51,5 +51,22 @@
         color: @items-on-accent;
       }
     }
+
+    // Report: discreet, next to the main actions
+    &--subtle {
+      color: @items-text-muted;
+    }
+
+    // Block / unblock
+    &--danger {
+      color: @items-text-muted;
+
+      &:hover:not(:disabled),
+      &:focus-visible {
+        border-color: var(--rw-danger-border);
+        background: var(--rw-danger-soft);
+        color: var(--rw-danger);
+      }
+    }
   }
 }
