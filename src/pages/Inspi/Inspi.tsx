@@ -3,6 +3,7 @@ import { observer } from "mobx-react";
 import { Button, Segmented, Select } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
@@ -23,8 +24,16 @@ export const Inspi: React.FC = observer(() => {
   const { t } = useTranslation();
   const language = (userStore.language ?? "en") as Language;
   const [source, setSource] = useState<SourceFilter>("all");
-  const [category, setCategory] = useState<string | null>(null);
-  const [season, setSeason] = useState<string | null>(null);
+  // Tag filters live in the URL, so the tag links of the cards can set them
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category = searchParams.get("category");
+  const season = searchParams.get("season");
+  const setTagFilter = (key: "category" | "season", value: string | null) => {
+    const params = new URLSearchParams(searchParams);
+    if (value) params.set(key, value);
+    else params.delete(key);
+    setSearchParams(params);
+  };
 
   useEffect(() => {
     pageStore.setMenuSelected("inspi");
@@ -80,7 +89,7 @@ export const Inspi: React.FC = observer(() => {
               placeholder={t("looks.selectCategory")}
               aria-label={t("looks.selectCategory")}
               options={lookCategoryOptions(language)}
-              onChange={(value) => setCategory(value ?? null)}
+              onChange={(value) => setTagFilter("category", value ?? null)}
             />
             <Select
               className="inspi__tagFilter"
@@ -89,7 +98,7 @@ export const Inspi: React.FC = observer(() => {
               placeholder={t("looks.selectSeason")}
               aria-label={t("looks.selectSeason")}
               options={seasonOptions(language)}
-              onChange={(value) => setSeason(value ?? null)}
+              onChange={(value) => setTagFilter("season", value ?? null)}
             />
           </div>
         </div>

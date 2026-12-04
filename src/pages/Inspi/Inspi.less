@@ -129,19 +129,20 @@
   &__tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px 10px;
   }
 
+  // Hashtag links, not chips
   &__tag {
-    display: inline-flex;
-    align-items: center;
-    height: 24px;
-    padding: 0 10px;
-    border-radius: 12px;
-    background: @inspi-accent-soft;
     color: @inspi-accent;
-    font-size: 12px;
-    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+
+    &:hover,
+    &:focus-visible {
+      color: @inspi-accent-hover;
+      text-decoration: underline;
+    }
   }
 
   &__text {
