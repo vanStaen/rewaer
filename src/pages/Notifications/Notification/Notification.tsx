@@ -25,6 +25,7 @@ import {
   getNotificationBucket,
   getNotificationLink,
 } from "./notificationUtils";
+import { notifyError } from "@helpers/notifyError";
 
 dayjs.extend(relativeTime);
 
@@ -113,10 +114,7 @@ export const Notification: React.FC<NotificationProps> = observer(
         await userStore.fetchUserData(false);
       } catch (e) {
         console.error(e);
-        toast.error({
-          message: t("main.pleaseReload"),
-          placement: "bottomRight",
-        });
+        notifyError(e);
       } finally {
         setIsBusy(false);
       }

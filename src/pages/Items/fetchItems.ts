@@ -1,5 +1,5 @@
 import { Item, getItemsGraphQLResponse } from "@type/itemTypes";
-import { graphqlRequest } from "@helpers/api";
+import { getGraphqlData, graphqlRequest } from "@helpers/api";
 
 export async function fetchItems(): Promise<Item[]> {
   const data = await graphqlRequest<getItemsGraphQLResponse>(`
@@ -34,5 +34,5 @@ export async function fetchItems(): Promise<Item[]> {
         }
       }
       `);
-  return data.data.getItems;
+  return getGraphqlData<Item[]>(data, "getItems");
 }

@@ -17,6 +17,7 @@ import { Item } from "@type/itemTypes";
 import { itemsStore } from "../../../itemsStore";
 import { deleteItem } from "../../../itemApi";
 import { useItemUpdater } from "../../hooks/useItemUpdater";
+import { notifyError } from "@helpers/notifyError";
 
 interface ItemActionsMenuProps {
   item: Item;
@@ -52,10 +53,7 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
       itemsStore.setSelectedItem(null);
       itemsStore.setIsOutOfDate(true);
     } catch (error) {
-      notification.error({
-        message: (error as Error).message,
-        placement: "bottomRight",
-      });
+      notifyError(error);
     }
   };
 

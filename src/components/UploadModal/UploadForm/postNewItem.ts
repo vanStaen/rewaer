@@ -1,4 +1,4 @@
-import { notification } from "antd";
+import { notifyError } from "@helpers/notifyError";
 import { graphqlRequest } from "@helpers/api";
 import { ItemInput } from "@type/itemTypes";
 
@@ -26,10 +26,7 @@ export async function postNewItem(
       { itemInput },
     );
   } catch (err) {
-    notification.error({
-      message: `Unauthenticated!`,
-      placement: "bottomRight",
-    });
+    notifyError(err);
     throw err;
   }
 }

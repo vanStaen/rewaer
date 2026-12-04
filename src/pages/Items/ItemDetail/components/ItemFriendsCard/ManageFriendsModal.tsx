@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Modal, notification } from "antd";
+import { Button, Modal } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
@@ -9,6 +9,7 @@ import { itemsStore } from "../../../itemsStore";
 import { updateItem } from "../../../itemApi";
 import { postNotificationItemShared } from "../../api/postNotificationItemShared";
 import { Friend, FriendAvatar } from "./FriendAvatar";
+import { notifyError } from "@helpers/notifyError";
 
 // Notification type sent to a friend when an item is shared with them
 const NOTIFICATION_ITEM_SHARED = 6;
@@ -45,10 +46,7 @@ export const ManageFriendsModal: React.FC<ManageFriendsModalProps> = observer(
         itemsStore.setSelectedItem({ ...item, sharedWith: newSharedWith });
         itemsStore.setIsOutOfDate(true);
       } catch (error) {
-        notification.error({
-          message: (error as Error).message,
-          placement: "bottomRight",
-        });
+        notifyError(error);
       }
       setPendingId(null);
     };

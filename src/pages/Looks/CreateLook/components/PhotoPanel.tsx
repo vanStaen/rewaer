@@ -1,9 +1,10 @@
 import React, { useRef, useState } from "react";
-import { notification, Spin } from "antd";
+import { Spin } from "antd";
 import { CameraOutlined, FileAddOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { postPicture } from "@helpers/picture/postPicture";
+import { notifyError } from "@helpers/notifyError";
 
 interface PhotoPanelProps {
   mediaUrl: string;
@@ -39,10 +40,7 @@ export const PhotoPanel: React.FC<PhotoPanelProps> = ({
       }
       onUploaded(mediaPath);
     } catch (err) {
-      notification.error({
-        message: t("main.uploadFail"),
-        placement: "bottomRight",
-      });
+      notifyError(err, t("main.uploadFail"));
       console.error(err);
     }
     setIsUploading(false);

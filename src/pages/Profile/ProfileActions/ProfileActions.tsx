@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Dropdown, MenuProps, Modal, Tooltip, notification } from "antd";
+import { Dropdown, MenuProps, Modal, Tooltip } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -27,6 +27,7 @@ import { postFollow } from "./postFollow";
 import { postFriendRequest } from "./postFriendRequest";
 
 import "./ProfileActions.less";
+import { notifyError } from "@helpers/notifyError";
 
 type Action =
   | "follow"
@@ -94,10 +95,7 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
         ]);
       } catch (error) {
         console.error(error);
-        notification.error({
-          message: t("main.pleaseReload"),
-          placement: "bottomRight",
-        });
+        notifyError(error);
       } finally {
         setBusy(null);
       }

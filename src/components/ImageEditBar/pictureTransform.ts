@@ -1,4 +1,5 @@
 import { apiFetch, isOk } from "@helpers/api";
+import { apiErrorFromStatus } from "@helpers/errors";
 
 type Bucket = "looks" | "items";
 
@@ -9,7 +10,7 @@ const transformPicture = async (
 ): Promise<string> => {
   const response = await apiFetch(`/picture/${action}`, "POST", params);
   if (!isOk(response)) {
-    throw new Error("Unauthenticated!");
+    throw apiErrorFromStatus(response.status);
   }
   const data = await response.json();
   return data.newPath;

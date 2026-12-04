@@ -1,5 +1,6 @@
 import { action, makeObservable, observable } from "mobx";
 
+import { ApiError, toApiError } from "@helpers/errors";
 import { fetchItems } from "./fetchItems";
 import { userStore } from "@stores/userStore/userStore.js";
 import { Item } from "@type/itemTypes";
@@ -10,7 +11,7 @@ export class ItemsStore {
   items: Item[] = [];
   isLoading: boolean = true;
   isOutOfDate: boolean = true;
-  error: string | null = null;
+  error: ApiError | null = null;
   numberOfArchivedItem: number = 0;
   numberOfPrivateItem: number = 0;
   selectedItem: Item | null = null;
@@ -50,6 +51,7 @@ export class ItemsStore {
       lastKnownScrollPosition: observable,
       setLastKnownScrollPosition: action,
       loadItems: action,
+      retryItems: action,
     });
   }
 
@@ -73,7 +75,7 @@ export class ItemsStore {
     this.numberOfPrivateItem = parseInt(numberOfPrivateItem.toString());
   };
 
-  setError = (error: string | null): void => {
+  setError = (error: ApiError | null): void => {
     this.error = error;
   };
 
@@ -115,6 +117,7 @@ export class ItemsStore {
       this.setItems(items);
       this.setNumberOfArchivedItem(archivedItems.length);
       this.setNumberOfPrivateItem(privateItems.length);
+      this.setError(null);
       this.setIsLoading(false);
       this.setIsOutOfDate(false);
       if (this.selectedItem) {
@@ -124,9 +127,17 @@ export class ItemsStore {
         this.setSelectedItem(udpateSelectedItem[0]);
       }
     } catch (error) {
-      console.error((error as Error).message);
-      this.setError((error as Error).message);
+      console.error(error);
+      this.setError(toApiError(error));
+      this.setIsLoading(false);
     }
+  };
+
+  /** Shows the loader again and retries after an error. */
+  retryItems = (): Promise<void> => {
+    this.setError(null);
+    this.setIsLoading(true);
+    return this.loadItems();
   };
 }
 

@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
 import { Spin } from "antd";
-import { MehOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "./itemsStore";
@@ -11,6 +10,7 @@ import { pageStore } from "@stores/pageStore/pageStore.js";
 import { ItemDetail } from "./ItemDetail/ItemDetail";
 import { ItemList } from "./ItemList/ItemList";
 import { Banner } from "@components/Banner/Banner";
+import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
 import { useDeepLinkedElement } from "@hooks/useDeepLinkedElement";
@@ -78,13 +78,7 @@ export const Items: React.FC = observer(() => {
   return (
     <div className="items__main">
       {itemsStore.error !== null ? (
-        <div className="spinner">
-          <MehOutlined style={{ fontSize: "120px", color: "#b6c8bf" }} />
-          <div className="errorText">
-            {t("main.pleaseReload")}
-            <br />({itemsStore.error})
-          </div>
-        </div>
+        <ErrorState error={itemsStore.error} onRetry={itemsStore.retryItems} />
       ) : itemsStore.isLoading || userStore.isLoading ? (
         <div className="spinner">
           <Spin size="large" />
