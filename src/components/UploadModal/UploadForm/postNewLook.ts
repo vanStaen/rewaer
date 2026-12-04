@@ -1,30 +1,11 @@
 import { notifyError } from "@helpers/notifyError";
-import { graphqlRequest } from "@helpers/api";
-import { LookInput } from "@type/lookTypes";
+import { apiJson } from "@helpers/api";
+import { Look, LookInput } from "@type/lookTypes";
 
-interface AddLookResponse {
-  data?: {
-    addLook: {
-      id: string;
-    };
-  };
-  errors?: Array<{
-    message: string;
-  }>;
-}
-
-export async function postNewLook(
-  lookInput: LookInput,
-): Promise<AddLookResponse> {
+/** Creates a look and returns it. */
+export async function postNewLook(lookInput: LookInput): Promise<Look> {
   try {
-    return await graphqlRequest<AddLookResponse>(
-      `mutation ($lookInput: LookInputData!) {
-        addLook(lookInput: $lookInput) {
-          id
-        }
-      }`,
-      { lookInput },
-    );
+    return await apiJson<Look>("/look", "POST", lookInput);
   } catch (err) {
     notifyError(err);
     throw err;

@@ -1,10 +1,4 @@
-import {
-  apiFetch,
-  apiRequest,
-  fetchJson,
-  getGraphqlData,
-  graphqlRequest,
-} from "../api";
+import { apiFetch, apiJson, apiRequest, fetchJson } from "../api";
 import { ApiError } from "../errors";
 
 const mockFetch = jest.fn();
@@ -38,21 +32,41 @@ describe("api helpers", () => {
     expect(mockFetch.mock.calls[0][1]).not.toHaveProperty("body");
   });
 
-  it("graphqlRequest posts query and variables and returns the JSON", async () => {
-    mockFetch.mockResolvedValue(response(200, { data: { ok: true } }));
-    const result = await graphqlRequest("query { ok }", { id: 1 });
-    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({
-      query: "query { ok }",
-      variables: { id: 1 },
+  it("apiJson calls the path with the method and returns the JSON", async () => {
+    mockFetch.mockResolvedValue(response(200, { id: "1" }));
+    await expect(apiJson("/item/1", "PATCH", { title: "t" })).resolves.toEqual({
+      id: "1",
     });
-    expect(result).toEqual({ data: { ok: true } });
+    expect(mockFetch).toHaveBeenCalledWith("http://api.example.com/item/1", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "t" }),
+    });
   });
 
-  it("graphqlRequest throws an ApiError on a non 200/201 status", async () => {
-    mockFetch.mockResolvedValue(response(500));
-    await expect(graphqlRequest("query { ok }")).rejects.toMatchObject({
-      kind: "server",
+  it("apiJson uses GET by default", async () => {
+    mockFetch.mockResolvedValue(response(200, []));
+    await apiJson("/look");
+    expect(mockFetch.mock.calls[0][1].method).toBe("GET");
+  });
+
+  it("apiJson throws an ApiError with the message of the server", async () => {
+    mockFetch.mockResolvedValue(response(403, { error: "Forbidden!" }));
+    await expect(apiJson("/item/1", "DELETE")).rejects.toMatchObject({
+      kind: "forbidden",
+      message: "Forbidden!",
+      status: 403,
+    });
+  });
+
+  it("apiJson falls back to the message of the status", async () => {
+    mockFetch.mockResolvedValue({
       status: 500,
+      json: jest.fn().mockRejectedValue(new SyntaxError("not JSON")),
+    } as unknown as Response);
+    await expect(apiJson("/look")).rejects.toMatchObject({
+      kind: "server",
+      message: "Server error (500)",
     });
   });
 
@@ -73,24 +87,6 @@ describe("api helpers", () => {
     await expect(apiRequest("/x")).rejects.toMatchObject({ kind: "notFound" });
     mockFetch.mockResolvedValueOnce(response(503));
     await expect(apiRequest("/x")).rejects.toMatchObject({ kind: "server" });
-  });
-
-  it("getGraphqlData returns the field, or throws from the GraphQL errors", () => {
-    expect(getGraphqlData({ data: { getLooks: [1] } }, "getLooks")).toEqual([
-      1,
-    ]);
-    expect(() =>
-      getGraphqlData(
-        { data: null, errors: [{ message: "Unauthorized!", status: 500 }] },
-        "getLooks",
-      ),
-    ).toThrow(expect.objectContaining({ kind: "unauthorized" }));
-    expect(() =>
-      getGraphqlData({ errors: [{ message: "Boom" }] }, "getLooks"),
-    ).toThrow(expect.objectContaining({ kind: "server", message: "Boom" }));
-    expect(() =>
-      getGraphqlData({ data: { getProfileByName: null } }, "getProfileByName"),
-    ).toThrow(expect.objectContaining({ kind: "notFound" }));
   });
 
   it("fetchJson returns the JSON, or null when the request fails", async () => {

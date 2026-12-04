@@ -1,0 +1,64 @@
+import { Router } from "express";
+import { lookService } from "../service/lookService.js";
+import requireAuth from "../../middleware/requireAuth.js";
+import { sendError } from "../../lib/httpError.js";
+
+export const router = Router();
+
+router.use(requireAuth);
+
+// The looks of the user
+router.get("/", async (req, res) => {
+  try {
+    res.status(200).json(await lookService.getLooks(req.userId));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Create a look
+router.post("/", async (req, res) => {
+  try {
+    res.status(201).json(await lookService.addLook(req.userId, req.body));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Partially update a look: only the fields in the body change
+router.patch("/:id", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(await lookService.updateLook(req.userId, req.params.id, req.body));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Delete a look
+router.delete("/:id", async (req, res) => {
+  try {
+    await lookService.deleteLook(req.userId, req.params.id);
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Set ("like", "dislike") or remove (null) the reaction of the user
+router.put("/:id/reaction", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(
+        await lookService.reactLook(
+          req.userId,
+          req.params.id,
+          req.body?.reaction ?? null,
+        ),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});

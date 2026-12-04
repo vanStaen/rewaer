@@ -1,21 +1,10 @@
-import { graphqlRequest } from "@helpers/api";
+import { apiJson } from "@helpers/api";
 
 /** Partially updates an item: only the fields present in `itemInput` are changed. */
 export const updateItem = (
   id: number | string,
   itemInput: Record<string, unknown>,
-) =>
-  graphqlRequest(
-    `mutation ($id: ID!, $itemInput: ItemInputData!) {
-      updateItem(itemId: $id, itemInput: $itemInput) { id }
-    }`,
-    { id, itemInput },
-  );
+) => apiJson(`/item/${encodeURIComponent(id)}`, "PATCH", itemInput);
 
 export const deleteItem = (id: number | string) =>
-  graphqlRequest(
-    `mutation ($id: ID!) {
-      deleteItem(itemId: $id)
-    }`,
-    { id },
-  );
+  apiJson(`/item/${encodeURIComponent(id)}`, "DELETE");

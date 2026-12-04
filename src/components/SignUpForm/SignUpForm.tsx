@@ -106,7 +106,7 @@ export const SignUpForm: React.FC<SignUpFormProps> = (props) => {
     const password = values.password;
 
     try {
-      const response = await postAddUser(
+      await postAddUser(
         firstname,
         lastname,
         username,
@@ -115,20 +115,13 @@ export const SignUpForm: React.FC<SignUpFormProps> = (props) => {
         language,
         honeypot,
       );
-      if (!response.errors) {
-        await postVerifyEmailLink(email);
-        notification.success({
-          message: t("login.pleaseConfirmEmail"),
-          placement: "topLeft",
-          duration: 0,
-        });
-        props.setShowLogin(true);
-      } else {
-        notification.error({
-          message: response.errors[0].message,
-          placement: "topLeft",
-        });
-      }
+      await postVerifyEmailLink(email);
+      notification.success({
+        message: t("login.pleaseConfirmEmail"),
+        placement: "topLeft",
+        duration: 0,
+      });
+      props.setShowLogin(true);
     } catch (error: any) {
       notification.error({
         message: error.message,

@@ -25,12 +25,6 @@ export interface Item {
   sharedWith?: number[] | null;
 }
 
-export interface getItemsGraphQLResponse {
-  data: {
-    getItems: Item[];
-  };
-}
-
 export interface ItemInput {
   title?: string;
   mediaId?: string;

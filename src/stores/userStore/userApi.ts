@@ -1,18 +1,13 @@
 import { notifyError } from "@helpers/notifyError";
 
-import { graphqlRequest } from "@helpers/api";
+import { apiJson } from "@helpers/api";
 
 /** Partially updates the logged-in user: only the given fields are changed. */
 export async function updateUser(
   userInput: Record<string, unknown>,
 ): Promise<boolean> {
   try {
-    await graphqlRequest(
-      `mutation ($userInput: UserInputData!) {
-        updateUser(userInput: $userInput) { id }
-      }`,
-      { userInput },
-    );
+    await apiJson("/user/me", "PATCH", userInput);
   } catch (err) {
     notifyError(err);
     throw err;

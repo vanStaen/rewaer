@@ -68,9 +68,7 @@ jest.mock("@stores/userStore/userStore.js", () => ({
 }));
 
 jest.mock("@components/UploadModal/UploadForm/postNewLook", () => ({
-  postNewLook: jest.fn(() =>
-    Promise.resolve({ data: { addLook: { id: "1" } } }),
-  ),
+  postNewLook: jest.fn(() => Promise.resolve({ id: "1" })),
 }));
 
 jest.mock("@helpers/picture/postPicture", () => ({

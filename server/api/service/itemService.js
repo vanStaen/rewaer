@@ -1,0 +1,142 @@
+import { Op } from "sequelize";
+import { User } from "../../models/User.js";
+import { Item } from "../../models/Item.js";
+import { notificationService } from "./notificationService.js";
+import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
+import { findOwnElement, reactToElement } from "../../lib/elementAccess.js";
+import { serializeItem } from "../../lib/serializers.js";
+
+const UPDATABLE_FIELDS = [
+  "title",
+  "category",
+  "notes",
+  "colors",
+  "pattern",
+  "location",
+  "link",
+  "brand",
+  "material",
+  "size",
+  "active",
+  "private",
+  "status",
+  "favorite",
+  "sharedWith",
+  "mediaId",
+  // "originalMediaId" is deliberately not updatable: the original picture
+  // must always stay available to be restored.
+];
+
+export const itemService = {
+  /** The items of the user, and the ones shared with them. */
+  async getItems(userId) {
+    const items = await Item.findAll({
+      where: {
+        [Op.or]: [{ userId }, { sharedWith: { [Op.contains]: [userId] } }],
+      },
+      include: User,
+      order: [
+        ["active", "DESC"],
+        ["favorite", "DESC"],
+        ["id", "DESC"],
+      ],
+    });
+    // HACK: Temporary fallback for existing items that have no originalMediaId.
+    // TODO: Remove this once all existing items have been migrated with originalMediaId.
+    return items.map((item) => {
+      if (!item.originalMediaId) {
+        item.setDataValue("originalMediaId", item.mediaId);
+      }
+      return serializeItem(item);
+    });
+  },
+
+  async addItem(userId, itemInput = {}) {
+    const item = new Item({
+      userId,
+      title: itemInput.title,
+      mediaId: itemInput.mediaId,
+      originalMediaId: itemInput.mediaId,
+      category: itemInput.category,
+      pattern: itemInput.pattern,
+      colors: itemInput.colors,
+      size: itemInput.size,
+      brand: itemInput.brand,
+      material: itemInput.material,
+      link: itemInput.link,
+    });
+    const newItem = await item.save();
+    await notificationService.createNotificationBasic(
+      userId,
+      itemInput.mediaId,
+      4,
+      newItem.id,
+    );
+    return serializeItem(newItem);
+  },
+
+  /**
+   * Partially updates an item of the user: only the given fields change.
+   * Likes and dislikes have their own route (reactItem).
+   */
+  async updateItem(userId, itemId, itemInput = {}) {
+    const oldItem = await findOwnElement(Item, itemId, userId);
+    const updateFields = {};
+    UPDATABLE_FIELDS.forEach((field) => {
+      if (field in itemInput) {
+        updateFields[field] = itemInput[field];
+      }
+    });
+    let mediaIdToDelete = null;
+    if (itemInput.mediaId) {
+      // Legacy items have no originalMediaId: their current picture is the
+      // original, so save it as such before it gets replaced.
+      if (!oldItem.originalMediaId && oldItem.mediaId) {
+        updateFields.originalMediaId = oldItem.mediaId;
+      }
+      const originalMediaId = oldItem.originalMediaId || oldItem.mediaId;
+      // Delete the replaced (edited) picture, but never the original one,
+      // nor the one that is being set again.
+      if (
+        oldItem.mediaId &&
+        oldItem.mediaId !== originalMediaId &&
+        oldItem.mediaId !== itemInput.mediaId
+      ) {
+        mediaIdToDelete = oldItem.mediaId;
+      }
+    }
+    // [number of rows updated, updated row]
+    const [, updatedItem] = await Item.update(updateFields, {
+      where: { id: itemId },
+      returning: true,
+      plain: true,
+    });
+    if (mediaIdToDelete) {
+      deleteFileFromS3(mediaIdToDelete, "items");
+    }
+    // if item set to private, delete all notification about it
+    if (itemInput.private) {
+      await notificationService.deleteNotificationItem(itemId);
+    }
+    return serializeItem(updatedItem);
+  },
+
+  async deleteItem(userId, itemId) {
+    const itemToDelete = await findOwnElement(Item, itemId, userId);
+    await deleteFileFromS3(itemToDelete.mediaId, "items");
+    if (
+      itemToDelete.originalMediaId &&
+      itemToDelete.originalMediaId !== itemToDelete.mediaId
+    ) {
+      await deleteFileFromS3(itemToDelete.originalMediaId, "items");
+    }
+    await Item.destroy({ where: { id: itemId } });
+    await notificationService.deleteNotificationItem(itemId);
+    return true;
+  },
+
+  /** Sets ("like", "dislike") or removes (null) the reaction of the user. */
+  async reactItem(userId, itemId, reaction) {
+    return reactToElement(Item, itemId, userId, reaction);
+  },
+};

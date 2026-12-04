@@ -1,12 +1,9 @@
 import path from "path";
 import express from "express";
 import cors from "cors";
-import { createHandler } from "graphql-http/lib/use/express";
 import { fileURLToPath } from "url";
 
 import db from "./models/index.js";
-import graphqlSchema from "./graphql/schema.js";
-import graphqlResolver from "./graphql/resolvers.js";
 import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
@@ -14,6 +11,8 @@ import { getSpaStatus } from "./lib/spaStatus.js";
 
 import { router as AuthRouter } from "./api/controller/authController.js";
 import { router as UserRouter } from "./api/controller/userController.js";
+import { router as ItemRouter } from "./api/controller/itemController.js";
+import { router as LookRouter } from "./api/controller/lookController.js";
 import { router as MailRouter } from "./api/controller/mailController.js";
 import { router as UploadRouter } from "./api/controller/uploadController.js";
 import { router as PictureRouter } from "./api/controller/pictureController.js";
@@ -71,6 +70,8 @@ app.use(function (req, res, next) {
 // Router to API endpoints
 app.use("/auth", AuthRouter);
 app.use("/user", UserRouter);
+app.use("/item", ItemRouter);
+app.use("/look", LookRouter);
 app.use("/mail", MailRouter);
 app.use("/upload", UploadRouter);
 app.use("/picture", PictureRouter);
@@ -81,26 +82,8 @@ app.use("/message", MessageRouter);
 app.use("/admin", AdminRouter);
 app.use("/healthcheck", HealthcheckRouter);
 
-// Start DB & use GraphQL
-db.sequelize.sync().then((req) => {
-  app.all(
-    "/graphql",
-    createHandler({
-      schema: graphqlSchema,
-      rootValue: graphqlResolver,
-      context: (req) => req.raw,
-      formatError(err) {
-        if (!err.originalError) {
-          return err;
-        }
-        const data = err.originalError.data;
-        const message = err.message || "An error occured with GraphQl";
-        const code = err.originalError.code || 500;
-        return { message, status: code, data };
-      },
-    }),
-  );
-});
+// Start DB
+db.sequelize.sync();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

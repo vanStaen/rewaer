@@ -52,7 +52,7 @@ export const apiErrorFromStatus = (status: number): ApiError => {
   return new ApiError(kind, `${DEFAULT_MESSAGES[kind]} (${status})`, status);
 };
 
-/** Guesses the kind of error from a message (e.g. a GraphQL error). */
+/** Guesses the kind of error from a message. */
 export const errorKindFromMessage = (message: string): ErrorKind => {
   if (/unauthori[sz]ed|unauthenticated|not logged/i.test(message)) {
     return "unauthorized";

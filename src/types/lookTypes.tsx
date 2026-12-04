@@ -30,9 +30,3 @@ export interface LookInput {
   private?: boolean;
   items?: number[];
 }
-
-export interface getLooksGraphQLResponse {
-  data: {
-    getLooks: Look[];
-  };
-}

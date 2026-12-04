@@ -178,7 +178,7 @@ export const CreateLook: React.FC = observer(() => {
       // A look created from items has no photo of its own: a patchwork of
       // the item pictures is displayed as cover instead.
       const photoMediaId = mode === "photo" ? mediaId : undefined;
-      const res = await postNewLook({
+      await postNewLook({
         title: title.trim(),
         category,
         season: season ?? undefined,
@@ -186,9 +186,6 @@ export const CreateLook: React.FC = observer(() => {
         originalMediaId: photoMediaId,
         items: mode === "items" ? selectedItemIds : [],
       });
-      if (res.errors?.length || !res.data?.addLook) {
-        throw new Error(res.errors?.[0]?.message ?? "Look not created");
-      }
       if (mode === "photo") {
         pendingMediaIdRef.current = "";
       }

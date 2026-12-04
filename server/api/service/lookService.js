@@ -1,0 +1,139 @@
+import { User } from "../../models/User.js";
+import { Look } from "../../models/Look.js";
+import { notificationService } from "./notificationService.js";
+import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
+import { findOwnElement, reactToElement } from "../../lib/elementAccess.js";
+import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
+import { HttpError } from "../../lib/httpError.js";
+import { serializeLook } from "../../lib/serializers.js";
+
+const UPDATABLE_FIELDS = [
+  "title",
+  "category",
+  "season",
+  "items",
+  "active",
+  "private",
+  "favorite",
+  "mediaId",
+  // "originalMediaId" is deliberately not updatable: the original picture
+  // must always stay available to be restored.
+];
+
+export const lookService = {
+  /** The looks of the user. */
+  async getLooks(userId) {
+    const looks = await Look.findAll({
+      where: { userId },
+      include: User,
+      order: [
+        ["active", "DESC"],
+        ["favorite", "DESC"],
+        ["id", "DESC"],
+      ],
+    });
+    // HACK: Temporary fallback for existing looks that have no originalMediaId.
+    // TODO: Remove this once all existing looks have been migrated with originalMediaId.
+    looks.forEach((look) => {
+      if (!look.originalMediaId) {
+        look.setDataValue("originalMediaId", look.mediaId);
+      }
+    });
+    await attachItemMediaIds(looks);
+    return looks.map(serializeLook);
+  },
+
+  async addLook(userId, lookInput = {}) {
+    // Looks created from wardrobe items have no picture of their own
+    const mediaId = lookInput.mediaId || null;
+    if (!mediaId && !lookInput.items?.length) {
+      throw new HttpError(400, "A look needs either a picture or some items.");
+    }
+    const look = new Look({
+      title: lookInput.title,
+      mediaId,
+      originalMediaId: mediaId,
+      category: lookInput.category,
+      private: lookInput.private,
+      season: lookInput.season,
+      items: lookInput.items ?? [],
+      userId,
+    });
+    const newLook = await look.save();
+    await notificationService.createNotificationBasic(
+      userId,
+      mediaId,
+      5,
+      newLook.id,
+    );
+    return serializeLook(newLook);
+  },
+
+  /**
+   * Partially updates a look of the user: only the given fields change.
+   * Likes and dislikes have their own route (reactLook).
+   */
+  async updateLook(userId, lookId, lookInput = {}) {
+    const oldLook = await findOwnElement(Look, lookId, userId);
+    const updateFields = {};
+    UPDATABLE_FIELDS.forEach((field) => {
+      if (field in lookInput) {
+        updateFields[field] = lookInput[field];
+      }
+    });
+    let mediaIdToDelete = null;
+    if (lookInput.mediaId) {
+      if (!oldLook.originalMediaId) {
+        // Legacy looks have no originalMediaId: their current picture is the
+        // original. For a look created from items (no picture yet), the
+        // first photo added becomes the original.
+        updateFields.originalMediaId = oldLook.mediaId || lookInput.mediaId;
+      }
+      const originalMediaId = oldLook.originalMediaId || oldLook.mediaId;
+      // Delete the replaced (edited) picture, but never the original one,
+      // nor the one that is being set again.
+      if (
+        oldLook.mediaId &&
+        oldLook.mediaId !== originalMediaId &&
+        oldLook.mediaId !== lookInput.mediaId
+      ) {
+        mediaIdToDelete = oldLook.mediaId;
+      }
+    }
+    // [number of rows updated, updated row]
+    const [, updatedLook] = await Look.update(updateFields, {
+      where: { id: lookId },
+      returning: true,
+      plain: true,
+    });
+    if (mediaIdToDelete) {
+      deleteFileFromS3(mediaIdToDelete, "looks");
+    }
+    // if look set to private, delete all notification about it
+    if (lookInput.private) {
+      await notificationService.deleteNotificationLook(lookId);
+    }
+    return serializeLook(updatedLook);
+  },
+
+  async deleteLook(userId, lookId) {
+    const lookToDelete = await findOwnElement(Look, lookId, userId);
+    if (lookToDelete.mediaId) {
+      await deleteFileFromS3(lookToDelete.mediaId, "looks");
+    }
+    if (
+      lookToDelete.originalMediaId &&
+      lookToDelete.originalMediaId !== lookToDelete.mediaId
+    ) {
+      await deleteFileFromS3(lookToDelete.originalMediaId, "looks");
+    }
+    await Look.destroy({ where: { id: lookId } });
+    await notificationService.deleteNotificationLook(lookId);
+    return true;
+  },
+
+  /** Sets ("like", "dislike") or removes (null) the reaction of the user. */
+  async reactLook(userId, lookId, reaction) {
+    return reactToElement(Look, lookId, userId, reaction);
+  },
+};
