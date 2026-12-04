@@ -103,8 +103,8 @@ describe("Moodboard", () => {
 
   it("marks the private inspirations", () => {
     renderMoodboard();
-    // Placeholders 3, 5 and 6 are private
-    expect(screen.getAllByTestId("inspiration-private")).toHaveLength(3);
+    // Own placeholders 3 and 5 are private, and all 4 from visitors
+    expect(screen.getAllByTestId("inspiration-private")).toHaveLength(6);
     const firstCard = screen.getAllByTestId("inspiration-card")[0];
     expect(within(firstCard).queryByTestId("inspiration-private")).toBeNull();
   });
@@ -123,12 +123,13 @@ describe("Moodboard", () => {
     };
 
     chooseVisibility("moodboard.privateInspirations");
-    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(3);
-    expect(screen.getAllByTestId("inspiration-private")).toHaveLength(3);
+    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(6);
+    expect(screen.getAllByTestId("inspiration-private")).toHaveLength(6);
 
     chooseVisibility("moodboard.publicInspirations");
-    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(5);
+    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(2);
     expect(screen.queryByTestId("inspiration-private")).toBeNull();
+    expect(screen.queryByText("moodboard.uploadedByVisitor")).toBeNull();
 
     chooseVisibility("moodboard.allInspirations");
     expect(screen.getAllByTestId("inspiration-card")).toHaveLength(8);

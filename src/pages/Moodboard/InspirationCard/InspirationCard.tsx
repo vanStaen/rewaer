@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import { isPrivateInspiration } from "../helpers/isPrivateInspiration";
 import { getInspirationTags } from "../helpers/inspirationTags";
 import {
   getInspirationLinkLabel,
@@ -38,7 +39,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
         style={{ aspectRatio: `1 / ${inspiration.ratio}` }}
       >
         <BulbOutlined className="moodboard__pictureIcon" />
-        {inspiration.private && (
+        {isPrivateInspiration(inspiration) && (
           <Tooltip title={t("main.isPrivate")}>
             <span
               className="moodboard__badge"

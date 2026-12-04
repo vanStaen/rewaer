@@ -19,7 +19,7 @@ export const PLACEHOLDER_INSPIRATIONS: PlaceholderInspiration[] = [
   },
   {
     id: 2,
-    private: false,
+    private: true,
     source: "visitors",
     ratio: 1,
     category: "L2",
@@ -36,7 +36,7 @@ export const PLACEHOLDER_INSPIRATIONS: PlaceholderInspiration[] = [
   },
   {
     id: 4,
-    private: false,
+    private: true,
     source: "visitors",
     ratio: 1.25,
     category: "L6",
@@ -71,7 +71,7 @@ export const PLACEHOLDER_INSPIRATIONS: PlaceholderInspiration[] = [
   },
   {
     id: 8,
-    private: false,
+    private: true,
     source: "visitors",
     ratio: 1.33,
     category: "L5",
