@@ -160,7 +160,7 @@
     "settingDisplayPrivate": "Display private looks and items per default (you can still hide them later)",
     "settingShowLookItemGrid": "Show the item grid of a look per default (instead of the look photo)",
     "settingShowMissingInfo": "Show missing info indicators (badge on cards and reminder banner)",
-    "settingShowLastName": "Display your lastname in your Profile",
+    "settingShowLastName": "Display your lastname in your Profile/Messages",
     "settingDarkMode": "Enable dark mode",
     "changeAvatar": "Change your avatar",
     "avatarUpdateSuccess": "Avatar updated successfully",

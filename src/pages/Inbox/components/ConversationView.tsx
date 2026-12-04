@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 
 import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard/FriendAvatar";
 import { ErrorState } from "@components/ErrorState/ErrorState";
+import { getDisplayName } from "@pages/Profile/helpers/profileHelpers";
 import { notifyError } from "@helpers/notifyError";
 import {
   ConversationThread,
@@ -213,7 +214,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
           <FriendAvatar friend={user} size={40} />
           <span className="inboxThread__names">
             <span className="inboxThread__name">
-              {user.firstName || user.userName}
+              {getDisplayName({ ...user, showLastName: true })}
             </span>
             <span className="inboxThread__userName">@{user.userName}</span>
           </span>

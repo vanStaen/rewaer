@@ -237,8 +237,13 @@ describe("messageService.getConversations", () => {
       { id: 9, userOneId: 1, userTwoId: 4, status: "accepted", requesterId: 1 },
     ]);
     User.findAll.mockResolvedValue([
-      bob,
-      { id: 3, userName: "carol" },
+      { ...bob, lastName: "Smith", profilSettings: "{}" },
+      {
+        id: 3,
+        userName: "carol",
+        lastName: "Jones",
+        profilSettings: '{"showLastName":true}',
+      },
       { id: 4, userName: "dan" },
     ]);
     Message.findAll.mockResolvedValue([
@@ -268,6 +273,10 @@ describe("messageService.getConversations", () => {
     expect(list.map((c) => c.user.userName)).toEqual(["carol", "bob"]);
     expect(list[0]).toMatchObject({ isRequest: true, unreadCount: 2 });
     expect(list[1]).toMatchObject({ isRequest: false, unreadCount: 0 });
+    // the last name is only sent when the user chose to show it
+    expect(list[0].user.lastName).toBe("Jones");
+    expect(list[1].user.lastName).toBeNull();
+    expect(list[0].user).not.toHaveProperty("profilSettings");
   });
 });
 
