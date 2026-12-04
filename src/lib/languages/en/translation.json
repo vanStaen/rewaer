@@ -539,5 +539,34 @@
     "sentDescription": "Thank you. We will review your report as soon as possible.",
     "alreadyReported": "You already reported this user. Your report is being reviewed.",
     "failed": "The report could not be sent. Please try again."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Friend requests, followers and what happens with your items and looks.",
+    "new": "New",
+    "earlier": "Earlier",
+    "emptyTitle": "You're all caught up",
+    "emptyDescription": "New friend requests, followers, likes and shares will show up here.",
+    "delete": "Delete notification",
+    "deleteFailed": "The notification could not be deleted. Please try again.",
+    "accept": "Accept",
+    "accepted": "Accepted",
+    "followBack": "Follow back",
+    "followingBack": "Following",
+    "messages": {
+      "friendRequest": "sent you a friend request",
+      "newFollower": "started following you",
+      "mail": "sent you a message",
+      "newItem": "added a new item to their wardrobe",
+      "newLook": "added a new look to their wardrobe",
+      "itemShared": "shared an item with you",
+      "itemLiked": "liked your item",
+      "lookLiked": "liked your look",
+      "newAvatar": "has a new profile picture",
+      "itemDisliked": "disliked your item",
+      "lookDisliked": "disliked your look",
+      "friendAccepted": "accepted your friend request",
+      "default": "has something new for you"
+    }
   }
 }

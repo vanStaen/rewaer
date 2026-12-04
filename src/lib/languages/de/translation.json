@@ -537,5 +537,34 @@
     "sentDescription": "Danke. Wir prüfen deine Meldung so schnell wie möglich.",
     "alreadyReported": "Du hast diesen Nutzer bereits gemeldet. Deine Meldung wird geprüft.",
     "failed": "Die Meldung konnte nicht gesendet werden. Bitte versuche es erneut."
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "subtitle": "Freundschaftsanfragen, Follower und was mit deinen Teilen und Looks passiert.",
+    "new": "Neu",
+    "earlier": "Früher",
+    "emptyTitle": "Du bist auf dem neuesten Stand",
+    "emptyDescription": "Neue Freundschaftsanfragen, Follower, Likes und geteilte Teile erscheinen hier.",
+    "delete": "Benachrichtigung löschen",
+    "deleteFailed": "Die Benachrichtigung konnte nicht gelöscht werden. Bitte versuche es erneut.",
+    "accept": "Annehmen",
+    "accepted": "Angenommen",
+    "followBack": "Zurückfolgen",
+    "followingBack": "Folgst du",
+    "messages": {
+      "friendRequest": "hat dir eine Freundschaftsanfrage gesendet",
+      "newFollower": "folgt dir jetzt",
+      "mail": "hat dir eine Nachricht gesendet",
+      "newItem": "hat ein neues Teil zur Garderobe hinzugefügt",
+      "newLook": "hat einen neuen Look zur Garderobe hinzugefügt",
+      "itemShared": "hat ein Teil mit dir geteilt",
+      "itemLiked": "gefällt dein Teil",
+      "lookLiked": "gefällt dein Look",
+      "newAvatar": "hat ein neues Profilbild",
+      "itemDisliked": "gefällt dein Teil nicht",
+      "lookDisliked": "gefällt dein Look nicht",
+      "friendAccepted": "hat deine Freundschaftsanfrage angenommen",
+      "default": "hat etwas Neues für dich"
+    }
   }
 }
