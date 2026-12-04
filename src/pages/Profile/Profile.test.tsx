@@ -123,6 +123,19 @@ describe("Profile page", () => {
     ).toBeDisabled();
   });
 
+  it("shows the inspiration placeholder on another user's profile", () => {
+    renderProfile();
+    expect(screen.getByText("profile.inspireThem")).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", {
+        name: "profile.inspirationLinkPlaceholder",
+      }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "profile.sendInspiration" }),
+    ).toBeDisabled();
+  });
+
   it("switches to the items tab", () => {
     renderProfile();
     fireEvent.click(screen.getByRole("tab", { name: /profile.items/ }));

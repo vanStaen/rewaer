@@ -1,0 +1,50 @@
+@import url("../../Items/itemsTokens.less");
+
+.profileInspiration {
+  &__title {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__icon {
+    color: @items-accent;
+  }
+
+  &__tag {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  &__text {
+    margin: 8px 0 14px;
+    color: @items-text-muted;
+    font-size: 13px;
+  }
+
+  &__link {
+    margin-bottom: 8px;
+  }
+
+  // Empty drop zone hinting at the picture the visitor will share
+  &__picture {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 96px;
+    margin-bottom: 14px;
+    border: 1px dashed @items-border-strong;
+    border-radius: @items-radius;
+    background: @items-bg;
+    color: @items-text-muted;
+    font-size: 12px;
+  }
+
+  &__pictureIcon {
+    font-size: 22px;
+  }
+}
