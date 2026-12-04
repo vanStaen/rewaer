@@ -20,6 +20,7 @@ import { router as PictureRouter } from "./api/controller/pictureController.js";
 import { router as SocialRouter } from "./api/controller/socialController.js";
 import { router as NotificationRouter } from "./api/controller/notificationController.js";
 import { router as SearchRouter } from "./api/controller/searchController.js";
+import { router as MessageRouter } from "./api/controller/messageController.js";
 import { router as AdminRouter } from "./api/controller/adminController.js";
 import { router as HealthcheckRouter } from "./api/healthcheck.js";
 
@@ -76,6 +77,7 @@ app.use("/picture", PictureRouter);
 app.use("/social", SocialRouter);
 app.use("/notification", NotificationRouter);
 app.use("/search", SearchRouter);
+app.use("/message", MessageRouter);
 app.use("/admin", AdminRouter);
 app.use("/healthcheck", HealthcheckRouter);
 

@@ -4,6 +4,8 @@ import { Look } from "../../models/Look.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
 import { Usersfollower } from "../../models/Usersfollower.js";
 import { Notification } from "../../models/Notification.js";
+import { Conversation } from "../../models/Conversation.js";
+import { Message } from "../../models/Message.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import { Op } from "sequelize";
 import { sequelize } from "../../lib/sequelizedb.js";
@@ -114,7 +116,7 @@ export const adminService = {
   },
 
   // Delete an archived account for good: the user, their items and looks
-  // (and photos), friendships, follows and notifications, and every trace
+  // (and photos), friendships, follows, messages and notifications, and every trace
   // of them in the content of the others (likes, shares, looks).
   async deleteUser(userId) {
     if (!Number.isInteger(userId) || userId <= 0) {
@@ -171,6 +173,14 @@ export const adminService = {
       });
       await Usersfollower.destroy({
         where: { [Op.or]: [{ followerId: userId }, { followedId: userId }] },
+        transaction,
+      });
+      await Message.destroy({
+        where: { [Op.or]: [{ senderId: userId }, { recipientId: userId }] },
+        transaction,
+      });
+      await Conversation.destroy({
+        where: { [Op.or]: [{ userOneId: userId }, { userTwoId: userId }] },
         transaction,
       });
       // Their likes, dislikes and shares on the content of the others

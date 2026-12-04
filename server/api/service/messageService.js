@@ -1,0 +1,397 @@
+import { Op } from "sequelize";
+import { User } from "../../models/User.js";
+import { Usersfriend } from "../../models/Usersfriend.js";
+import { Conversation } from "../../models/Conversation.js";
+import { Message } from "../../models/Message.js";
+import { moderationService } from "./moderationService.js";
+import { mailService } from "./mailService.js";
+
+export const MESSAGE_MAX_LENGTH = 2000;
+
+const MAIN_DOMAIN = "rewaer.com";
+
+export class MessageError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const USER_ATTRIBUTES = [
+  "id",
+  "userName",
+  "firstName",
+  "lastName",
+  "avatar",
+  "archived",
+];
+
+const toId = (value) => {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new MessageError("Invalid user id");
+  }
+  return id;
+};
+
+const userSummary = (user) => ({
+  id: Number(user.id),
+  userName: user.userName,
+  firstName: user.firstName,
+  avatar: user.avatar,
+  archived: !!user.archived,
+});
+
+const messageSummary = (message) => ({
+  id: message.id,
+  conversationId: message.conversationId,
+  senderId: Number(message.senderId),
+  recipientId: Number(message.recipientId),
+  text: message.text,
+  read: !!message.read,
+  createdAt: message.createdAt,
+});
+
+const conversationSummary = (conversation) =>
+  conversation
+    ? {
+        id: conversation.id,
+        status: conversation.status,
+        requesterId: Number(conversation.requesterId),
+      }
+    : null;
+
+// The two users of a conversation are stored ordered, so that there is
+// only one conversation per pair of users
+const pairOf = (a, b) =>
+  a < b ? { userOneId: a, userTwoId: b } : { userOneId: b, userTwoId: a };
+
+const otherUserOf = (conversation, me) =>
+  Number(conversation.userOneId) === me
+    ? Number(conversation.userTwoId)
+    : Number(conversation.userOneId);
+
+const findConversation = (me, other) =>
+  Conversation.findOne({ where: pairOf(me, other) });
+
+const findOtherUser = async (me, otherId) => {
+  const other = toId(otherId);
+  if (other === me) {
+    throw new MessageError("You can't write to yourself");
+  }
+  const user = await User.findOne({
+    where: { id: other },
+    attributes: USER_ATTRIBUTES,
+  });
+  if (!user) {
+    throw new MessageError("User not found", 404);
+  }
+  return user;
+};
+
+const areFriends = async (me, other) =>
+  !!(await Usersfriend.findOne({
+    where: { userId: me, friendId: other, pending: false },
+  }));
+
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+/** Whether the user wants a mail when they get a new message (default yes) */
+export const wantsMessageEmail = (emailSettings) => {
+  try {
+    const settings = JSON.parse(emailSettings || "{}");
+    return settings?.sendEmailNewMessage !== false;
+  } catch {
+    return true;
+  }
+};
+
+const sendNewMessageEmail = async (sender, recipientId, isRequest) => {
+  try {
+    const recipient = await User.findOne({
+      where: { id: recipientId },
+      attributes: ["id", "email", "firstName", "emailSettings", "archived"],
+    });
+    if (
+      !recipient?.email ||
+      recipient.archived ||
+      !wantsMessageEmail(recipient.emailSettings)
+    ) {
+      return false;
+    }
+    const userName = escapeHtml(sender.userName);
+    const link = `https://${MAIN_DOMAIN}/inbox/${encodeURIComponent(
+      sender.userName,
+    )}`;
+    const body = `Hello ${escapeHtml(recipient.firstName)},<br/>
+      <br/><b>${userName}</b> sent you a message on Rewaer.<br/>
+      ${
+        isRequest
+          ? `As you are not friends, the message is waiting for you to accept it.<br/>`
+          : ""
+      }
+      <br/>Read it in your inbox: ${link}<br/>
+      <br/>
+      <span style="color: #999">You can turn off these emails in your settings:
+      https://${MAIN_DOMAIN}/editsettings</span><br/>
+      <br/>
+      Rewaer App<br/>`;
+    return await mailService.mail(
+      recipient.email,
+      `Rewaer.app | New message from ${sender.userName}`,
+      body,
+    );
+  } catch (err) {
+    console.error("Could not send the new message email:", err);
+    return false;
+  }
+};
+
+export const messageService = {
+  /**
+   * Conversations of `userId`, the most recent first: the other user, the
+   * last message and how many messages are unread. Conversations with users
+   * they blocked are left out.
+   */
+  async getConversations(userId) {
+    const me = toId(userId);
+    const conversations = await Conversation.findAll({
+      where: { [Op.or]: [{ userOneId: me }, { userTwoId: me }] },
+    });
+    if (conversations.length === 0) return [];
+
+    const otherIds = conversations.map((c) => otherUserOf(c, me));
+    const [users, unread, blocked] = await Promise.all([
+      User.findAll({
+        where: { id: [...new Set(otherIds)] },
+        attributes: USER_ATTRIBUTES,
+      }),
+      Message.findAll({
+        where: { recipientId: me, read: false },
+        attributes: ["conversationId"],
+      }),
+      moderationService.getBlockedUsers(me),
+    ]);
+    const usersById = new Map(users.map((u) => [Number(u.id), u]));
+    const blockedIds = new Set(blocked.map((b) => Number(b.id)));
+    const unreadByConversation = new Map();
+    unread.forEach(({ conversationId }) =>
+      unreadByConversation.set(
+        conversationId,
+        (unreadByConversation.get(conversationId) ?? 0) + 1,
+      ),
+    );
+
+    const list = [];
+    for (const conversation of conversations) {
+      const otherId = otherUserOf(conversation, me);
+      const user = usersById.get(otherId);
+      if (!user || blockedIds.has(otherId)) continue;
+      const lastMessage = await Message.findOne({
+        where: { conversationId: conversation.id },
+        order: [["createdAt", "DESC"]],
+      });
+      if (!lastMessage) continue;
+      const pending = conversation.status === "pending";
+      list.push({
+        ...conversationSummary(conversation),
+        // Someone who is not a friend asks to talk
+        isRequest: pending && Number(conversation.requesterId) !== me,
+        // Waiting for the other user to accept
+        isWaiting: pending && Number(conversation.requesterId) === me,
+        user: userSummary(user),
+        lastMessage: messageSummary(lastMessage),
+        unreadCount: unreadByConversation.get(conversation.id) ?? 0,
+      });
+    }
+    return list.sort(
+      (a, b) =>
+        new Date(b.lastMessage.createdAt).getTime() -
+        new Date(a.lastMessage.createdAt).getTime(),
+    );
+  },
+
+  /** How many messages `userId` hasn't read yet (blocked users left out) */
+  async getUnreadCount(userId) {
+    const me = toId(userId);
+    const unread = await Message.findAll({
+      where: { recipientId: me, read: false },
+      attributes: ["senderId"],
+    });
+    if (unread.length === 0) return 0;
+    const blocked = await moderationService.getBlockedUsers(me);
+    const blockedIds = new Set(blocked.map((b) => Number(b.id)));
+    return unread.filter((m) => !blockedIds.has(Number(m.senderId))).length;
+  },
+
+  /** The conversation of `userId` with the user `userName`, oldest first */
+  async getConversationWith(userId, userName) {
+    const me = toId(userId);
+    if (typeof userName !== "string" || !userName.trim()) {
+      throw new MessageError("Invalid username");
+    }
+    const user = await User.findOne({
+      where: { userName: userName.trim() },
+      attributes: USER_ATTRIBUTES,
+    });
+    if (!user) {
+      throw new MessageError("User not found", 404);
+    }
+    const other = Number(user.id);
+    if (other === me) {
+      throw new MessageError("You can't write to yourself");
+    }
+    const [conversation, isFriend, isBlocked] = await Promise.all([
+      findConversation(me, other),
+      areFriends(me, other),
+      moderationService.isBlockedBetween(me, other),
+    ]);
+    const messages = conversation
+      ? await Message.findAll({
+          where: { conversationId: conversation.id },
+          order: [["createdAt", "ASC"]],
+        })
+      : [];
+    const pending = conversation?.status === "pending";
+    return {
+      user: userSummary(user),
+      conversation: conversationSummary(conversation),
+      isRequest: pending && Number(conversation.requesterId) !== me,
+      isWaiting: pending && Number(conversation.requesterId) === me,
+      isFriend,
+      canWrite: !isBlocked && !user.archived,
+      messages: messages.map(messageSummary),
+    };
+  },
+
+  /**
+   * Sends a text message. Between friends (or in an accepted conversation)
+   * it's delivered right away. Otherwise the conversation is a request the
+   * recipient has to accept first. Answering a request accepts it.
+   */
+  async sendMessage(userId, recipientId, text) {
+    const me = toId(userId);
+    const recipient = await findOtherUser(me, recipientId);
+    const other = Number(recipient.id);
+    const content = typeof text === "string" ? text.trim() : "";
+    if (!content) {
+      throw new MessageError("The message can't be empty");
+    }
+    if (content.length > MESSAGE_MAX_LENGTH) {
+      throw new MessageError(
+        `The message can't be longer than ${MESSAGE_MAX_LENGTH} characters`,
+      );
+    }
+    if (recipient.archived) {
+      throw new MessageError("This user can't receive messages", 403);
+    }
+    if (await moderationService.isBlockedBetween(me, other)) {
+      throw new MessageError("You can't write to this user", 403);
+    }
+
+    let conversation = await findConversation(me, other);
+    if (!conversation) {
+      const friends = await areFriends(me, other);
+      conversation = await Conversation.create({
+        ...pairOf(me, other),
+        requesterId: me,
+        status: friends ? "accepted" : "pending",
+      });
+    } else if (conversation.status === "pending") {
+      // Answering a request accepts it, and so does becoming friends
+      if (
+        Number(conversation.requesterId) !== me ||
+        (await areFriends(me, other))
+      ) {
+        conversation.status = "accepted";
+        await conversation.save();
+      }
+    }
+
+    // One mail until the recipient reads the conversation, not one per
+    // message
+    const alreadyUnread = await Message.count({
+      where: { senderId: me, recipientId: other, read: false },
+    });
+
+    const message = await Message.create({
+      conversationId: conversation.id,
+      senderId: me,
+      recipientId: other,
+      text: content,
+    });
+
+    if (alreadyUnread === 0) {
+      const sender = await User.findOne({
+        where: { id: me },
+        attributes: ["id", "userName"],
+      });
+      if (sender) {
+        await sendNewMessageEmail(
+          sender,
+          other,
+          conversation.status === "pending",
+        );
+      }
+    }
+
+    return {
+      message: messageSummary(message),
+      conversation: conversationSummary(conversation),
+    };
+  },
+
+  /** Marks the messages `otherId` sent to `userId` as read */
+  async markAsRead(userId, otherId) {
+    const me = toId(userId);
+    const other = toId(otherId);
+    await Message.update(
+      { read: true },
+      { where: { senderId: other, recipientId: me, read: false } },
+    );
+    return true;
+  },
+
+  /** Accepts the request of `otherId` to talk with `userId` */
+  async acceptRequest(userId, otherId) {
+    const me = toId(userId);
+    const other = toId(otherId);
+    const conversation = await findConversation(me, other);
+    if (
+      !conversation ||
+      conversation.status !== "pending" ||
+      Number(conversation.requesterId) !== other
+    ) {
+      throw new MessageError("No message request from this user", 404);
+    }
+    conversation.status = "accepted";
+    await conversation.save();
+    return true;
+  },
+
+  /**
+   * Refuses the request of `otherId`: the conversation is deleted and the
+   * user is blocked, so they can't write again.
+   */
+  async refuseRequest(userId, otherId) {
+    const me = toId(userId);
+    const other = toId(otherId);
+    const conversation = await findConversation(me, other);
+    if (
+      !conversation ||
+      conversation.status !== "pending" ||
+      Number(conversation.requesterId) !== other
+    ) {
+      throw new MessageError("No message request from this user", 404);
+    }
+    await moderationService.blockUser(me, other);
+    await Message.destroy({ where: { conversationId: conversation.id } });
+    await Conversation.destroy({ where: { id: conversation.id } });
+    return true;
+  },
+};

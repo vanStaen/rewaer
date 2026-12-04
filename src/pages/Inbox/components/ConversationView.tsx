@@ -1,0 +1,316 @@
+import React, {
+  FormEvent,
+  KeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Input, Modal, Spin } from "antd";
+import {
+  ArrowLeftOutlined,
+  CheckOutlined,
+  ClockCircleOutlined,
+  InfoCircleOutlined,
+  SendOutlined,
+  StopOutlined,
+} from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
+
+import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard/FriendAvatar";
+import { ErrorState } from "@components/ErrorState/ErrorState";
+import { notifyError } from "@helpers/notifyError";
+import {
+  ConversationThread,
+  MESSAGE_MAX_LENGTH,
+  getConversationWith,
+  postAcceptRequest,
+  postMessage,
+  postMessagesRead,
+  postRefuseRequest,
+} from "../messageApi";
+import { formatMessageTime } from "../helpers/formatMessageDate";
+
+/** New messages are looked for this often, while a conversation is open */
+export const REFRESH_CONVERSATION_IN_MILLISECONDS = 10000;
+
+interface ConversationViewProps {
+  userName: string;
+  myId: number | null;
+  /** Called when the list of conversations should be reloaded */
+  onChange: () => void;
+  /** Called once the request was refused (and the user blocked) */
+  onRefused: () => void;
+}
+
+/** Messages with one user, and the form to write to them */
+export const ConversationView: React.FC<ConversationViewProps> = ({
+  userName,
+  myId,
+  onChange,
+  onRefused,
+}) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [thread, setThread] = useState<ConversationThread | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState<"send" | "accept" | "refuse" | null>(null);
+  const [modal, contextHolder] = Modal.useModal();
+  const messagesRef = useRef<HTMLDivElement>(null);
+  // Once the conversation is shown, a failed refresh keeps it on screen
+  const loadedRef = useRef(false);
+
+  const load = useCallback(async () => {
+    try {
+      const data = await getConversationWith(userName);
+      setThread(data);
+      setError(null);
+      loadedRef.current = true;
+      const hasUnread = data.messages.some(
+        (m) => Number(m.recipientId) === Number(myId) && !m.read,
+      );
+      if (hasUnread) {
+        await postMessagesRead(data.user.id);
+        onChange();
+      }
+    } catch (e) {
+      if (loadedRef.current) console.error(e);
+      else setError(e);
+    }
+  }, [userName, myId, onChange]);
+
+  useEffect(() => {
+    loadedRef.current = false;
+    setThread(null);
+    setError(null);
+    setText("");
+    load();
+    const interval = setInterval(load, REFRESH_CONVERSATION_IN_MILLISECONDS);
+    return () => clearInterval(interval);
+  }, [load]);
+
+  // Keep the last message in sight
+  const messageCount = thread?.messages.length ?? 0;
+  useLayoutEffect(() => {
+    const container = messagesRef.current;
+    if (container) container.scrollTop = container.scrollHeight;
+  }, [messageCount]);
+
+  if (error) {
+    return (
+      <div className="inboxThread inboxThread--centered">
+        <ErrorState error={error} onRetry={load} fullPage={false} />
+      </div>
+    );
+  }
+
+  if (!thread) {
+    return (
+      <div className="inboxThread inboxThread--centered">
+        <Spin />
+      </div>
+    );
+  }
+
+  const { user, isRequest, isWaiting, isFriend, canWrite, messages } = thread;
+  const isNew = thread.conversation === null;
+
+  const send = async (e?: FormEvent) => {
+    e?.preventDefault();
+    const content = text.trim();
+    if (!content || busy) return;
+    setBusy("send");
+    try {
+      await postMessage(user.id, content);
+      setText("");
+      await load();
+      onChange();
+    } catch (err) {
+      console.error(err);
+      notifyError(err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Enter sends, Shift+Enter goes to a new line
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      send();
+    }
+  };
+
+  const accept = async () => {
+    setBusy("accept");
+    try {
+      await postAcceptRequest(user.id);
+      await load();
+      onChange();
+    } catch (err) {
+      console.error(err);
+      notifyError(err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const refuse = () =>
+    modal.confirm({
+      title: t("inbox.refuseConfirmTitle", { userName: user.userName }),
+      content: t("inbox.refuseConfirmDescription"),
+      okText: t("inbox.refuseAndBlock"),
+      okButtonProps: { danger: true },
+      cancelText: t("report.cancel"),
+      onOk: async () => {
+        setBusy("refuse");
+        try {
+          await postRefuseRequest(user.id);
+          onRefused();
+        } catch (err) {
+          console.error(err);
+          notifyError(err);
+        } finally {
+          setBusy(null);
+        }
+      },
+    });
+
+  const notice = !canWrite
+    ? { icon: <StopOutlined />, text: t("inbox.cantWrite") }
+    : isWaiting
+      ? {
+          icon: <ClockCircleOutlined />,
+          text: t("inbox.waiting", { userName: user.userName }),
+        }
+      : isNew && !isFriend
+        ? {
+            icon: <InfoCircleOutlined />,
+            text: t("inbox.firstMessageIsRequest", {
+              userName: user.userName,
+            }),
+          }
+        : null;
+
+  return (
+    <div className="inboxThread">
+      <header className="inboxThread__header">
+        <button
+          type="button"
+          className="inboxThread__back"
+          onClick={() => navigate("/inbox")}
+          aria-label={t("inbox.back")}
+        >
+          <ArrowLeftOutlined />
+        </button>
+        <Link
+          to={`/${encodeURIComponent(user.userName)}`}
+          className="inboxThread__user"
+        >
+          <FriendAvatar friend={user} size={40} />
+          <span className="inboxThread__names">
+            <span className="inboxThread__name">
+              {user.firstName || user.userName}
+            </span>
+            <span className="inboxThread__userName">@{user.userName}</span>
+          </span>
+        </Link>
+      </header>
+
+      <div className="inboxThread__messages" ref={messagesRef}>
+        {messages.length === 0 ? (
+          <p className="inboxThread__noMessage">
+            {t("inbox.startConversation", { userName: user.userName })}
+          </p>
+        ) : (
+          <ul className="inboxThread__list">
+            {messages.map((message) => {
+              const mine = Number(message.senderId) === Number(myId);
+              return (
+                <li
+                  key={message.id}
+                  className={`inboxMessage ${
+                    mine ? "inboxMessage--mine" : "inboxMessage--theirs"
+                  }`}
+                >
+                  <div className="inboxMessage__bubble">{message.text}</div>
+                  <time
+                    className="inboxMessage__date"
+                    dateTime={String(message.createdAt)}
+                  >
+                    {formatMessageTime(message.createdAt)}
+                  </time>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      {isRequest ? (
+        <div className="inboxThread__request">
+          <p className="inboxThread__requestText">
+            {t("inbox.requestDescription", { userName: user.userName })}
+          </p>
+          <div className="inboxThread__requestActions">
+            <button
+              type="button"
+              className="inboxThread__button inboxThread__button--primary"
+              onClick={accept}
+              disabled={busy !== null}
+            >
+              <CheckOutlined />
+              {t("inbox.accept")}
+            </button>
+            <button
+              type="button"
+              className="inboxThread__button inboxThread__button--danger"
+              onClick={refuse}
+              disabled={busy !== null}
+            >
+              <StopOutlined />
+              {t("inbox.refuseAndBlock")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {notice && (
+            <p className="inboxThread__notice">
+              {notice.icon}
+              <span>{notice.text}</span>
+            </p>
+          )}
+          {canWrite && (
+            <form className="inboxThread__composer" onSubmit={send}>
+              <Input.TextArea
+                className="inboxThread__input"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={t("inbox.placeholder")}
+                aria-label={t("inbox.placeholder")}
+                autoSize={{ minRows: 1, maxRows: 6 }}
+                maxLength={MESSAGE_MAX_LENGTH}
+                disabled={busy === "send"}
+              />
+              <button
+                type="submit"
+                className="inboxThread__send"
+                disabled={!text.trim() || busy !== null}
+                aria-label={t("inbox.send")}
+                title={t("inbox.send")}
+              >
+                <SendOutlined />
+              </button>
+            </form>
+          )}
+        </>
+      )}
+      {contextHolder}
+    </div>
+  );
+};

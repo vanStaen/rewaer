@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Dropdown, MenuProps, Modal, Tooltip } from "antd";
+import { Dropdown, MenuProps, Modal } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -213,19 +213,16 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
           {isFollowed ? <EyeInvisibleOutlined /> : <EyeOutlined />}
           {isFollowed ? t("profile.unfollow") : t("profile.follow")}
         </button>
-        <Tooltip title={t("profile.comingSoon")}>
-          <button
-            type="button"
-            className="profileActions__button"
-            disabled
-            aria-label={t("profile.sendMessage")}
-          >
-            <MailOutlined />
-            <span className="profileActions__label">
-              {t("profile.sendMessage")}
-            </span>
-          </button>
-        </Tooltip>
+        <Link
+          to={`/inbox/${encodeURIComponent(profileStore.userName ?? "")}`}
+          className="profileActions__button"
+          aria-label={t("profile.sendMessage")}
+        >
+          <MailOutlined />
+          <span className="profileActions__label">
+            {t("profile.sendMessage")}
+          </span>
+        </Link>
         {safetyButtons}
       </div>
     );

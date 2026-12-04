@@ -140,7 +140,8 @@
     "searchPlaceholder": "Rechercher dans votre garde-robe",
     "myAccount": "Mon compte",
     "help": "Aide",
-    "admin": "Admin"
+    "admin": "Admin",
+    "inbox": "Messages"
   },
   "profile": {
     "hello": "Bonjour",
@@ -609,5 +610,30 @@
   "notFound": {
     "text": "Cette page n'existe pas.",
     "backHome": "Retour à l'accueil"
+  },
+  "inbox": {
+    "title": "Messages",
+    "subtitle": "Tes conversations avec tes amis et les personnes que tu rencontres sur Rewaer.",
+    "emptyTitle": "Pas encore de message",
+    "emptyDescription": "Écris à quelqu'un depuis son profil : la conversation apparaîtra ici.",
+    "select": "Choisis une conversation pour la lire.",
+    "requests": "Demandes de message",
+    "conversations": "Conversations",
+    "you": "Toi",
+    "unreadCount": "{{count}} non lu(s)",
+    "waitingShort": "En attente d'acceptation",
+    "back": "Retour aux conversations",
+    "startConversation": "Dis bonjour à @{{userName}} !",
+    "placeholder": "Écris un message…",
+    "send": "Envoyer",
+    "accept": "Accepter",
+    "refuseAndBlock": "Refuser et bloquer",
+    "requestDescription": "@{{userName}} n'est pas ton ami et veut t'envoyer un message. Accepte-le pour lire et répondre, ou refuse-le et bloque cet utilisateur.",
+    "refuseConfirmTitle": "Refuser le message et bloquer @{{userName}} ?",
+    "refuseConfirmDescription": "La conversation sera supprimée et cet utilisateur ne pourra plus t'écrire, voir ton profil ni t'ajouter en ami. Tu peux le débloquer dans tes paramètres.",
+    "waiting": "@{{userName}} n'est pas ton ami : ton message sera remis une fois qu'il l'aura accepté.",
+    "firstMessageIsRequest": "@{{userName}} n'est pas ton ami : ton premier message sera envoyé comme une demande qu'il devra accepter.",
+    "cantWrite": "Tu ne peux pas écrire à cet utilisateur.",
+    "cantWriteToYourself": "Tu ne peux pas t'écrire à toi-même."
   }
 }

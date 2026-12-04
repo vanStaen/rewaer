@@ -1,5 +1,6 @@
 import { action, makeObservable, observable } from "mobx";
 import { getNotifications } from "./getNotifications.js";
+import { getUnreadMessagesCount } from "../../pages/Inbox/messageApi.ts";
 
 export class PageStore {
   showFloatingUploadForm = null;
@@ -11,6 +12,7 @@ export class PageStore {
   notifications = [];
   messages = [];
   unseenNotificationsCount = 0;
+  unreadMessagesCount = 0;
   menuSelected = null;
   darkMode = localStorage.getItem("darkMode") === "true";
 
@@ -34,6 +36,8 @@ export class PageStore {
       setMessages: action,
       unseenNotificationsCount: observable,
       setUnseenNotificationsCount: action,
+      unreadMessagesCount: observable,
+      setUnreadMessagesCount: action,
       menuSelected: observable,
       setMenuSelected: action,
       darkMode: observable,
@@ -77,6 +81,10 @@ export class PageStore {
     this.unseenNotificationsCount = unseenNotificationsCount;
   };
 
+  setUnreadMessagesCount = (unreadMessagesCount) => {
+    this.unreadMessagesCount = unreadMessagesCount;
+  };
+
   setMenuSelected = (menuSelected) => {
     this.menuSelected = menuSelected;
   };
@@ -101,6 +109,14 @@ export class PageStore {
       this.setUnseenNotificationsCount(unSeenCount);
     } catch (e) {
       console.error("error loading notification: ", e);
+    }
+  };
+
+  fetchUnreadMessagesCount = async () => {
+    try {
+      this.setUnreadMessagesCount(await getUnreadMessagesCount());
+    } catch (e) {
+      console.error("error loading unread messages: ", e);
     }
   };
 }
