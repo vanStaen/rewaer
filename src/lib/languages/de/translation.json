@@ -33,7 +33,6 @@
     "isPrivate": "Nur du kannst es sehen",
     "item": "item",
     "look": "look",
-    "pleaseReload": "Bitte Seite neu laden",
     "detailView": "Detail Ansicht",
     "error": "Fehler",
     "errorLoadingImage": "Bild konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
@@ -539,6 +538,69 @@
     "sentDescription": "Danke. Wir prüfen deine Meldung so schnell wie möglich.",
     "alreadyReported": "Du hast diesen Nutzer bereits gemeldet. Deine Meldung wird geprüft.",
     "failed": "Die Meldung konnte nicht gesendet werden. Bitte versuche es erneut."
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "subtitle": "Freundschaftsanfragen, Follower und was mit deinen Teilen und Looks passiert.",
+    "new": "Neu",
+    "earlier": "Früher",
+    "emptyTitle": "Du bist auf dem neuesten Stand",
+    "emptyDescription": "Neue Freundschaftsanfragen, Follower, Likes und geteilte Teile erscheinen hier.",
+    "delete": "Benachrichtigung löschen",
+    "deleteFailed": "Die Benachrichtigung konnte nicht gelöscht werden. Bitte versuche es erneut.",
+    "accept": "Annehmen",
+    "accepted": "Angenommen",
+    "followBack": "Zurückfolgen",
+    "followingBack": "Folgst du",
+    "messages": {
+      "friendRequest": "hat dir eine Freundschaftsanfrage gesendet",
+      "newFollower": "folgt dir jetzt",
+      "mail": "hat dir eine Nachricht gesendet",
+      "newItem": "hat ein neues Teil zur Garderobe hinzugefügt",
+      "newLook": "hat einen neuen Look zur Garderobe hinzugefügt",
+      "itemShared": "hat ein Teil mit dir geteilt",
+      "itemLiked": "gefällt dein Teil",
+      "lookLiked": "gefällt dein Look",
+      "newAvatar": "hat ein neues Profilbild",
+      "itemDisliked": "gefällt dein Teil nicht",
+      "lookDisliked": "gefällt dein Look nicht",
+      "friendAccepted": "hat deine Freundschaftsanfrage angenommen",
+      "default": "hat etwas Neues für dich"
+    }
+  },
+  "errors": {
+    "tryAgain": "Erneut versuchen",
+    "logIn": "Anmelden",
+    "goHome": "Zur Startseite",
+    "details": "Details",
+    "offline": {
+      "title": "Keine Internetverbindung",
+      "description": "Du scheinst offline zu sein. Prüfe deine Verbindung, wir versuchen es automatisch erneut, sobald du wieder online bist."
+    },
+    "network": {
+      "title": "Server nicht erreichbar",
+      "description": "Der Rewaer-Server ist nicht erreichbar. Prüfe deine Verbindung oder versuche es gleich noch einmal."
+    },
+    "unauthorized": {
+      "title": "Nicht autorisiert",
+      "description": "Deine Sitzung ist abgelaufen oder du bist nicht angemeldet. Bitte melde dich erneut an."
+    },
+    "forbidden": {
+      "title": "Zugriff verweigert",
+      "description": "Du hast keine Berechtigung, dies zu sehen."
+    },
+    "notFound": {
+      "title": "Nicht gefunden",
+      "description": "Was du suchst, existiert nicht oder wurde entfernt."
+    },
+    "server": {
+      "title": "Serverfehler",
+      "description": "Bei uns ist etwas schiefgelaufen. Bitte versuche es gleich noch einmal."
+    },
+    "unknown": {
+      "title": "Etwas ist schiefgelaufen",
+      "description": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut."
+    }
   },
   "notFound": {
     "text": "Diese Seite existiert nicht.",

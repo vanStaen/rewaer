@@ -1,3 +1,5 @@
+import { getItemPath, getLookPath } from "@helpers/routes";
+
 export const NOTIFICATION_TYPE_TO_BUCKET: Record<number, string> = {
   1: "users", // New Friend request
   2: "users", // New Follower
@@ -20,4 +22,35 @@ export const NOTIFICATION_TYPE_TO_BUCKET: Record<number, string> = {
 
 export const getNotificationBucket = (type: number): string => {
   return NOTIFICATION_TYPE_TO_BUCKET[type] || "users";
+};
+
+/** Translation key (under notifications.messages) of the text of each type */
+export const NOTIFICATION_TYPE_TO_MESSAGE: Record<number, string> = {
+  1: "friendRequest",
+  2: "newFollower",
+  3: "mail",
+  4: "newItem",
+  5: "newLook",
+  6: "itemShared",
+  12: "itemLiked",
+  13: "lookLiked",
+  14: "newAvatar",
+  15: "itemDisliked",
+  16: "lookDisliked",
+  17: "friendAccepted",
+};
+
+export const getNotificationMessageKey = (type: number): string =>
+  `notifications.messages.${NOTIFICATION_TYPE_TO_MESSAGE[type] ?? "default"}`;
+
+/** Page a click on the notification leads to */
+export const getNotificationLink = (
+  type: number,
+  title: string,
+  actionData: number,
+): string | null => {
+  if ([1, 2, 3, 14, 17].includes(type)) return `/${title}`;
+  if ([4, 6, 12, 15].includes(type)) return getItemPath(actionData);
+  if ([5, 13, 16].includes(type)) return getLookPath(actionData);
+  return null;
 };

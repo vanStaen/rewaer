@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
 import { Spin } from "antd";
-import { MehOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { looksStore } from "./looksStore";
@@ -11,6 +10,7 @@ import { userStore } from "@stores/userStore/userStore.js";
 import { LookDetail } from "./LookDetail/LookDetail";
 import { LookList } from "./LookList/LookList";
 import { Banner } from "@components/Banner/Banner";
+import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
 import { useRoutedElement } from "@hooks/useRoutedElement";
@@ -70,13 +70,7 @@ export const Looks: React.FC = observer(() => {
   return (
     <div className="looks__main">
       {looksStore.error !== null ? (
-        <div className="spinner">
-          <MehOutlined style={{ fontSize: "120px", color: "#b6c8bf" }} />
-          <div className="errorText">
-            {t("main.pleaseReload")}
-            <br />({looksStore.error})
-          </div>
-        </div>
+        <ErrorState error={looksStore.error} onRetry={looksStore.retryLooks} />
       ) : looksStore.isLoading || userStore.isLoading ? (
         <div className="spinner">
           <Spin size="large" />

@@ -39,10 +39,7 @@ export const EmailSettings: React.FC = observer(() => {
   const { t } = useTranslation();
 
   return (
-    <DetailCard
-      title={t("settings.notifications")}
-      description={userStore.email ?? undefined}
-    >
+    <DetailCard title={t("settings.notifications")}>
       {EMAIL_SETTINGS.map(({ key, label, icon }) => (
         <SettingRow key={key} icon={icon} label={t(label)}>
           <Switch

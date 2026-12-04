@@ -11,6 +11,7 @@ import { postPicture } from "@helpers/picture/postPicture";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 
 import "./Avatar.less";
+import { notifyError } from "@helpers/notifyError";
 
 export const Avatar: React.FC = observer(() => {
   const { t } = useTranslation();
@@ -47,19 +48,13 @@ export const Avatar: React.FC = observer(() => {
           userStore.setAvatar(mediaId);
         })
         .catch((error: Error) => {
-          notification.error({
-            message: t("profile.avatarUpdateFail"),
-            placement: "bottomRight",
-          });
-          console.error(error.message);
+          notifyError(error, t("profile.avatarUpdateFail"));
+          console.error(error);
         });
       setIsUploading(false);
     } catch (err: any) {
       console.error(err);
-      notification.error({
-        message: t("profile.avatarUpdateFail"),
-        placement: "bottomRight",
-      });
+      notifyError(err, t("profile.avatarUpdateFail"));
       setIsUploading(false);
       console.error(err);
     }

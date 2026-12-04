@@ -2,13 +2,14 @@ import React, { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { observer } from "mobx-react";
 import { Spin } from "antd";
-import { LockOutlined, MehOutlined, StopOutlined } from "@ant-design/icons";
+import { LockOutlined, StopOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { userStore } from "@stores/userStore/userStore.js";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { authStore } from "@stores/authStore/authStore.js";
 import { MenuBar } from "@components/MenuBar/MenuBar";
+import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ProfileHeader } from "./ProfileHeader/ProfileHeader";
 import { ProfileGallery } from "./ProfileGallery/ProfileGallery";
 import { ProfileFriends } from "./ProfileFriends/ProfileFriends";
@@ -52,10 +53,15 @@ export const Profile: React.FC = observer(() => {
   const renderContent = () => {
     if (profileStore.error) {
       return (
-        <div className="profile__state">
-          <MehOutlined className="profile__stateIcon" />
-          {t("main.pleaseReload")}
-        </div>
+        <ErrorState
+          error={profileStore.error}
+          onRetry={() => {
+            const username = params.username ?? userStore.userName;
+            if (username) {
+              profileStore.fetchProfileData(username);
+            }
+          }}
+        />
       );
     }
     if (profileStore.isLoading) {

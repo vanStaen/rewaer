@@ -33,7 +33,6 @@
     "isPrivate": "Only you can see this",
     "item": "item",
     "look": "look",
-    "pleaseReload": "Please reload the page",
     "detailView": "Detail view",
     "error": "Error",
     "errorLoadingImage": "Failed to load image. Please try again.",
@@ -541,6 +540,69 @@
     "sentDescription": "Thank you. We will review your report as soon as possible.",
     "alreadyReported": "You already reported this user. Your report is being reviewed.",
     "failed": "The report could not be sent. Please try again."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Friend requests, followers and what happens with your items and looks.",
+    "new": "New",
+    "earlier": "Earlier",
+    "emptyTitle": "You're all caught up",
+    "emptyDescription": "New friend requests, followers, likes and shares will show up here.",
+    "delete": "Delete notification",
+    "deleteFailed": "The notification could not be deleted. Please try again.",
+    "accept": "Accept",
+    "accepted": "Accepted",
+    "followBack": "Follow back",
+    "followingBack": "Following",
+    "messages": {
+      "friendRequest": "sent you a friend request",
+      "newFollower": "started following you",
+      "mail": "sent you a message",
+      "newItem": "added a new item to their wardrobe",
+      "newLook": "added a new look to their wardrobe",
+      "itemShared": "shared an item with you",
+      "itemLiked": "liked your item",
+      "lookLiked": "liked your look",
+      "newAvatar": "has a new profile picture",
+      "itemDisliked": "disliked your item",
+      "lookDisliked": "disliked your look",
+      "friendAccepted": "accepted your friend request",
+      "default": "has something new for you"
+    }
+  },
+  "errors": {
+    "tryAgain": "Try again",
+    "logIn": "Log in",
+    "goHome": "Back to home",
+    "details": "Details",
+    "offline": {
+      "title": "No internet connection",
+      "description": "You seem to be offline. Check your connection; we will try again as soon as you are back online."
+    },
+    "network": {
+      "title": "Server unreachable",
+      "description": "We couldn't reach the Rewaer server. Check your connection or try again in a moment."
+    },
+    "unauthorized": {
+      "title": "Not authorized",
+      "description": "Your session has expired or you are not logged in. Please log in again."
+    },
+    "forbidden": {
+      "title": "Access denied",
+      "description": "You don't have permission to see this."
+    },
+    "notFound": {
+      "title": "Not found",
+      "description": "What you are looking for doesn't exist or has been removed."
+    },
+    "server": {
+      "title": "Server error",
+      "description": "Something went wrong on our side. Please try again in a moment."
+    },
+    "unknown": {
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred. Please try again."
+    }
   },
   "notFound": {
     "text": "This page doesn't exist.",

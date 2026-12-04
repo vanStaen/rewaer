@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { notification, Spin } from "antd";
+import { Spin } from "antd";
 import {
   CameraOutlined,
   FileAddOutlined,
@@ -12,6 +12,7 @@ import { pageStore } from "@stores/pageStore/pageStore";
 import { postPicture } from "@helpers/picture/postPicture";
 
 import "./UploadForm.less";
+import { notifyError } from "@helpers/notifyError";
 
 interface UploadFormProps {
   page: string;
@@ -43,10 +44,7 @@ export const UploadForm = observer((props: UploadFormProps) => {
       setMediaId(mediaPath);
       setIsUploading(false);
     } catch (err: any) {
-      notification.error({
-        message: t("main.uploadFail"),
-        placement: "bottomRight",
-      });
+      notifyError(err, t("main.uploadFail"));
       setIsUploading(false);
       console.error(err);
     }

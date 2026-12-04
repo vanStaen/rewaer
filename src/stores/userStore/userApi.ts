@@ -1,4 +1,4 @@
-import { notification } from "antd";
+import { notifyError } from "@helpers/notifyError";
 
 import { graphqlRequest } from "@helpers/api";
 
@@ -14,10 +14,7 @@ export async function updateUser(
       { userInput },
     );
   } catch (err) {
-    notification.error({
-      message: `Unauthenticated!`,
-      placement: "bottomRight",
-    });
+    notifyError(err);
     throw err;
   }
   return true;

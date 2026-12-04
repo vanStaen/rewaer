@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { notification } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +7,7 @@ import { userStore } from "@stores/userStore/userStore.js";
 import { deleteBlock, BlockedUser } from "@helpers/moderationApi";
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard/FriendAvatar";
+import { notifyError } from "@helpers/notifyError";
 
 import "./BlockedUsers.less";
 
@@ -24,10 +24,7 @@ export const BlockedUsers: React.FC = observer(() => {
       await userStore.fetchBlockedUsers();
     } catch (error) {
       console.error(error);
-      notification.error({
-        message: t("main.pleaseReload"),
-        placement: "bottomRight",
-      });
+      notifyError(error);
     } finally {
       setBusyId(null);
     }

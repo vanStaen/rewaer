@@ -1,11 +1,13 @@
-import React, { useEffect, useState, useRef, MouseEvent } from "react";
+import React, { useState, MouseEvent, KeyboardEvent } from "react";
 import {
   CloseOutlined,
-  DeleteFilled,
   LoadingOutlined,
-  PictureOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
+import { notification as toast } from "antd";
+import { observer } from "mobx-react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -13,22 +15,21 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { postFollow } from "@pages/Profile/ProfileActions/postFollow";
 import { postAcceptRequest } from "@pages/Profile/ProfileActions/postAcceptRequest";
 import { userStore } from "@stores/userStore/userStore.js";
+import { pageStore } from "@stores/pageStore/pageStore";
 import { useMediaUrl } from "@hooks/useMediaUrl";
-import { authStore } from "@stores/authStore/authStore.js";
 import { deleteNotification } from "./deleteNotification";
 import { NotificationMessage } from "./NotificationMessage";
 import { NotificationActions } from "./NotificationActions";
 import { getNotificationIcon } from "./notificationIcons";
-import { getNotificationBucket } from "./notificationUtils";
-
-import "../Notifications.less";
+import {
+  getNotificationBucket,
+  getNotificationLink,
+} from "./notificationUtils";
+import { notifyError } from "@helpers/notifyError";
 
 dayjs.extend(relativeTime);
 
-// the required distance between touchStart and touchEnd to be detected as a swipe
-const MIN_SWIPE_DISTANCE = 20;
-
-interface NotificationData {
+export interface NotificationData {
   id: string;
   type: number;
   seen: boolean;
@@ -42,258 +43,153 @@ interface NotificationProps {
   data: NotificationData;
 }
 
-export const Notification: React.FC<NotificationProps> = ({ data }) => {
-  const navigate = useNavigate();
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [touchEnd, setTouchEnd] = useState<number | null>(null);
-  const throttling = useRef<boolean>(false);
+/** One row of the notifications list */
+export const Notification: React.FC<NotificationProps> = observer(
+  ({ data }) => {
+    const { t } = useTranslation();
+    const navigate = useNavigate();
+    const [isBusy, setIsBusy] = useState(false);
+    const [isRemoving, setIsRemoving] = useState(false);
 
-  const { id, type, seen, title, createdAt, mediaUrl, actionData } = data;
-  const notificationAge = dayjs(createdAt).fromNow();
+    const { id, type, seen, title, createdAt, mediaUrl, actionData } = data;
+    const bucket = getNotificationBucket(type);
+    const link = getNotificationLink(type, title, actionData);
+    const icon = getNotificationIcon(type);
+    const isUser = bucket === "users";
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
-
-  const [mediaS3Url, mediaLoading, mediaError] = useMediaUrl(
-    mediaUrl,
-    getNotificationBucket(data.type),
-    "t",
-  );
-
-  const closeNotificationHandler = (id: string): void => {
-    const element = document.getElementById(`notification${id}`);
-    if (element) {
-      element.style.left = "100vw";
-      setTimeout(() => {
-        element.style.display = "none";
-        deleteNotification(id);
-      }, 300);
-    }
-  };
-
-  const closeNotificationHandlerMobile = (id: string): void => {
-    const subContainer = document.getElementById(`subContainer${id}`);
-    if (subContainer) {
-      subContainer.style.display = "none";
-      deleteNotification(id);
-    }
-  };
-
-  const handleNotificationClick = (): void => {
-    // Navigate to user profile
-    if (type === 1 || type === 2 || type === 14 || type === 17) {
-      navigate(`/${title}`);
-      return;
-    }
-
-    // Navigate to item (the items page opens its detail view)
-    if (type === 12 || type === 15 || type === 6) {
-      navigate(`/item/${actionData}`);
-      return;
-    }
-
-    // Navigate to look (the looks page opens its detail view)
-    if (type === 13 || type === 16) {
-      navigate(`/look/${actionData}`);
-    }
-  };
-
-  const fadeOutElements = (desktopId: string, mobileId: string): void => {
-    const element = document.getElementById(desktopId);
-    const elementMobile = document.getElementById(mobileId);
-    if (element) element.style.opacity = "0";
-    if (elementMobile) {
-      elementMobile.style.opacity = "0";
-      setTimeout(() => {
-        elementMobile.style.display = "none";
-      }, 300);
-    }
-  };
-
-  const followBackHandler = async (
-    event: MouseEvent<HTMLElement>,
-  ): Promise<void> => {
-    event.stopPropagation();
-    try {
-      await postFollow(actionData);
-      userStore.fetchUserData(false);
-      fadeOutElements(`followback${id}`, `followbackMobile${id}`);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const acceptRequestHandler = async (
-    event: MouseEvent<HTMLElement>,
-  ): Promise<void> => {
-    event.stopPropagation();
-    try {
-      await postAcceptRequest(actionData);
-      userStore.fetchUserData(false);
-      fadeOutElements(`acceptRequest${id}`, `acceptRequestMobile${id}`);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const isNotFollowed =
-    userStore.followed.findIndex((followed) => followed.userName === title) ===
-    -1;
-
-  const isNotFriend =
-    userStore.friends.findIndex((friend) => friend.userName === title) === -1;
-
-  const showDeleteHandler = (id: string): void => {
-    const elementNotification = document.getElementById(`notification${id}`);
-    const elementDeleteButtonIcon = document.getElementById(
-      `deleteButtonIcon${id}`,
+    const [mediaS3Url, mediaLoading, mediaError] = useMediaUrl(
+      mediaUrl,
+      bucket,
+      "t",
     );
-    if (elementNotification && elementDeleteButtonIcon) {
-      const newHeight = `${elementNotification.offsetHeight}px`;
-      elementDeleteButtonIcon.style.height = newHeight;
-      elementDeleteButtonIcon.style.background = "rgba(160, 0, 0, 0.5)";
-      elementNotification.style.left = "-50px";
-    }
-  };
 
-  const hideDeleteHandler = (id: string): void => {
-    const element = document.getElementById(`notification${id}`);
-    const elementDeleteButtonIcon = document.getElementById(
-      `deleteButtonIcon${id}`,
+    const isNotFollowed = !userStore.followed.some(
+      (followed: { userName: string }) => followed.userName === title,
     );
-    if (element) element.style.left = "0";
-    if (elementDeleteButtonIcon) {
-      setTimeout(() => {
-        elementDeleteButtonIcon.style.background = "transparent";
-      }, 300);
-    }
-  };
+    const isNotFriend = !userStore.friends.some(
+      (friend: { userName: string }) => friend.userName === title,
+    );
 
-  const handleSwipe = (id: string): void => {
-    if (!touchStart || !touchEnd) return;
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > MIN_SWIPE_DISTANCE;
-    const isRightSwipe = distance < -MIN_SWIPE_DISTANCE;
-    if (throttling.current === false) {
-      throttling.current = true;
-      if (isRightSwipe) {
-        hideDeleteHandler(id);
-      } else if (isLeftSwipe) {
-        showDeleteHandler(id);
+    const openHandler = (): void => {
+      if (link) navigate(link);
+    };
+
+    const keyDownHandler = (event: KeyboardEvent<HTMLLIElement>): void => {
+      if (event.target !== event.currentTarget) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openHandler();
       }
-      setTimeout(() => {
-        throttling.current = false;
-      }, 500);
-    }
-  };
+    };
 
-  return (
-    <div
-      className="notification__subContainer"
-      id={`subContainer${id}`}
-      key={`subContainer${id}`}
-    >
-      <div className="notifications__deleteButton">
-        <div
-          className="icon"
-          onClick={() => closeNotificationHandlerMobile(id)}
-          id={`deleteButtonIcon${id}`}
-        >
-          <DeleteFilled />
-        </div>
-      </div>
-      <div
-        className={`notifications__notification ${seen ? "seen" : "new"}`}
-        id={`notification${id}`}
-        onTouchStart={(e) => {
-          setTouchEnd(null);
-          setTouchStart(e.targetTouches[0].clientX);
-        }}
-        onTouchMove={(e) => setTouchEnd(e.targetTouches[0].clientX)}
-        onTouchEnd={() => handleSwipe(id)}
+    const deleteHandler = async (
+      event: MouseEvent<HTMLElement>,
+    ): Promise<void> => {
+      event.stopPropagation();
+      setIsRemoving(true);
+      const result = await deleteNotification(id);
+      if (result) {
+        pageStore.setNotifications(
+          pageStore.notifications.filter(
+            (notif: NotificationData) => notif.id !== id,
+          ),
+        );
+      } else {
+        setIsRemoving(false);
+        toast.error({
+          message: t("notifications.deleteFailed"),
+          placement: "bottomRight",
+        });
+      }
+    };
+
+    const runAction = async (
+      event: MouseEvent<HTMLElement>,
+      action: (id: number) => Promise<unknown>,
+    ): Promise<void> => {
+      event.stopPropagation();
+      setIsBusy(true);
+      try {
+        await action(actionData);
+        await userStore.fetchUserData(false);
+      } catch (e) {
+        console.error(e);
+        notifyError(e);
+      } finally {
+        setIsBusy(false);
+      }
+    };
+
+    const className = [
+      "notification",
+      seen ? "notification--seen" : "notification--new",
+      link ? "notification--clickable" : "",
+      isRemoving ? "notification--removing" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return (
+      <li
+        className={className}
+        onClick={openHandler}
+        onKeyDown={keyDownHandler}
+        tabIndex={link ? 0 : undefined}
+        data-testid={`notification-row-${id}`}
       >
-        {mediaLoading ? (
-          <div
-            className={
-              seen ? "notifications__leftSideSeen" : "notifications__leftSide"
-            }
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: "rgba(0, 0, 0, 0.05)",
-            }}
-          >
-            <LoadingOutlined style={{ fontSize: "24px", color: "#999" }} />
-          </div>
-        ) : mediaError ? (
-          <div
-            className={
-              seen ? "notifications__leftSideSeen" : "notifications__leftSide"
-            }
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: "rgba(0, 0, 0, 0.05)",
-            }}
-          >
-            <PictureOutlined style={{ fontSize: "24px", color: "#ccc" }} />
-          </div>
-        ) : (
-          <div
-            className={
-              seen ? "notifications__leftSideSeen" : "notifications__leftSide"
-            }
-            onClick={handleNotificationClick}
-            style={{
-              background: `url(${mediaS3Url}) center center / cover no-repeat`,
-            }}
-          />
-        )}
         <div
-          className="notifications__rightSide"
-          onClick={handleNotificationClick}
+          className={`notification__media${
+            isUser ? " notification__media--user" : ""
+          }`}
         >
-          <NotificationMessage
-            type={type}
-            title={title}
-            notificationAge={notificationAge}
-          />
+          {mediaLoading ? (
+            <span className="notification__placeholder">
+              <LoadingOutlined />
+            </span>
+          ) : mediaS3Url && !mediaError ? (
+            <img src={mediaS3Url} alt="" className="notification__image" />
+          ) : (
+            <span className="notification__placeholder">
+              {isUser ? <UserOutlined /> : icon}
+            </span>
+          )}
+          {icon && (
+            <span className="notification__badge" aria-hidden="true">
+              {icon}
+            </span>
+          )}
+        </div>
+
+        <div className="notification__body">
+          <NotificationMessage type={type} title={title} />
+          <time className="notification__date" dateTime={createdAt}>
+            {!seen && <span className="notification__dot" aria-hidden="true" />}
+            {dayjs(createdAt).fromNow()}
+          </time>
+        </div>
+
+        <div className="notification__actions">
           <NotificationActions
-            id={id}
             type={type}
             isLoading={userStore.isLoading}
+            isBusy={isBusy}
             isNotFriend={isNotFriend}
             isNotFollowed={isNotFollowed}
-            onAcceptRequest={acceptRequestHandler}
-            onFollowBack={followBackHandler}
+            onAcceptRequest={(e) => runAction(e, postAcceptRequest)}
+            onFollowBack={(e) => runAction(e, postFollow)}
           />
-          <div className="notification__icon">{getNotificationIcon(type)}</div>
-          <div className="notifications__date">{notificationAge}</div>
+          <button
+            type="button"
+            className="notification__delete"
+            aria-label={t("notifications.delete")}
+            title={t("notifications.delete")}
+            disabled={isRemoving}
+            onClick={deleteHandler}
+          >
+            <CloseOutlined />
+          </button>
         </div>
-        <div
-          className="closeDelete"
-          onClick={() => closeNotificationHandler(id)}
-        >
-          <CloseOutlined />
-        </div>
-      </div>
-      <div className="notifications__actionsButtonsMobile">
-        <NotificationActions
-          id={id}
-          type={type}
-          isLoading={userStore.isLoading}
-          isNotFriend={isNotFriend}
-          isNotFollowed={isNotFollowed}
-          onAcceptRequest={acceptRequestHandler}
-          onFollowBack={followBackHandler}
-          isMobile
-        />
-      </div>
-    </div>
-  );
-};
+      </li>
+    );
+  },
+);

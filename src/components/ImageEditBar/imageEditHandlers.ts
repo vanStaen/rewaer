@@ -1,6 +1,7 @@
 import React from "react";
 import { notification } from "antd";
 
+import { notifyError } from "@helpers/notifyError";
 import { postPicture } from "@helpers/picture/postPicture";
 import {
   pictureCrop,
@@ -33,7 +34,7 @@ const setElementMedia = async (
   }
 };
 
-/** Runs `action` with the loading flag set, logging any error. */
+/** Runs `action` with the loading flag set, telling the user about any error. */
 const withLoading = async (
   setIsLoading: SetLoading,
   action: () => Promise<void>,
@@ -43,6 +44,7 @@ const withLoading = async (
     await action();
   } catch (e) {
     console.error(e);
+    notifyError(e);
   }
   setIsLoading(false);
 };
@@ -100,12 +102,8 @@ export const cropHandler = async (
         placement: "bottomRight",
       });
     } catch (e) {
-      notification.error({
-        message: t("main.error"),
-        description: t("main.errorCroppingImage"),
-        placement: "bottomRight",
-      });
-      throw e;
+      notifyError(e, t("main.errorCroppingImage"));
+      console.error(e);
     }
   });
 };
@@ -131,12 +129,8 @@ export const removeBackgroundHandler = async (
         placement: "bottomRight",
       });
     } catch (e) {
-      notification.error({
-        message: t("main.error"),
-        description: t("main.errorRemovingBackground"),
-        placement: "bottomRight",
-      });
-      throw e;
+      notifyError(e, t("main.errorRemovingBackground"));
+      console.error(e);
     }
   });
 };
@@ -159,12 +153,8 @@ export const whiteBalanceHandler = async (
         placement: "bottomRight",
       });
     } catch (e) {
-      notification.error({
-        message: t("main.error"),
-        description: t("main.errorAdjustingWhiteBalance"),
-        placement: "bottomRight",
-      });
-      throw e;
+      notifyError(e, t("main.errorAdjustingWhiteBalance"));
+      console.error(e);
     }
   });
 };

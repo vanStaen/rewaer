@@ -1,5 +1,6 @@
 import { action, makeObservable, observable } from "mobx";
 
+import { toApiError } from "@helpers/errors";
 import { getProfileInfo } from "./getProfileInfo.js";
 import { postFremdPending } from "./postFremdPending.js";
 
@@ -133,6 +134,7 @@ export class ProfileStore {
   fetchProfileData = async (userName, loader = true) => {
     try {
       if (loader) {
+        this.setError(null);
         this.setIsLoading(true);
       }
       if (userName) {
@@ -167,7 +169,8 @@ export class ProfileStore {
         this.setError(null);
       }
     } catch (error) {
-      this.setError(error);
+      console.error(error);
+      this.setError(toApiError(error));
     }
   };
 }

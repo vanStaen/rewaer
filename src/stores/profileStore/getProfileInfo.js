@@ -1,4 +1,4 @@
-import { graphqlRequest } from "@helpers/api";
+import { getGraphqlData, graphqlRequest } from "@helpers/api";
 
 export const getProfileInfo = async (username) => {
   const data = await graphqlRequest(
@@ -47,5 +47,5 @@ export const getProfileInfo = async (username) => {
           `,
     { userName: username },
   );
-  return data.data.getProfileByName;
+  return getGraphqlData(data, "getProfileByName");
 };
