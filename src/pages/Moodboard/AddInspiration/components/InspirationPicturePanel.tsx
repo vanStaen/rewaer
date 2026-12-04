@@ -120,7 +120,7 @@ export const InspirationPicturePanel: React.FC<
         {t("addInspiration.choosePicture")}
       </button>
       <p className="addInspiration__dropzoneHint">
-        {t("addInspiration.pictureOptional")}
+        {t("addInspiration.pictureFormats")}
       </p>
     </div>
   );

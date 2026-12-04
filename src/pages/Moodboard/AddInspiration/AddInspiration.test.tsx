@@ -54,17 +54,18 @@ describe("AddInspiration", () => {
     expect(mockSetMenuSelected).toHaveBeenCalledWith("moodboard");
   });
 
-  it("needs a picture or a link before adding", () => {
+  it("needs a picture before adding, even with a link", () => {
     renderPage();
     const submit = screen.getByTestId("add-inspiration-submit");
     expect(submit).toBeDisabled();
-    expect(
-      screen.getByText("addInspiration.needPictureOrLink"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("addInspiration.needPicture")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("addInspiration.link"), {
       target: { value: "example.com/look" },
     });
+    expect(submit).toBeDisabled();
+
+    choosePicture();
     expect(submit).toBeEnabled();
     expect(screen.getByText("addInspiration.ready")).toBeInTheDocument();
   });

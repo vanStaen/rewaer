@@ -19,11 +19,17 @@ describe("isInvalidInspirationLink", () => {
 });
 
 describe("canAddInspiration", () => {
-  it("needs a picture or a link", () => {
+  it("needs a picture, the link is optional", () => {
     expect(canAddInspiration({ hasPicture: false, link: "" })).toBe(false);
     expect(canAddInspiration({ hasPicture: true, link: "" })).toBe(true);
-    expect(canAddInspiration({ hasPicture: false, link: "example.com" })).toBe(
+    expect(canAddInspiration({ hasPicture: true, link: "example.com" })).toBe(
       true,
+    );
+  });
+
+  it("refuses a link without a picture", () => {
+    expect(canAddInspiration({ hasPicture: false, link: "example.com" })).toBe(
+      false,
     );
   });
 
@@ -37,8 +43,11 @@ describe("canAddInspiration", () => {
 describe("getAddInspirationStatusKey", () => {
   it("returns the matching message", () => {
     expect(getAddInspirationStatusKey({ hasPicture: false, link: "" })).toBe(
-      "addInspiration.needPictureOrLink",
+      "addInspiration.needPicture",
     );
+    expect(
+      getAddInspirationStatusKey({ hasPicture: false, link: "example.com" }),
+    ).toBe("addInspiration.needPicture");
     expect(getAddInspirationStatusKey({ hasPicture: true, link: "" })).toBe(
       "addInspiration.ready",
     );
