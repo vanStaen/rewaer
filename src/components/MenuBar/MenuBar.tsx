@@ -12,6 +12,8 @@ import {
   SettingOutlined,
   DownOutlined,
   DashboardOutlined,
+  CameraOutlined,
+  SkinOutlined,
 } from "@ant-design/icons";
 
 import { authStore } from "@stores/authStore/authStore.js";
@@ -94,9 +96,15 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
         props.visitor ? "menu__navLink--disabled" : ""
       }`}
       aria-current={isActive(key) ? "page" : undefined}
+      aria-label={t(`menu.${key}`)}
+      title={t(`menu.${key}`)}
       onClick={() => pageStore.setMenuSelected(key)}
     >
-      {t(`menu.${key}`)}
+      {/* Icon on small screens, text otherwise */}
+      <span className="menu__navIcon" aria-hidden="true">
+        {key === "looks" ? <CameraOutlined /> : <SkinOutlined />}
+      </span>
+      <span className="menu__navText">{t(`menu.${key}`)}</span>
     </Link>
   );
 

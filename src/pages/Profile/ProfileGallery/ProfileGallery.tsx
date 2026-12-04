@@ -202,7 +202,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 }`.trim()}
                 onClick={() => setTab(key)}
               >
-                {icon}
+                <span className="profileGallery__tabIcon">{icon}</span>
                 {t(`profile.${key}`)}
                 <span className="profileGallery__tabCount">{count}</span>
               </button>

@@ -74,11 +74,13 @@ describe("MenuBar", () => {
   it("highlights the link of the current page", () => {
     mockPathname = "/items";
     render(<MenuBar />);
-    expect(screen.getByText("menu.items")).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "menu.items" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    expect(screen.getByText("menu.looks")).not.toHaveAttribute("aria-current");
+    expect(
+      screen.getByRole("link", { name: "menu.looks" }),
+    ).not.toHaveAttribute("aria-current");
   });
 
   it("navigates to the search page with the query on submit", () => {
