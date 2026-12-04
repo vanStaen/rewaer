@@ -5,7 +5,7 @@ import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
 import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
-import { wantsEmail, escapeHtml } from "../../lib/emailSettings.js";
+import { wantsEmail } from "../../lib/emailSettings.js";
 import { parseProfilSettings } from "../../lib/privateSharing.js";
 
 export const MESSAGE_MAX_LENGTH = 2000;
@@ -118,28 +118,15 @@ const sendNewMessageEmail = async (sender, recipientId, isRequest) => {
     ) {
       return false;
     }
-    const userName = escapeHtml(sender.userName);
-    const link = `https://${MAIN_DOMAIN}/inbox/${encodeURIComponent(
-      sender.userName,
-    )}`;
-    const body = `Hello ${escapeHtml(recipient.firstName)},<br/>
-      <br/><b>${userName}</b> sent you a message on Rewaer.<br/>
-      ${
-        isRequest
-          ? `As you are not friends, the message is waiting for you to accept it.<br/>`
-          : ""
-      }
-      <br/>Read it in your inbox: ${link}<br/>
-      <br/>
-      <span style="color: #999">You can turn off these emails in your settings:
-      https://${MAIN_DOMAIN}/editsettings</span><br/>
-      <br/>
-      Rewaer App<br/>`;
-    return await mailService.mail(
-      recipient.email,
-      `Rewaer.app | New message from ${sender.userName}`,
-      body,
-    );
+    return await mailService.sendTemplate("newMessage", recipient.email, {
+      firstName: recipient.firstName,
+      userName: sender.userName,
+      link: `https://${MAIN_DOMAIN}/inbox/${encodeURIComponent(
+        sender.userName,
+      )}`,
+      settingsLink: `https://${MAIN_DOMAIN}/editsettings`,
+      isRequest,
+    });
   } catch (err) {
     console.error("Could not send the new message email:", err);
     return false;
