@@ -1,0 +1,73 @@
+@import url("../../Items/itemsTokens.less");
+
+// Discreet counts under the name: the users only show on hover or click
+.profileNetwork {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+
+  &__stat {
+    padding: 0;
+    border: none;
+    background: none;
+    color: @items-text-muted;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: @items-accent;
+    }
+  }
+
+  &__count {
+    color: @items-text;
+    font-weight: 600;
+  }
+
+  &__empty {
+    color: @items-text-muted;
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 240px;
+    max-height: 280px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    color: @items-text;
+
+    &:hover,
+    &:focus-visible {
+      background: @items-accent-soft;
+      color: @items-accent;
+    }
+
+    .friendAvatar {
+      flex-shrink: 0;
+      border-radius: 6px;
+    }
+  }
+
+  &__userName {
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

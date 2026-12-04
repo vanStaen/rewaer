@@ -6,6 +6,7 @@ import { ClockCircleOutlined } from "@ant-design/icons";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { Avatar } from "../Avatar/Avatar";
 import { ProfileActions } from "../ProfileActions/ProfileActions";
+import { ProfileNetwork } from "../ProfileNetwork/ProfileNetwork";
 import {
   getDisplayName,
   parseDate,
@@ -16,11 +17,13 @@ import "./ProfileHeader.less";
 
 interface ProfileHeaderProps {
   isMe: boolean;
+  /** False when the profile is private or blocked */
+  showNetwork?: boolean;
 }
 
-/** Avatar, name and actions of the displayed profile */
+/** Avatar, name, network counts and actions of the displayed profile */
 export const ProfileHeader: React.FC<ProfileHeaderProps> = observer(
-  ({ isMe }) => {
+  ({ isMe, showNetwork = true }) => {
     const { t } = useTranslation();
     const settings = (profileStore.profilSettings ?? {}) as ProfilSettings;
 
@@ -53,6 +56,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = observer(
               </span>
             )}
           </div>
+          {showNetwork && <ProfileNetwork />}
         </div>
         <ProfileActions isMe={isMe} />
       </header>

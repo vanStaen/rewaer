@@ -37,6 +37,11 @@
     gap: 32px;
     align-items: start;
     margin-top: 32px;
+
+    // Nothing in the aside on your own profile
+    &--single {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   &__content {

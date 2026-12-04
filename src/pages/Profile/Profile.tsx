@@ -12,7 +12,6 @@ import { MenuBar } from "@components/MenuBar/MenuBar";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ProfileHeader } from "./ProfileHeader/ProfileHeader";
 import { ProfileGallery } from "./ProfileGallery/ProfileGallery";
-import { ProfileFriends } from "./ProfileFriends/ProfileFriends";
 import { ProfileStylist } from "./ProfileStylist/ProfileStylist";
 import { getRelationship, ProfilSettings } from "./helpers/profileHelpers";
 
@@ -74,7 +73,7 @@ export const Profile: React.FC = observer(() => {
     }
     return (
       <>
-        <ProfileHeader isMe={isMe} />
+        <ProfileHeader isMe={isMe} showNetwork={!isBlocked && !isHidden} />
         {isBlocked ? (
           <div className="profile__state">
             <StopOutlined className="profile__stateIcon" />
@@ -86,7 +85,13 @@ export const Profile: React.FC = observer(() => {
             {t("profile.privateProfile")}
           </div>
         ) : (
-          <div className="profile__layout">
+          <div
+            className={
+              isMe
+                ? "profile__layout profile__layout--single"
+                : "profile__layout"
+            }
+          >
             <div className="profile__content">
               {isMe && (
                 <p className="profile__hint">{t("profile.publicOnlyHint")}</p>
@@ -100,14 +105,13 @@ export const Profile: React.FC = observer(() => {
                 canLike={Boolean(authStore.hasAccess && userStore.id)}
               />
             </div>
-            <aside className="profile__aside">
-              <ProfileFriends />
-              {!isMe && (
+            {!isMe && (
+              <aside className="profile__aside">
                 <ProfileStylist
                   name={profileStore.firstName ?? profileStore.userName ?? ""}
                 />
-              )}
-            </aside>
+              </aside>
+            )}
           </div>
         )}
       </>
