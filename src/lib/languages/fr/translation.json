@@ -220,7 +220,8 @@
     "unblock": "Débloquer",
     "blockConfirmTitle": "Bloquer @{{userName}} ?",
     "blockConfirmDescription": "Vous ne serez plus amis et ne vous suivrez plus. Cette personne ne pourra plus voir vos looks et vos articles, vous suivre ni vous envoyer de demande d'ami. Elle ne sera pas prévenue. Vous pouvez la débloquer à tout moment dans vos paramètres.",
-    "blockedProfile": "Vous avez bloqué cet utilisateur. Débloquez-le pour voir à nouveau son profil."
+    "blockedProfile": "Vous avez bloqué cet utilisateur. Débloquez-le pour voir à nouveau son profil.",
+    "moreActions": "Plus d'actions"
   },
   "items": {
     "yourItems": "Vos pièces",

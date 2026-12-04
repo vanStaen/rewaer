@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Modal, Tooltip, notification } from "antd";
+import { Dropdown, MenuProps, Modal, Tooltip, notification } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 import {
+  EllipsisOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
   FlagOutlined,
@@ -120,26 +121,46 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
       if (alsoBlock) handleClick("block");
     };
 
+    const menuItems: MenuProps["items"] = [
+      {
+        key: "report",
+        icon: <FlagOutlined />,
+        label: t("profile.report"),
+      },
+      {
+        key: "block",
+        icon: <StopOutlined />,
+        label: isBlocked ? t("profile.unblock") : t("profile.block"),
+        danger: !isBlocked,
+      },
+    ];
+
+    const handleMenuClick: MenuProps["onClick"] = ({ key }) => {
+      if (key === "report") setReportOpen(true);
+      if (key === "block") {
+        if (isBlocked) handleClick("unblock");
+        else confirmBlock();
+      }
+    };
+
+    // "..." menu with report / block, at the top right of the profile header
     const safetyButtons = (
       <>
-        <button
-          type="button"
-          className="profileActions__button profileActions__button--subtle"
-          onClick={() => setReportOpen(true)}
+        <Dropdown
+          menu={{ items: menuItems, onClick: handleMenuClick }}
+          trigger={["click"]}
+          placement="bottomRight"
           disabled={busy !== null}
         >
-          <FlagOutlined />
-          {t("profile.report")}
-        </button>
-        <button
-          type="button"
-          className="profileActions__button profileActions__button--danger"
-          onClick={() => (isBlocked ? handleClick("unblock") : confirmBlock())}
-          disabled={busy !== null}
-        >
-          <StopOutlined />
-          {isBlocked ? t("profile.unblock") : t("profile.block")}
-        </button>
+          <button
+            type="button"
+            className="profileActions__more"
+            aria-label={t("profile.moreActions")}
+            disabled={busy !== null}
+          >
+            <EllipsisOutlined />
+          </button>
+        </Dropdown>
         <ReportUserModal
           open={reportOpen}
           userId={profileStore.id ?? 0}

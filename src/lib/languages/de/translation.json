@@ -219,7 +219,8 @@
     "unblock": "Blockierung aufheben",
     "blockConfirmTitle": "@{{userName}} blockieren?",
     "blockConfirmDescription": "Ihr seid dann keine Freunde mehr und folgt euch nicht mehr. Diese Person kann deine Looks und Artikel nicht mehr sehen, dir nicht folgen und dir keine Freundschaftsanfrage senden. Sie wird nicht benachrichtigt. Du kannst die Blockierung jederzeit in deinen Einstellungen aufheben.",
-    "blockedProfile": "Du hast diesen Nutzer blockiert. Hebe die Blockierung auf, um das Profil wieder zu sehen."
+    "blockedProfile": "Du hast diesen Nutzer blockiert. Hebe die Blockierung auf, um das Profil wieder zu sehen.",
+    "moreActions": "Weitere Aktionen"
   },
   "items": {
     "yourItems": "Deine Teile",

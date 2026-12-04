@@ -220,7 +220,8 @@
     "unblock": "Unblock",
     "blockConfirmTitle": "Block @{{userName}}?",
     "blockConfirmDescription": "You will no longer be friends nor follow each other, and they won't be able to see your looks and items, follow you or send you a friend request. They won't be notified. You can unblock them anytime in your settings.",
-    "blockedProfile": "You blocked this user. Unblock them to see their profile again."
+    "blockedProfile": "You blocked this user. Unblock them to see their profile again.",
+    "moreActions": "More actions"
   },
   "items": {
     "yourItems": "Your items",

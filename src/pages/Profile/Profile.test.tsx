@@ -205,7 +205,10 @@ describe("Profile page", () => {
 
   it("blocks a user after confirmation", async () => {
     renderProfile();
-    fireEvent.click(screen.getByRole("button", { name: /profile.block/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "profile.moreActions" }),
+    );
+    fireEvent.click(await screen.findByText("profile.block"));
     expect(
       await screen.findByText("profile.blockConfirmDescription"),
     ).toBeInTheDocument();
@@ -225,13 +228,19 @@ describe("Profile page", () => {
     expect(
       screen.queryByText("profile.sendFriendRequest"),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /profile.unblock/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "profile.moreActions" }),
+    );
+    fireEvent.click(await screen.findByText("profile.unblock"));
     await waitFor(() => expect(deleteBlock).toHaveBeenCalledWith(2));
   });
 
   it("reports a user with a reason and an explanation", async () => {
     renderProfile();
-    fireEvent.click(screen.getByRole("button", { name: /profile.report/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "profile.moreActions" }),
+    );
+    fireEvent.click(await screen.findByText("profile.report"));
     const send = await screen.findByRole("button", { name: "report.send" });
     expect(send).toBeDisabled();
 
