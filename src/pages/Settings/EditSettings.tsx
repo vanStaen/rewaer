@@ -48,12 +48,12 @@ export const EditSettings: React.FC = observer(() => {
         <div className="editSettings__layout">
           <div className="editSettings__column">
             <UserSettings />
+            <EmailSettings />
             <DisplaySettings />
           </div>
           <div className="editSettings__column">
             <ProfileSettings />
             <BlockedUsers />
-            <EmailSettings />
             <DangerZone />
           </div>
         </div>
