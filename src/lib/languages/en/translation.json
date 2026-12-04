@@ -132,6 +132,7 @@
     "logout": "Logout",
     "looks": "Looks",
     "items": "Items",
+    "moodboard": "Moodboard",
     "mail": "Mail",
     "friends": "Friends",
     "notifications": "Notifications",
@@ -280,6 +281,22 @@
     "backToItems": "Back to all Items",
     "statusTooltip": "How availaible is this items?",
     "notesTooltip": "Add any extra information"
+  },
+  "moodboard": {
+    "yourMoodboard": "Your moodboard",
+    "tagline": "Styling ideas, from you and your visitors.",
+    "addInspiration": "Add an inspiration",
+    "comingSoon": "Coming soon",
+    "all": "All",
+    "fromMe": "From me",
+    "fromVisitors": "From visitors",
+    "uploadedByVisitor": "Uploaded by a visitor",
+    "noInspiration": "No inspiration matches these filters.",
+    "visibility": "Visibility",
+    "allInspirations": "All inspirations",
+    "publicInspirations": "Public inspirations",
+    "privateInspirations": "Private inspirations",
+    "private": "Private"
   },
   "looks": {
     "showItemGrid": "Show items",

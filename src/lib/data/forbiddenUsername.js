@@ -17,4 +17,5 @@ export const forbiddenUsername = {
   inbox: 1,
   notifications: 1,
   search: 1,
+  moodboard: 1,
 };
