@@ -42,13 +42,13 @@ describe("EmailSettings", () => {
     jest.clearAllMocks();
   });
 
-  it("renders the notifications card with the user email", () => {
+  it("renders the notifications card without the user email", () => {
     render(<EmailSettings />);
 
     expect(
       screen.getByRole("heading", { name: "settings.notifications" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("jane@example.com")).toBeInTheDocument();
+    expect(screen.queryByText("jane@example.com")).not.toBeInTheDocument();
   });
 
   it("renders the switches with their current value", () => {

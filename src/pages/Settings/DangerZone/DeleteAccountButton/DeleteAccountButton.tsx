@@ -59,7 +59,7 @@ export const DeleteAccountButton: React.FC = () => {
       </Button>
       {showAreYouSureButton && (
         <Button
-          className="deleteAccount__button deleteAccount__button--confirm"
+          className="deleteAccount__button"
           icon={<WarningOutlined />}
           onClick={deleteAccountHandler}
         >
