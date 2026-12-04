@@ -3,12 +3,18 @@
 // Full-width background, as on the items and looks pages
 .search__main {
   width: 100%;
-  min-height: calc(100vh - var(--menuHeight) - var(--footerHeight));
+  // Visitors get no footer, so --footerHeight is unset: fall back to 0
+  min-height: calc(100vh - var(--menuHeight) - var(--footerHeight, 0px));
   background: @items-bg;
 }
 
 .search {
+  // Column filling the page, so the states can take the space left under
+  // the search bar and sit in its middle
   &__page {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--menuHeight) - var(--footerHeight, 0px));
     max-width: 1440px;
     margin: 0 auto;
     padding: 40px 64px 64px;
@@ -42,6 +48,7 @@
   // Idle, empty, loading and error states
   &__state {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: center;
     justify-content: center;
