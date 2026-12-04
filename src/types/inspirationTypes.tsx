@@ -1,8 +1,8 @@
-export type InspiSource = "mine" | "visitors";
+export type InspirationSource = "mine" | "visitors";
 
-export interface Inspi {
+export interface Inspiration {
   id: number | string;
-  source: InspiSource;
+  source: InspirationSource;
   // Same tags as looks: codes from lib/data/categories (lookCategory) and seasons
   category: string | null;
   season: string | null;

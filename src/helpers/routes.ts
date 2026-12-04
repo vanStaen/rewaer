@@ -13,4 +13,4 @@ export const getLookPath = (id: number | string): string =>
   `/look/${encodeURIComponent(String(id))}`;
 
 /** Path of the styling inspiration page */
-export const INSPI_PATH = "/inspi";
+export const MOODBOARD_PATH = "/moodboard";

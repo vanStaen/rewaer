@@ -2,7 +2,7 @@
  * Returns the link of an inspiration as a URL safe to open (http or https),
  * or null when there is none or it is not a web link.
  */
-export const getSafeInspiLink = (link: string | null | undefined) => {
+export const getSafeInspirationLink = (link: string | null | undefined) => {
   if (!link?.trim()) return null;
   const value = link.trim();
   try {
@@ -16,5 +16,5 @@ export const getSafeInspiLink = (link: string | null | undefined) => {
 };
 
 /** Short label of a link: its host name, without "www." */
-export const getInspiLinkLabel = (url: URL): string =>
+export const getInspirationLinkLabel = (url: URL): string =>
   url.hostname.replace(/^www\./, "");

@@ -1,12 +1,12 @@
-import { Inspi } from "@type/inspiTypes";
+import { Inspiration } from "@type/inspirationTypes";
 
-export interface PlaceholderInspi extends Inspi {
+export interface PlaceholderInspiration extends Inspiration {
   /** Height ratio of the picture, to mimic a mix of picture formats */
   ratio: number;
 }
 
 // UI placeholder: no backend yet, these stand in for uploaded inspirations
-export const PLACEHOLDER_INSPIS: PlaceholderInspi[] = [
+export const PLACEHOLDER_INSPIRATIONS: PlaceholderInspiration[] = [
   {
     id: 1,
     source: "mine",

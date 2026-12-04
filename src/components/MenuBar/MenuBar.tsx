@@ -94,10 +94,10 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
   const NAV_ICONS = {
     looks: <CameraOutlined />,
     items: <SkinOutlined />,
-    inspi: <BulbOutlined />,
+    moodboard: <BulbOutlined />,
   };
 
-  const navLink = (key: "looks" | "items" | "inspi") => (
+  const navLink = (key: "looks" | "items" | "moodboard") => (
     <Link
       to={`/${key}`}
       className={`menu__navLink ${isActive(key) ? "menu__navLink--active" : ""} ${
@@ -132,7 +132,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
           <nav className="menu__nav" aria-label="Main">
             {navLink("looks")}
             {navLink("items")}
-            {navLink("inspi")}
+            {navLink("moodboard")}
           </nav>
 
           <div className="menu__actions">

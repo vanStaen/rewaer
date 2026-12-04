@@ -7,20 +7,20 @@ import { useSearchParams } from "react-router-dom";
 
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
-import { InspiSource } from "@type/inspiTypes";
+import { InspirationSource } from "@type/inspirationTypes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import {
   lookCategoryOptions,
   seasonOptions,
 } from "@pages/Looks/LookDetail/helpers/lookLabels";
-import { InspiCard } from "./InspiCard/InspiCard";
-import { PLACEHOLDER_INSPIS } from "./placeholderInspis";
+import { InspirationCard } from "./InspirationCard/InspirationCard";
+import { PLACEHOLDER_INSPIRATIONS } from "./placeholderInspirations";
 
-import "./Inspi.less";
+import "./Moodboard.less";
 
-type SourceFilter = "all" | InspiSource;
+type SourceFilter = "all" | InspirationSource;
 
-export const Inspi: React.FC = observer(() => {
+export const Moodboard: React.FC = observer(() => {
   const { t } = useTranslation();
   const language = (userStore.language ?? "en") as Language;
   const [source, setSource] = useState<SourceFilter>("all");
@@ -36,28 +36,30 @@ export const Inspi: React.FC = observer(() => {
   };
 
   useEffect(() => {
-    pageStore.setMenuSelected("inspi");
+    pageStore.setMenuSelected("moodboard");
   }, []);
 
-  const visibleInspis = PLACEHOLDER_INSPIS.filter(
-    (inspi) =>
-      (source === "all" || inspi.source === source) &&
-      (!category || inspi.category === category) &&
-      (!season || inspi.season === season),
+  const visibleInspirations = PLACEHOLDER_INSPIRATIONS.filter(
+    (inspiration) =>
+      (source === "all" || inspiration.source === source) &&
+      (!category || inspiration.category === category) &&
+      (!season || inspiration.season === season),
   );
 
   return (
-    <div className="inspi__main">
-      <div className="inspi__page">
-        <div className="inspi__header">
-          <div className="inspi__heading">
-            <div className="inspi__titleRow">
-              <h1 className="inspi__title">{t("inspi.yourInspi")}</h1>
-              <span className="inspi__count" data-testid="inspi-count">
-                {t("inspi.comingSoon")}
+    <div className="moodboard__main">
+      <div className="moodboard__page">
+        <div className="moodboard__header">
+          <div className="moodboard__heading">
+            <div className="moodboard__titleRow">
+              <h1 className="moodboard__title">
+                {t("moodboard.yourMoodboard")}
+              </h1>
+              <span className="moodboard__count" data-testid="moodboard-count">
+                {t("moodboard.comingSoon")}
               </span>
             </div>
-            <p className="inspi__tagline">{t("inspi.tagline")}</p>
+            <p className="moodboard__tagline">{t("moodboard.tagline")}</p>
           </div>
           <Button
             type="primary"
@@ -65,25 +67,25 @@ export const Inspi: React.FC = observer(() => {
             icon={<PlusOutlined />}
             className="upload-button"
             disabled
-            title={t("inspi.comingSoon")}
+            title={t("moodboard.comingSoon")}
           >
-            {t("inspi.addInspi")}
+            {t("moodboard.addInspiration")}
           </Button>
         </div>
 
-        <div className="inspi__toolbar">
+        <div className="moodboard__toolbar">
           <Segmented<SourceFilter>
             value={source}
             onChange={setSource}
             options={[
-              { value: "all", label: t("inspi.all") },
-              { value: "mine", label: t("inspi.fromMe") },
-              { value: "visitors", label: t("inspi.fromVisitors") },
+              { value: "all", label: t("moodboard.all") },
+              { value: "mine", label: t("moodboard.fromMe") },
+              { value: "visitors", label: t("moodboard.fromVisitors") },
             ]}
           />
-          <div className="inspi__tagFilters">
+          <div className="moodboard__tagFilters">
             <Select
-              className="inspi__tagFilter"
+              className="moodboard__tagFilter"
               allowClear
               value={category ?? undefined}
               placeholder={t("looks.selectCategory")}
@@ -92,7 +94,7 @@ export const Inspi: React.FC = observer(() => {
               onChange={(value) => setTagFilter("category", value ?? null)}
             />
             <Select
-              className="inspi__tagFilter"
+              className="moodboard__tagFilter"
               allowClear
               value={season ?? undefined}
               placeholder={t("looks.selectSeason")}
@@ -103,12 +105,16 @@ export const Inspi: React.FC = observer(() => {
           </div>
         </div>
 
-        {visibleInspis.length === 0 && (
-          <div className="inspi__empty">{t("inspi.noInspi")}</div>
+        {visibleInspirations.length === 0 && (
+          <div className="moodboard__empty">{t("moodboard.noInspiration")}</div>
         )}
-        <div className="inspi__grid" data-testid="inspi-grid">
-          {visibleInspis.map((inspi) => (
-            <InspiCard key={inspi.id} inspi={inspi} language={language} />
+        <div className="moodboard__grid" data-testid="moodboard-grid">
+          {visibleInspirations.map((inspiration) => (
+            <InspirationCard
+              key={inspiration.id}
+              inspiration={inspiration}
+              language={language}
+            />
           ))}
         </div>
       </div>

@@ -1,17 +1,17 @@
-@import url("./inspiTokens.less");
+@import url("./moodboardTokens.less");
 
-.inspi__main {
+.moodboard__main {
   width: 100vw;
   min-height: calc(100vh - var(--menuHeight) - var(--footerHeight));
-  background: @inspi-bg;
+  background: @moodboard-bg;
 }
 
-.inspi {
+.inspiration {
   &__page {
     max-width: 1440px;
     margin: 0 auto;
     padding: 40px 64px 64px;
-    color: @inspi-text;
+    color: @moodboard-text;
     letter-spacing: normal;
   }
 
@@ -39,7 +39,7 @@
 
   &__title {
     margin: 0;
-    color: @inspi-text;
+    color: @moodboard-text;
     font-size: 38px;
     font-weight: 600;
     line-height: 1.1;
@@ -52,15 +52,15 @@
     height: 30px;
     padding: 0 14px;
     border-radius: 15px;
-    background: @inspi-accent-soft;
-    color: @inspi-accent;
+    background: @moodboard-accent-soft;
+    color: @moodboard-accent;
     font-size: 13px;
     white-space: nowrap;
   }
 
   &__tagline {
     margin: 12px 0 0;
-    color: @inspi-text-muted;
+    color: @moodboard-text-muted;
     font-size: 15px;
   }
 
@@ -86,7 +86,7 @@
   &__empty {
     padding: 80px 0;
     text-align: center;
-    color: @inspi-text-muted;
+    color: @moodboard-text-muted;
     font-size: 15px;
   }
 
@@ -100,9 +100,9 @@
     break-inside: avoid;
     margin-bottom: 24px;
     overflow: hidden;
-    border: 1px solid @inspi-border;
-    border-radius: @inspi-radius;
-    background: @inspi-surface;
+    border: 1px solid @moodboard-border;
+    border-radius: @moodboard-radius;
+    background: @moodboard-surface;
   }
 
   &__picture {
@@ -110,11 +110,11 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    background: @inspi-skeleton;
+    background: @moodboard-skeleton;
   }
 
   &__pictureIcon {
-    color: @inspi-text-muted;
+    color: @moodboard-text-muted;
     font-size: 32px;
     opacity: 0.5;
   }
@@ -134,13 +134,13 @@
 
   // Hashtag links, not chips
   &__tag {
-    color: @inspi-accent;
+    color: @moodboard-accent;
     font-size: 13px;
     font-weight: 500;
 
     &:hover,
     &:focus-visible {
-      color: @inspi-accent-hover;
+      color: @moodboard-accent-hover;
       text-decoration: underline;
     }
   }
@@ -149,7 +149,7 @@
     display: -webkit-box;
     margin: 0;
     overflow: hidden;
-    color: @inspi-text;
+    color: @moodboard-text;
     font-size: 14px;
     line-height: 1.4;
     -webkit-box-orient: vertical;
@@ -161,7 +161,7 @@
     align-items: center;
     gap: 6px;
     max-width: 100%;
-    color: @inspi-accent;
+    color: @moodboard-accent;
     font-size: 13px;
 
     span {
@@ -175,19 +175,19 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    color: @inspi-text-muted;
+    color: @moodboard-text-muted;
     font-size: 13px;
   }
 }
 
 @media (width <= 900px) {
-  .inspi__page {
+  .moodboard__page {
     padding: 32px 24px 48px;
   }
 }
 
 @media (width <= 540px) {
-  .inspi {
+  .inspiration {
     &__page {
       padding: 24px 16px 40px;
     }

@@ -132,7 +132,7 @@
     "logout": "Deconnection",
     "looks": "Looks",
     "items": "Piéces",
-    "inspi": "Inspi",
+    "moodboard": "Moodboard",
     "mail": "Messages",
     "friends": "Amis",
     "notifications": "Notifications",
@@ -280,16 +280,16 @@
     "archiveItem": "Archiver cettte piéce",
     "backToItems": "Retourner aux Piéces"
   },
-  "inspi": {
-    "yourInspi": "Ton inspiration",
+  "moodboard": {
+    "yourMoodboard": "Ton moodboard",
     "tagline": "Des idées de style, de toi et de tes visiteurs.",
-    "addInspi": "Ajouter une inspiration",
+    "addInspiration": "Ajouter une inspiration",
     "comingSoon": "Bientôt disponible",
     "all": "Tout",
     "fromMe": "De moi",
     "fromVisitors": "Des visiteurs",
     "uploadedByVisitor": "Ajouté par un visiteur",
-    "noInspi": "Aucune inspiration ne correspond à ces filtres."
+    "noInspiration": "Aucune inspiration ne correspond à ces filtres."
   },
   "looks": {
     "showItemGrid": "Afficher les pièces",

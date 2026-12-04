@@ -131,7 +131,7 @@
     "logout": "Ausloggen",
     "looks": "Looks",
     "items": "Items",
-    "inspi": "Inspi",
+    "moodboard": "Moodboard",
     "mail": "Nachrichten",
     "friends": "Freunde",
     "notifications": "Benachrichtungen",
@@ -279,16 +279,16 @@
     "archiveItem": "Item archiveren",
     "backToItems": "Zurück zu alle Items"
   },
-  "inspi": {
-    "yourInspi": "Deine Inspiration",
+  "moodboard": {
+    "yourMoodboard": "Dein Moodboard",
     "tagline": "Styling-Ideen, von dir und deinen Besuchern.",
-    "addInspi": "Inspiration hinzufügen",
+    "addInspiration": "Inspiration hinzufügen",
     "comingSoon": "Demnächst",
     "all": "Alle",
     "fromMe": "Von mir",
     "fromVisitors": "Von Besuchern",
     "uploadedByVisitor": "Von einem Besucher hochgeladen",
-    "noInspi": "Keine Inspiration passt zu diesen Filtern."
+    "noInspiration": "Keine Inspiration passt zu diesen Filtern."
   },
   "looks": {
     "showItemGrid": "Teile anzeigen",

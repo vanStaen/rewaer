@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
-import { Inspi } from "./Inspi";
+import { Moodboard } from "./Moodboard";
 
 const mockSetMenuSelected = jest.fn();
 
@@ -16,51 +16,51 @@ jest.mock("@stores/userStore/userStore.js", () => ({
   userStore: { language: "en" },
 }));
 
-const renderInspi = (path = "/inspi") =>
+const renderMoodboard = (path = "/moodboard") =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="inspi/" element={<Inspi />} />
+        <Route path="moodboard/" element={<Moodboard />} />
       </Routes>
     </MemoryRouter>,
   );
 
-describe("Inspi", () => {
+describe("Moodboard", () => {
   beforeEach(() => jest.clearAllMocks());
 
   it("renders the header and selects the menu entry", () => {
-    renderInspi();
-    expect(screen.getByText("inspi.yourInspi")).toBeInTheDocument();
-    expect(screen.getByText("inspi.tagline")).toBeInTheDocument();
+    renderMoodboard();
+    expect(screen.getByText("moodboard.yourMoodboard")).toBeInTheDocument();
+    expect(screen.getByText("moodboard.tagline")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /inspi.addInspi/ }),
+      screen.getByRole("button", { name: /moodboard.addInspiration/ }),
     ).toBeDisabled();
-    expect(mockSetMenuSelected).toHaveBeenCalledWith("inspi");
+    expect(mockSetMenuSelected).toHaveBeenCalledWith("moodboard");
   });
 
   it("filters the placeholders by who uploaded them", () => {
-    renderInspi();
-    expect(screen.getAllByTestId("inspi-card")).toHaveLength(8);
+    renderMoodboard();
+    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(8);
 
-    fireEvent.click(screen.getByText("inspi.fromMe"));
-    expect(screen.getAllByTestId("inspi-card")).toHaveLength(4);
-    expect(screen.queryByText("inspi.uploadedByVisitor")).toBeNull();
+    fireEvent.click(screen.getByText("moodboard.fromMe"));
+    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(4);
+    expect(screen.queryByText("moodboard.uploadedByVisitor")).toBeNull();
 
-    fireEvent.click(screen.getByText("inspi.fromVisitors"));
-    expect(screen.getAllByTestId("inspi-card")).toHaveLength(4);
-    expect(screen.getAllByText("inspi.uploadedByVisitor")).toHaveLength(4);
+    fireEvent.click(screen.getByText("moodboard.fromVisitors"));
+    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(4);
+    expect(screen.getAllByText("moodboard.uploadedByVisitor")).toHaveLength(4);
   });
 
   it("shows the tags as hashtag links, the text and the link", () => {
-    renderInspi();
-    const card = screen.getAllByTestId("inspi-card")[0];
+    renderMoodboard();
+    const card = screen.getAllByTestId("inspiration-card")[0];
     expect(within(card).getByRole("link", { name: "#Casual" })).toHaveAttribute(
       "href",
-      "/inspi?category=L5",
+      "/moodboard?category=L5",
     );
     expect(within(card).getByRole("link", { name: "#Summer" })).toHaveAttribute(
       "href",
-      "/inspi?season=S1",
+      "/moodboard?season=S1",
     );
     expect(
       within(card).getByText("Linen shirt tucked in, rolled sleeves."),
@@ -72,32 +72,32 @@ describe("Inspi", () => {
     );
     expect(link).toHaveAttribute("target", "_blank");
     // Uploaded by the user: no uploader line
-    expect(within(card).queryByText("inspi.uploadedByVisitor")).toBeNull();
+    expect(within(card).queryByText("moodboard.uploadedByVisitor")).toBeNull();
   });
 
   it("does not render text or link when an inspiration has none", () => {
-    renderInspi();
-    const card = screen.getAllByTestId("inspi-card")[1];
+    renderMoodboard();
+    const card = screen.getAllByTestId("inspiration-card")[1];
     expect(within(card).queryByRole("link", { name: /example/ })).toBeNull();
-    expect(card.querySelector(".inspi__text")).toBeNull();
+    expect(card.querySelector(".moodboard__text")).toBeNull();
     expect(within(card).getByText("#Urban")).toBeInTheDocument();
     expect(
-      within(card).getByText("inspi.uploadedByVisitor"),
+      within(card).getByText("moodboard.uploadedByVisitor"),
     ).toBeInTheDocument();
   });
 
   it("filters on a tag when following a tag link", () => {
-    renderInspi();
-    const card = screen.getAllByTestId("inspi-card")[0];
+    renderMoodboard();
+    const card = screen.getAllByTestId("inspiration-card")[0];
     fireEvent.click(within(card).getByRole("link", { name: "#Casual" }));
     // L5 (Casual) placeholders: ids 1 and 8
-    expect(screen.getAllByTestId("inspi-card")).toHaveLength(2);
+    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(2);
   });
 
   it("reads the tag filters from the URL", () => {
-    renderInspi("/inspi?season=S2");
-    expect(screen.getAllByTestId("inspi-card")).toHaveLength(2);
-    renderInspi("/inspi?category=L9&season=S1");
-    expect(screen.getByText("inspi.noInspi")).toBeInTheDocument();
+    renderMoodboard("/moodboard?season=S2");
+    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(2);
+    renderMoodboard("/moodboard?category=L9&season=S1");
+    expect(screen.getByText("moodboard.noInspiration")).toBeInTheDocument();
   });
 });
