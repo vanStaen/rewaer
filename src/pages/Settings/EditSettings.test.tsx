@@ -40,6 +40,9 @@ jest.mock("./EmailSettings/EmailSettings.tsx", () => ({
 jest.mock("./ProfileSettings/ProfileSettings.tsx", () => ({
   ProfileSettings: () => <div data-testid="profile-settings" />,
 }));
+jest.mock("./BlockedUsers/BlockedUsers.tsx", () => ({
+  BlockedUsers: () => <div data-testid="blocked-users" />,
+}));
 jest.mock("./DangerZone/DangerZone.tsx", () => ({
   DangerZone: () => <div data-testid="danger-zone" />,
 }));

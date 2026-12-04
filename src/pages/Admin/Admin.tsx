@@ -9,6 +9,7 @@ import { userStore } from "@stores/userStore/userStore";
 import { pageStore } from "@stores/pageStore/pageStore";
 import { AdminStats } from "./adminTypes";
 import { fetchAdminStats } from "./fetchAdminStats";
+import { fetchAdminReports } from "./reports";
 import { archiveUser } from "./archiveUser";
 import { deleteUser } from "./deleteUser";
 import { isAdminUser } from "./helpers/isAdmin";
@@ -17,6 +18,7 @@ import { OverviewTab } from "./components/OverviewTab";
 import { UsersTab } from "./components/UsersTab";
 import { WardrobeTab } from "./components/WardrobeTab";
 import { EngagementTab } from "./components/EngagementTab";
+import { ReportsTab } from "./components/ReportsTab";
 
 import "./Admin.less";
 
@@ -37,12 +39,17 @@ export const Admin: React.FC = observer(() => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [range, setRange] = useState<Range>("12");
+  const [openReports, setOpenReports] = useState<number | null>(null);
 
   const isAdmin = authStore.hasAccess && isAdminUser(userStore.id);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
+    // Number of open reports, shown on the tab (not blocking)
+    fetchAdminReports()
+      .then((reports) => setOpenReports(reports.openCount))
+      .catch(() => setOpenReports(null));
     try {
       setStats(await fetchAdminStats());
     } catch (e) {
@@ -237,6 +244,19 @@ export const Admin: React.FC = observer(() => {
                   key: "engagement",
                   label: "Engagement",
                   children: <EngagementTab stats={stats} timeline={timeline} />,
+                },
+                {
+                  key: "reports",
+                  label: openReports
+                    ? `Reports (${formatNumber(openReports)})`
+                    : "Reports",
+                  children: (
+                    <ReportsTab
+                      now={now}
+                      onArchive={handleArchive}
+                      onOpenCount={setOpenReports}
+                    />
+                  ),
                 },
               ]}
             />

@@ -875,3 +875,36 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+// Reports tab
+.reportsTab {
+  &__section {
+    margin-top: 32px;
+  }
+
+  &__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  &__title {
+    margin: 0 0 12px;
+    color: @items-text;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  &__heading &__title {
+    margin: 0;
+  }
+
+  &__details {
+    max-width: 420px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

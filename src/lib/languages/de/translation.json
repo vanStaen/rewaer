@@ -213,7 +213,14 @@
     "noPublicLooks": "Noch keine öffentlichen Looks",
     "noPublicItems": "Noch keine öffentlichen Items",
     "privateProfile": "Dieses Profil ist nur für Freunde sichtbar",
-    "publicOnlyHint": "So sehen andere dein Profil: Nur deine öffentlichen Looks und verfügbaren Items werden angezeigt."
+    "publicOnlyHint": "So sehen andere dein Profil: Nur deine öffentlichen Looks und verfügbaren Items werden angezeigt.",
+    "report": "Melden",
+    "block": "Blockieren",
+    "unblock": "Blockierung aufheben",
+    "blockConfirmTitle": "@{{userName}} blockieren?",
+    "blockConfirmDescription": "Ihr seid dann keine Freunde mehr und folgt euch nicht mehr. Diese Person kann deine Looks und Artikel nicht mehr sehen, dir nicht folgen und dir keine Freundschaftsanfrage senden. Sie wird nicht benachrichtigt. Du kannst die Blockierung jederzeit in deinen Einstellungen aufheben.",
+    "blockedProfile": "Du hast diesen Nutzer blockiert. Hebe die Blockierung auf, um das Profil wieder zu sehen.",
+    "moreActions": "Weitere Aktionen"
   },
   "items": {
     "yourItems": "Deine Teile",
@@ -468,7 +475,11 @@
     "privacyDescription": "Lege fest, was andere von dir sehen können",
     "notifications": "E-Mail-Benachrichtigungen",
     "dangerZone": "Gefahrenzone",
-    "deleteAccountDescription": "Dein Konto wird archiviert und nach 30 Tagen gelöscht, wenn du dich nicht erneut anmeldest."
+    "deleteAccountDescription": "Dein Konto wird archiviert und nach 30 Tagen gelöscht, wenn du dich nicht erneut anmeldest.",
+    "blockedUsers": "Blockierte Nutzer",
+    "blockedUsersDescription": "Diese Nutzer können deine Looks und Artikel nicht sehen, dir nicht folgen und dir keine Freundschaftsanfragen senden.",
+    "noBlockedUsers": "Du hast niemanden blockiert. Du kannst einen Nutzer über sein Profil blockieren.",
+    "deletedUser": "Gelöschtes Konto"
   },
   "search": {
     "placeholder": "Nach Personen, Teilen oder Looks suchen",
@@ -483,5 +494,48 @@
     "private": "Privat",
     "archived": "Archiviert",
     "shared": "Mit dir geteilt"
+  },
+  "report": {
+    "title": "@{{userName}} melden",
+    "intro": "Erkläre uns, warum dieser Nutzer gegen das Gesetz oder unsere Regeln verstößt. Deine Meldung ist vertraulich: Der gemeldete Nutzer erfährt nicht, wer sie gesendet hat. Wir prüfen jede Meldung und können Inhalte entfernen oder das Konto sperren.",
+    "reason": "Grund",
+    "reasonPlaceholder": "Grund auswählen",
+    "reasons": {
+      "illegalContent": "Rechtswidrige Inhalte",
+      "harassment": "Belästigung oder Mobbing",
+      "hateSpeech": "Hassrede oder Diskriminierung",
+      "violence": "Gewalt, Drohungen oder Aufstachelung",
+      "sexualContent": "Sexuelle oder ohne Einwilligung geteilte intime Inhalte",
+      "childSafety": "Sexueller Missbrauch oder Gefährdung von Minderjährigen",
+      "impersonation": "Identitätsanmaßung oder Identitätsdiebstahl",
+      "privacy": "Verletzung der Privatsphäre (personenbezogene Daten ohne Einwilligung geteilt)",
+      "intellectualProperty": "Verletzung geistigen Eigentums (Urheberrecht, Marke, Fälschung)",
+      "fraud": "Spam, Betrug oder Abzocke",
+      "other": "Sonstiges"
+    },
+    "reasonsHint": {
+      "illegalContent": "Inhalte, die nach dem Recht deines Landes oder der EU rechtswidrig sind.",
+      "harassment": "Wiederholte unerwünschte Kontaktaufnahme, Beleidigungen, Einschüchterung oder Demütigung.",
+      "hateSpeech": "Angriffe aufgrund von Herkunft, Religion, Geschlecht, sexueller Orientierung, Behinderung oder anderer geschützter Merkmale.",
+      "violence": "Gewaltandrohungen, Verherrlichung von Gewalt oder Aufruf zu Gewalt.",
+      "sexualContent": "Explizite sexuelle Inhalte oder intime Bilder, die ohne Einwilligung der gezeigten Person geteilt wurden.",
+      "childSafety": "Alle Inhalte, die Minderjährige sexualisieren oder gefährden. Ist ein Kind in akuter Gefahr, verständige auch die Polizei.",
+      "impersonation": "Das Konto gibt sich als du, eine andere Person oder eine Organisation aus.",
+      "privacy": "Adresse, Telefonnummer, Fotos oder andere personenbezogene Daten ohne Einwilligung veröffentlicht.",
+      "intellectualProperty": "Fotos oder Inhalte ohne Erlaubnis des Rechteinhabers verwendet, oder gefälschte Waren.",
+      "fraud": "Falsche Angebote, Phishing, Betrug oder unerwünschte Werbung.",
+      "other": "Alles andere, was gegen das Gesetz oder unsere Regeln verstößt: bitte genau beschreiben."
+    },
+    "details": "Erklärung",
+    "detailsPlaceholder": "Erkläre, was passiert ist und wo (z. B. welcher Look oder Artikel, wann). Sei so genau wie möglich.",
+    "detailsTooShort": "Bitte schreibe mindestens {{min}} Zeichen.",
+    "goodFaith": "Ich bestätige in gutem Glauben, dass die Angaben in dieser Meldung richtig und vollständig sind.",
+    "alsoBlock": "@{{userName}} auch blockieren",
+    "send": "Meldung senden",
+    "cancel": "Abbrechen",
+    "sent": "Meldung gesendet",
+    "sentDescription": "Danke. Wir prüfen deine Meldung so schnell wie möglich.",
+    "alreadyReported": "Du hast diesen Nutzer bereits gemeldet. Deine Meldung wird geprüft.",
+    "failed": "Die Meldung konnte nicht gesendet werden. Bitte versuche es erneut."
   }
 }

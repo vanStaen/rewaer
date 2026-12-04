@@ -1,6 +1,7 @@
 @import url("../../Items/itemsTokens.less");
 
 .profileHeader {
+  position: relative; // for the "..." menu of the profile actions
   display: flex;
   align-items: center;
   gap: 40px;
@@ -10,6 +11,8 @@
   background: @items-surface;
 
   &__info {
+    // Room for the "..." menu at the top right
+    padding-right: 40px;
     display: flex;
     flex-direction: column;
     gap: 14px;

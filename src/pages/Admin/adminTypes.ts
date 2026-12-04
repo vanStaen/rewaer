@@ -164,3 +164,40 @@ export interface AdminStats {
     followers: TopUser[];
   };
 }
+
+export type ReportStatus = "open" | "resolved" | "dismissed";
+
+export interface ReportUser {
+  id: number;
+  userName: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  avatar: string | null;
+  archived: boolean;
+}
+
+export interface AdminReport {
+  id: number;
+  reason: string;
+  details: string;
+  status: ReportStatus;
+  createdAt: string;
+  updatedAt: string;
+  reporter: ReportUser;
+  reported: ReportUser;
+}
+
+export interface ReportedUserSummary {
+  user: ReportUser;
+  total: number;
+  open: number;
+  reporters: number;
+  reasons: Record<string, number>;
+  lastReportAt: string;
+}
+
+export interface AdminReports {
+  reports: AdminReport[];
+  reportedUsers: ReportedUserSummary[];
+  openCount: number;
+}

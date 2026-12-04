@@ -9,6 +9,12 @@ import { deleteUser } from "./deleteUser";
 import { computeAdminStats } from "../../../server/lib/adminStats.js";
 
 jest.mock("./fetchAdminStats");
+jest.mock("./reports", () => ({
+  fetchAdminReports: jest.fn(() =>
+    Promise.resolve({ reports: [], reportedUsers: [], openCount: 0 }),
+  ),
+  setReportStatus: jest.fn(),
+}));
 jest.mock("./archiveUser");
 jest.mock("./deleteUser");
 jest.mock("../../stores/authStore/authStore", () => ({

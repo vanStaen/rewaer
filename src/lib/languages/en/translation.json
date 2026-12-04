@@ -214,7 +214,14 @@
     "noPublicLooks": "No public looks yet",
     "noPublicItems": "No public items yet",
     "privateProfile": "This profile is only visible to friends",
-    "publicOnlyHint": "This is how others see your profile: only your public looks and available items are shown."
+    "publicOnlyHint": "This is how others see your profile: only your public looks and available items are shown.",
+    "report": "Report",
+    "block": "Block",
+    "unblock": "Unblock",
+    "blockConfirmTitle": "Block @{{userName}}?",
+    "blockConfirmDescription": "You will no longer be friends nor follow each other, and they won't be able to see your looks and items, follow you or send you a friend request. They won't be notified. You can unblock them anytime in your settings.",
+    "blockedProfile": "You blocked this user. Unblock them to see their profile again.",
+    "moreActions": "More actions"
   },
   "items": {
     "yourItems": "Your items",
@@ -470,7 +477,11 @@
     "privacyDescription": "Choose what other people can see about you",
     "notifications": "Email notifications",
     "dangerZone": "Danger zone",
-    "deleteAccountDescription": "Your account will be archived, then deleted after 30 days unless you log in again."
+    "deleteAccountDescription": "Your account will be archived, then deleted after 30 days unless you log in again.",
+    "blockedUsers": "Blocked users",
+    "blockedUsersDescription": "These users can't see your looks and items, follow you or send you friend requests.",
+    "noBlockedUsers": "You haven't blocked anyone. You can block a user from their profile.",
+    "deletedUser": "Deleted account"
   },
   "search": {
     "placeholder": "Search for people, items or looks",
@@ -485,5 +496,48 @@
     "private": "Private",
     "archived": "Archived",
     "shared": "Shared with you"
+  },
+  "report": {
+    "title": "Report @{{userName}}",
+    "intro": "Tell us why this user breaks the law or our rules. Your report is confidential: the reported user won't know who sent it. We review every report and may remove content or suspend the account.",
+    "reason": "Reason",
+    "reasonPlaceholder": "Select a reason",
+    "reasons": {
+      "illegalContent": "Illegal content",
+      "harassment": "Harassment or bullying",
+      "hateSpeech": "Hate speech or discrimination",
+      "violence": "Violence, threats or incitement",
+      "sexualContent": "Sexual or non-consensual intimate content",
+      "childSafety": "Child sexual abuse or endangerment of minors",
+      "impersonation": "Impersonation or identity theft",
+      "privacy": "Privacy violation (personal data shared without consent)",
+      "intellectualProperty": "Intellectual property infringement (copyright, trademark, counterfeit)",
+      "fraud": "Spam, scam or fraud",
+      "other": "Other"
+    },
+    "reasonsHint": {
+      "illegalContent": "Content that is illegal under the law of your country or of the EU.",
+      "harassment": "Repeated unwanted contact, insults, intimidation or humiliation.",
+      "hateSpeech": "Attacks based on origin, religion, gender, sexual orientation, disability or other protected characteristics.",
+      "violence": "Threats of violence, glorification of violence or incitement to commit violence.",
+      "sexualContent": "Explicit sexual content, or intimate images shared without the consent of the person shown.",
+      "childSafety": "Any content that sexualises or endangers minors. If a child is in immediate danger, also contact the police.",
+      "impersonation": "The account pretends to be you, someone else or an organisation.",
+      "privacy": "Address, phone number, photos or other personal data published without consent.",
+      "intellectualProperty": "Photos or content used without the rights holder's permission, or counterfeit goods.",
+      "fraud": "Fake offers, phishing, scam or unsolicited advertising.",
+      "other": "Anything else that breaks the law or our rules: please describe it precisely."
+    },
+    "details": "Explanation",
+    "detailsPlaceholder": "Explain what happened and where (e.g. which look or item, when). Be as precise as possible.",
+    "detailsTooShort": "Please write at least {{min}} characters.",
+    "goodFaith": "I confirm in good faith that the information in this report is accurate and complete.",
+    "alsoBlock": "Also block @{{userName}}",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Report sent",
+    "sentDescription": "Thank you. We will review your report as soon as possible.",
+    "alreadyReported": "You already reported this user. Your report is being reviewed.",
+    "failed": "The report could not be sent. Please try again."
   }
 }

@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { observer } from "mobx-react";
 import { Spin } from "antd";
-import { LockOutlined, MehOutlined } from "@ant-design/icons";
+import { LockOutlined, MehOutlined, StopOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { userStore } from "@stores/userStore/userStore.js";
@@ -42,6 +42,13 @@ export const Profile: React.FC = observer(() => {
     Boolean(settings.hideProfilToStrangers) &&
     !getRelationship(profileStore.id, userStore).isFriend;
 
+  const isBlocked =
+    !isMe &&
+    (userStore.blockedUsers ?? []).some(
+      (user: { id: number | string }) =>
+        Number(user.id) === Number(profileStore.id),
+    );
+
   const renderContent = () => {
     if (profileStore.error) {
       return (
@@ -61,7 +68,12 @@ export const Profile: React.FC = observer(() => {
     return (
       <>
         <ProfileHeader isMe={isMe} />
-        {isHidden ? (
+        {isBlocked ? (
+          <div className="profile__state">
+            <StopOutlined className="profile__stateIcon" />
+            {t("profile.blockedProfile")}
+          </div>
+        ) : isHidden ? (
           <div className="profile__state">
             <LockOutlined className="profile__stateIcon" />
             {t("profile.privateProfile")}

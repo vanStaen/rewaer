@@ -8,6 +8,7 @@ import { UserSettings } from "./UserSettings/UserSettings";
 import { DisplaySettings } from "./DisplaySettings/DisplaySettings";
 import { EmailSettings } from "./EmailSettings/EmailSettings";
 import { ProfileSettings } from "./ProfileSettings/ProfileSettings";
+import { BlockedUsers } from "./BlockedUsers/BlockedUsers";
 import { DangerZone } from "./DangerZone/DangerZone";
 
 import { authStore } from "@stores/authStore/authStore.js";
@@ -51,6 +52,7 @@ export const EditSettings: React.FC = observer(() => {
           </div>
           <div className="editSettings__column">
             <ProfileSettings />
+            <BlockedUsers />
             <EmailSettings />
             <DangerZone />
           </div>

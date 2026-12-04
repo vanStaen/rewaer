@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { followerService } from "../service/followerService.js";
 import { friendService } from "../service/friendService.js";
+import {
+  moderationService,
+  ModerationError,
+} from "../service/moderationService.js";
 const router = Router();
 
 // get follower
@@ -172,6 +176,68 @@ router.delete("/friendrequest", async (req, res) => {
     res.status(400).json({
       error: `${err}`,
     });
+  }
+});
+
+// Block / report: only for logged-in users
+const requireAuth = (req, res, next) => {
+  if (!req.isAuth) {
+    return res.status(401).json({ error: "Unauthorized!" });
+  }
+  next();
+};
+
+const sendError = (res, err) =>
+  res.status(err instanceof ModerationError ? err.status : 400).json({
+    error: err instanceof ModerationError ? err.message : `${err}`,
+  });
+
+// Users blocked by the logged-in user
+router.get("/blocked", requireAuth, async (req, res) => {
+  try {
+    const blocked = await moderationService.getBlockedUsers(req.userId);
+    res.status(200).json({ blocked });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+router.post("/block", requireAuth, async (req, res) => {
+  try {
+    const success = await moderationService.blockUser(
+      req.userId,
+      req.body?.blockedId,
+    );
+    res.status(200).json({ success });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+router.delete("/block", requireAuth, async (req, res) => {
+  try {
+    const success = await moderationService.unblockUser(
+      req.userId,
+      req.body?.blockedId,
+    );
+    res.status(200).json({ success });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Report a user: { reportedId, reason, details }
+router.post("/report", requireAuth, async (req, res) => {
+  try {
+    const result = await moderationService.reportUser(
+      req.userId,
+      req.body?.reportedId,
+      req.body?.reason,
+      req.body?.details,
+    );
+    res.status(201).json(result);
+  } catch (err) {
+    sendError(res, err);
   }
 });
 
