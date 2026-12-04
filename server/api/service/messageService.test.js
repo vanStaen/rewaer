@@ -30,7 +30,9 @@ jest.mock("./moderationService.js", () => ({
     blockUser: jest.fn(),
   },
 }));
-jest.mock("./mailService.js", () => ({ mailService: { mail: jest.fn() } }));
+jest.mock("./mailService.js", () => ({
+  mailService: { sendTemplate: jest.fn() },
+}));
 
 const allModels = [User, Usersfriend, Conversation, Message];
 
@@ -39,7 +41,7 @@ const bob = { id: 2, userName: "bob", firstName: "Bob", archived: false };
 beforeEach(() => {
   allModels.forEach((m) => Object.values(m).forEach((f) => f.mockReset()));
   Object.values(moderationService).forEach((f) => f.mockReset());
-  mailService.mail.mockReset();
+  mailService.sendTemplate.mockReset();
   moderationService.isBlockedBetween.mockResolvedValue(false);
   moderationService.getBlockedUsers.mockResolvedValue([]);
   Message.create.mockImplementation(async (data) => ({
@@ -89,10 +91,14 @@ describe("messageService.sendMessage", () => {
       text: "Hi Bob!",
     });
     expect(result.conversation.status).toBe("accepted");
-    expect(mailService.mail).toHaveBeenCalledWith(
+    expect(mailService.sendTemplate).toHaveBeenCalledWith(
+      "newMessage",
       "bob@example.com",
-      expect.stringContaining("alice"),
-      expect.stringContaining("/inbox/alice"),
+      expect.objectContaining({
+        userName: "alice",
+        link: "https://rewaer.com/inbox/alice",
+        isRequest: false,
+      }),
     );
   });
 
@@ -108,7 +114,7 @@ describe("messageService.sendMessage", () => {
     const result = await messageService.sendMessage(1, 2, "Hello");
 
     expect(result.conversation.status).toBe("pending");
-    expect(mailService.mail.mock.calls[0][2]).toContain("accept");
+    expect(mailService.sendTemplate.mock.calls[0][2].isRequest).toBe(true);
   });
 
   it("accepts a request when answering it", async () => {
@@ -151,7 +157,7 @@ describe("messageService.sendMessage", () => {
     await messageService.sendMessage(1, 2, "Hi");
 
     expect(Message.create).toHaveBeenCalled();
-    expect(mailService.mail).not.toHaveBeenCalled();
+    expect(mailService.sendTemplate).not.toHaveBeenCalled();
   });
 
   it("sends one mail until the messages are read", async () => {
@@ -161,7 +167,7 @@ describe("messageService.sendMessage", () => {
 
     await messageService.sendMessage(1, 2, "Hi again");
 
-    expect(mailService.mail).not.toHaveBeenCalled();
+    expect(mailService.sendTemplate).not.toHaveBeenCalled();
   });
 
   it("refuses empty, too long, self and blocked messages", async () => {

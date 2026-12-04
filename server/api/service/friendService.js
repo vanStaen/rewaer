@@ -3,7 +3,7 @@ import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
 import { User } from "../../models/User.js";
-import { wantsEmail, escapeHtml } from "../../lib/emailSettings.js";
+import { wantsEmail } from "../../lib/emailSettings.js";
 
 const MAIN_DOMAIN = "rewaer.com";
 
@@ -35,23 +35,12 @@ const sendFriendRequestEmail = async (userId, friendId) => {
     ) {
       return false;
     }
-    const userName = escapeHtml(sender.userName);
-    const link = `https://${MAIN_DOMAIN}/${encodeURIComponent(
-      sender.userName,
-    )}`;
-    const body = `Hello ${escapeHtml(recipient.firstName)},<br/>
-      <br/><b>${userName}</b> sent you a friend request on Rewaer.<br/>
-      <br/>See their profile and answer: ${link}<br/>
-      <br/>
-      <span style="color: #999">You can turn off these emails in your settings:
-      https://${MAIN_DOMAIN}/editsettings</span><br/>
-      <br/>
-      Rewaer App<br/>`;
-    return await mailService.mail(
-      recipient.email,
-      `Rewaer.app | New friend request from ${sender.userName}`,
-      body,
-    );
+    return await mailService.sendTemplate("friendRequest", recipient.email, {
+      firstName: recipient.firstName,
+      userName: sender.userName,
+      link: `https://${MAIN_DOMAIN}/${encodeURIComponent(sender.userName)}`,
+      settingsLink: `https://${MAIN_DOMAIN}/editsettings`,
+    });
   } catch (err) {
     console.error("Could not send the friend request email:", err);
     return false;
