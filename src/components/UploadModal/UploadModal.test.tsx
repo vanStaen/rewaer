@@ -17,15 +17,11 @@ jest.mock("@pages/Items/itemsStore", () => ({
 }));
 
 jest.mock("./UploadForm/postNewLook", () => ({
-  postNewLook: jest.fn(() =>
-    Promise.resolve({ data: { addLook: { id: "1" } } }),
-  ),
+  postNewLook: jest.fn(() => Promise.resolve({ id: "1" })),
 }));
 
 jest.mock("./UploadForm/postNewItem", () => ({
-  postNewItem: jest.fn(() =>
-    Promise.resolve({ data: { addItem: { id: "1" } } }),
-  ),
+  postNewItem: jest.fn(() => Promise.resolve({ id: "1" })),
 }));
 
 jest.mock("@helpers/picture/getPictureUrl", () => ({

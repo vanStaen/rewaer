@@ -1,14 +1,5 @@
-import { graphqlRequest } from "@helpers/api";
+import { apiJson } from "@helpers/api";
 
-export const getUserAvatarFromId = async (id) => {
-  const data = await graphqlRequest(
-    `query ($id: ID!) {
-      getProfileById(id: $id) {
-        avatar,
-        userName,
-      }
-    }`,
-    { id: String(id) },
-  );
-  return data.data.getProfileById;
-};
+/** The user name and avatar of a user. */
+export const getUserAvatarFromId = (id) =>
+  apiJson(`/user/${encodeURIComponent(id)}/summary`);

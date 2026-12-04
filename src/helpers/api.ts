@@ -1,11 +1,6 @@
-import {
-  ApiError,
-  apiErrorFromStatus,
-  errorKindFromMessage,
-  toApiError,
-} from "./errors";
+import { ApiError, apiErrorFromStatus, toApiError } from "./errors";
 
-type HttpMethod = "GET" | "POST" | "DELETE";
+type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /**
  * Calls the backend API with a JSON body.
@@ -38,54 +33,37 @@ export const isOk = (response: Response): boolean =>
   response.status === 200 || response.status === 201;
 
 /**
- * Sends a GraphQL query/mutation and returns the parsed JSON response
- * (`{ data, errors }`). Throws an ApiError when the server cannot be reached
- * or the HTTP status is not 200/201.
+ * Builds the ApiError of a response that is not OK, with the message the
+ * server sent (`{ error }`) when there is one.
  */
-export async function graphqlRequest<T = any>(
-  query: string,
-  variables?: Record<string, unknown>,
-): Promise<T> {
-  const response = await apiFetch("/graphql", "POST", { query, variables });
-  if (!isOk(response)) {
-    throw apiErrorFromStatus(response.status);
+const apiErrorFromResponse = async (response: Response): Promise<ApiError> => {
+  const fallback = apiErrorFromStatus(response.status);
+  try {
+    const body = await response.json();
+    if (typeof body?.error === "string" && body.error) {
+      return new ApiError(fallback.kind, body.error, response.status);
+    }
+  } catch {
+    // No JSON body: keep the message matching the status
   }
-  return response.json();
-}
-
-interface GraphqlResponse {
-  data?: object | null;
-  errors?: Array<{ message: string; status?: number }>;
-}
+  return fallback;
+};
 
 /**
- * Returns `data[field]` of a GraphQL response, or throws an ApiError built
- * from the GraphQL errors when the field is missing.
+ * Calls the backend API and returns the parsed JSON response.
+ * Throws an ApiError, with the message of the server, when the HTTP status is
+ * not 200/201.
  */
-export function getGraphqlData<T>(response: GraphqlResponse, field: string): T {
-  const value = (response?.data as Record<string, T | null> | undefined)?.[
-    field
-  ];
-  if (value !== undefined && value !== null) {
-    return value;
+export async function apiJson<T = any>(
+  path: string,
+  method: HttpMethod = "GET",
+  body?: unknown,
+): Promise<T> {
+  const response = await apiFetch(path, method, body);
+  if (!isOk(response)) {
+    throw await apiErrorFromResponse(response);
   }
-  const error = response?.errors?.[0];
-  if (error?.status && error.status !== 500) {
-    throw new ApiError(
-      apiErrorFromStatus(error.status).kind,
-      error.message,
-      error.status,
-    );
-  }
-  if (error?.message) {
-    const kind = errorKindFromMessage(error.message);
-    throw new ApiError(kind === "unknown" ? "server" : kind, error.message);
-  }
-  // The query went through but returned nothing: the element does not exist
-  if (response?.data) {
-    throw new ApiError("notFound", `No ${field} found`);
-  }
-  throw new ApiError("server", `No data returned for ${field}`);
+  return response.json();
 }
 
 /**

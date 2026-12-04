@@ -196,10 +196,10 @@ describe("SignUpForm", () => {
     expect(mockPostAddUser).not.toHaveBeenCalled();
   });
 
-  it("shows error notification if postAddUser returns errors", async () => {
+  it("shows the error of the server when the account is refused", async () => {
     mockPostUsernameTaken.mockResolvedValue(false);
     mockCheckUsernameforbidden.mockResolvedValue(false);
-    mockPostAddUser.mockResolvedValue({ errors: [{ message: "Some error" }] });
+    mockPostAddUser.mockRejectedValue(new Error("Some error"));
     render(<SignUpForm setShowLogin={setShowLogin} />);
     fireEvent.change(screen.getByPlaceholderText("login.firstName"), {
       target: { value: "John" },
@@ -226,6 +226,7 @@ describe("SignUpForm", () => {
         expect.objectContaining({ message: "Some error" }),
       ),
     );
+    expect(mockPostVerifyEmailLink).not.toHaveBeenCalled();
   });
 
   it("shows error notification if postAddUser throws", async () => {

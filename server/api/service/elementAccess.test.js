@@ -1,5 +1,5 @@
-import { itemResolver } from "./itemResolver.js";
-import { lookResolver } from "./lookResolver.js";
+import { itemService } from "./itemService.js";
+import { lookService } from "./lookService.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
@@ -30,26 +30,21 @@ jest.mock("../../lib/attachItemMediaIds.js", () => ({
 
 const OWNER = 1;
 const VISITOR = 2;
-const req = (userId) => ({ isAuth: true, userId });
 
 const cases = [
   {
     name: "item",
     model: Item,
-    update: (userId, input) =>
-      itemResolver.updateItem({ itemId: 5, itemInput: input }, req(userId)),
-    remove: (userId) => itemResolver.deleteItem({ itemId: 5 }, req(userId)),
-    react: (userId, reaction) =>
-      itemResolver.reactItem({ itemId: 5, reaction }, req(userId)),
+    update: (userId, input) => itemService.updateItem(userId, 5, input),
+    remove: (userId) => itemService.deleteItem(userId, 5),
+    react: (userId, reaction) => itemService.reactItem(userId, 5, reaction),
   },
   {
     name: "look",
     model: Look,
-    update: (userId, input) =>
-      lookResolver.updateLook({ lookId: 5, lookInput: input }, req(userId)),
-    remove: (userId) => lookResolver.deleteLook({ lookId: 5 }, req(userId)),
-    react: (userId, reaction) =>
-      lookResolver.reactLook({ lookId: 5, reaction }, req(userId)),
+    update: (userId, input) => lookService.updateLook(userId, 5, input),
+    remove: (userId) => lookService.deleteLook(userId, 5),
+    react: (userId, reaction) => lookService.reactLook(userId, 5, reaction),
   },
 ];
 
@@ -175,15 +170,6 @@ describe.each(cases)("$name", ({ model, update, remove, react }) => {
       await react(OWNER, "like");
       expect(model.update).toHaveBeenCalledTimes(1);
     });
-
-    it("requires to be logged in", async () => {
-      const anonymous = { isAuth: false };
-      const call =
-        model === Item
-          ? itemResolver.reactItem({ itemId: 5, reaction: "like" }, anonymous)
-          : lookResolver.reactLook({ lookId: 5, reaction: "like" }, anonymous);
-      await expect(call).rejects.toThrow("Unauthorized!");
-    });
   });
 });
 
@@ -197,9 +183,10 @@ describe("item shared with a friend", () => {
       sharedWith: [VISITOR],
     });
     Item.update.mockResolvedValue([1, [{ likes: [2], dislikes: [] }]]);
-    await expect(
-      itemResolver.reactItem({ itemId: 5, reaction: "like" }, req(VISITOR)),
-    ).resolves.toEqual({ likes: [2], dislikes: [] });
+    await expect(itemService.reactItem(VISITOR, 5, "like")).resolves.toEqual({
+      likes: [2],
+      dislikes: [],
+    });
   });
 
   it("still cannot be edited by that friend", async () => {
@@ -209,10 +196,7 @@ describe("item shared with a friend", () => {
       sharedWith: [VISITOR],
     });
     await expect(
-      itemResolver.updateItem(
-        { itemId: 5, itemInput: { status: "S1" } },
-        req(VISITOR),
-      ),
+      itemService.updateItem(VISITOR, 5, { status: "S1" }),
     ).rejects.toThrow("Forbidden!");
   });
 });

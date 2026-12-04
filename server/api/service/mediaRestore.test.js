@@ -1,5 +1,5 @@
-import { itemResolver } from "./itemResolver.js";
-import { lookResolver } from "./lookResolver.js";
+import { itemService } from "./itemService.js";
+import { lookService } from "./lookService.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
@@ -19,20 +19,16 @@ jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
   deleteFileFromS3: jest.fn(),
 }));
 
-const req = { isAuth: true, userId: 1 };
-
 const cases = [
   {
     name: "items",
     model: Item,
-    update: (mediaInput) =>
-      itemResolver.updateItem({ itemId: 1, itemInput: mediaInput }, req),
+    update: (mediaInput) => itemService.updateItem(1, 1, mediaInput),
   },
   {
     name: "looks",
     model: Look,
-    update: (mediaInput) =>
-      lookResolver.updateLook({ lookId: 1, lookInput: mediaInput }, req),
+    update: (mediaInput) => lookService.updateLook(1, 1, mediaInput),
   },
 ];
 

@@ -1,5 +1,6 @@
 import { literal } from "sequelize";
 import { showsPrivateToFriendById } from "./privateSharing.js";
+import { HttpError } from "./httpError.js";
 
 /** Reactions a user can give to a look or an item */
 export const REACTIONS = ["like", "dislike"];
@@ -28,10 +29,10 @@ export const canSee = (element, userId) =>
 export const findOwnElement = async (model, id, userId) => {
   const element = await model.findOne({ where: { id } });
   if (!element) {
-    throw new Error("Not found!");
+    throw new HttpError(404, "Not found!");
   }
   if (!isOwner(element, userId)) {
-    throw new Error("Forbidden!");
+    throw new HttpError(403, "Forbidden!");
   }
   return element;
 };
@@ -56,18 +57,18 @@ export const reactToElement = async (model, id, rawUserId, reaction) => {
   // Put in the SQL: must be an integer
   const userId = Number(rawUserId);
   if (!Number.isInteger(userId)) {
-    throw new Error("Unauthorized!");
+    throw new HttpError(401, "Unauthorized!");
   }
   if (
     reaction !== null &&
     reaction !== undefined &&
     !REACTIONS.includes(reaction)
   ) {
-    throw new Error("Unknown reaction!");
+    throw new HttpError(400, "Unknown reaction!");
   }
   const element = await model.findOne({ where: { id } });
   if (!element) {
-    throw new Error("Not found!");
+    throw new HttpError(404, "Not found!");
   }
   // Friends can react to the private looks and items shown on the profile
   const visible =
@@ -75,7 +76,7 @@ export const reactToElement = async (model, id, rawUserId, reaction) => {
     (element.active &&
       (await showsPrivateToFriendById(element.userId, userId)));
   if (!visible) {
-    throw new Error("Not found!");
+    throw new HttpError(404, "Not found!");
   }
   const [, rows] = await model.update(
     {
