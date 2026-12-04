@@ -5,6 +5,7 @@ import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
 import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
+import { wantsEmail, escapeHtml } from "../../lib/emailSettings.js";
 
 export const MESSAGE_MAX_LENGTH = 2000;
 
@@ -94,22 +95,9 @@ const areFriends = async (me, other) =>
     where: { userId: me, friendId: other, pending: false },
   }));
 
-const escapeHtml = (value) =>
-  String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-
 /** Whether the user wants a mail when they get a new message (default yes) */
-export const wantsMessageEmail = (emailSettings) => {
-  try {
-    const settings = JSON.parse(emailSettings || "{}");
-    return settings?.sendEmailNewMessage !== false;
-  } catch {
-    return true;
-  }
-};
+export const wantsMessageEmail = (emailSettings) =>
+  wantsEmail(emailSettings, "sendEmailNewMessage");
 
 const sendNewMessageEmail = async (sender, recipientId, isRequest) => {
   try {
