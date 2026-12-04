@@ -4,6 +4,7 @@ import "@testing-library/jest-dom";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { Profile } from "./Profile";
+import { addInspiration, fetchMoodboard } from "../Moodboard/moodboardApi";
 import { postFriendRequest } from "./ProfileActions/postFriendRequest";
 import {
   deleteBlock,
@@ -28,6 +29,16 @@ jest.mock("../../components/LikeDislikeButton/LikeDislikeButton", () => ({
   LikeDislikeButton: ({ id, type }: { id: number; type: string }) => (
     <div data-testid="likeDislike">{`${type}-${id}`}</div>
   ),
+}));
+jest.mock("../Moodboard/moodboardApi", () => ({
+  fetchMoodboard: jest.fn(() => Promise.resolve([])),
+  addInspiration: jest.fn(() => Promise.resolve({ id: "9" })),
+}));
+jest.mock("../../helpers/picture/postPicture", () => ({
+  postPicture: jest.fn(() => Promise.resolve({ path: "1/uuid" })),
+}));
+jest.mock("../../helpers/picture/deletePicture", () => ({
+  deletePicture: jest.fn(),
 }));
 jest.mock("./ProfileActions/postFriendRequest", () => ({
   postFriendRequest: jest.fn(() => Promise.resolve()),
@@ -143,30 +154,67 @@ describe("Profile page", () => {
     ).toBeDisabled();
   });
 
-  it("shows the inspiration placeholder on another user's profile", () => {
+  it("sends an inspiration to the visited user", async () => {
+    URL.createObjectURL = jest.fn(() => "blob:preview");
+    URL.revokeObjectURL = jest.fn();
     renderProfile();
     expect(screen.getByText("profile.inspireThem")).toBeInTheDocument();
-    expect(
+    const send = screen.getByRole("button", {
+      name: "profile.sendInspiration",
+    });
+    // A picture is mandatory
+    expect(send).toBeDisabled();
+    fireEvent.change(screen.getByTestId("profile-inspiration-file-input"), {
+      target: { files: [new File(["x"], "a.png", { type: "image/png" })] },
+    });
+    await waitFor(() => expect(send).toBeEnabled());
+    fireEvent.change(
       screen.getByRole("textbox", {
         name: "profile.inspirationLinkPlaceholder",
       }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: "profile.sendInspiration" }),
-    ).toBeDisabled();
+      { target: { value: "example.com" } },
+    );
+    fireEvent.click(send);
+    await waitFor(() =>
+      expect(addInspiration).toHaveBeenCalledWith({
+        userId: 2,
+        mediaId: "1/uuid",
+        link: "example.com",
+        text: null,
+      }),
+    );
   });
 
-  it("shows what visitors suggested on one's own profile", () => {
+  it("shows what visitors suggested on one's own profile", async () => {
     profileStore.id = 1;
     renderProfile("/me");
     expect(screen.getByText("profile.styledForYou")).toBeInTheDocument();
     expect(screen.getByText("profile.noSuggestedLooks")).toBeInTheDocument();
     expect(screen.getByText("profile.inspiredForYou")).toBeInTheDocument();
-    expect(screen.getByText("profile.noInspirations")).toBeInTheDocument();
+    expect(
+      await screen.findByText("profile.noInspirations"),
+    ).toBeInTheDocument();
+    expect(fetchMoodboard).toHaveBeenCalled();
     expect(screen.queryByText("profile.styleThem")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "profile.sendInspiration" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("shows the latest inspirations visitors sent on one's own profile", async () => {
+    (fetchMoodboard as jest.Mock).mockResolvedValueOnce([
+      { id: "1", source: "mine", private: false, mediaId: "1/a" },
+      { id: "2", source: "visitors", private: true, mediaId: "3/b" },
+    ]);
+    profileStore.id = 1;
+    renderProfile("/me");
+    expect(await screen.findAllByTestId("received-inspiration")).toHaveLength(
+      1,
+    );
+    expect(screen.getByText("profile.seeMoodboard")).toHaveAttribute(
+      "href",
+      "/moodboard",
+    );
   });
 
   it("switches to the items tab", () => {

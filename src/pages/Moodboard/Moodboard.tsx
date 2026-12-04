@@ -1,14 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { observer } from "mobx-react";
-import { Button, Segmented, Select } from "antd";
+import { Button, Segmented, Select, Spin, notification } from "antd";
 import { EyeOutlined, PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
+import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
+import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ADD_INSPIRATION_PATH } from "@helpers/routes";
-import { InspirationSource } from "@type/inspirationTypes";
+import { notifyError } from "@helpers/notifyError";
+import { Inspiration, InspirationSource } from "@type/inspirationTypes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import {
   lookCategoryOptions,
@@ -16,7 +19,11 @@ import {
 } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { isPrivateInspiration } from "./helpers/isPrivateInspiration";
 import { InspirationCard } from "./InspirationCard/InspirationCard";
-import { PLACEHOLDER_INSPIRATIONS } from "./placeholderInspirations";
+import {
+  deleteInspiration,
+  fetchMoodboard,
+  updateInspiration,
+} from "./moodboardApi";
 
 import "./Moodboard.less";
 
@@ -27,6 +34,11 @@ export const Moodboard: React.FC = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const language = (userStore.language ?? "en") as Language;
+  const [inspirations, setInspirations] = useState<Inspiration[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<unknown>(null);
+  // Inspiration being updated or deleted
+  const [busyId, setBusyId] = useState<Inspiration["id"] | null>(null);
   const [source, setSource] = useState<SourceFilter>("all");
   const [visibility, setVisibility] = useState<VisibilityFilter>("all");
   // Tag filters live in the URL, so the tag links of the cards can set them
@@ -40,11 +52,60 @@ export const Moodboard: React.FC = observer(() => {
     setSearchParams(params);
   };
 
-  useEffect(() => {
-    pageStore.setMenuSelected("moodboard");
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      setInspirations(await fetchMoodboard());
+    } catch (err) {
+      console.error(err);
+      setError(err);
+    }
+    setIsLoading(false);
   }, []);
 
-  const visibleInspirations = PLACEHOLDER_INSPIRATIONS.filter(
+  useEffect(() => {
+    pageStore.setMenuSelected("moodboard");
+    load();
+  }, []);
+
+  useEffect(() => {
+    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
+      window.location.href = "../";
+    }
+  }, [authStore.hasAccess]);
+
+  const handleTogglePrivate = async (inspiration: Inspiration) => {
+    setBusyId(inspiration.id);
+    try {
+      const updated = await updateInspiration(inspiration.id, {
+        private: !inspiration.private,
+      });
+      setInspirations((prev) =>
+        prev.map((i) => (i.id === inspiration.id ? { ...i, ...updated } : i)),
+      );
+    } catch (err) {
+      notifyError(err, t("moodboard.updateFailed"));
+    }
+    setBusyId(null);
+  };
+
+  const handleDelete = async (inspiration: Inspiration) => {
+    setBusyId(inspiration.id);
+    try {
+      await deleteInspiration(inspiration.id);
+      setInspirations((prev) => prev.filter((i) => i.id !== inspiration.id));
+      notification.success({
+        message: t("moodboard.deleted"),
+        placement: "bottomRight",
+      });
+    } catch (err) {
+      notifyError(err, t("moodboard.deleteFailed"));
+    }
+    setBusyId(null);
+  };
+
+  const visibleInspirations = inspirations.filter(
     (inspiration) =>
       (source === "all" || inspiration.source === source) &&
       (visibility === "all" ||
@@ -52,6 +113,45 @@ export const Moodboard: React.FC = observer(() => {
       (!category || inspiration.category === category) &&
       (!season || inspiration.season === season),
   );
+
+  const renderContent = () => {
+    if (error) {
+      return <ErrorState error={error} onRetry={load} fullPage={false} />;
+    }
+    if (isLoading) {
+      return (
+        <div className="moodboard__empty">
+          <Spin size="large" />
+        </div>
+      );
+    }
+    if (inspirations.length === 0) {
+      return (
+        <div className="moodboard__empty">
+          {t("moodboard.noInspirationYet")}
+        </div>
+      );
+    }
+    return (
+      <>
+        {visibleInspirations.length === 0 && (
+          <div className="moodboard__empty">{t("moodboard.noInspiration")}</div>
+        )}
+        <div className="moodboard__grid" data-testid="moodboard-grid">
+          {visibleInspirations.map((inspiration) => (
+            <InspirationCard
+              key={inspiration.id}
+              inspiration={inspiration}
+              language={language}
+              onTogglePrivate={handleTogglePrivate}
+              onDelete={handleDelete}
+              isBusy={busyId === inspiration.id}
+            />
+          ))}
+        </div>
+      </>
+    );
+  };
 
   return (
     <div className="moodboard__main">
@@ -62,9 +162,16 @@ export const Moodboard: React.FC = observer(() => {
               <h1 className="moodboard__title">
                 {t("moodboard.yourMoodboard")}
               </h1>
-              <span className="moodboard__count" data-testid="moodboard-count">
-                {t("moodboard.comingSoon")}
-              </span>
+              {!isLoading && !error && (
+                <span
+                  className="moodboard__count"
+                  data-testid="moodboard-count"
+                >
+                  {t("moodboard.inspirationsCount", {
+                    count: inspirations.length,
+                  })}
+                </span>
+              )}
             </div>
             <p className="moodboard__tagline">{t("moodboard.tagline")}</p>
           </div>
@@ -128,18 +235,7 @@ export const Moodboard: React.FC = observer(() => {
           </div>
         </div>
 
-        {visibleInspirations.length === 0 && (
-          <div className="moodboard__empty">{t("moodboard.noInspiration")}</div>
-        )}
-        <div className="moodboard__grid" data-testid="moodboard-grid">
-          {visibleInspirations.map((inspiration) => (
-            <InspirationCard
-              key={inspiration.id}
-              inspiration={inspiration}
-              language={language}
-            />
-          ))}
-        </div>
+        {renderContent()}
       </div>
     </div>
   );

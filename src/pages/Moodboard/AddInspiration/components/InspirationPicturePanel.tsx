@@ -1,10 +1,13 @@
 import React, { useRef, useState } from "react";
+import { Spin } from "antd";
 import { FileAddOutlined, PictureOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 interface InspirationPicturePanelProps {
   /** Local preview of the chosen picture, empty when there is none */
   pictureUrl: string;
+  /** The picture is being uploaded */
+  isUploading?: boolean;
   onPictureChange: (file: File) => void;
   onRemove: () => void;
 }
@@ -12,12 +15,12 @@ interface InspirationPicturePanelProps {
 const ACCEPTED_TYPES = ["image/png", "image/jpeg"];
 
 /**
- * Picture of the inspiration: drop zone, then a preview of the chosen file.
- * UI only for now: the picture is shown locally, not uploaded.
+ * Picture of the inspiration: drop zone, then a preview of the chosen file
+ * (with a spinner while it is uploaded).
  */
 export const InspirationPicturePanel: React.FC<
   InspirationPicturePanelProps
-> = ({ pictureUrl, onPictureChange, onRemove }) => {
+> = ({ pictureUrl, isUploading = false, onPictureChange, onRemove }) => {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -60,6 +63,14 @@ export const InspirationPicturePanel: React.FC<
             alt={t("addInspiration.pictureAlt")}
             className="addInspiration__previewImage"
           />
+          {isUploading && (
+            <div
+              className="addInspiration__uploading"
+              data-testid="add-inspiration-uploading"
+            >
+              <Spin size="large" />
+            </div>
+          )}
         </div>
         <div className="addInspiration__previewActions">
           <button

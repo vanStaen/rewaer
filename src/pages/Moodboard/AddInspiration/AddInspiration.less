@@ -269,6 +269,7 @@
   }
 
   &__previewFrame {
+    position: relative;
     display: flex;
     flex: 1;
     align-items: center;
@@ -278,6 +279,15 @@
     overflow: hidden;
     border-radius: @moodboard-radius;
     background: var(--rw-image-bg-strong);
+  }
+
+  &__uploading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--rw-surface-overlay);
   }
 
   &__previewImage {

@@ -13,6 +13,7 @@ import { router as AuthRouter } from "./api/controller/authController.js";
 import { router as UserRouter } from "./api/controller/userController.js";
 import { router as ItemRouter } from "./api/controller/itemController.js";
 import { router as LookRouter } from "./api/controller/lookController.js";
+import { router as InspirationRouter } from "./api/controller/inspirationController.js";
 import { router as MailRouter } from "./api/controller/mailController.js";
 import { router as UploadRouter } from "./api/controller/uploadController.js";
 import { router as PictureRouter } from "./api/controller/pictureController.js";
@@ -72,6 +73,8 @@ app.use("/auth", AuthRouter);
 app.use("/user", UserRouter);
 app.use("/item", ItemRouter);
 app.use("/look", LookRouter);
+// (not /moodboard: that is the path of the Moodboard page)
+app.use("/inspiration", InspirationRouter);
 app.use("/mail", MailRouter);
 app.use("/upload", UploadRouter);
 app.use("/picture", PictureRouter);

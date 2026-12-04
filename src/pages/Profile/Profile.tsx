@@ -105,10 +105,15 @@ export const Profile: React.FC = observer(() => {
                 name={profileStore.firstName ?? profileStore.userName ?? ""}
                 isMe={isMe}
               />
-              <ProfileInspiration
-                name={profileStore.firstName ?? profileStore.userName ?? ""}
-                isMe={isMe}
-              />
+              {(isMe || authStore.hasAccess) && (
+                <ProfileInspiration
+                  // Start again with an empty form on another profile
+                  key={profileStore.id ?? "none"}
+                  name={profileStore.firstName ?? profileStore.userName ?? ""}
+                  userId={profileStore.id}
+                  isMe={isMe}
+                />
+              )}
             </aside>
           </div>
         )}

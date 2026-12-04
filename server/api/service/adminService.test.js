@@ -3,6 +3,7 @@ import { adminService, AdminError } from "./adminService.js";
 import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
+import { Inspiration } from "../../models/Inspiration.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
 import { Usersfollower } from "../../models/Usersfollower.js";
 import { Notification } from "../../models/Notification.js";
@@ -19,6 +20,7 @@ const model = () => ({
 jest.mock("../../models/User.js", () => ({ User: model() }));
 jest.mock("../../models/Item.js", () => ({ Item: model() }));
 jest.mock("../../models/Look.js", () => ({ Look: model() }));
+jest.mock("../../models/Inspiration.js", () => ({ Inspiration: model() }));
 jest.mock("../../models/Usersfriend.js", () => ({ Usersfriend: model() }));
 jest.mock("../../models/Usersfollower.js", () => ({ Usersfollower: model() }));
 jest.mock("../../models/Notification.js", () => ({ Notification: model() }));
@@ -42,6 +44,7 @@ const allModels = [
   User,
   Item,
   Look,
+  Inspiration,
   Usersfriend,
   Usersfollower,
   Notification,
@@ -124,13 +127,14 @@ describe("adminService.deleteUser", () => {
     Look.findAll.mockResolvedValue([
       { id: 21, mediaId: null, originalMediaId: null },
     ]);
+    Inspiration.findAll.mockResolvedValue([{ id: 31, mediaId: "4/inspi" }]);
 
     await expect(adminService.deleteUser(4)).resolves.toEqual({
       id: 4,
       deleted: true,
       items: 2,
       looks: 1,
-      files: 4,
+      files: 5,
     });
 
     const clauses = Notification.destroy.mock.calls[0][0].where[Op.or];
@@ -162,10 +166,16 @@ describe("adminService.deleteUser", () => {
       where: { id: 4 },
       transaction: "tx",
     });
+    // Inspirations on their moodboard, and the ones they sent
+    expect(Inspiration.destroy).toHaveBeenCalledWith({
+      where: { [Op.or]: [{ userId: 4 }, { uploaderId: 4 }] },
+      transaction: "tx",
+    });
     expect(deleteFileFromS3.mock.calls).toEqual([
       ["item-13", "items"],
       ["item-13-orig", "items"],
       ["item-14", "items"],
+      ["4/inspi", "moodboard"],
       ["avatar-4", "users"],
     ]);
   });

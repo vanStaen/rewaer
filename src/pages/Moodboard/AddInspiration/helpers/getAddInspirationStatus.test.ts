@@ -40,6 +40,14 @@ describe("canAddInspiration", () => {
   });
 });
 
+describe("while uploading", () => {
+  it("waits for the upload", () => {
+    const input = { hasPicture: false, link: "", isUploading: true };
+    expect(canAddInspiration(input)).toBe(false);
+    expect(getAddInspirationStatusKey(input)).toBe("addInspiration.uploading");
+  });
+});
+
 describe("getAddInspirationStatusKey", () => {
   it("returns the matching message", () => {
     expect(getAddInspirationStatusKey({ hasPicture: false, link: "" })).toBe(

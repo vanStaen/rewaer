@@ -1,9 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { notification } from "antd";
 
 import { AddInspiration } from "./AddInspiration";
+import { addInspiration } from "../moodboardApi";
+import { postPicture } from "@helpers/picture/postPicture";
+import { deletePicture } from "@helpers/picture/deletePicture";
 
 const mockSetMenuSelected = jest.fn();
 
@@ -16,6 +18,14 @@ jest.mock("@stores/pageStore/pageStore.js", () => ({
 jest.mock("@stores/userStore/userStore.js", () => ({
   userStore: { language: "en" },
 }));
+jest.mock("@stores/authStore/authStore.js", () => ({
+  authStore: { hasAccess: true, isCheckingAccess: false },
+}));
+jest.mock("@helpers/picture/postPicture", () => ({ postPicture: jest.fn() }));
+jest.mock("@helpers/picture/deletePicture", () => ({
+  deletePicture: jest.fn(),
+}));
+jest.mock("../moodboardApi", () => ({ addInspiration: jest.fn() }));
 
 const renderPage = () =>
   render(
@@ -27,12 +37,17 @@ const renderPage = () =>
     </MemoryRouter>,
   );
 
-const choosePicture = () => {
+const choosePicture = async () => {
   const file = new File(["img"], "look.png", { type: "image/png" });
   fireEvent.change(screen.getByTestId("add-inspiration-file-input"), {
     target: { files: [file] },
   });
+  await waitFor(() =>
+    expect(screen.queryByTestId("add-inspiration-uploading")).toBeNull(),
+  );
 };
+
+const submit = () => screen.getByTestId("add-inspiration-submit");
 
 describe("AddInspiration", () => {
   beforeAll(() => {
@@ -40,7 +55,11 @@ describe("AddInspiration", () => {
     URL.createObjectURL = jest.fn(() => "blob:preview");
     URL.revokeObjectURL = jest.fn();
   });
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (postPicture as jest.Mock).mockResolvedValue({ path: "1/uuid" });
+    (addInspiration as jest.Mock).mockResolvedValue({ id: "9" });
+  });
 
   it("renders the page and selects the menu entry", () => {
     renderPage();
@@ -48,51 +67,41 @@ describe("AddInspiration", () => {
       screen.getByRole("heading", { name: "moodboard.addInspiration" }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("add-inspiration-dropzone")).toBeInTheDocument();
-    expect(screen.getByLabelText("addInspiration.link")).toBeInTheDocument();
-    expect(screen.getByLabelText("addInspiration.text")).toBeInTheDocument();
     expect(screen.getByRole("switch")).not.toBeChecked();
     expect(mockSetMenuSelected).toHaveBeenCalledWith("moodboard");
   });
 
-  it("needs a picture before adding, even with a link", () => {
+  it("uploads the picture to the moodboard bucket", async () => {
     renderPage();
-    const submit = screen.getByTestId("add-inspiration-submit");
-    expect(submit).toBeDisabled();
+    expect(submit()).toBeDisabled();
     expect(screen.getByText("addInspiration.needPicture")).toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText("addInspiration.link"), {
-      target: { value: "example.com/look" },
-    });
-    expect(submit).toBeDisabled();
-
-    choosePicture();
-    expect(submit).toBeEnabled();
-    expect(screen.getByText("addInspiration.ready")).toBeInTheDocument();
-  });
-
-  it("refuses a link that is not a web link", () => {
-    renderPage();
-    choosePicture();
-    fireEvent.change(screen.getByLabelText("addInspiration.link"), {
-      target: { value: "javascript:alert(1)" },
-    });
-    expect(screen.getByTestId("add-inspiration-submit")).toBeDisabled();
-    expect(screen.getByText("addInspiration.invalidLink")).toBeInTheDocument();
-  });
-
-  it("previews the chosen picture and removes it", () => {
-    renderPage();
-    choosePicture();
+    await choosePicture();
+    expect(postPicture).toHaveBeenCalledWith(expect.any(File), "moodboard");
     expect(screen.getByAltText("addInspiration.pictureAlt")).toHaveAttribute(
       "src",
       "blob:preview",
     );
-    expect(screen.getByTestId("add-inspiration-submit")).toBeEnabled();
+    expect(submit()).toBeEnabled();
+    expect(screen.getByText("addInspiration.ready")).toBeInTheDocument();
+  });
 
+  it("refuses a link that is not a web link", async () => {
+    renderPage();
+    await choosePicture();
+    fireEvent.change(screen.getByLabelText("addInspiration.link"), {
+      target: { value: "javascript:alert(1)" },
+    });
+    expect(submit()).toBeDisabled();
+    expect(screen.getByText("addInspiration.invalidLink")).toBeInTheDocument();
+  });
+
+  it("deletes the upload of a removed picture", async () => {
+    renderPage();
+    await choosePicture();
     fireEvent.click(screen.getByText("addInspiration.remove"));
+    expect(deletePicture).toHaveBeenCalledWith("1/uuid", "moodboard");
     expect(screen.queryByAltText("addInspiration.pictureAlt")).toBeNull();
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview");
-    expect(screen.getByTestId("add-inspiration-submit")).toBeDisabled();
+    expect(submit()).toBeDisabled();
   });
 
   it("ignores files that are not pictures", () => {
@@ -102,24 +111,47 @@ describe("AddInspiration", () => {
         files: [new File(["x"], "a.pdf", { type: "application/pdf" })],
       },
     });
-    expect(screen.queryByAltText("addInspiration.pictureAlt")).toBeNull();
+    expect(postPicture).not.toHaveBeenCalled();
   });
 
-  it("tells that saving is not available yet", () => {
-    const info = jest.spyOn(notification, "info").mockImplementation(() => {});
+  it("adds the inspiration and goes back to the moodboard", async () => {
     renderPage();
-    choosePicture();
-    fireEvent.click(screen.getByTestId("add-inspiration-submit"));
-    expect(info).toHaveBeenCalledWith(
-      expect.objectContaining({ description: "addInspiration.notSavedYet" }),
-    );
-    // Stays on the page: nothing was saved
+    await choosePicture();
+    fireEvent.change(screen.getByLabelText("addInspiration.link"), {
+      target: { value: " example.com/look " },
+    });
+    fireEvent.change(screen.getByLabelText("addInspiration.text"), {
+      target: { value: "Love it" },
+    });
+    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.click(submit());
+    expect(await screen.findByText("moodboard page")).toBeInTheDocument();
+    expect(addInspiration).toHaveBeenCalledWith({
+      mediaId: "1/uuid",
+      category: null,
+      season: null,
+      text: "Love it",
+      link: "example.com/look",
+      private: true,
+    });
+    // The picture belongs to the inspiration now
+    expect(deletePicture).not.toHaveBeenCalled();
+  });
+
+  it("stays on the page when adding fails", async () => {
+    (addInspiration as jest.Mock).mockRejectedValue(new Error("down"));
+    renderPage();
+    await choosePicture();
+    fireEvent.click(submit());
+    await waitFor(() => expect(submit()).toBeEnabled());
     expect(screen.queryByText("moodboard page")).toBeNull();
   });
 
-  it("goes back to the moodboard on cancel", () => {
+  it("deletes the unused upload when leaving", async () => {
     renderPage();
+    await choosePicture();
     fireEvent.click(screen.getByText("main.cancel"));
     expect(screen.getByText("moodboard page")).toBeInTheDocument();
+    expect(deletePicture).toHaveBeenCalledWith("1/uuid", "moodboard");
   });
 });

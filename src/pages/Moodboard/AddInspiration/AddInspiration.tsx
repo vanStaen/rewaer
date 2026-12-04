@@ -5,10 +5,14 @@ import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
+import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { MOODBOARD_PATH } from "@helpers/routes";
+import { notifyError } from "@helpers/notifyError";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import { addInspiration } from "../moodboardApi";
+import { useInspirationPicture } from "../useInspirationPicture";
 import {
   canAddInspiration,
   getAddInspirationStatusKey,
@@ -30,43 +34,60 @@ const EMPTY_DETAILS: InspirationDetails = {
 };
 
 /**
- * Page to add an inspiration to one's moodboard: a picture and/or a link,
- * with an optional text and the same tags as looks.
- * UI only: nothing is saved yet.
+ * Page to add an inspiration to one's moodboard: a picture, with optional
+ * tags (same as looks), link and text.
  */
 export const AddInspiration: React.FC = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const language = (userStore.language ?? "en") as Language;
-  const [pictureUrl, setPictureUrl] = useState<string>("");
+  const picture = useInspirationPicture();
   const [details, setDetails] = useState<InspirationDetails>(EMPTY_DETAILS);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
     pageStore.setMenuSelected("moodboard");
     window.scroll({ top: 0, left: 0 });
   }, []);
 
-  // Free the local preview when it is replaced or the page is left
-  useEffect(
-    () => () => {
-      if (pictureUrl) URL.revokeObjectURL(pictureUrl);
-    },
-    [pictureUrl],
-  );
+  useEffect(() => {
+    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
+      window.location.href = "../";
+    }
+  }, [authStore.hasAccess]);
 
-  const statusInput = { hasPicture: Boolean(pictureUrl), link: details.link };
-  const isReady = canAddInspiration(statusInput);
+  const statusInput = {
+    hasPicture: Boolean(picture.mediaId),
+    isUploading: picture.isUploading,
+    link: details.link,
+  };
+  const isReady = canAddInspiration(statusInput) && !isSubmitting;
 
   const goBack = () => navigate(MOODBOARD_PATH);
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!isReady) return;
-    // No backend yet: tell the user instead of pretending to save
-    notification.info({
-      message: t("moodboard.comingSoon"),
-      description: t("addInspiration.notSavedYet"),
-      placement: "bottomRight",
-    });
+    setIsSubmitting(true);
+    try {
+      await addInspiration({
+        mediaId: picture.mediaId,
+        category: details.category,
+        season: details.season,
+        text: details.text.trim() || null,
+        link: details.link.trim() || null,
+        private: details.isPrivate,
+      });
+      picture.markSaved();
+      notification.success({
+        message: t("addInspiration.added"),
+        placement: "bottomRight",
+      });
+      navigate(MOODBOARD_PATH);
+    } catch (err) {
+      console.error(err);
+      notifyError(err, t("addInspiration.addFailed"));
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -107,11 +128,10 @@ export const AddInspiration: React.FC = observer(() => {
         <div className="addInspiration__layout">
           <div className="addInspiration__visual">
             <InspirationPicturePanel
-              pictureUrl={pictureUrl}
-              onPictureChange={(file) =>
-                setPictureUrl(URL.createObjectURL(file))
-              }
-              onRemove={() => setPictureUrl("")}
+              pictureUrl={picture.previewUrl}
+              isUploading={picture.isUploading}
+              onPictureChange={picture.choose}
+              onRemove={picture.remove}
             />
           </div>
           <div className="addInspiration__side">
@@ -134,6 +154,7 @@ export const AddInspiration: React.FC = observer(() => {
               type="button"
               className="addInspiration__button addInspiration__button--secondary addInspiration__button--large"
               onClick={goBack}
+              disabled={isSubmitting}
             >
               {t("main.cancel")}
             </button>
@@ -144,7 +165,9 @@ export const AddInspiration: React.FC = observer(() => {
               disabled={!isReady}
               data-testid="add-inspiration-submit"
             >
-              {t("addInspiration.add")}
+              {isSubmitting
+                ? t("addInspiration.adding")
+                : t("addInspiration.add")}
             </button>
           </div>
         </div>

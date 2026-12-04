@@ -215,15 +215,15 @@
     "styleThemDescription": "Bald kannst du für {{name}} einen Look mit Teilen aus dem Kleiderschrank von {{name}} zusammenstellen.",
     "createLookFor": "Look für {{name}} erstellen",
     "inspireThem": "{{name}} inspirieren",
-    "inspireThemDescription": "Bald kannst du {{name}} einen Link oder ein Foto von einem Look schicken, der dir gefällt.",
-    "inspirationLinkPlaceholder": "Link zu einem Look einfügen",
-    "inspirationPicture": "Oder ein Foto ablegen",
+    "inspireThemDescription": "Schicke {{name}} ein Bild von einem Look, der dir gefällt, mit einem Link oder einer Notiz. Nur {{name}} sieht es.",
+    "inspirationLinkPlaceholder": "Link zum Look (optional)",
+    "inspirationPicture": "Bild auswählen oder hierher ziehen",
     "sendInspiration": "An {{name}} senden",
     "styledForYou": "Für dich gestylte Looks",
     "styledForYouDescription": "Looks, die deine Besucher aus deinem Kleiderschrank für dich zusammenstellen, erscheinen hier.",
     "noSuggestedLooks": "Noch keine vorgeschlagenen Looks",
     "inspiredForYou": "Inspiration für dich",
-    "inspiredForYouDescription": "Links und Fotos von Looks, die dir deine Besucher schicken, erscheinen hier.",
+    "inspiredForYouDescription": "Bilder von Looks, die dir deine Besucher schicken, landen auf deinem Moodboard.",
     "noInspirations": "Noch keine Inspiration erhalten",
     "noFollowing": "Folgt noch niemandem",
     "noPublicLooks": "Noch keine öffentlichen Looks",
@@ -236,7 +236,12 @@
     "blockConfirmTitle": "@{{userName}} blockieren?",
     "blockConfirmDescription": "Ihr seid dann keine Freunde mehr und folgt euch nicht mehr. Diese Person kann deine Looks und Artikel nicht mehr sehen, dir nicht folgen und dir keine Freundschaftsanfrage senden. Sie wird nicht benachrichtigt. Du kannst die Blockierung jederzeit in deinen Einstellungen aufheben.",
     "blockedProfile": "Du hast diesen Nutzer blockiert. Hebe die Blockierung auf, um das Profil wieder zu sehen.",
-    "moreActions": "Weitere Aktionen"
+    "moreActions": "Weitere Aktionen",
+    "inspirationNotePlaceholder": "Eine Notiz (optional)",
+    "inspirationSent": "Inspiration an {{name}} geschickt",
+    "inspirationSendFailed": "Die Inspiration konnte nicht geschickt werden",
+    "seeMoodboard_one": "Auf deinem Moodboard ansehen",
+    "seeMoodboard_other": "Alle {{count}} auf deinem Moodboard ansehen"
   },
   "items": {
     "yourItems": "Deine Teile",
@@ -283,7 +288,6 @@
     "yourMoodboard": "Dein Moodboard",
     "tagline": "Styling-Ideen, von dir und deinen Besuchern.",
     "addInspiration": "Inspiration hinzufügen",
-    "comingSoon": "Demnächst",
     "all": "Alle",
     "fromMe": "Von mir",
     "fromVisitors": "Von Besuchern",
@@ -293,7 +297,18 @@
     "allInspirations": "Alle Inspirationen",
     "publicInspirations": "Öffentliche Inspirationen",
     "privateInspirations": "Private Inspirationen",
-    "private": "Privat"
+    "private": "Privat",
+    "inspirationsCount_one": "{{count}} Inspiration",
+    "inspirationsCount_other": "{{count}} Inspirationen",
+    "noInspirationYet": "Noch keine Inspiration. Füge ein Bild von einem Look hinzu, der dir gefällt!",
+    "sentBy": "Geschickt von",
+    "makePrivate": "Privat machen",
+    "makePublic": "Öffentlich machen",
+    "delete": "Löschen",
+    "deleteConfirm": "Diese Inspiration löschen?",
+    "deleted": "Inspiration gelöscht",
+    "deleteFailed": "Die Inspiration konnte nicht gelöscht werden",
+    "updateFailed": "Die Inspiration konnte nicht geändert werden"
   },
   "addInspiration": {
     "tagline": "Speichere ein Bild oder einen Link, der deinen Stil inspiriert.",
@@ -315,7 +330,10 @@
     "invalidLink": "Dieser Link sieht nicht wie eine Webadresse aus.",
     "ready": "Bereit für dein Moodboard.",
     "add": "Hinzufügen",
-    "notSavedYet": "Inspirationen können noch nicht gespeichert werden."
+    "uploading": "Bild wird hochgeladen…",
+    "adding": "Wird hinzugefügt…",
+    "added": "Inspiration zu deinem Moodboard hinzugefügt",
+    "addFailed": "Die Inspiration konnte nicht hinzugefügt werden"
   },
   "looks": {
     "showItemGrid": "Teile anzeigen",
@@ -619,7 +637,8 @@
       "itemDisliked": "gefällt dein Teil nicht",
       "lookDisliked": "gefällt dein Look nicht",
       "friendAccepted": "hat deine Freundschaftsanfrage angenommen",
-      "default": "hat etwas Neues für dich"
+      "default": "hat etwas Neues für dich",
+      "inspirationReceived": "hat dir eine Inspiration geschickt"
     }
   },
   "errors": {

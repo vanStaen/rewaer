@@ -198,6 +198,16 @@ export const notificationService = {
     }
   },
 
+  async deleteNotificationInspiration(inspirationId) {
+    try {
+      return await Notification.destroy({
+        where: { action_data: inspirationId, type: 18 },
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  },
+
   async deleteNotification(notificationId, userId) {
     try {
       return await Notification.destroy({

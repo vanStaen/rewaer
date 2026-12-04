@@ -1,8 +1,11 @@
 import { getSafeInspirationLink } from "../../helpers/inspirationLink";
 
 export interface AddInspirationStatusInput {
+  /** The picture is uploaded */
   hasPicture: boolean;
   link: string;
+  /** The picture is being uploaded */
+  isUploading?: boolean;
 }
 
 /** Whether the link field holds something that is not a valid web link */
@@ -13,13 +16,15 @@ export const isInvalidInspirationLink = (link: string): boolean =>
 export const canAddInspiration = ({
   hasPicture,
   link,
+  isUploading = false,
 }: AddInspirationStatusInput): boolean =>
-  hasPicture && !isInvalidInspirationLink(link);
+  hasPicture && !isUploading && !isInvalidInspirationLink(link);
 
 /** Translation key of the message shown next to the submit button */
 export const getAddInspirationStatusKey = (
   input: AddInspirationStatusInput,
 ): string => {
+  if (input.isUploading) return "addInspiration.uploading";
   if (!input.hasPicture) return "addInspiration.needPicture";
   if (isInvalidInspirationLink(input.link)) return "addInspiration.invalidLink";
   return "addInspiration.ready";

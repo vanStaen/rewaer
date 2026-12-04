@@ -1,0 +1,52 @@
+import { sequelize, DataTypes } from "../lib/sequelizedb.js";
+import { User } from "./User.js";
+
+/**
+ * An inspiration of a moodboard: a picture, with optional tags, text and
+ * link. `userId` is the owner of the moodboard, `uploaderId` the user who
+ * added it: the owner, or a visitor who sent it to them.
+ */
+export const Inspiration = sequelize.sequelize.define("inspiration", {
+  id: {
+    type: DataTypes.INTEGER,
+    field: "id",
+    autoIncrement: true,
+    primaryKey: true,
+  },
+  // Path of the picture in the moodboard bucket: "<uploaderId>/<uuid>"
+  mediaId: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  // Same tags as looks: codes of lookCategory and seasons
+  category: {
+    type: DataTypes.STRING,
+    defaultValue: null,
+  },
+  season: {
+    type: DataTypes.STRING,
+    defaultValue: null,
+  },
+  text: {
+    type: DataTypes.TEXT,
+    defaultValue: null,
+  },
+  link: {
+    type: DataTypes.STRING(2048),
+    defaultValue: null,
+  },
+  // Inspirations sent by visitors are always private
+  private: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+    allowNull: false,
+  },
+});
+
+User.hasMany(Inspiration, { foreignKey: "userId", onDelete: "CASCADE" });
+Inspiration.belongsTo(User, { foreignKey: "userId" });
+Inspiration.belongsTo(User, {
+  as: "uploader",
+  foreignKey: { name: "uploaderId", allowNull: false },
+  onDelete: "CASCADE",
+});
