@@ -7,5 +7,6 @@
   "displayArchived": true,
   "displayPrivate": false,
   "showLookItemGrid": false,
+  "showMissingInfo": true,
   "showLastName": false
 }

@@ -89,11 +89,15 @@ export const ElementCard: React.FC<ElementCardProps> = ({
     ? (element as any).colors && (element as any).colors.length === 0
     : false;
   const hasMissingPattern = isItem && (element as any).pattern === null;
+  // Users can hide the missing-info badge via the "showMissingInfo" display
+  // setting (shown by default, also for settings saved before it existed)
+  const showMissingInfo = userStore.profilSettings?.showMissingInfo !== false;
   const hasMissingInfo =
-    hasMissingBrand ||
-    hasMissingCategory ||
-    hasMissingColor ||
-    hasMissingPattern;
+    showMissingInfo &&
+    (hasMissingBrand ||
+      hasMissingCategory ||
+      hasMissingColor ||
+      hasMissingPattern);
 
   // Lazy load the picture once the card is close to the viewport
   useEffect(() => {

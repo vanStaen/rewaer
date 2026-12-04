@@ -5,6 +5,7 @@ import {
   AppstoreOutlined,
   BulbOutlined,
   ContainerOutlined,
+  ExclamationCircleOutlined,
   LockOutlined,
   SkinOutlined,
   TranslationOutlined,
@@ -119,6 +120,16 @@ export const DisplaySettings: React.FC = observer(() => {
           aria-label={t("profile.settingShowLookItemGrid")}
           checked={!!userStore.profilSettings.showLookItemGrid}
           onChange={(checked) => setProfilSetting("showLookItemGrid", checked)}
+        />
+      </SettingRow>
+      <SettingRow
+        icon={<ExclamationCircleOutlined />}
+        label={t("profile.settingShowMissingInfo")}
+      >
+        <Switch
+          aria-label={t("profile.settingShowMissingInfo")}
+          checked={userStore.profilSettings.showMissingInfo !== false}
+          onChange={(checked) => setProfilSetting("showMissingInfo", checked)}
         />
       </SettingRow>
     </DetailCard>

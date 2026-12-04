@@ -159,6 +159,7 @@
     "settingShowArchived": "Afficher les pieces et looks archivés (Archives m'apparaissent pas dans ton Profile)",
     "settingDisplayPrivate": "Afficher les looks et piéces privés par default (vous pouvez toujours les cacher sur les pages respectives)",
     "settingShowLookItemGrid": "Afficher la grille des pièces d'un look par défaut (au lieu de la photo du look)",
+    "settingShowMissingInfo": "Afficher les indicateurs d'informations manquantes (badge sur les cartes et bannière de rappel)",
     "settingShowLastName": "Afficher votre nom de famille dans le profile",
     "settingDarkMode": "Activer le mode sombre",
     "changeAvatar": "Changer d'avatar",

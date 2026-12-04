@@ -94,7 +94,7 @@ export const Looks: React.FC = observer(() => {
           <Banner
             id="missingTag"
             desc={t("looks.missingTagsAlert")}
-            show={true}
+            show={userStore.profilSettings?.showMissingInfo !== false}
           />
           <div className="looks__page">
             <ElementHeader type="looks" total={visibleLooks.length} />
