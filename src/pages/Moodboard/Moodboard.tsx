@@ -3,10 +3,11 @@ import { observer } from "mobx-react";
 import { Button, Segmented, Select } from "antd";
 import { EyeOutlined, PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
+import { ADD_INSPIRATION_PATH } from "@helpers/routes";
 import { InspirationSource } from "@type/inspirationTypes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import {
@@ -24,6 +25,7 @@ type VisibilityFilter = "all" | "public" | "private";
 
 export const Moodboard: React.FC = observer(() => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const language = (userStore.language ?? "en") as Language;
   const [source, setSource] = useState<SourceFilter>("all");
   const [visibility, setVisibility] = useState<VisibilityFilter>("all");
@@ -71,8 +73,7 @@ export const Moodboard: React.FC = observer(() => {
             size="large"
             icon={<PlusOutlined />}
             className="upload-button"
-            disabled
-            title={t("moodboard.comingSoon")}
+            onClick={() => navigate(ADD_INSPIRATION_PATH)}
           >
             {t("moodboard.addInspiration")}
           </Button>

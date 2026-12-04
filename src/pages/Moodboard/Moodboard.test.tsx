@@ -32,10 +32,22 @@ describe("Moodboard", () => {
     renderMoodboard();
     expect(screen.getByText("moodboard.yourMoodboard")).toBeInTheDocument();
     expect(screen.getByText("moodboard.tagline")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /moodboard.addInspiration/ }),
-    ).toBeDisabled();
     expect(mockSetMenuSelected).toHaveBeenCalledWith("moodboard");
+  });
+
+  it("opens the add inspiration page", () => {
+    render(
+      <MemoryRouter initialEntries={["/moodboard"]}>
+        <Routes>
+          <Route path="moodboard/" element={<Moodboard />} />
+          <Route path="moodboard/add" element={<div>add page</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /moodboard.addInspiration/ }),
+    );
+    expect(screen.getByText("add page")).toBeInTheDocument();
   });
 
   it("filters the placeholders by who uploaded them", () => {

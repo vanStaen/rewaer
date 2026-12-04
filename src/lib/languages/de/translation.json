@@ -295,6 +295,28 @@
     "privateInspirations": "Private Inspirationen",
     "private": "Privat"
   },
+  "addInspiration": {
+    "tagline": "Speichere ein Bild oder einen Link, der deinen Stil inspiriert.",
+    "addPicture": "Bild hinzufügen",
+    "chooseOrDrag": "Wähle ein Bild aus oder ziehe es hierher.",
+    "choosePicture": "Bild auswählen",
+    "pictureOptional": "Optional, wenn du einen Link hinzufügst. PNG oder JPEG.",
+    "pictureAlt": "Bild der Inspiration",
+    "replacePicture": "Bild ersetzen",
+    "remove": "Entfernen",
+    "details": "Details",
+    "detailsDesc": "Füge einen Link, eine Notiz und Tags hinzu, um sie leicht wiederzufinden.",
+    "link": "Link",
+    "linkPlaceholder": "https://…",
+    "text": "Notiz",
+    "textPlaceholder": "Was gefällt dir daran?",
+    "privateDesc": "Nur du siehst diese Inspiration.",
+    "needPictureOrLink": "Füge ein Bild oder einen Link hinzu, um fortzufahren.",
+    "invalidLink": "Dieser Link sieht nicht wie eine Webadresse aus.",
+    "ready": "Bereit für dein Moodboard.",
+    "add": "Hinzufügen",
+    "notSavedYet": "Inspirationen können noch nicht gespeichert werden."
+  },
   "looks": {
     "showItemGrid": "Teile anzeigen",
     "showPhoto": "Foto anzeigen",
