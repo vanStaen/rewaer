@@ -2,6 +2,7 @@ import React from "react";
 import { Spin } from "antd";
 import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import { Item } from "@type/itemTypes";
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
@@ -17,7 +18,6 @@ interface LookItemsCardProps {
   canEdit: boolean;
   getItemSubtitle: (item: Item) => string;
   onEditItems: () => void;
-  onRemoveItem: (id: number) => void;
 }
 
 export const LookItemsCard: React.FC<LookItemsCardProps> = ({
@@ -27,7 +27,6 @@ export const LookItemsCard: React.FC<LookItemsCardProps> = ({
   canEdit,
   getItemSubtitle,
   onEditItems,
-  onRemoveItem,
 }) => {
   const { t } = useTranslation();
   const count = isLoading ? itemCount : items.length;
@@ -63,29 +62,21 @@ export const LookItemsCard: React.FC<LookItemsCardProps> = ({
         <ul className="lookItemsCard__list">
           {items.map((item) => (
             <li key={item.id} className="lookItemsCard__row">
-              <ItemImage
-                item={item}
-                size="t"
-                className="lookItemsCard__thumb"
-              />
-              <div className="lookItemsCard__info">
-                <span className="lookItemsCard__title">{item.title}</span>
-                {getItemSubtitle(item) && (
-                  <span className="lookItemsCard__meta">
-                    {getItemSubtitle(item)}
-                  </span>
-                )}
-              </div>
-              {canEdit && (
-                <button
-                  type="button"
-                  className="detailLink lookItemsCard__remove"
-                  onClick={() => onRemoveItem(Number(item.id))}
-                  aria-label={`${t("lookDetail.remove")} ${item.title}`}
-                >
-                  {t("lookDetail.remove")}
-                </button>
-              )}
+              <Link to={`/items/${item.id}`} className="lookItemsCard__link">
+                <ItemImage
+                  item={item}
+                  size="t"
+                  className="lookItemsCard__thumb"
+                />
+                <div className="lookItemsCard__info">
+                  <span className="lookItemsCard__title">{item.title}</span>
+                  {getItemSubtitle(item) && (
+                    <span className="lookItemsCard__meta">
+                      {getItemSubtitle(item)}
+                    </span>
+                  )}
+                </div>
+              </Link>
             </li>
           ))}
         </ul>

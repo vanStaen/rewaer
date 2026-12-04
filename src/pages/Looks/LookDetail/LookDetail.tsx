@@ -151,9 +151,6 @@ export const LookDetail: React.FC = observer(() => {
             canEdit={canEdit}
             getItemSubtitle={getItemSubtitle}
             onEditItems={() => setIsPickerOpen(true)}
-            onRemoveItem={(id) =>
-              saveItems(lookItemIds.filter((itemId) => itemId !== id))
-            }
           />
           <LookStatusCard
             look={look}
