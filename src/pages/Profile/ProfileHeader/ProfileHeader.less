@@ -2,15 +2,26 @@
 
 .profileHeader {
   position: relative; // for the "..." menu of the profile actions
-  display: flex;
-  align-items: center;
-  gap: 40px;
+  // Avatar on the left, name and actions stacked and centered next to it.
+  // The outer 1fr rows take the extra height when the avatar is taller.
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 40px;
   padding: 28px 32px;
+
+  .avatar__container {
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+
   border: 1px solid @items-border;
   border-radius: 12px;
   background: @items-surface;
 
   &__info {
+    grid-row: 2;
+    grid-column: 2;
     // Room for the "..." menu at the top right
     padding-right: 40px;
     display: flex;
@@ -49,16 +60,33 @@
 
   // A bit more room between the username and the buttons
   .profileActions {
-    margin-top: 8px;
+    grid-row: 3;
+    grid-column: 2;
+    margin-top: 22px;
   }
 }
 
 @media (width <= 700px) {
+  // Avatar and name side by side, the actions on their own row below
   .profileHeader {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
+    grid-template-rows: auto auto;
+    column-gap: 20px;
     padding: 20px 16px;
+
+    .avatar__container {
+      grid-row: 1;
+    }
+
+    &__info {
+      grid-row: 1;
+      align-self: center;
+    }
+
+    .profileActions {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin-top: 20px;
+    }
 
     &__name {
       font-size: 26px;
