@@ -1,0 +1,294 @@
+import {
+  messageService,
+  MessageError,
+  MESSAGE_MAX_LENGTH,
+  wantsMessageEmail,
+} from "./messageService.js";
+import { User } from "../../models/User.js";
+import { Usersfriend } from "../../models/Usersfriend.js";
+import { Conversation } from "../../models/Conversation.js";
+import { Message } from "../../models/Message.js";
+import { moderationService } from "./moderationService.js";
+import { mailService } from "./mailService.js";
+
+const model = () => ({
+  create: jest.fn(),
+  update: jest.fn(),
+  findOne: jest.fn(),
+  findAll: jest.fn(),
+  destroy: jest.fn(),
+  count: jest.fn(),
+});
+jest.mock("../../models/User.js", () => ({ User: model() }));
+jest.mock("../../models/Usersfriend.js", () => ({ Usersfriend: model() }));
+jest.mock("../../models/Conversation.js", () => ({ Conversation: model() }));
+jest.mock("../../models/Message.js", () => ({ Message: model() }));
+jest.mock("./moderationService.js", () => ({
+  moderationService: {
+    isBlockedBetween: jest.fn(),
+    getBlockedUsers: jest.fn(),
+    blockUser: jest.fn(),
+  },
+}));
+jest.mock("./mailService.js", () => ({ mailService: { mail: jest.fn() } }));
+
+const allModels = [User, Usersfriend, Conversation, Message];
+
+const bob = { id: 2, userName: "bob", firstName: "Bob", archived: false };
+
+beforeEach(() => {
+  allModels.forEach((m) => Object.values(m).forEach((f) => f.mockReset()));
+  Object.values(moderationService).forEach((f) => f.mockReset());
+  mailService.mail.mockReset();
+  moderationService.isBlockedBetween.mockResolvedValue(false);
+  moderationService.getBlockedUsers.mockResolvedValue([]);
+  Message.create.mockImplementation(async (data) => ({
+    id: 10,
+    ...data,
+    read: false,
+    createdAt: "2026-12-01",
+  }));
+  Message.count.mockResolvedValue(0);
+});
+
+// User.findOne: the recipient, then the sender, then the recipient (mail)
+const mockUsers = (recipientMail = { emailSettings: "{}" }) =>
+  User.findOne
+    .mockResolvedValueOnce(bob)
+    .mockResolvedValueOnce({ id: 1, userName: "alice" })
+    .mockResolvedValueOnce({
+      id: 2,
+      email: "bob@example.com",
+      firstName: "Bob",
+      archived: false,
+      ...recipientMail,
+    });
+
+describe("messageService.sendMessage", () => {
+  it("delivers right away between friends", async () => {
+    mockUsers();
+    Conversation.findOne.mockResolvedValue(null);
+    Usersfriend.findOne.mockResolvedValue({ id: 5 });
+    Conversation.create.mockImplementation(async (data) => ({
+      id: 7,
+      ...data,
+    }));
+
+    const result = await messageService.sendMessage(1, "2", "  Hi Bob! ");
+
+    expect(Conversation.create).toHaveBeenCalledWith({
+      userOneId: 1,
+      userTwoId: 2,
+      requesterId: 1,
+      status: "accepted",
+    });
+    expect(Message.create).toHaveBeenCalledWith({
+      conversationId: 7,
+      senderId: 1,
+      recipientId: 2,
+      text: "Hi Bob!",
+    });
+    expect(result.conversation.status).toBe("accepted");
+    expect(mailService.mail).toHaveBeenCalledWith(
+      "bob@example.com",
+      expect.stringContaining("alice"),
+      expect.stringContaining("/inbox/alice"),
+    );
+  });
+
+  it("makes a request when the users are not friends", async () => {
+    mockUsers();
+    Conversation.findOne.mockResolvedValue(null);
+    Usersfriend.findOne.mockResolvedValue(null);
+    Conversation.create.mockImplementation(async (data) => ({
+      id: 7,
+      ...data,
+    }));
+
+    const result = await messageService.sendMessage(1, 2, "Hello");
+
+    expect(result.conversation.status).toBe("pending");
+    expect(mailService.mail.mock.calls[0][2]).toContain("accept");
+  });
+
+  it("accepts a request when answering it", async () => {
+    mockUsers();
+    const conversation = {
+      id: 7,
+      status: "pending",
+      requesterId: 2,
+      save: jest.fn(),
+    };
+    Conversation.findOne.mockResolvedValue(conversation);
+
+    await messageService.sendMessage(1, 2, "Sure");
+
+    expect(conversation.status).toBe("accepted");
+    expect(conversation.save).toHaveBeenCalled();
+  });
+
+  it("keeps waiting when writing again to someone who didn't accept", async () => {
+    mockUsers();
+    const conversation = {
+      id: 7,
+      status: "pending",
+      requesterId: 1,
+      save: jest.fn(),
+    };
+    Conversation.findOne.mockResolvedValue(conversation);
+    Usersfriend.findOne.mockResolvedValue(null);
+
+    await messageService.sendMessage(1, 2, "Again");
+
+    expect(conversation.status).toBe("pending");
+    expect(conversation.save).not.toHaveBeenCalled();
+  });
+
+  it("doesn't send a mail when the user turned it off", async () => {
+    mockUsers({ emailSettings: '{"sendEmailNewMessage":false}' });
+    Conversation.findOne.mockResolvedValue({ id: 7, status: "accepted" });
+
+    await messageService.sendMessage(1, 2, "Hi");
+
+    expect(Message.create).toHaveBeenCalled();
+    expect(mailService.mail).not.toHaveBeenCalled();
+  });
+
+  it("sends one mail until the messages are read", async () => {
+    mockUsers();
+    Conversation.findOne.mockResolvedValue({ id: 7, status: "accepted" });
+    Message.count.mockResolvedValue(1);
+
+    await messageService.sendMessage(1, 2, "Hi again");
+
+    expect(mailService.mail).not.toHaveBeenCalled();
+  });
+
+  it("refuses empty, too long, self and blocked messages", async () => {
+    User.findOne.mockResolvedValue(bob);
+    await expect(messageService.sendMessage(1, 2, "   ")).rejects.toThrow(
+      MessageError,
+    );
+    await expect(
+      messageService.sendMessage(1, 2, "a".repeat(MESSAGE_MAX_LENGTH + 1)),
+    ).rejects.toThrow(MessageError);
+    await expect(messageService.sendMessage(1, 1, "Hi")).rejects.toThrow(
+      MessageError,
+    );
+    moderationService.isBlockedBetween.mockResolvedValue(true);
+    await expect(messageService.sendMessage(1, 2, "Hi")).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(Message.create).not.toHaveBeenCalled();
+  });
+
+  it("returns 404 for a user who doesn't exist", async () => {
+    User.findOne.mockResolvedValue(null);
+    await expect(messageService.sendMessage(1, 3, "Hi")).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+});
+
+describe("messageService.acceptRequest / refuseRequest", () => {
+  it("accepts a pending request of the other user", async () => {
+    const conversation = {
+      id: 7,
+      status: "pending",
+      requesterId: 2,
+      save: jest.fn(),
+    };
+    Conversation.findOne.mockResolvedValue(conversation);
+    await expect(messageService.acceptRequest(1, 2)).resolves.toBe(true);
+    expect(conversation.status).toBe("accepted");
+  });
+
+  it("can't accept your own request", async () => {
+    Conversation.findOne.mockResolvedValue({
+      id: 7,
+      status: "pending",
+      requesterId: 1,
+    });
+    await expect(messageService.acceptRequest(1, 2)).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+
+  it("refusing blocks the user and deletes the conversation", async () => {
+    Conversation.findOne.mockResolvedValue({
+      id: 7,
+      status: "pending",
+      requesterId: 2,
+    });
+    await expect(messageService.refuseRequest(1, 2)).resolves.toBe(true);
+    expect(moderationService.blockUser).toHaveBeenCalledWith(1, 2);
+    expect(Message.destroy).toHaveBeenCalledWith({
+      where: { conversationId: 7 },
+    });
+    expect(Conversation.destroy).toHaveBeenCalledWith({ where: { id: 7 } });
+  });
+});
+
+describe("messageService.getConversations", () => {
+  it("lists conversations with the last message, requests flagged", async () => {
+    Conversation.findAll.mockResolvedValue([
+      { id: 7, userOneId: 1, userTwoId: 2, status: "accepted", requesterId: 1 },
+      { id: 8, userOneId: 1, userTwoId: 3, status: "pending", requesterId: 3 },
+      { id: 9, userOneId: 1, userTwoId: 4, status: "accepted", requesterId: 1 },
+    ]);
+    User.findAll.mockResolvedValue([
+      bob,
+      { id: 3, userName: "carol" },
+      { id: 4, userName: "dan" },
+    ]);
+    Message.findAll.mockResolvedValue([
+      { conversationId: 8 },
+      { conversationId: 8 },
+    ]);
+    // dan is blocked
+    moderationService.getBlockedUsers.mockResolvedValue([{ id: 4 }]);
+    Message.findOne
+      .mockResolvedValueOnce({
+        id: 1,
+        senderId: 1,
+        recipientId: 2,
+        text: "old",
+        createdAt: "2026-11-01",
+      })
+      .mockResolvedValueOnce({
+        id: 2,
+        senderId: 3,
+        recipientId: 1,
+        text: "new",
+        createdAt: "2026-12-01",
+      });
+
+    const list = await messageService.getConversations(1);
+
+    expect(list.map((c) => c.user.userName)).toEqual(["carol", "bob"]);
+    expect(list[0]).toMatchObject({ isRequest: true, unreadCount: 2 });
+    expect(list[1]).toMatchObject({ isRequest: false, unreadCount: 0 });
+  });
+});
+
+describe("messageService.getUnreadCount", () => {
+  it("counts unread messages, except from blocked users", async () => {
+    Message.findAll.mockResolvedValue([
+      { senderId: 2 },
+      { senderId: 3 },
+      { senderId: 3 },
+    ]);
+    moderationService.getBlockedUsers.mockResolvedValue([{ id: 2 }]);
+    await expect(messageService.getUnreadCount(1)).resolves.toBe(2);
+  });
+});
+
+describe("wantsMessageEmail", () => {
+  it("defaults to yes", () => {
+    expect(wantsMessageEmail("{}")).toBe(true);
+    expect(wantsMessageEmail(null)).toBe(true);
+    expect(wantsMessageEmail("not json")).toBe(true);
+    expect(wantsMessageEmail('{"sendEmailNewMessage":true}')).toBe(true);
+    expect(wantsMessageEmail('{"sendEmailNewMessage":false}')).toBe(false);
+  });
+});

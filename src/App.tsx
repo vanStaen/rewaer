@@ -20,6 +20,7 @@ import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { MenuBar } from "./components/MenuBar/MenuBar";
 import { archiveAccount } from "./stores/userStore/userApi";
 import { Notifications } from "./pages/Notifications/Notifications";
+import { Inbox } from "./pages/Inbox/Inbox";
 import { SearchPage } from "./pages/SearchPage/SearchPage";
 import { Admin } from "./pages/Admin/Admin";
 import { Footer } from "./components/Footer/Footer";
@@ -60,6 +61,17 @@ const App: React.FC = observer(() => {
     );
     return () => clearInterval(interval);
   }, []);
+
+  // Unread messages (badge of the envelope in the menu)
+  useEffect(() => {
+    if (!authStore.hasAccess) return;
+    pageStore.fetchUnreadMessagesCount();
+    const interval = setInterval(
+      pageStore.fetchUnreadMessagesCount,
+      FETCH_NEW_NOTIF_IN_MILLISECONDS,
+    );
+    return () => clearInterval(interval);
+  }, [authStore.hasAccess]);
 
   const resetWindowInners = useCallback(() => {
     pageStore.setWindowInnerHeight(window.innerHeight);
@@ -127,6 +139,8 @@ const App: React.FC = observer(() => {
             <Route path="profile/" element={<Profile />} />
             <Route path="editsettings/" element={<EditSettings />} />
             <Route path="notifications/" element={<Notifications />} />
+            <Route path="inbox/" element={<Inbox />} />
+            <Route path="inbox/:userName" element={<Inbox />} />
             <Route path="search/" element={<SearchPage />} />
             <Route path="admin/" element={<Admin />} />
             <Route path="/:username" element={<Profile />} />

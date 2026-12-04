@@ -37,7 +37,9 @@ jest.mock("../../stores/pageStore/pageStore", () => ({
     menuSelected: null,
     setMenuSelected: jest.fn(),
     fetchNotifications: jest.fn(),
+    fetchUnreadMessagesCount: jest.fn(),
     unseenNotificationsCount: 3,
+    unreadMessagesCount: 2,
   },
 }));
 jest.mock("../../stores/profileStore/profileStore", () => ({
@@ -67,6 +69,10 @@ describe("MenuBar", () => {
       screen.getByPlaceholderText("menu.searchPlaceholder"),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("menu.notifications")).toBeInTheDocument();
+    expect(screen.getByLabelText("menu.inbox")).toHaveAttribute(
+      "href",
+      "/inbox",
+    );
     expect(screen.getByLabelText("menu.help")).toBeInTheDocument();
     expect(screen.getByText("menu.myAccount")).toBeInTheDocument();
   });

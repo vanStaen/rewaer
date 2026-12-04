@@ -140,7 +140,8 @@
     "searchPlaceholder": "Search your wardrobe",
     "myAccount": "My account",
     "help": "Help",
-    "admin": "Admin"
+    "admin": "Admin",
+    "inbox": "Messages"
   },
   "profile": {
     "hello": "Hello",
@@ -607,5 +608,30 @@
   "notFound": {
     "text": "This page doesn't exist.",
     "backHome": "Back to home"
+  },
+  "inbox": {
+    "title": "Messages",
+    "subtitle": "Your conversations with your friends and the people you meet on Rewaer.",
+    "emptyTitle": "No messages yet",
+    "emptyDescription": "Write to someone from their profile: the conversation will show up here.",
+    "select": "Select a conversation to read it.",
+    "requests": "Message requests",
+    "conversations": "Conversations",
+    "you": "You",
+    "unreadCount": "{{count}} unread",
+    "waitingShort": "Waiting to be accepted",
+    "back": "Back to the conversations",
+    "startConversation": "Say hello to @{{userName}}!",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "accept": "Accept",
+    "refuseAndBlock": "Refuse and block",
+    "requestDescription": "@{{userName}} is not your friend and wants to send you a message. Accept it to read and answer, or refuse it and block this user.",
+    "refuseConfirmTitle": "Refuse the message and block @{{userName}}?",
+    "refuseConfirmDescription": "The conversation will be deleted and this user won't be able to write to you, see your profile or add you as a friend anymore. You can unblock them in your settings.",
+    "waiting": "@{{userName}} is not your friend: your message will be delivered once they accept it.",
+    "firstMessageIsRequest": "@{{userName}} is not your friend: your first message will be sent as a request they have to accept.",
+    "cantWrite": "You can't write to this user.",
+    "cantWriteToYourself": "You can't write to yourself."
   }
 }

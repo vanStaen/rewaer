@@ -1,0 +1,106 @@
+import { apiFetch, apiRequest, isOk } from "@helpers/api";
+import { ApiError, apiErrorFromStatus } from "@helpers/errors";
+
+/** Most characters a message can have (same as the server) */
+export const MESSAGE_MAX_LENGTH = 2000;
+
+export interface MessageUser {
+  id: number;
+  userName: string;
+  firstName?: string | null;
+  avatar?: string | null;
+  archived?: boolean;
+}
+
+export interface MessageData {
+  id: number;
+  conversationId: number;
+  senderId: number;
+  recipientId: number;
+  text: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface ConversationSummary {
+  id: number;
+  status: "pending" | "accepted";
+  requesterId: number;
+}
+
+export interface ConversationListEntry extends ConversationSummary {
+  /** Someone who is not a friend wants to write to you */
+  isRequest: boolean;
+  /** You wrote to someone who didn't accept yet */
+  isWaiting: boolean;
+  user: MessageUser;
+  lastMessage: MessageData;
+  unreadCount: number;
+}
+
+export interface ConversationThread {
+  user: MessageUser;
+  conversation: ConversationSummary | null;
+  isRequest: boolean;
+  isWaiting: boolean;
+  isFriend: boolean;
+  canWrite: boolean;
+  messages: MessageData[];
+}
+
+/** Throws an ApiError with the message of the server, and its status */
+const throwWithServerMessage = async (response: Response): Promise<never> => {
+  let message: string | undefined;
+  try {
+    message = (await response.json()).error;
+  } catch {
+    // no message from the server
+  }
+  const { kind } = apiErrorFromStatus(response.status);
+  throw new ApiError(kind, message, response.status);
+};
+
+export const getConversations = async (): Promise<ConversationListEntry[]> => {
+  const response = await apiRequest("/message/conversations", "GET");
+  const data = await response.json();
+  return data.conversations ?? [];
+};
+
+export const getConversationWith = async (
+  userName: string,
+): Promise<ConversationThread> => {
+  const response = await apiFetch(
+    `/message/with/${encodeURIComponent(userName)}`,
+    "GET",
+  );
+  if (!isOk(response)) await throwWithServerMessage(response);
+  return response.json();
+};
+
+export const getUnreadMessagesCount = async (): Promise<number> => {
+  const response = await apiRequest("/message/unread", "GET");
+  const data = await response.json();
+  return data.count ?? 0;
+};
+
+export const postMessage = async (
+  recipientId: number,
+  text: string,
+): Promise<{ message: MessageData; conversation: ConversationSummary }> => {
+  const response = await apiFetch("/message", "POST", { recipientId, text });
+  if (!isOk(response)) await throwWithServerMessage(response);
+  return response.json();
+};
+
+export const postMessagesRead = async (userId: number): Promise<void> => {
+  await apiRequest("/message/read", "POST", { userId });
+};
+
+export const postAcceptRequest = async (userId: number): Promise<void> => {
+  await apiRequest("/message/accept", "POST", { userId });
+};
+
+/** Refuses the message request of a user, and blocks them */
+export const postRefuseRequest = async (userId: number): Promise<void> => {
+  await apiRequest("/message/refuse", "POST", { userId });
+};

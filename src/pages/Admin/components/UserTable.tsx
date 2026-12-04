@@ -56,6 +56,11 @@ export const UserTable: React.FC<UserTableProps> = ({
 }) => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  // Archived accounts are hidden, unless asked for (or filtered on)
+  const [showArchived, setShowArchived] = useState(false);
+  const archivedCount = users.filter((u) => u.archived).length;
+  const includeArchived = showArchived || filter === "archived";
+  const listed = includeArchived ? users : users.filter((u) => !u.archived);
   // Id of the user being archived / restored / deleted, and what is done
   const [pending, setPending] = useState<{
     id: number;
@@ -96,7 +101,7 @@ export const UserTable: React.FC<UserTableProps> = ({
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return users.filter((u) => {
+    return listed.filter((u) => {
       if (filter === "unverified" && u.verifiedEmail) return false;
       if (filter === "archived" && !u.archived) return false;
       if (filter === "inactive") {
@@ -109,7 +114,7 @@ export const UserTable: React.FC<UserTableProps> = ({
         .filter(Boolean)
         .some((field) => String(field).toLowerCase().includes(query));
     });
-  }, [users, search, filter, now]);
+  }, [listed, search, filter, now]);
 
   const columns: ColumnsType<AdminUserRow> = [
     {
@@ -154,9 +159,12 @@ export const UserTable: React.FC<UserTableProps> = ({
               Verified
             </Tag>
           ) : (
-            <Tag icon={<ClockCircleOutlined />} color="warning">
-              Unverified
-            </Tag>
+            // Not worth a warning once the account is archived
+            !u.archived && (
+              <Tag icon={<ClockCircleOutlined />} color="warning">
+                Unverified
+              </Tag>
+            )
           )}
           {u.archived && (
             <Tag icon={<InboxOutlined />} color="default">
@@ -254,8 +262,8 @@ export const UserTable: React.FC<UserTableProps> = ({
                   The account, its {formatNumber(u.items)}{" "}
                   {u.items === 1 ? "item" : "items"}, {formatNumber(u.looks)}{" "}
                   {u.looks === 1 ? "look" : "looks"}, photos, friendships,
-                  follows, likes and notifications are deleted. This can&apos;t
-                  be undone.
+                  follows, likes, messages and notifications are deleted. This
+                  can&apos;t be undone.
                 </span>
               }
               okText="Delete for good"
@@ -316,7 +324,7 @@ export const UserTable: React.FC<UserTableProps> = ({
           onChange={(value) => setFilter(value as Filter)}
         />
         <span className="userTable__count">
-          {formatNumber(filtered.length)} / {formatNumber(users.length)}{" "}
+          {formatNumber(filtered.length)} / {formatNumber(listed.length)}{" "}
           accounts
         </span>
       </div>
@@ -357,10 +365,27 @@ export const UserTable: React.FC<UserTableProps> = ({
               <dd>{formatNumber(u.likesGiven)}</dd>
               <dt>Dislikes received</dt>
               <dd>{formatNumber(u.dislikesReceived)}</dd>
+              <dt>Messages sent / received</dt>
+              <dd>
+                {formatNumber(u.messagesSent)} /{" "}
+                {formatNumber(u.messagesReceived)}
+              </dd>
+              <dt>Conversations</dt>
+              <dd>{formatNumber(u.conversations)}</dd>
             </dl>
           ),
         }}
       />
+      {archivedCount > 0 && filter !== "archived" && (
+        <button
+          type="button"
+          className="admin__discreetToggle"
+          onClick={() => setShowArchived((show) => !show)}
+          aria-pressed={showArchived}
+        >
+          {showArchived ? "hide archived" : `+ ${archivedCount} archived`}
+        </button>
+      )}
     </div>
   );
 };

@@ -1,0 +1,192 @@
+import React from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+
+import { Inbox } from "./Inbox";
+import {
+  getConversations,
+  getConversationWith,
+  postAcceptRequest,
+  postMessage,
+  postMessagesRead,
+} from "./messageApi";
+
+jest.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) =>
+      options?.userName ? `${key}:${options.userName}` : key,
+  }),
+}));
+jest.mock("../../hooks/useMediaUrl", () => ({
+  useMediaUrl: () => [null, false, false],
+}));
+jest.mock("../../stores/authStore/authStore.js", () => ({
+  authStore: { hasAccess: true, isCheckingAccess: false },
+}));
+jest.mock("../../stores/userStore/userStore.js", () => ({
+  userStore: { id: 1, userName: "alice", fetchBlockedUsers: jest.fn() },
+}));
+jest.mock("../../stores/pageStore/pageStore", () => ({
+  pageStore: {
+    setMenuSelected: jest.fn(),
+    fetchUnreadMessagesCount: jest.fn(),
+  },
+}));
+jest.mock("./messageApi", () => ({
+  MESSAGE_MAX_LENGTH: 2000,
+  getConversations: jest.fn(),
+  getConversationWith: jest.fn(),
+  postMessage: jest.fn(),
+  postMessagesRead: jest.fn(),
+  postAcceptRequest: jest.fn(),
+  postRefuseRequest: jest.fn(),
+}));
+
+const bob = { id: 2, userName: "bob", firstName: "Bob", avatar: null };
+const carol = { id: 3, userName: "carol", firstName: "Carol", avatar: null };
+
+const message = (id: number, senderId: number, text: string, read = true) => ({
+  id,
+  conversationId: 7,
+  senderId,
+  recipientId: senderId === 1 ? 2 : 1,
+  text,
+  read,
+  createdAt: "2026-12-01T10:00:00Z",
+});
+
+const conversations = [
+  {
+    id: 8,
+    status: "pending",
+    requesterId: 3,
+    isRequest: true,
+    isWaiting: false,
+    user: carol,
+    lastMessage: message(3, 3, "Hi, can we talk?", false),
+    unreadCount: 1,
+  },
+  {
+    id: 7,
+    status: "accepted",
+    requesterId: 1,
+    isRequest: false,
+    isWaiting: false,
+    user: bob,
+    lastMessage: message(2, 1, "See you!"),
+    unreadCount: 0,
+  },
+];
+
+const thread = (overrides = {}) => ({
+  user: bob,
+  conversation: { id: 7, status: "accepted", requesterId: 1 },
+  isRequest: false,
+  isWaiting: false,
+  isFriend: true,
+  canWrite: true,
+  messages: [message(1, 2, "Hello Alice", false), message(2, 1, "See you!")],
+  ...overrides,
+});
+
+const renderAt = async (path: string) => {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/inbox" element={<Inbox />} />
+        <Route path="/inbox/:userName" element={<Inbox />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  await act(async () => {});
+};
+
+describe("Inbox", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (getConversations as jest.Mock).mockResolvedValue(conversations);
+    (getConversationWith as jest.Mock).mockResolvedValue(thread());
+  });
+
+  it("lists the message requests apart from the conversations", async () => {
+    await renderAt("/inbox");
+    expect(screen.getByText("inbox.requests")).toBeInTheDocument();
+    expect(screen.getByText("@carol")).toBeInTheDocument();
+    expect(screen.getByText("@bob")).toBeInTheDocument();
+    expect(screen.getByText("inbox.select")).toBeInTheDocument();
+  });
+
+  it("shows an empty state without conversations", async () => {
+    (getConversations as jest.Mock).mockResolvedValue([]);
+    await renderAt("/inbox");
+    expect(screen.getByText("inbox.emptyTitle")).toBeInTheDocument();
+  });
+
+  it("opens a conversation and marks the new messages as read", async () => {
+    await renderAt("/inbox/bob");
+    expect(getConversationWith).toHaveBeenCalledWith("bob");
+    expect(screen.getByText("Hello Alice")).toBeInTheDocument();
+    expect(postMessagesRead).toHaveBeenCalledWith(2);
+  });
+
+  it("sends a message", async () => {
+    (postMessage as jest.Mock).mockResolvedValue({});
+    await renderAt("/inbox/bob");
+    fireEvent.change(screen.getByLabelText("inbox.placeholder"), {
+      target: { value: "  How are you? " },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText("inbox.send"));
+    });
+    expect(postMessage).toHaveBeenCalledWith(2, "How are you?");
+  });
+
+  it("asks to accept a message from someone who is not a friend", async () => {
+    (getConversationWith as jest.Mock).mockResolvedValue(
+      thread({
+        user: carol,
+        isRequest: true,
+        isFriend: false,
+        conversation: { id: 8, status: "pending", requesterId: 3 },
+        messages: [message(3, 3, "Hi, can we talk?", false)],
+      }),
+    );
+    await renderAt("/inbox/carol");
+    expect(
+      screen.getByText("inbox.requestDescription:carol"),
+    ).toBeInTheDocument();
+    // No answer before accepting
+    expect(screen.queryByLabelText("inbox.placeholder")).toBeNull();
+    expect(screen.getByText("inbox.refuseAndBlock")).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("inbox.accept"));
+    });
+    expect(postAcceptRequest).toHaveBeenCalledWith(3);
+  });
+
+  it("tells that a first message to a stranger is a request", async () => {
+    (getConversationWith as jest.Mock).mockResolvedValue(
+      thread({
+        user: carol,
+        conversation: null,
+        isFriend: false,
+        messages: [],
+      }),
+    );
+    await renderAt("/inbox/carol");
+    expect(
+      screen.getByText("inbox.firstMessageIsRequest:carol"),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("inbox.placeholder")).toBeInTheDocument();
+  });
+
+  it("hides the form when the user can't be written to", async () => {
+    (getConversationWith as jest.Mock).mockResolvedValue(
+      thread({ canWrite: false }),
+    );
+    await renderAt("/inbox/bob");
+    expect(screen.getByText("inbox.cantWrite")).toBeInTheDocument();
+    expect(screen.queryByLabelText("inbox.placeholder")).toBeNull();
+  });
+});

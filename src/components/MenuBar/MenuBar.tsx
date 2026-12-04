@@ -6,6 +6,7 @@ import { Avatar, Badge, Spin } from "antd";
 import {
   UserOutlined,
   BellOutlined,
+  MailOutlined,
   QuestionCircleOutlined,
   LogoutOutlined,
   SearchOutlined,
@@ -153,6 +154,23 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
               onClick={() => pageStore.setMenuSelected("search")}
             >
               <SearchOutlined />
+            </Link>
+
+            <Link
+              to="/inbox"
+              className={`menu__iconButton ${
+                isActive("inbox") ? "menu__iconButton--active" : ""
+              }`}
+              aria-label={t("menu.inbox")}
+              title={t("menu.inbox")}
+              onClick={() => {
+                pageStore.setMenuSelected("inbox");
+                pageStore.fetchUnreadMessagesCount();
+              }}
+            >
+              <Badge dot count={pageStore.unreadMessagesCount}>
+                <MailOutlined />
+              </Badge>
             </Link>
 
             <Link

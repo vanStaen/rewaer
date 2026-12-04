@@ -6,6 +6,8 @@ import { Look } from "../../models/Look.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
 import { Usersfollower } from "../../models/Usersfollower.js";
 import { Notification } from "../../models/Notification.js";
+import { Conversation } from "../../models/Conversation.js";
+import { Message } from "../../models/Message.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 
 const model = () => ({
@@ -20,6 +22,8 @@ jest.mock("../../models/Look.js", () => ({ Look: model() }));
 jest.mock("../../models/Usersfriend.js", () => ({ Usersfriend: model() }));
 jest.mock("../../models/Usersfollower.js", () => ({ Usersfollower: model() }));
 jest.mock("../../models/Notification.js", () => ({ Notification: model() }));
+jest.mock("../../models/Conversation.js", () => ({ Conversation: model() }));
+jest.mock("../../models/Message.js", () => ({ Message: model() }));
 jest.mock("../../models/Honeypot.js", () => ({ Honeypot: {} }));
 jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
   deleteFileFromS3: jest.fn(),
@@ -34,7 +38,16 @@ jest.mock("../../lib/sequelizedb.js", () => ({
   },
 }));
 
-const allModels = [User, Item, Look, Usersfriend, Usersfollower, Notification];
+const allModels = [
+  User,
+  Item,
+  Look,
+  Usersfriend,
+  Usersfollower,
+  Notification,
+  Conversation,
+  Message,
+];
 const resetModels = () =>
   allModels.forEach((m) => Object.values(m).forEach((f) => f.mockReset()));
 
@@ -132,6 +145,8 @@ describe("adminService.deleteUser", () => {
     );
     expect(Usersfriend.destroy).toHaveBeenCalledTimes(1);
     expect(Usersfollower.destroy).toHaveBeenCalledTimes(1);
+    expect(Message.destroy).toHaveBeenCalledTimes(1);
+    expect(Conversation.destroy).toHaveBeenCalledTimes(1);
     // likes, dislikes, sharedWith on items; likes, dislikes, items on looks
     expect(Item.update).toHaveBeenCalledTimes(3);
     expect(Look.update).toHaveBeenCalledTimes(4);

@@ -172,8 +172,32 @@ const notifications = [
 ];
 const honeypots = [{ createdAt: daysAgo(40) }, { createdAt: daysAgo(2) }];
 
+const conversations = [
+  { userOneId: 1, userTwoId: 2, status: "accepted", createdAt: daysAgo(40) },
+  { userOneId: 1, userTwoId: 3, status: "pending", createdAt: daysAgo(3) },
+  // With an archived user: left out
+  { userOneId: 1, userTwoId: 4, status: "accepted", createdAt: daysAgo(3) },
+];
+const messages = [
+  { senderId: 1, recipientId: 2, read: true, createdAt: daysAgo(40) },
+  { senderId: 2, recipientId: 1, read: true, createdAt: daysAgo(2) },
+  { senderId: 1, recipientId: 2, read: false, createdAt: daysAgo(1) },
+  { senderId: 3, recipientId: 1, read: false, createdAt: daysAgo(3) },
+  { senderId: 4, recipientId: 1, read: true, createdAt: daysAgo(1) },
+];
+
 const stats = computeAdminStats(
-  { users, items, looks, friendships, follows, notifications, honeypots },
+  {
+    users,
+    items,
+    looks,
+    friendships,
+    follows,
+    notifications,
+    honeypots,
+    messages,
+    conversations,
+  },
   NOW,
 );
 
@@ -234,6 +258,41 @@ describe("computeAdminStats", () => {
     expect(kpis.notificationsSeen).toBe(1);
     expect(kpis.honeypotCatches).toBe(2);
     expect(kpis.honeypotCatches30d).toBe(1);
+  });
+
+  it("computes the messaging KPIs, archived users left out", () => {
+    const { kpis } = stats;
+    expect(kpis.messages).toBe(4);
+    expect(kpis.messages30d).toBe(3);
+    expect(kpis.messagesGrowth).toBe(2);
+    expect(kpis.messagesRead).toBe(2);
+    expect(kpis.messagesReadRate).toBe(0.5);
+    expect(kpis.conversations).toBe(2);
+    expect(kpis.acceptedConversations).toBe(1);
+    expect(kpis.pendingConversations).toBe(1);
+    expect(kpis.avgMessagesPerConversation).toBe(2);
+    expect(kpis.messagingUsers).toBe(3);
+    expect(kpis.messagingUsers30d).toBe(3);
+    expect(kpis.messagingRate).toBe(1);
+  });
+
+  it("counts messages per month, per day and per user", () => {
+    const june = stats.timeline[stats.timeline.length - 1];
+    expect(june.messages).toBe(3);
+    expect(june.conversations).toBe(1);
+    expect(stats.daily[88].messages).toBe(1);
+    const admin = stats.users.list.find((u) => u.id === 1);
+    expect(admin).toMatchObject({
+      messagesSent: 2,
+      messagesReceived: 2,
+      conversations: 2,
+      avatar: "a.jpg",
+    });
+    expect(stats.top.messagesSent[0]).toEqual({
+      id: 1,
+      userName: "admin",
+      count: 2,
+    });
   });
 
   it("builds a monthly timeline from the first record to now", () => {

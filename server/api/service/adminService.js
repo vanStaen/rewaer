@@ -4,6 +4,8 @@ import { Look } from "../../models/Look.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
 import { Usersfollower } from "../../models/Usersfollower.js";
 import { Notification } from "../../models/Notification.js";
+import { Conversation } from "../../models/Conversation.js";
+import { Message } from "../../models/Message.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import { Op } from "sequelize";
 import { sequelize } from "../../lib/sequelizedb.js";
@@ -114,7 +116,7 @@ export const adminService = {
   },
 
   // Delete an archived account for good: the user, their items and looks
-  // (and photos), friendships, follows and notifications, and every trace
+  // (and photos), friendships, follows, messages and notifications, and every trace
   // of them in the content of the others (likes, shares, looks).
   async deleteUser(userId) {
     if (!Number.isInteger(userId) || userId <= 0) {
@@ -173,6 +175,14 @@ export const adminService = {
         where: { [Op.or]: [{ followerId: userId }, { followedId: userId }] },
         transaction,
       });
+      await Message.destroy({
+        where: { [Op.or]: [{ senderId: userId }, { recipientId: userId }] },
+        transaction,
+      });
+      await Conversation.destroy({
+        where: { [Op.or]: [{ userOneId: userId }, { userTwoId: userId }] },
+        transaction,
+      });
       // Their likes, dislikes and shares on the content of the others
       for (const column of ["likes", "dislikes", "sharedWith"]) {
         await arrayRemove(Item, column, userId, transaction);
@@ -225,6 +235,8 @@ export const adminService = {
       follows,
       notifications,
       honeypots,
+      messages,
+      conversations,
     ] = await Promise.all([
       User.findAll({ attributes: USER_ATTRIBUTES, ...raw }),
       Item.findAll({ attributes: ITEM_ATTRIBUTES, ...raw }),
@@ -242,6 +254,15 @@ export const adminService = {
         ...raw,
       }),
       Honeypot.findAll({ attributes: ["createdAt"], ...raw }),
+      // Never the text of the messages: only who wrote to whom, and when
+      Message.findAll({
+        attributes: ["senderId", "recipientId", "read", "createdAt"],
+        ...raw,
+      }),
+      Conversation.findAll({
+        attributes: ["userOneId", "userTwoId", "status", "createdAt"],
+        ...raw,
+      }),
     ]);
     return computeAdminStats({
       users,
@@ -251,6 +272,8 @@ export const adminService = {
       follows,
       notifications,
       honeypots,
+      messages,
+      conversations,
     });
   },
 };

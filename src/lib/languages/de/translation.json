@@ -139,7 +139,8 @@
     "searchPlaceholder": "Kleiderschrank durchsuchen",
     "myAccount": "Mein Konto",
     "help": "Hilfe",
-    "admin": "Admin"
+    "admin": "Admin",
+    "inbox": "Nachrichten"
   },
   "profile": {
     "hello": "Hallo",
@@ -605,5 +606,30 @@
   "notFound": {
     "text": "Diese Seite existiert nicht.",
     "backHome": "Zurück zur Startseite"
+  },
+  "inbox": {
+    "title": "Nachrichten",
+    "subtitle": "Deine Unterhaltungen mit deinen Freunden und den Leuten, die du auf Rewaer triffst.",
+    "emptyTitle": "Noch keine Nachrichten",
+    "emptyDescription": "Schreib jemandem über sein Profil: Die Unterhaltung erscheint dann hier.",
+    "select": "Wähle eine Unterhaltung aus, um sie zu lesen.",
+    "requests": "Nachrichtenanfragen",
+    "conversations": "Unterhaltungen",
+    "you": "Du",
+    "unreadCount": "{{count}} ungelesen",
+    "waitingShort": "Wartet auf Annahme",
+    "back": "Zurück zu den Unterhaltungen",
+    "startConversation": "Sag @{{userName}} Hallo!",
+    "placeholder": "Schreib eine Nachricht…",
+    "send": "Senden",
+    "accept": "Annehmen",
+    "refuseAndBlock": "Ablehnen und blockieren",
+    "requestDescription": "@{{userName}} ist nicht dein Freund und möchte dir eine Nachricht schicken. Nimm sie an, um sie zu lesen und zu antworten, oder lehne sie ab und blockiere diesen Nutzer.",
+    "refuseConfirmTitle": "Nachricht ablehnen und @{{userName}} blockieren?",
+    "refuseConfirmDescription": "Die Unterhaltung wird gelöscht und dieser Nutzer kann dir nicht mehr schreiben, dein Profil sehen oder dich als Freund hinzufügen. Du kannst ihn in deinen Einstellungen wieder freigeben.",
+    "waiting": "@{{userName}} ist nicht dein Freund: Deine Nachricht wird zugestellt, sobald sie angenommen wurde.",
+    "firstMessageIsRequest": "@{{userName}} ist nicht dein Freund: Deine erste Nachricht wird als Anfrage geschickt, die angenommen werden muss.",
+    "cantWrite": "Du kannst diesem Nutzer nicht schreiben.",
+    "cantWriteToYourself": "Du kannst dir nicht selbst schreiben."
   }
 }

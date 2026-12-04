@@ -72,6 +72,28 @@ const input = {
     },
   ],
   looks: [],
+  conversations: [
+    {
+      userOneId: 1,
+      userTwoId: 2,
+      status: "accepted",
+      createdAt: new Date("2024-06-10T10:00:00Z"),
+    },
+  ],
+  messages: [
+    {
+      senderId: 1,
+      recipientId: 2,
+      read: true,
+      createdAt: new Date("2024-06-10T10:00:00Z"),
+    },
+    {
+      senderId: 2,
+      recipientId: 1,
+      read: false,
+      createdAt: new Date("2024-06-11T10:00:00Z"),
+    },
+  ],
 };
 const stats = computeAdminStats(input, NOW);
 // The same, once "newbie" (id 2) is archived
@@ -133,6 +155,86 @@ describe("Admin page", () => {
     expect(screen.getAllByText("Unverified")).toHaveLength(2);
   });
 
+  it("shows every avatar, linked to the profile, in the users tab", async () => {
+    mockFetch.mockResolvedValue(stats as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    expect(await screen.findByText("All avatars")).toBeInTheDocument();
+    expect(screen.getByLabelText("Profile of admin")).toHaveAttribute(
+      "href",
+      "/admin",
+    );
+    expect(screen.getByLabelText("Profile of newbie")).toHaveAttribute(
+      "href",
+      "/newbie",
+    );
+  });
+
+  it("hides the archived avatars until asked for", async () => {
+    mockFetch.mockResolvedValue(statsArchived as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    expect(
+      await screen.findByLabelText("Profile of admin"),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Profile of newbie")).toBeNull();
+
+    // The users table comes first, then the avatars
+    fireEvent.click(screen.getAllByRole("button", { name: "+ 1 archived" })[1]);
+    expect(screen.getByLabelText("Profile of newbie")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "hide archived" }));
+    expect(screen.queryByLabelText("Profile of newbie")).toBeNull();
+  });
+
+  it("shows the messaging usage in the messages tab", async () => {
+    mockFetch.mockResolvedValue(stats as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Messages" }));
+    const sent = await screen.findByText("Messages sent");
+    expect(sent.parentElement).toHaveTextContent("2");
+    expect(screen.getByText("Read rate").parentElement).toHaveTextContent(
+      "50%",
+    );
+    expect(
+      screen.getByRole("img", { name: "Messages per month" }),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the archived users in the table until asked for", async () => {
+    mockFetch.mockResolvedValue(statsArchived as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    expect(await screen.findByText("admin@rewaer.com")).toBeInTheDocument();
+    expect(screen.queryByText("newbie")).toBeNull();
+    expect(screen.getByText("1 / 1 accounts")).toBeInTheDocument();
+
+    // The users table comes first, then the avatars
+    fireEvent.click(screen.getAllByRole("button", { name: "+ 1 archived" })[0]);
+    expect(screen.getByText("newbie")).toBeInTheDocument();
+    expect(screen.getByText("2 / 2 accounts")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "hide archived" }));
+    expect(screen.queryByText("newbie")).toBeNull();
+
+    // The "Archived" filter shows them too
+    fireEvent.click(screen.getByTitle("Archived"));
+    expect(screen.getByText("newbie")).toBeInTheDocument();
+  });
+
+  it("shows no unverified tag for an archived user", async () => {
+    mockFetch.mockResolvedValue(statsArchived as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "+ 1 archived" }))[0],
+    );
+    expect(await screen.findByText("newbie")).toBeInTheDocument();
+    // Only the "Unverified" filter is left, and the "Archived" tag shows
+    expect(screen.getAllByText("Unverified")).toHaveLength(1);
+    expect(screen.getAllByText("Archived").length).toBeGreaterThan(1);
+  });
+
   it("archives a user from the users table", async () => {
     mockFetch
       .mockResolvedValueOnce(stats as never)
@@ -147,7 +249,11 @@ describe("Admin page", () => {
     fireEvent.click(buttons[0]);
     fireEvent.click(await screen.findByRole("button", { name: "Archive" }));
     await waitFor(() => expect(mockArchive).toHaveBeenCalledWith(2, true));
-    // The row is updated in place: it can now be restored
+    // The row is now hidden with the archived accounts, and can be restored
+    await waitFor(() => expect(screen.queryByText("newbie")).toBeNull());
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "+ 1 archived" }))[0],
+    );
     expect(
       await screen.findByRole("button", { name: /Restore/ }),
     ).toBeInTheDocument();
@@ -168,6 +274,9 @@ describe("Admin page", () => {
     mockDelete.mockResolvedValue();
     renderPage();
     fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "+ 1 archived" }))[0],
+    );
     await screen.findByText("newbie");
     // Only archived accounts can be deleted
     const buttons = screen.getAllByRole("button", { name: /Delete/ });
