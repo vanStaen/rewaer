@@ -65,6 +65,7 @@ describe("MenuBar", () => {
     expect(screen.getByText("Rewaer")).toBeInTheDocument();
     expect(screen.getByText("menu.looks")).toBeInTheDocument();
     expect(screen.getByText("menu.items")).toBeInTheDocument();
+    expect(screen.getByText("menu.inspi")).toBeInTheDocument();
     expect(
       screen.getByPlaceholderText("menu.searchPlaceholder"),
     ).toBeInTheDocument();

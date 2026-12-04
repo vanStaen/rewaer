@@ -131,6 +131,7 @@
     "logout": "Ausloggen",
     "looks": "Looks",
     "items": "Items",
+    "inspi": "Inspi",
     "mail": "Nachrichten",
     "friends": "Freunde",
     "notifications": "Benachrichtungen",
@@ -277,6 +278,17 @@
     "makePrivateItem": "Item private machen",
     "archiveItem": "Item archiveren",
     "backToItems": "Zurück zu alle Items"
+  },
+  "inspi": {
+    "yourInspi": "Deine Inspiration",
+    "tagline": "Styling-Ideen, von dir und deinen Besuchern.",
+    "addInspi": "Inspiration hinzufügen",
+    "comingSoon": "Demnächst",
+    "all": "Alle",
+    "fromMe": "Von mir",
+    "fromVisitors": "Von Besuchern",
+    "uploadedByYou": "Von dir hochgeladen",
+    "uploadedByVisitor": "Von einem Besucher hochgeladen"
   },
   "looks": {
     "showItemGrid": "Teile anzeigen",

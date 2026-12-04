@@ -132,6 +132,7 @@
     "logout": "Logout",
     "looks": "Looks",
     "items": "Items",
+    "inspi": "Inspi",
     "mail": "Mail",
     "friends": "Friends",
     "notifications": "Notifications",
@@ -280,6 +281,17 @@
     "backToItems": "Back to all Items",
     "statusTooltip": "How availaible is this items?",
     "notesTooltip": "Add any extra information"
+  },
+  "inspi": {
+    "yourInspi": "Your inspiration",
+    "tagline": "Styling ideas, from you and your visitors.",
+    "addInspi": "Add an inspiration",
+    "comingSoon": "Coming soon",
+    "all": "All",
+    "fromMe": "From me",
+    "fromVisitors": "From visitors",
+    "uploadedByYou": "Uploaded by you",
+    "uploadedByVisitor": "Uploaded by a visitor"
   },
   "looks": {
     "showItemGrid": "Show items",

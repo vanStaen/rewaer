@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Looks } from "./pages/Looks/Looks";
 import { CreateLook } from "./pages/Looks/CreateLook/CreateLook";
 import { Items } from "./pages/Items/Items";
+import { Inspi } from "./pages/Inspi/Inspi";
 import { NotFound } from "./pages/NotFound/NotFound";
 import { Info } from "./pages/Info/Info";
 import { Profile } from "./pages/Profile/Profile";
@@ -136,6 +137,7 @@ const App: React.FC = observer(() => {
             <Route path="look/:id" element={<Looks />} />
             <Route path="items/" element={<Items />} />
             <Route path="item/:id" element={<Items />} />
+            <Route path="inspi/" element={<Inspi />} />
             <Route path="profile/" element={<Profile />} />
             <Route path="editsettings/" element={<EditSettings />} />
             <Route path="notifications/" element={<Notifications />} />

@@ -1,0 +1,148 @@
+@import url("./inspiTokens.less");
+
+.inspi__main {
+  width: 100vw;
+  min-height: calc(100vh - var(--menuHeight) - var(--footerHeight));
+  background: @inspi-bg;
+}
+
+.inspi {
+  &__page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 40px 64px 64px;
+    color: @inspi-text;
+    letter-spacing: normal;
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+
+    .upload-button.ant-btn {
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+  }
+
+  &__titleRow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    margin: 0;
+    color: @inspi-text;
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 15px;
+    background: @inspi-accent-soft;
+    color: @inspi-accent;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  &__tagline {
+    margin: 12px 0 0;
+    color: @inspi-text-muted;
+    font-size: 15px;
+  }
+
+  &__toolbar {
+    margin-bottom: 32px;
+  }
+
+  // Masonry layout: inspiration pictures come in any format
+  &__grid {
+    column-width: 260px;
+    column-gap: 24px;
+  }
+
+  &__card {
+    break-inside: avoid;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 1px solid @inspi-border;
+    border-radius: @inspi-radius;
+    background: @inspi-surface;
+  }
+
+  &__picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    background: @inspi-skeleton;
+  }
+
+  &__pictureIcon {
+    color: @inspi-text-muted;
+    font-size: 32px;
+    opacity: 0.5;
+  }
+
+  &__cardFooter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    color: @inspi-text-muted;
+    font-size: 13px;
+  }
+}
+
+@media (width <= 900px) {
+  .inspi__page {
+    padding: 32px 24px 48px;
+  }
+}
+
+@media (width <= 540px) {
+  .inspi {
+    &__page {
+      padding: 24px 16px 40px;
+    }
+
+    &__header {
+      flex-direction: column;
+      margin-bottom: 28px;
+
+      .upload-button.ant-btn {
+        width: 100%;
+      }
+    }
+
+    &__title {
+      font-size: 30px;
+    }
+
+    &__toolbar {
+      margin-bottom: 20px;
+    }
+
+    &__grid {
+      column-count: 2;
+      column-gap: 12px;
+    }
+
+    &__card {
+      margin-bottom: 12px;
+    }
+  }
+}

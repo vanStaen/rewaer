@@ -11,3 +11,6 @@ export const getItemPath = (id: number | string): string =>
 /** Path of the detail page of a look: /look/:id */
 export const getLookPath = (id: number | string): string =>
   `/look/${encodeURIComponent(String(id))}`;
+
+/** Path of the styling inspiration page */
+export const INSPI_PATH = "/inspi";
