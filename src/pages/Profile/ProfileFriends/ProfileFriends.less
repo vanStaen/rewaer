@@ -1,36 +1,63 @@
 @import url("../../Items/itemsTokens.less");
 
 .profileFriends {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  &__rows {
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
+  }
+
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid @items-border;
+
+    &:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    color: @items-text-muted;
+    font-size: 13px;
+  }
 
   &__count {
     display: inline-flex;
     align-items: center;
-    height: 22px;
-    margin-left: 10px;
-    padding: 0 9px;
-    border-radius: 11px;
+    height: 18px;
+    margin-left: 8px;
+    padding: 0 7px;
+    border-radius: 9px;
     background: @items-accent-soft;
     color: @items-accent;
-    font-size: 12px;
-    font-weight: 400;
-    vertical-align: middle;
+    font-size: 11px;
+  }
+
+  &__empty {
+    color: @items-text-muted;
+    font-size: 13px;
+    font-style: italic;
   }
 
   &__list {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin: 14px 0 0;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
   &__user {
     display: inline-flex;
-    border-radius: 8px;
+    border-radius: 6px;
     transition: box-shadow 0.2s;
 
     &:hover,
@@ -39,7 +66,21 @@
     }
 
     .friendAvatar {
-      border-radius: 8px;
+      border-radius: 6px;
     }
+  }
+
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: @items-accent-soft;
+    color: @items-accent;
+    font-size: 12px;
+    cursor: default;
   }
 }
