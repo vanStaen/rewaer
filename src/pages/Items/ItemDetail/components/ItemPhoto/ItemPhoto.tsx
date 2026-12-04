@@ -55,12 +55,21 @@ export const ItemPhoto: React.FC<ItemPhotoProps> = ({
           )}
         </div>
       ) : (
-        <img
-          className="itemPhoto__image"
-          id={`selected_item_picture_${item.id}`}
-          src={mediaUrl}
-          alt={item.title}
-        />
+        <>
+          {/* Blurred copy of the picture fills the empty sides of the frame */}
+          <img
+            className="itemPhoto__backdrop"
+            src={mediaUrl}
+            alt=""
+            aria-hidden="true"
+          />
+          <img
+            className="itemPhoto__image"
+            id={`selected_item_picture_${item.id}`}
+            src={mediaUrl}
+            alt={item.title}
+          />
+        </>
       )}
 
       {canEdit &&
