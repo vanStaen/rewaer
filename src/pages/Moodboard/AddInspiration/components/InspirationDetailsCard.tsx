@@ -43,41 +43,6 @@ export const InspirationDetailsCard: React.FC<InspirationDetailsCardProps> = ({
         {t("addInspiration.detailsDesc")}
       </p>
 
-      <div className="addInspiration__field">
-        <label htmlFor="add-inspiration-link" className="addInspiration__label">
-          {t("addInspiration.link")}
-        </label>
-        <Input
-          id="add-inspiration-link"
-          size="large"
-          type="url"
-          inputMode="url"
-          value={details.link}
-          prefix={<LinkOutlined aria-hidden="true" />}
-          placeholder={t("addInspiration.linkPlaceholder")}
-          status={isLinkInvalid ? "error" : undefined}
-          aria-invalid={isLinkInvalid}
-          onChange={(e) => onChange({ link: e.target.value })}
-          className="addInspiration__input"
-        />
-      </div>
-
-      <div className="addInspiration__field">
-        <label htmlFor="add-inspiration-text" className="addInspiration__label">
-          {t("addInspiration.text")}
-        </label>
-        <Input.TextArea
-          id="add-inspiration-text"
-          value={details.text}
-          maxLength={TEXT_MAX_LENGTH}
-          showCount
-          autoSize={{ minRows: 3, maxRows: 6 }}
-          placeholder={t("addInspiration.textPlaceholder")}
-          onChange={(e) => onChange({ text: e.target.value })}
-          className="addInspiration__textarea"
-        />
-      </div>
-
       <div className="addInspiration__fieldRow">
         <div className="addInspiration__field">
           <label
@@ -115,6 +80,41 @@ export const InspirationDetailsCard: React.FC<InspirationDetailsCardProps> = ({
             className="addInspiration__select"
           />
         </div>
+      </div>
+
+      <div className="addInspiration__field">
+        <label htmlFor="add-inspiration-link" className="addInspiration__label">
+          {t("addInspiration.link")}
+        </label>
+        <Input
+          id="add-inspiration-link"
+          size="large"
+          type="url"
+          inputMode="url"
+          value={details.link}
+          prefix={<LinkOutlined aria-hidden="true" />}
+          placeholder={t("addInspiration.linkPlaceholder")}
+          status={isLinkInvalid ? "error" : undefined}
+          aria-invalid={isLinkInvalid}
+          onChange={(e) => onChange({ link: e.target.value })}
+          className="addInspiration__input"
+        />
+      </div>
+
+      <div className="addInspiration__field">
+        <label htmlFor="add-inspiration-text" className="addInspiration__label">
+          {t("addInspiration.text")}
+        </label>
+        <Input.TextArea
+          id="add-inspiration-text"
+          value={details.text}
+          maxLength={TEXT_MAX_LENGTH}
+          showCount
+          autoSize={{ minRows: 3, maxRows: 6 }}
+          placeholder={t("addInspiration.textPlaceholder")}
+          onChange={(e) => onChange({ text: e.target.value })}
+          className="addInspiration__textarea"
+        />
       </div>
 
       <div className="addInspiration__field addInspiration__private">

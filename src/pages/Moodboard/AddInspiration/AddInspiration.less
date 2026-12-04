@@ -129,8 +129,14 @@
 
   &__fieldRow {
     display: grid;
+    align-items: start;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+
+    // Side by side: no spacing between the two fields
+    > .addInspiration__field {
+      margin-top: 0;
+    }
   }
 
   &__label {
