@@ -1,5 +1,5 @@
 import { Look, getLooksGraphQLResponse } from "@type/lookTypes";
-import { graphqlRequest } from "@helpers/api";
+import { getGraphqlData, graphqlRequest } from "@helpers/api";
 
 export async function fetchLooks(): Promise<Look[]> {
   const data = await graphqlRequest<getLooksGraphQLResponse>(`
@@ -25,5 +25,5 @@ export async function fetchLooks(): Promise<Look[]> {
         }
       }
       `);
-  return data.data.getLooks;
+  return getGraphqlData<Look[]>(data, "getLooks");
 }

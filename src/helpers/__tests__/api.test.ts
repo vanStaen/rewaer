@@ -1,4 +1,11 @@
-import { apiFetch, apiRequest, fetchJson, graphqlRequest } from "../api";
+import {
+  apiFetch,
+  apiRequest,
+  fetchJson,
+  getGraphqlData,
+  graphqlRequest,
+} from "../api";
+import { ApiError } from "../errors";
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch as unknown as typeof fetch;
@@ -41,18 +48,49 @@ describe("api helpers", () => {
     expect(result).toEqual({ data: { ok: true } });
   });
 
-  it("graphqlRequest throws on a non 200/201 status", async () => {
+  it("graphqlRequest throws an ApiError on a non 200/201 status", async () => {
     mockFetch.mockResolvedValue(response(500));
-    await expect(graphqlRequest("query { ok }")).rejects.toThrow(
-      "Unauthenticated!",
-    );
+    await expect(graphqlRequest("query { ok }")).rejects.toMatchObject({
+      kind: "server",
+      status: 500,
+    });
   });
 
-  it("apiRequest throws a specific error for 401 and other statuses", async () => {
+  it("apiFetch throws a network ApiError when the server is unreachable", async () => {
+    mockFetch.mockRejectedValue(new TypeError("Failed to fetch"));
+    const error = await apiFetch("/x").catch((e) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.kind).toBe("network");
+  });
+
+  it("apiRequest throws an ApiError matching the status", async () => {
     mockFetch.mockResolvedValueOnce(response(401));
-    await expect(apiRequest("/x")).rejects.toThrow("Error! Unauthorized(401)");
+    await expect(apiRequest("/x")).rejects.toMatchObject({
+      kind: "unauthorized",
+      message: "Unauthorized (401)",
+    });
     mockFetch.mockResolvedValueOnce(response(404));
-    await expect(apiRequest("/x")).rejects.toThrow("Error! Status 404");
+    await expect(apiRequest("/x")).rejects.toMatchObject({ kind: "notFound" });
+    mockFetch.mockResolvedValueOnce(response(503));
+    await expect(apiRequest("/x")).rejects.toMatchObject({ kind: "server" });
+  });
+
+  it("getGraphqlData returns the field, or throws from the GraphQL errors", () => {
+    expect(getGraphqlData({ data: { getLooks: [1] } }, "getLooks")).toEqual([
+      1,
+    ]);
+    expect(() =>
+      getGraphqlData(
+        { data: null, errors: [{ message: "Unauthorized!", status: 500 }] },
+        "getLooks",
+      ),
+    ).toThrow(expect.objectContaining({ kind: "unauthorized" }));
+    expect(() =>
+      getGraphqlData({ errors: [{ message: "Boom" }] }, "getLooks"),
+    ).toThrow(expect.objectContaining({ kind: "server", message: "Boom" }));
+    expect(() =>
+      getGraphqlData({ data: { getProfileByName: null } }, "getProfileByName"),
+    ).toThrow(expect.objectContaining({ kind: "notFound" }));
   });
 
   it("fetchJson returns the JSON, or null when the request fails", async () => {

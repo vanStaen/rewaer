@@ -1,4 +1,4 @@
-import { notification } from "antd";
+import { notifyError } from "@helpers/notifyError";
 import { graphqlRequest } from "@helpers/api";
 import { LookInput } from "@type/lookTypes";
 
@@ -26,10 +26,7 @@ export async function postNewLook(
       { lookInput },
     );
   } catch (err) {
-    notification.error({
-      message: `Unauthenticated!`,
-      placement: "bottomRight",
-    });
+    notifyError(err);
     throw err;
   }
 }

@@ -17,6 +17,7 @@ import { Look } from "@type/lookTypes";
 import { looksStore } from "../../../looksStore";
 import { deleteLook } from "../../../lookApi";
 import { useLookUpdater } from "../../hooks/useLookUpdater";
+import { notifyError } from "@helpers/notifyError";
 
 interface LookActionsMenuProps {
   look: Look;
@@ -52,10 +53,7 @@ export const LookActionsMenu: React.FC<LookActionsMenuProps> = ({ look }) => {
       looksStore.setSelectedLook(null);
       looksStore.setIsOutOfDate(true);
     } catch (error) {
-      notification.error({
-        message: (error as Error).message,
-        placement: "bottomRight",
-      });
+      notifyError(error);
     }
   };
 

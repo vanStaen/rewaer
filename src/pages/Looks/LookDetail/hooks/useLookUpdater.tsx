@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { looksStore } from "../../looksStore";
 import { LookChanges, saveLookChanges } from "../helpers/saveLookChanges";
+import { notifyError } from "@helpers/notifyError";
 
 /**
  * Returns a function saving changes on the selected look, with user feedback.
@@ -24,10 +25,7 @@ export const useLookUpdater = () => {
         });
         return true;
       } catch (error) {
-        notification.error({
-          message: (error as Error).message,
-          placement: "bottomRight",
-        });
+        notifyError(error);
         return false;
       }
     },

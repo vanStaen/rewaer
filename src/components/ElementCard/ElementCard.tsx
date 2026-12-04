@@ -28,6 +28,7 @@ import { ElementCardMenu } from "./ElementCardMenu";
 import { ElementCardProps } from "./ElementCardTypes";
 
 import "./ElementCard.less";
+import { notifyError } from "@helpers/notifyError";
 
 const formatDate = (createdAt: string, language: string): string => {
   let date = new Date(createdAt);
@@ -202,8 +203,8 @@ export const ElementCard: React.FC<ElementCardProps> = ({
         store.setIsOutOfDate(true);
       })
       .catch((error) => {
-        notification.error({ message: `Error!`, placement: "bottomRight" });
-        console.error(error.message);
+        notifyError(error);
+        console.error(error);
       });
   };
 
@@ -221,8 +222,8 @@ export const ElementCard: React.FC<ElementCardProps> = ({
         store.setIsOutOfDate(true);
       })
       .catch((error) => {
-        notification.error({ message: `Error!`, placement: "bottomRight" });
-        console.error(error.message);
+        notifyError(error);
+        console.error(error);
       });
   };
 

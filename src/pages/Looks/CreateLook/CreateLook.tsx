@@ -34,6 +34,7 @@ import { ItemPickerModal } from "./components/ItemPickerModal";
 import { LookDetailsCard } from "./components/LookDetailsCard";
 
 import "./CreateLook.less";
+import { notifyError } from "@helpers/notifyError";
 
 type Language = "en" | "de" | "fr";
 
@@ -199,11 +200,7 @@ export const CreateLook: React.FC = observer(() => {
       navigate("/looks");
     } catch (err) {
       console.error(err);
-      notification.error({
-        message: t("main.error"),
-        description: t("createLook.createFailed"),
-        placement: "bottomRight",
-      });
+      notifyError(err, t("createLook.createFailed"));
       setIsSubmitting(false);
     }
   };
