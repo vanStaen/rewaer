@@ -1,44 +1,40 @@
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
-import { Button, Segmented } from "antd";
-import { BulbOutlined, PlusOutlined, UserOutlined } from "@ant-design/icons";
+import { Button, Segmented, Select } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { pageStore } from "@stores/pageStore/pageStore.js";
+import { userStore } from "@stores/userStore/userStore.js";
+import { InspiSource } from "@type/inspiTypes";
+import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import {
+  lookCategoryOptions,
+  seasonOptions,
+} from "@pages/Looks/LookDetail/helpers/lookLabels";
+import { InspiCard } from "./InspiCard/InspiCard";
+import { PLACEHOLDER_INSPIS } from "./placeholderInspis";
 
 import "./Inspi.less";
 
-export type InspiSource = "all" | "mine" | "visitors";
-
-interface PlaceholderInspi {
-  id: number;
-  source: Exclude<InspiSource, "all">;
-  /** Height ratio of the picture, to mimic a mix of picture formats */
-  ratio: number;
-}
-
-// UI placeholder: no backend yet, these stand in for uploaded inspirations
-const PLACEHOLDER_INSPIS: PlaceholderInspi[] = [
-  { id: 1, source: "mine", ratio: 1.33 },
-  { id: 2, source: "visitors", ratio: 1 },
-  { id: 3, source: "mine", ratio: 1.5 },
-  { id: 4, source: "visitors", ratio: 1.25 },
-  { id: 5, source: "mine", ratio: 1 },
-  { id: 6, source: "visitors", ratio: 1.4 },
-  { id: 7, source: "mine", ratio: 1.2 },
-  { id: 8, source: "visitors", ratio: 1.33 },
-];
+type SourceFilter = "all" | InspiSource;
 
 export const Inspi: React.FC = observer(() => {
   const { t } = useTranslation();
-  const [source, setSource] = useState<InspiSource>("all");
+  const language = (userStore.language ?? "en") as Language;
+  const [source, setSource] = useState<SourceFilter>("all");
+  const [category, setCategory] = useState<string | null>(null);
+  const [season, setSeason] = useState<string | null>(null);
 
   useEffect(() => {
     pageStore.setMenuSelected("inspi");
   }, []);
 
   const visibleInspis = PLACEHOLDER_INSPIS.filter(
-    (inspi) => source === "all" || inspi.source === source,
+    (inspi) =>
+      (source === "all" || inspi.source === source) &&
+      (!category || inspi.category === category) &&
+      (!season || inspi.season === season),
   );
 
   return (
@@ -67,7 +63,7 @@ export const Inspi: React.FC = observer(() => {
         </div>
 
         <div className="inspi__toolbar">
-          <Segmented<InspiSource>
+          <Segmented<SourceFilter>
             value={source}
             onChange={setSource}
             options={[
@@ -76,30 +72,34 @@ export const Inspi: React.FC = observer(() => {
               { value: "visitors", label: t("inspi.fromVisitors") },
             ]}
           />
+          <div className="inspi__tagFilters">
+            <Select
+              className="inspi__tagFilter"
+              allowClear
+              value={category ?? undefined}
+              placeholder={t("looks.selectCategory")}
+              aria-label={t("looks.selectCategory")}
+              options={lookCategoryOptions(language)}
+              onChange={(value) => setCategory(value ?? null)}
+            />
+            <Select
+              className="inspi__tagFilter"
+              allowClear
+              value={season ?? undefined}
+              placeholder={t("looks.selectSeason")}
+              aria-label={t("looks.selectSeason")}
+              options={seasonOptions(language)}
+              onChange={(value) => setSeason(value ?? null)}
+            />
+          </div>
         </div>
 
+        {visibleInspis.length === 0 && (
+          <div className="inspi__empty">{t("inspi.noInspi")}</div>
+        )}
         <div className="inspi__grid" data-testid="inspi-grid">
           {visibleInspis.map((inspi) => (
-            <div
-              key={inspi.id}
-              className="inspi__card"
-              data-testid="inspi-card"
-            >
-              <div
-                className="inspi__picture"
-                style={{ aspectRatio: `1 / ${inspi.ratio}` }}
-              >
-                <BulbOutlined className="inspi__pictureIcon" />
-              </div>
-              <div className="inspi__cardFooter">
-                <UserOutlined />
-                <span>
-                  {inspi.source === "mine"
-                    ? t("inspi.uploadedByYou")
-                    : t("inspi.uploadedByVisitor")}
-                </span>
-              </div>
-            </div>
+            <InspiCard key={inspi.id} inspi={inspi} language={language} />
           ))}
         </div>
       </div>

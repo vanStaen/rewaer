@@ -291,7 +291,8 @@
     "fromMe": "From me",
     "fromVisitors": "From visitors",
     "uploadedByYou": "Uploaded by you",
-    "uploadedByVisitor": "Uploaded by a visitor"
+    "uploadedByVisitor": "Uploaded by a visitor",
+    "noInspi": "No inspiration matches these filters."
   },
   "looks": {
     "showItemGrid": "Show items",
