@@ -175,8 +175,10 @@ export class UserStore {
         this.setIsLoading(true);
       }
       const userData = await getUserInfo();
-      const pendingData = await getPending();
-      if (userData && pendingData) {
+      // A failed request for the pending friend requests must not keep the
+      // user from loading: without an id, the app treats them as a visitor
+      const pendingData = (await getPending()) ?? [];
+      if (userData) {
         const friendsNotPending = userData.friends.filter((friend) => {
           const isPending = pendingData.findIndex(
             (pending) => pending.friendId === parseInt(friend.id),

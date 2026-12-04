@@ -111,8 +111,28 @@ describe("Profile page", () => {
     expect(screen.getByText("@jdoe")).toBeInTheDocument();
     expect(screen.getByText("Summer look")).toBeInTheDocument();
     expect(screen.queryByText("Red shoes")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("friend")).toHaveAttribute("href", "/friend");
-    expect(screen.getByText("profile.noFollowers")).toBeInTheDocument();
+  });
+
+  it("shows the network counts and reveals the users on hover", async () => {
+    renderProfile();
+    const friends = screen.getByRole("button", { name: "1 profile.friends" });
+    expect(
+      screen.getByRole("button", { name: "0 profile.followers" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("friend")).not.toBeInTheDocument();
+    fireEvent.mouseEnter(friends);
+    expect(await screen.findByRole("link", { name: /friend/ })).toHaveAttribute(
+      "href",
+      "/friend",
+    );
+  });
+
+  it("reveals the users on click too", async () => {
+    renderProfile();
+    fireEvent.click(
+      screen.getByRole("button", { name: "0 profile.followers" }),
+    );
+    expect(await screen.findByText("profile.noFollowers")).toBeInTheDocument();
   });
 
   it("shows the style them placeholder on another user's profile", () => {
@@ -193,6 +213,7 @@ describe("Profile page", () => {
     renderProfile();
     expect(screen.getByText("profile.privateProfile")).toBeInTheDocument();
     expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
+    expect(screen.queryByText("profile.friends")).not.toBeInTheDocument();
   });
 
   it("lets visitors like and dislike looks and items", () => {

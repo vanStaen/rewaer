@@ -12,7 +12,6 @@ import { MenuBar } from "@components/MenuBar/MenuBar";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ProfileHeader } from "./ProfileHeader/ProfileHeader";
 import { ProfileGallery } from "./ProfileGallery/ProfileGallery";
-import { ProfileFriends } from "./ProfileFriends/ProfileFriends";
 import { ProfileStylist } from "./ProfileStylist/ProfileStylist";
 import { ProfileInspiration } from "./ProfileInspiration/ProfileInspiration";
 import { getRelationship, ProfilSettings } from "./helpers/profileHelpers";
@@ -75,7 +74,7 @@ export const Profile: React.FC = observer(() => {
     }
     return (
       <>
-        <ProfileHeader isMe={isMe} />
+        <ProfileHeader isMe={isMe} showNetwork={!isBlocked && !isHidden} />
         {isBlocked ? (
           <div className="profile__state">
             <StopOutlined className="profile__stateIcon" />
@@ -102,7 +101,6 @@ export const Profile: React.FC = observer(() => {
               />
             </div>
             <aside className="profile__aside">
-              <ProfileFriends />
               <ProfileStylist
                 name={profileStore.firstName ?? profileStore.userName ?? ""}
                 isMe={isMe}
