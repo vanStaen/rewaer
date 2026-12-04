@@ -38,7 +38,17 @@
   &__sections {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 32px;
+  }
+
+  &__sectionTitle {
+    display: flex;
+    align-items: center;
+    margin: 0 0 12px;
+    color: @items-text;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
   }
 
   &__count {
@@ -54,11 +64,13 @@
     color: @items-on-accent;
     font-size: 12px;
     font-weight: 600;
-    vertical-align: 2px;
   }
 
   &__list {
-    margin: 8px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -97,21 +109,24 @@
   }
 }
 
-// One row of the list
+// One notification: a white tile standing out on the grey background
 .notification {
   position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 0 -12px;
-  padding: 12px;
-  border-radius: @items-radius;
+  padding: 14px 16px 14px 18px;
+  border: 1px solid @items-border;
+  border-radius: 12px;
+  background: @items-surface;
   transition:
-    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
     opacity 0.3s;
 
-  & + & {
-    margin-top: 2px;
+  // Unread: accent bar on the left edge
+  &--new {
+    box-shadow: inset 3px 0 0 @items-accent;
   }
 
   &--clickable {
@@ -119,8 +134,18 @@
 
     &:hover,
     &:focus-visible {
-      background: var(--rw-surface-hover);
+      border-color: @items-border-strong;
+      box-shadow: 0 2px 10px var(--rw-shadow);
       outline: none;
+    }
+  }
+
+  &--new&--clickable {
+    &:hover,
+    &:focus-visible {
+      box-shadow:
+        inset 3px 0 0 @items-accent,
+        0 2px 10px var(--rw-shadow);
     }
   }
 
@@ -336,19 +361,14 @@
     }
 
     &__sections {
-      gap: 16px;
-    }
-
-    .detailCard {
-      padding: 20px 16px;
+      gap: 24px;
     }
   }
 
   .notification {
     flex-wrap: wrap;
     gap: 0 12px;
-    margin: 0 -8px;
-    padding: 10px 8px;
+    padding: 12px 12px 12px 14px;
 
     &__media {
       width: 44px;
@@ -363,7 +383,7 @@
     &__delete {
       position: absolute;
       top: 8px;
-      right: 4px;
+      right: 8px;
     }
 
     // Accept / follow back on their own line, under the text

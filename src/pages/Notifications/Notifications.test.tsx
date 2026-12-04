@@ -140,7 +140,7 @@ describe("Notifications", () => {
     pageStore.notifications = mockNotifications;
     const { container } = renderWithRouter(<Notifications />);
 
-    const cards = container.querySelectorAll(".notifications__card");
+    const cards = container.querySelectorAll(".notifications__section");
     expect(cards).toHaveLength(2);
     expect(cards[0]).toHaveTextContent("notifications.new");
     expect(cards[0]).toHaveTextContent("Notification 1");

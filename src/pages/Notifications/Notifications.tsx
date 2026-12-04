@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 
 import { pageStore } from "@stores/pageStore/pageStore";
 import { authStore } from "@stores/authStore/authStore.js";
-import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { postNotificationsSeen } from "./postNotificationsSeen";
 import { Notification, NotificationData } from "./Notification/Notification";
 
@@ -82,27 +81,23 @@ export const Notifications: React.FC = observer(() => {
         ) : (
           <div className="notifications__sections">
             {newNotifications.length > 0 && (
-              <DetailCard
-                className="notifications__card"
-                title={
-                  <>
-                    {t("notifications.new")}
-                    <span className="notifications__count">
-                      {newNotifications.length}
-                    </span>
-                  </>
-                }
-              >
+              <section className="notifications__section">
+                <h2 className="notifications__sectionTitle">
+                  {t("notifications.new")}
+                  <span className="notifications__count">
+                    {newNotifications.length}
+                  </span>
+                </h2>
                 {renderList(newNotifications, true)}
-              </DetailCard>
+              </section>
             )}
             {earlierNotifications.length > 0 && (
-              <DetailCard
-                className="notifications__card"
-                title={t("notifications.earlier")}
-              >
+              <section className="notifications__section">
+                <h2 className="notifications__sectionTitle">
+                  {t("notifications.earlier")}
+                </h2>
                 {renderList(earlierNotifications, false)}
-              </DetailCard>
+              </section>
             )}
           </div>
         )}
