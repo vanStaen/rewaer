@@ -4,7 +4,6 @@
 @danger-border: var(--rw-danger-border);
 // Red tints derived from the theme's danger colour, so they work in both themes
 @danger-tint: color-mix(in srgb, @danger 8%, @items-surface);
-@danger-tint-strong: color-mix(in srgb, @danger 16%, @items-surface);
 @danger-border-strong: color-mix(in srgb, @danger 40%, @items-surface);
 
 .detailCard.dangerZone {
@@ -23,37 +22,24 @@
   gap: 8px;
   margin-top: 16px;
 
+  // Solid red with white text in both themes
   &__button.ant-btn {
     display: inline-flex;
     align-items: center;
     height: 38px;
     padding: 0 16px;
-    border: 1px solid @danger-border-strong;
+    border: 1px solid #b42318;
     border-radius: 8px;
-    background: @items-surface;
-    color: @danger;
+    background: #b42318;
+    color: #fff;
     font-size: 14px;
     box-shadow: none;
 
     &:hover:not(:disabled),
     &:focus-visible {
-      border-color: @danger !important;
-      background: @danger-tint-strong !important;
-      color: @danger !important;
-    }
-
-    // Solid red in both themes
-    &--confirm.ant-btn {
-      border-color: #b42318;
-      background: #b42318;
-      color: #fff;
-
-      &:hover:not(:disabled),
-      &:focus-visible {
-        border-color: #9a1d13 !important;
-        background: #9a1d13 !important;
-        color: #fff !important;
-      }
+      border-color: #9a1d13 !important;
+      background: #9a1d13 !important;
+      color: #fff !important;
     }
   }
 }
