@@ -1,5 +1,5 @@
 // Banner sticking right under the fixed menu bar, so it stays visible while
-// scrolling. Colors come from the theme tokens (see style/theme.less).
+// scrolling.
 .banner__container {
   position: sticky;
   top: var(--menuHeight, 80px);
@@ -8,11 +8,17 @@
   max-height: 0;
   overflow: hidden;
   visibility: hidden;
-  background-color: var(--rw-warning-soft);
-  border-bottom: 1px solid var(--rw-warning-border);
+  background-color: rgba(218, 133, 133, 1);
   box-shadow: 0 4px 12px var(--rw-shadow);
-  color: var(--rw-warning);
-  transition: max-height 0.5s ease;
+  color: white;
+  cursor: pointer;
+  transition:
+    max-height 0.5s ease,
+    background-color 0.2s;
+
+  &:hover {
+    background-color: rgba(205, 92, 92, 1); /* IndianRed */
+  }
 
   .banner__inner {
     display: flex;
@@ -58,7 +64,17 @@
 
     &:hover,
     &:focus-visible {
-      background-color: var(--rw-warning-border);
+      color: firebrick;
+      background-color: rgba(255, 255, 255, 0.25);
     }
+  }
+}
+
+// Muted red, easier on the eyes on a dark background
+[data-theme="dark"] .banner__container {
+  background-color: rgba(138, 64, 64, 1);
+
+  &:hover {
+    background-color: rgba(158, 72, 72, 1);
   }
 }
