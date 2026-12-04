@@ -4,6 +4,8 @@
 .profile__main {
   width: 100%;
   min-height: calc(100vh - var(--menuHeight) - var(--footerHeight));
+  display: flex;
+  flex-direction: column;
   background: @items-bg;
 }
 
@@ -15,6 +17,17 @@
   color: @items-text;
   text-align: left;
   letter-spacing: normal;
+
+  // Loading and error states fill the page so the content sits in its middle
+  &--centered {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 
   &__layout {
     display: grid;

@@ -106,7 +106,15 @@ export const Profile: React.FC = observer(() => {
     <>
       {!authStore.hasAccess && <MenuBar visitor={true} />}
       <div className="profile__main">
-        <div className="profile">{renderContent()}</div>
+        <div
+          className={
+            profileStore.isLoading || profileStore.error
+              ? "profile profile--centered"
+              : "profile"
+          }
+        >
+          {renderContent()}
+        </div>
       </div>
     </>
   );
