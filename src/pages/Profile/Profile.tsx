@@ -14,6 +14,7 @@ import { ProfileHeader } from "./ProfileHeader/ProfileHeader";
 import { ProfileGallery } from "./ProfileGallery/ProfileGallery";
 import { ProfileFriends } from "./ProfileFriends/ProfileFriends";
 import { ProfileStylist } from "./ProfileStylist/ProfileStylist";
+import { ProfileInspiration } from "./ProfileInspiration/ProfileInspiration";
 import { getRelationship, ProfilSettings } from "./helpers/profileHelpers";
 
 import "./Profile.less";
@@ -102,11 +103,14 @@ export const Profile: React.FC = observer(() => {
             </div>
             <aside className="profile__aside">
               <ProfileFriends />
-              {!isMe && (
-                <ProfileStylist
-                  name={profileStore.firstName ?? profileStore.userName ?? ""}
-                />
-              )}
+              <ProfileStylist
+                name={profileStore.firstName ?? profileStore.userName ?? ""}
+                isMe={isMe}
+              />
+              <ProfileInspiration
+                name={profileStore.firstName ?? profileStore.userName ?? ""}
+                isMe={isMe}
+              />
             </aside>
           </div>
         )}
