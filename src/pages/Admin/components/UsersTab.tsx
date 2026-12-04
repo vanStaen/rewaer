@@ -310,7 +310,7 @@ export const UsersTab: React.FC<TabProps> = ({
         </ChartCard>
         <ChartCard
           title="All avatars"
-          subtitle={`${formatNumber(stats.users.list.length)} accounts, the oldest first. Click an avatar to open the profile.`}
+          subtitle={`${formatNumber(kpis.totalUsers)} users, the oldest first. Click an avatar to open the profile.`}
           wide
         >
           <UserAvatarWall users={stats.users.list} />

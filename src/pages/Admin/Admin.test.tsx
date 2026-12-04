@@ -170,6 +170,22 @@ describe("Admin page", () => {
     );
   });
 
+  it("hides the archived avatars until asked for", async () => {
+    mockFetch.mockResolvedValue(statsArchived as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    expect(
+      await screen.findByLabelText("Profile of admin"),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Profile of newbie")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "+ 1 archived" }));
+    expect(screen.getByLabelText("Profile of newbie")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "hide archived" }));
+    expect(screen.queryByLabelText("Profile of newbie")).toBeNull();
+  });
+
   it("shows the messaging usage in the messages tab", async () => {
     mockFetch.mockResolvedValue(stats as never);
     renderPage();
