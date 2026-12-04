@@ -941,22 +941,23 @@
     margin: 0;
     color: var(--rw-text-muted);
   }
+}
 
-  // Discreet: small, faint, no button look
-  &__toggle {
-    display: block;
-    margin: 12px 0 0 auto;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--rw-text-faint);
-    font-size: 11px;
-    cursor: pointer;
+// "+ N archived": shows the archived accounts. Discreet on purpose: small,
+// faint, no button look (users table and avatars)
+.admin__discreetToggle {
+  display: block;
+  margin: 12px 0 0 auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--rw-text-faint);
+  font-size: 11px;
+  cursor: pointer;
 
-    &:hover,
-    &:focus-visible {
-      color: var(--rw-text-muted);
-      text-decoration: underline;
-    }
+  &:hover,
+  &:focus-visible {
+    color: var(--rw-text-muted);
+    text-decoration: underline;
   }
 }

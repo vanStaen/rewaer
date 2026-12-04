@@ -54,7 +54,7 @@ export const UserAvatarWall: React.FC<UserAvatarWallProps> = ({ users }) => {
       {archivedCount > 0 && (
         <button
           type="button"
-          className="avatarWall__toggle"
+          className="admin__discreetToggle"
           onClick={() => setShowArchived((show) => !show)}
           aria-pressed={showArchived}
         >

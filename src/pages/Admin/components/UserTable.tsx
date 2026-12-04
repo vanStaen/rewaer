@@ -56,6 +56,11 @@ export const UserTable: React.FC<UserTableProps> = ({
 }) => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  // Archived accounts are hidden, unless asked for (or filtered on)
+  const [showArchived, setShowArchived] = useState(false);
+  const archivedCount = users.filter((u) => u.archived).length;
+  const includeArchived = showArchived || filter === "archived";
+  const listed = includeArchived ? users : users.filter((u) => !u.archived);
   // Id of the user being archived / restored / deleted, and what is done
   const [pending, setPending] = useState<{
     id: number;
@@ -96,7 +101,7 @@ export const UserTable: React.FC<UserTableProps> = ({
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return users.filter((u) => {
+    return listed.filter((u) => {
       if (filter === "unverified" && u.verifiedEmail) return false;
       if (filter === "archived" && !u.archived) return false;
       if (filter === "inactive") {
@@ -109,7 +114,7 @@ export const UserTable: React.FC<UserTableProps> = ({
         .filter(Boolean)
         .some((field) => String(field).toLowerCase().includes(query));
     });
-  }, [users, search, filter, now]);
+  }, [listed, search, filter, now]);
 
   const columns: ColumnsType<AdminUserRow> = [
     {
@@ -319,7 +324,7 @@ export const UserTable: React.FC<UserTableProps> = ({
           onChange={(value) => setFilter(value as Filter)}
         />
         <span className="userTable__count">
-          {formatNumber(filtered.length)} / {formatNumber(users.length)}{" "}
+          {formatNumber(filtered.length)} / {formatNumber(listed.length)}{" "}
           accounts
         </span>
       </div>
@@ -371,6 +376,16 @@ export const UserTable: React.FC<UserTableProps> = ({
           ),
         }}
       />
+      {archivedCount > 0 && filter !== "archived" && (
+        <button
+          type="button"
+          className="admin__discreetToggle"
+          onClick={() => setShowArchived((show) => !show)}
+          aria-pressed={showArchived}
+        >
+          {showArchived ? "hide archived" : `+ ${archivedCount} archived`}
+        </button>
+      )}
     </div>
   );
 };

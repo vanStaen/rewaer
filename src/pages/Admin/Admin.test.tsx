@@ -179,7 +179,8 @@ describe("Admin page", () => {
     ).toBeInTheDocument();
     expect(screen.queryByLabelText("Profile of newbie")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "+ 1 archived" }));
+    // The users table comes first, then the avatars
+    fireEvent.click(screen.getAllByRole("button", { name: "+ 1 archived" })[1]);
     expect(screen.getByLabelText("Profile of newbie")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "hide archived" }));
@@ -200,10 +201,34 @@ describe("Admin page", () => {
     ).toBeInTheDocument();
   });
 
+  it("hides the archived users in the table until asked for", async () => {
+    mockFetch.mockResolvedValue(statsArchived as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    expect(await screen.findByText("admin@rewaer.com")).toBeInTheDocument();
+    expect(screen.queryByText("newbie")).toBeNull();
+    expect(screen.getByText("1 / 1 accounts")).toBeInTheDocument();
+
+    // The users table comes first, then the avatars
+    fireEvent.click(screen.getAllByRole("button", { name: "+ 1 archived" })[0]);
+    expect(screen.getByText("newbie")).toBeInTheDocument();
+    expect(screen.getByText("2 / 2 accounts")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "hide archived" }));
+    expect(screen.queryByText("newbie")).toBeNull();
+
+    // The "Archived" filter shows them too
+    fireEvent.click(screen.getByTitle("Archived"));
+    expect(screen.getByText("newbie")).toBeInTheDocument();
+  });
+
   it("shows no unverified tag for an archived user", async () => {
     mockFetch.mockResolvedValue(statsArchived as never);
     renderPage();
     fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "+ 1 archived" }))[0],
+    );
     expect(await screen.findByText("newbie")).toBeInTheDocument();
     // Only the "Unverified" filter is left, and the "Archived" tag shows
     expect(screen.getAllByText("Unverified")).toHaveLength(1);
@@ -224,7 +249,11 @@ describe("Admin page", () => {
     fireEvent.click(buttons[0]);
     fireEvent.click(await screen.findByRole("button", { name: "Archive" }));
     await waitFor(() => expect(mockArchive).toHaveBeenCalledWith(2, true));
-    // The row is updated in place: it can now be restored
+    // The row is now hidden with the archived accounts, and can be restored
+    await waitFor(() => expect(screen.queryByText("newbie")).toBeNull());
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "+ 1 archived" }))[0],
+    );
     expect(
       await screen.findByRole("button", { name: /Restore/ }),
     ).toBeInTheDocument();
@@ -245,6 +274,9 @@ describe("Admin page", () => {
     mockDelete.mockResolvedValue();
     renderPage();
     fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "+ 1 archived" }))[0],
+    );
     await screen.findByText("newbie");
     // Only archived accounts can be deleted
     const buttons = screen.getAllByRole("button", { name: /Delete/ });
