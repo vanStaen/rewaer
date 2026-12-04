@@ -115,6 +115,14 @@ describe("Profile page", () => {
     expect(screen.getByText("profile.noFollowers")).toBeInTheDocument();
   });
 
+  it("shows the style them placeholder on another user's profile", () => {
+    renderProfile();
+    expect(screen.getByText("profile.styleThem")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "profile.createLookFor" }),
+    ).toBeDisabled();
+  });
+
   it("switches to the items tab", () => {
     renderProfile();
     fireEvent.click(screen.getByRole("tab", { name: /profile.items/ }));
@@ -148,6 +156,7 @@ describe("Profile page", () => {
       "/look/10",
     );
     expect(screen.getByText("profile.editSettings")).toBeInTheDocument();
+    expect(screen.queryByText("profile.styleThem")).not.toBeInTheDocument();
     expect(
       screen.queryByText("profile.sendFriendRequest"),
     ).not.toBeInTheDocument();
