@@ -8,6 +8,8 @@ export interface MessageUser {
   id: number;
   userName: string;
   firstName?: string | null;
+  /** Only sent when the user chose to show it */
+  lastName?: string | null;
   avatar?: string | null;
   archived?: boolean;
 }

@@ -6,6 +6,7 @@ import { Message } from "../../models/Message.js";
 import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
 import { wantsEmail, escapeHtml } from "../../lib/emailSettings.js";
+import { parseProfilSettings } from "../../lib/privateSharing.js";
 
 export const MESSAGE_MAX_LENGTH = 2000;
 
@@ -25,6 +26,7 @@ const USER_ATTRIBUTES = [
   "lastName",
   "avatar",
   "archived",
+  "profilSettings",
 ];
 
 const toId = (value) => {
@@ -39,6 +41,10 @@ const userSummary = (user) => ({
   id: Number(user.id),
   userName: user.userName,
   firstName: user.firstName,
+  // only when the user chose to show it (see profile settings)
+  lastName: parseProfilSettings(user.profilSettings).showLastName
+    ? user.lastName
+    : null,
   avatar: user.avatar,
   archived: !!user.archived,
 });
