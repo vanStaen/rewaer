@@ -140,8 +140,11 @@ export class ProfileStore {
       if (userName) {
         this.setUserName(userName);
         const profileData = await getProfileInfo(userName);
-        const pendingData = await postFremdPending(parseInt(profileData.id));
-        if (profileData && pendingData) {
+        // A failed request for the pending friend requests must not keep the
+        // profile from loading
+        const pendingData =
+          (await postFremdPending(parseInt(profileData.id))) ?? [];
+        if (profileData) {
           const friendsNotPending = profileData.friends.filter((friend) => {
             const isPending = pendingData.findIndex(
               (pending) => pending.friendId === parseInt(friend.id),
