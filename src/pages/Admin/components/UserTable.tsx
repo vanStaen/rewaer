@@ -254,8 +254,8 @@ export const UserTable: React.FC<UserTableProps> = ({
                   The account, its {formatNumber(u.items)}{" "}
                   {u.items === 1 ? "item" : "items"}, {formatNumber(u.looks)}{" "}
                   {u.looks === 1 ? "look" : "looks"}, photos, friendships,
-                  follows, likes and notifications are deleted. This can&apos;t
-                  be undone.
+                  follows, likes, messages and notifications are deleted. This
+                  can&apos;t be undone.
                 </span>
               }
               okText="Delete for good"
@@ -357,6 +357,13 @@ export const UserTable: React.FC<UserTableProps> = ({
               <dd>{formatNumber(u.likesGiven)}</dd>
               <dt>Dislikes received</dt>
               <dd>{formatNumber(u.dislikesReceived)}</dd>
+              <dt>Messages sent / received</dt>
+              <dd>
+                {formatNumber(u.messagesSent)} /{" "}
+                {formatNumber(u.messagesReceived)}
+              </dd>
+              <dt>Conversations</dt>
+              <dd>{formatNumber(u.conversations)}</dd>
             </dl>
           ),
         }}

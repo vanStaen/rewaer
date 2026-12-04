@@ -19,6 +19,7 @@ import { UsersTab } from "./components/UsersTab";
 import { WardrobeTab } from "./components/WardrobeTab";
 import { EngagementTab } from "./components/EngagementTab";
 import { ReportsTab } from "./components/ReportsTab";
+import { MessagesTab } from "./components/MessagesTab";
 
 import "./Admin.less";
 
@@ -244,6 +245,11 @@ export const Admin: React.FC = observer(() => {
                   key: "engagement",
                   label: "Engagement",
                   children: <EngagementTab stats={stats} timeline={timeline} />,
+                },
+                {
+                  key: "messages",
+                  label: "Messages",
+                  children: <MessagesTab stats={stats} timeline={timeline} />,
                 },
                 {
                   key: "reports",

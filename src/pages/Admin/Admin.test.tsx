@@ -72,6 +72,28 @@ const input = {
     },
   ],
   looks: [],
+  conversations: [
+    {
+      userOneId: 1,
+      userTwoId: 2,
+      status: "accepted",
+      createdAt: new Date("2024-06-10T10:00:00Z"),
+    },
+  ],
+  messages: [
+    {
+      senderId: 1,
+      recipientId: 2,
+      read: true,
+      createdAt: new Date("2024-06-10T10:00:00Z"),
+    },
+    {
+      senderId: 2,
+      recipientId: 1,
+      read: false,
+      createdAt: new Date("2024-06-11T10:00:00Z"),
+    },
+  ],
 };
 const stats = computeAdminStats(input, NOW);
 // The same, once "newbie" (id 2) is archived
@@ -131,6 +153,35 @@ describe("Admin page", () => {
     expect(screen.getByText("new@rewaer.com")).toBeInTheDocument();
     // The tag of the user, besides the "Unverified" filter
     expect(screen.getAllByText("Unverified")).toHaveLength(2);
+  });
+
+  it("shows every avatar, linked to the profile, in the users tab", async () => {
+    mockFetch.mockResolvedValue(stats as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    expect(await screen.findByText("All avatars")).toBeInTheDocument();
+    expect(screen.getByLabelText("Profile of admin")).toHaveAttribute(
+      "href",
+      "/admin",
+    );
+    expect(screen.getByLabelText("Profile of newbie")).toHaveAttribute(
+      "href",
+      "/newbie",
+    );
+  });
+
+  it("shows the messaging usage in the messages tab", async () => {
+    mockFetch.mockResolvedValue(stats as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Messages" }));
+    const sent = await screen.findByText("Messages sent");
+    expect(sent.parentElement).toHaveTextContent("2");
+    expect(screen.getByText("Read rate").parentElement).toHaveTextContent(
+      "50%",
+    );
+    expect(
+      screen.getByRole("img", { name: "Messages per month" }),
+    ).toBeInTheDocument();
   });
 
   it("archives a user from the users table", async () => {

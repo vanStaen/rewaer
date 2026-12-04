@@ -7,6 +7,7 @@ import { BarList } from "../charts/BarList";
 import { KpiTile } from "../charts/KpiTile";
 import { ProportionBar } from "../charts/ProportionBar";
 import { UserTable } from "./UserTable";
+import { UserAvatarWall } from "./UserAvatarWall";
 import {
   formatDay,
   formatMonth,
@@ -306,6 +307,13 @@ export const UsersTab: React.FC<TabProps> = ({
             onArchive={onArchive}
             onDelete={onDelete}
           />
+        </ChartCard>
+        <ChartCard
+          title="All avatars"
+          subtitle={`${formatNumber(stats.users.list.length)} accounts, the oldest first. Click an avatar to open the profile.`}
+          wide
+        >
+          <UserAvatarWall users={stats.users.list} />
         </ChartCard>
       </div>
     </>

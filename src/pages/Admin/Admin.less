@@ -908,3 +908,37 @@
     overflow-wrap: anywhere;
   }
 }
+
+// Every user avatar, at the end of the users tab
+.avatarWall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__link {
+    display: block;
+    border-radius: 50%;
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--rw-accent);
+      transform: scale(1.08);
+      outline: none;
+    }
+  }
+
+  &__user--archived {
+    opacity: 0.4;
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--rw-text-muted);
+  }
+}

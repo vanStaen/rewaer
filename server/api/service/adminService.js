@@ -235,6 +235,8 @@ export const adminService = {
       follows,
       notifications,
       honeypots,
+      messages,
+      conversations,
     ] = await Promise.all([
       User.findAll({ attributes: USER_ATTRIBUTES, ...raw }),
       Item.findAll({ attributes: ITEM_ATTRIBUTES, ...raw }),
@@ -252,6 +254,15 @@ export const adminService = {
         ...raw,
       }),
       Honeypot.findAll({ attributes: ["createdAt"], ...raw }),
+      // Never the text of the messages: only who wrote to whom, and when
+      Message.findAll({
+        attributes: ["senderId", "recipientId", "read", "createdAt"],
+        ...raw,
+      }),
+      Conversation.findAll({
+        attributes: ["userOneId", "userTwoId", "status", "createdAt"],
+        ...raw,
+      }),
     ]);
     return computeAdminStats({
       users,
@@ -261,6 +272,8 @@ export const adminService = {
       follows,
       notifications,
       honeypots,
+      messages,
+      conversations,
     });
   },
 };

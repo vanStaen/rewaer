@@ -116,7 +116,15 @@ const bucketize = (values, buckets) =>
   }));
 
 // One row per user, with the aggregates of their content and social graph
-const buildUserList = ({ users, items, looks, friendships, follows }) => {
+const buildUserList = ({
+  users,
+  items,
+  looks,
+  friendships,
+  follows,
+  messages = [],
+  conversations = [],
+}) => {
   const perUser = new Map(
     users.map((u) => [
       u.id,
@@ -131,6 +139,9 @@ const buildUserList = ({ users, items, looks, friendships, follows }) => {
         pendingRequests: 0,
         followers: 0,
         followed: 0,
+        messagesSent: 0,
+        messagesReceived: 0,
+        conversations: 0,
         firstContentAt: null,
       },
     ]),
@@ -193,6 +204,18 @@ const buildUserList = ({ users, items, looks, friendships, follows }) => {
     if (follower) follower.followed += 1;
     if (followed) followed.followers += 1;
   });
+  messages.forEach((m) => {
+    const sender = statsOf(m.senderId);
+    const recipient = statsOf(m.recipientId);
+    if (sender) sender.messagesSent += 1;
+    if (recipient) recipient.messagesReceived += 1;
+  });
+  conversations.forEach((c) => {
+    [c.userOneId, c.userTwoId].forEach((id) => {
+      const stats = statsOf(id);
+      if (stats) stats.conversations += 1;
+    });
+  });
   likesGivenBy.forEach((count, userId) => {
     const stats = statsOf(userId);
     if (stats) stats.likesGiven = count;
@@ -208,6 +231,7 @@ const buildUserList = ({ users, items, looks, friendships, follows }) => {
         lastName: u.lastName,
         email: u.email,
         hasAvatar: !!u.avatar,
+        avatar: u.avatar ?? null,
         language: u.language,
         gender: u.gender,
         verifiedEmail: !!u.verifiedEmail,
@@ -252,6 +276,12 @@ const withoutArchivedUsers = (data) => {
       (f) => ids.has(f.followerId) && ids.has(f.followedId),
     ),
     notifications: (data.notifications ?? []).filter((n) => ids.has(n.userId)),
+    messages: (data.messages ?? []).filter(
+      (m) => ids.has(m.senderId) && ids.has(m.recipientId),
+    ),
+    conversations: (data.conversations ?? []).filter(
+      (c) => ids.has(c.userOneId) && ids.has(c.userTwoId),
+    ),
   };
 };
 
@@ -265,6 +295,8 @@ const computeStats = (
     follows = [],
     notifications = [],
     honeypots = [],
+    messages = [],
+    conversations = [],
   },
   now = new Date(),
 ) => {
@@ -281,6 +313,8 @@ const computeStats = (
     looks,
     friendships,
     follows,
+    messages,
+    conversations,
   });
   const acceptedFriendships = friendships.filter((f) => !f.pending);
   const pendingFriendships = friendships.filter((f) => f.pending);
@@ -340,6 +374,18 @@ const computeStats = (
       .length +
     looks.filter((l) => daysAgo(l.createdAt) >= 30 && daysAgo(l.createdAt) < 60)
       .length;
+
+  // ---------- Messages (no content: only who wrote to whom, and when) ----------
+  const messages30d = messages.filter((m) => within(m.createdAt, 30));
+  const messagesPrev30d = messages.filter(
+    (m) => daysAgo(m.createdAt) >= 30 && daysAgo(m.createdAt) < 60,
+  ).length;
+  const messagesRead = messages.filter((m) => m.read).length;
+  const acceptedConversations = conversations.filter(
+    (c) => c.status === "accepted",
+  ).length;
+  const messagingUsers = userList.filter((u) => u.messagesSent > 0).length;
+  const messagingUsers30d = new Set(messages30d.map((m) => m.senderId)).size;
 
   const kpis = {
     totalUsers,
@@ -416,6 +462,22 @@ const computeStats = (
       ratio(notificationsSeen, notifications.length),
       4,
     ),
+    messages: messages.length,
+    messages30d: messages30d.length,
+    messagesGrowth: growth(messages30d.length, messagesPrev30d),
+    messagesRead,
+    messagesReadRate: round(ratio(messagesRead, messages.length), 4),
+    conversations: conversations.length,
+    acceptedConversations,
+    pendingConversations: conversations.length - acceptedConversations,
+    avgMessagesPerConversation: round(
+      ratio(messages.length, conversations.length),
+      1,
+    ),
+    messagingUsers,
+    messagingUsers30d,
+    messagingRate: round(ratio(messagingUsers, totalUsers), 4),
+
     honeypotCatches: honeypots.length,
     honeypotCatches30d: honeypots.filter((h) => within(h.createdAt, 30)).length,
   };
@@ -447,6 +509,8 @@ const computeStats = (
   const followsByMonth = monthCounts(follows);
   const notificationsByMonth = monthCounts(notifications);
   const honeypotsByMonth = monthCounts(honeypots);
+  const messagesByMonth = monthCounts(messages);
+  const conversationsByMonth = monthCounts(conversations);
   const signupNamesByMonth = namesBy(
     users.filter((u) => u.createdAt),
     (u) => monthKey(u.createdAt),
@@ -480,6 +544,8 @@ const computeStats = (
       follows: followsByMonth.get(month) ?? 0,
       notifications: notificationsByMonth.get(month) ?? 0,
       honeypots: honeypotsByMonth.get(month) ?? 0,
+      messages: messagesByMonth.get(month) ?? 0,
+      conversations: conversationsByMonth.get(month) ?? 0,
       lastSeen: lastActiveByMonth.get(month) ?? 0,
       // User names, for the tooltips
       signupUsers: signupNamesByMonth.get(month) ?? [],
@@ -505,6 +571,7 @@ const computeStats = (
   const itemsByDay = dayCounts(items);
   const looksByDay = dayCounts(looks);
   const lastSeenByDay = dayCounts(users, "lastActive");
+  const messagesByDay = dayCounts(messages);
   const recentNames = (field) =>
     namesBy(
       users.filter((u) => u[field] && within(u[field], DAYS + 1)),
@@ -518,6 +585,7 @@ const computeStats = (
     items: itemsByDay.get(day) ?? 0,
     looks: looksByDay.get(day) ?? 0,
     lastSeen: lastSeenByDay.get(day) ?? 0,
+    messages: messagesByDay.get(day) ?? 0,
     signupUsers: signupNamesByDay.get(day) ?? [],
     lastSeenUsers: lastSeenNamesByDay.get(day) ?? [],
   }));
@@ -619,13 +687,16 @@ const computeStats = (
       likesReceived: top("likesReceived"),
       friends: top("friends"),
       followers: top("followers"),
+      messagesSent: top("messagesSent"),
+      conversations: top("conversations"),
     },
   };
 };
 
 /**
  * @param {Record<string, any[]>} data rows of the users, items, looks,
- *   friendships, follows, notifications and honeypots tables
+ *   friendships, follows, notifications, honeypots, messages and
+ *   conversations tables
  * @param {Date} [now]
  */
 export const computeAdminStats = (data, now = new Date()) => {
@@ -647,6 +718,8 @@ export const computeAdminStats = (data, now = new Date()) => {
         looks: data.looks ?? [],
         friendships: data.friendships ?? [],
         follows: data.follows ?? [],
+        messages: data.messages ?? [],
+        conversations: data.conversations ?? [],
       }).map((row) =>
         row.archived
           ? row

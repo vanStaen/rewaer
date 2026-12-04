@@ -10,6 +10,7 @@ export interface AdminUserRow {
   lastName: string | null;
   email: string;
   hasAvatar: boolean;
+  avatar: string | null;
   language: string;
   gender: number;
   verifiedEmail: boolean;
@@ -27,6 +28,9 @@ export interface AdminUserRow {
   pendingRequests: number;
   followers: number;
   followed: number;
+  messagesSent: number;
+  messagesReceived: number;
+  conversations: number;
   firstContentAt: string | null;
 }
 
@@ -89,6 +93,18 @@ export interface AdminKpis {
   notificationsSeenRate: number;
   honeypotCatches: number;
   honeypotCatches30d: number;
+  messages: number;
+  messages30d: number;
+  messagesGrowth: number | null;
+  messagesRead: number;
+  messagesReadRate: number;
+  conversations: number;
+  acceptedConversations: number;
+  pendingConversations: number;
+  avgMessagesPerConversation: number;
+  messagingUsers: number;
+  messagingUsers30d: number;
+  messagingRate: number;
 }
 
 export interface MonthPoint {
@@ -101,6 +117,8 @@ export interface MonthPoint {
   follows: number;
   notifications: number;
   honeypots: number;
+  messages: number;
+  conversations: number;
   lastSeen: number;
   // Names of the users who signed up / were last seen that month
   signupUsers: string[];
@@ -116,6 +134,7 @@ export interface DayPoint {
   items: number;
   looks: number;
   lastSeen: number;
+  messages: number;
   signupUsers: string[];
   lastSeenUsers: string[];
 }
@@ -162,6 +181,8 @@ export interface AdminStats {
     likesReceived: TopUser[];
     friends: TopUser[];
     followers: TopUser[];
+    messagesSent: TopUser[];
+    conversations: TopUser[];
   };
 }
 
