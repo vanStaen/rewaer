@@ -8,7 +8,7 @@
   max-height: 0;
   overflow: hidden;
   visibility: hidden;
-  background-color: rgba(218, 133, 133, 1);
+  background-color: #c4463f;
   box-shadow: 0 4px 12px var(--rw-shadow);
   color: white;
   cursor: pointer;
@@ -17,7 +17,7 @@
     background-color 0.2s;
 
   &:hover {
-    background-color: rgba(205, 92, 92, 1); /* IndianRed */
+    background-color: #ad3a34;
   }
 
   .banner__inner {
@@ -64,17 +64,16 @@
 
     &:hover,
     &:focus-visible {
-      color: firebrick;
-      background-color: rgba(255, 255, 255, 0.25);
+      background-color: rgba(255, 255, 255, 0.2);
     }
   }
 }
 
 // Muted red, easier on the eyes on a dark background
 [data-theme="dark"] .banner__container {
-  background-color: rgba(138, 64, 64, 1);
+  background-color: #8a3a35;
 
   &:hover {
-    background-color: rgba(158, 72, 72, 1);
+    background-color: #9c423c;
   }
 }
