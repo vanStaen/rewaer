@@ -1,5 +1,11 @@
 import React from "react";
-import { BulbOutlined, LinkOutlined, UserOutlined } from "@ant-design/icons";
+import { Tooltip } from "antd";
+import {
+  BulbOutlined,
+  EyeInvisibleOutlined,
+  LinkOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -32,6 +38,17 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
         style={{ aspectRatio: `1 / ${inspiration.ratio}` }}
       >
         <BulbOutlined className="moodboard__pictureIcon" />
+        {inspiration.private && (
+          <Tooltip title={t("main.isPrivate")}>
+            <span
+              className="moodboard__badge"
+              data-testid="inspiration-private"
+              aria-label={t("moodboard.private")}
+            >
+              <EyeInvisibleOutlined />
+            </span>
+          </Tooltip>
+        )}
       </div>
       <div className="moodboard__cardBody">
         {tags.length > 0 && (

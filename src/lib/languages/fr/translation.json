@@ -289,7 +289,12 @@
     "fromMe": "De moi",
     "fromVisitors": "Des visiteurs",
     "uploadedByVisitor": "Ajouté par un visiteur",
-    "noInspiration": "Aucune inspiration ne correspond à ces filtres."
+    "noInspiration": "Aucune inspiration ne correspond à ces filtres.",
+    "visibility": "Visibilité",
+    "allInspirations": "Toutes les inspirations",
+    "publicInspirations": "Inspirations publiques",
+    "privateInspirations": "Inspirations privées",
+    "private": "Privée"
   },
   "looks": {
     "showItemGrid": "Afficher les pièces",

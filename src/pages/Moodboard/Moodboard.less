@@ -106,11 +106,38 @@
   }
 
   &__picture {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     background: @moodboard-skeleton;
+  }
+
+  &__badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    min-width: 26px;
+    padding: 0 8px;
+    border-radius: 13px;
+    background: var(--rw-surface-overlay);
+    color: @moodboard-text;
+    font-size: 12px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+
+  &__visibility {
+    min-width: 180px;
+  }
+
+  &__selectLabel .anticon {
+    margin-right: 8px;
+    color: @moodboard-text-muted;
   }
 
   &__pictureIcon {

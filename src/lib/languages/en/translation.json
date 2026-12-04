@@ -291,7 +291,12 @@
     "fromMe": "From me",
     "fromVisitors": "From visitors",
     "uploadedByVisitor": "Uploaded by a visitor",
-    "noInspiration": "No inspiration matches these filters."
+    "noInspiration": "No inspiration matches these filters.",
+    "visibility": "Visibility",
+    "allInspirations": "All inspirations",
+    "publicInspirations": "Public inspirations",
+    "privateInspirations": "Private inspirations",
+    "private": "Private"
   },
   "looks": {
     "showItemGrid": "Show items",

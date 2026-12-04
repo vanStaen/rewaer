@@ -100,4 +100,37 @@ describe("Moodboard", () => {
     renderMoodboard("/moodboard?category=L9&season=S1");
     expect(screen.getByText("moodboard.noInspiration")).toBeInTheDocument();
   });
+
+  it("marks the private inspirations", () => {
+    renderMoodboard();
+    // Placeholders 3, 5 and 6 are private
+    expect(screen.getAllByTestId("inspiration-private")).toHaveLength(3);
+    const firstCard = screen.getAllByTestId("inspiration-card")[0];
+    expect(within(firstCard).queryByTestId("inspiration-private")).toBeNull();
+  });
+
+  it("filters on public or private inspirations", () => {
+    renderMoodboard();
+    const chooseVisibility = (label: string) => {
+      fireEvent.mouseDown(
+        screen.getByRole("combobox", { name: "moodboard.visibility" }),
+      );
+      fireEvent.click(
+        screen
+          .getAllByText(label)
+          .find((el) => el.closest(".ant-select-item-option"))!,
+      );
+    };
+
+    chooseVisibility("moodboard.privateInspirations");
+    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(3);
+    expect(screen.getAllByTestId("inspiration-private")).toHaveLength(3);
+
+    chooseVisibility("moodboard.publicInspirations");
+    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(5);
+    expect(screen.queryByTestId("inspiration-private")).toBeNull();
+
+    chooseVisibility("moodboard.allInspirations");
+    expect(screen.getAllByTestId("inspiration-card")).toHaveLength(8);
+  });
 });

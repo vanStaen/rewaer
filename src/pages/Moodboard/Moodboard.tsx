@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { Button, Segmented, Select } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import { EyeOutlined, PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
@@ -19,11 +19,13 @@ import { PLACEHOLDER_INSPIRATIONS } from "./placeholderInspirations";
 import "./Moodboard.less";
 
 type SourceFilter = "all" | InspirationSource;
+type VisibilityFilter = "all" | "public" | "private";
 
 export const Moodboard: React.FC = observer(() => {
   const { t } = useTranslation();
   const language = (userStore.language ?? "en") as Language;
   const [source, setSource] = useState<SourceFilter>("all");
+  const [visibility, setVisibility] = useState<VisibilityFilter>("all");
   // Tag filters live in the URL, so the tag links of the cards can set them
   const [searchParams, setSearchParams] = useSearchParams();
   const category = searchParams.get("category");
@@ -42,6 +44,8 @@ export const Moodboard: React.FC = observer(() => {
   const visibleInspirations = PLACEHOLDER_INSPIRATIONS.filter(
     (inspiration) =>
       (source === "all" || inspiration.source === source) &&
+      (visibility === "all" ||
+        inspiration.private === (visibility === "private")) &&
       (!category || inspiration.category === category) &&
       (!season || inspiration.season === season),
   );
@@ -84,6 +88,23 @@ export const Moodboard: React.FC = observer(() => {
             ]}
           />
           <div className="moodboard__tagFilters">
+            <Select<VisibilityFilter>
+              className="moodboard__visibility"
+              value={visibility}
+              onChange={setVisibility}
+              aria-label={t("moodboard.visibility")}
+              popupMatchSelectWidth={false}
+              labelRender={({ label }) => (
+                <span className="moodboard__selectLabel">
+                  <EyeOutlined /> {label}
+                </span>
+              )}
+              options={[
+                { value: "all", label: t("moodboard.allInspirations") },
+                { value: "public", label: t("moodboard.publicInspirations") },
+                { value: "private", label: t("moodboard.privateInspirations") },
+              ]}
+            />
             <Select
               className="moodboard__tagFilter"
               allowClear
