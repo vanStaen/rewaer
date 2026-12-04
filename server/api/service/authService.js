@@ -1,7 +1,7 @@
 import { User } from "../../models/User.js";
 import bcrypt from "bcryptjs";
-import jsonwebtoken from "jsonwebtoken";
 import sequelize from "sequelize";
+import { setAuthSession } from "../../lib/authSession.js";
 
 export const authService = {
   async login(req, email, username, password, remindMe) {
@@ -29,35 +29,22 @@ export const authService = {
         throw new Error("Password is incorrect!");
       }
 
-      // Set token in session cookie
-      const accessToken = await jsonwebtoken.sign(
-        { userId: foundUser.id },
-        process.env.AUTH_SECRET_KEY,
-        { expiresIn: "15m" },
-      );
-      req.session.token = accessToken;
-
-      // Set refreshtoken in session cookie
-      if (remindMe) {
-        const refreshToken = await jsonwebtoken.sign(
-          { userId: foundUser.id },
-          process.env.AUTH_SECRET_KEY_REFRESH,
-          { expiresIn: "7d" },
-        );
-        req.session.refreshToken = refreshToken;
+      // check if user has validated his email (before opening a session)
+      if (foundUser.verifiedEmail === false) {
+        console.log("Email is not verified!");
+        throw new Error("Email is not verified!");
       }
+
+      // Start a fresh session: tokens and cookie lifetime depend on
+      // "Remember me" (persistent cookie, or browser-session cookie)
+      req.session = {};
+      setAuthSession(req, foundUser.id, remindMe === true);
 
       // Update lastLogin in user table
       await User.update(
         { lastActive: Date.now() },
         { where: { id: foundUser.id } },
       );
-
-      // check if user has validated his email
-      if (foundUser.verifiedEmail === false) {
-        console.log("Email is not verified!");
-        throw new Error("Email is not verified!");
-      }
 
       // Return true if success
       return true;

@@ -1,12 +1,11 @@
 import cookieSession from "cookie-session";
-import path from "path";
-import dotenv from "dotenv";
-import { fileURLToPath } from "url";
+import "../lib/loadEnv.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: __dirname + "/./../../.env" });
-
+// cookie-session (v2) takes its cookie options at the top level: a nested
+// `cookie: {...}` object is ignored. The cookie's lifetime (maxAge) is set
+// per request from the "Remember me" choice, see server/lib/authSession.js.
+// `secure` is left unset so the cookie is marked Secure automatically on
+// https requests ("trust proxy" is on), while http on localhost still works.
 export default cookieSession({
   name: "session",
   keys: [
@@ -14,8 +13,6 @@ export default cookieSession({
     process.env.COOKIE_KEY_2,
     process.env.COOKIE_KEY_3,
   ],
-  cookie: {
-    secure: true, // true for https only
-    maxAge: 604800000, // 7day x 24h x 60min x 60sec x 1000ms
-  },
+  httpOnly: true,
+  sameSite: "lax",
 });
