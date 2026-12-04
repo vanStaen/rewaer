@@ -53,8 +53,8 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = observer(
               </span>
             )}
           </div>
-          <ProfileActions isMe={isMe} />
         </div>
+        <ProfileActions isMe={isMe} />
       </header>
     );
   },
