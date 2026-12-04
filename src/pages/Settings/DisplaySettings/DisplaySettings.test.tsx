@@ -92,7 +92,7 @@ describe("DisplaySettings", () => {
   it("renders switches with their current value", () => {
     render(<DisplaySettings />);
 
-    expect(screen.getAllByRole("switch")).toHaveLength(4);
+    expect(screen.getAllByRole("switch")).toHaveLength(5);
     expect(
       screen.getByRole("switch", { name: "profile.settingDarkMode" }),
     ).not.toBeChecked();
@@ -105,6 +105,10 @@ describe("DisplaySettings", () => {
     expect(
       screen.getByRole("switch", { name: "profile.settingShowLookItemGrid" }),
     ).not.toBeChecked();
+    // Missing info indicators are shown when the setting is not stored yet
+    expect(
+      screen.getByRole("switch", { name: "profile.settingShowMissingInfo" }),
+    ).toBeChecked();
   });
 
   it("updates the gender", () => {
@@ -167,6 +171,20 @@ describe("DisplaySettings", () => {
       displayArchived: false,
       displayPrivate: true,
       showLookItemGrid: true,
+    });
+  });
+
+  it("toggles the missing info display setting", () => {
+    render(<DisplaySettings />);
+
+    fireEvent.click(
+      screen.getByRole("switch", { name: "profile.settingShowMissingInfo" }),
+    );
+    expect(updateSettings).toHaveBeenLastCalledWith(userStore.emailSettings, {
+      displayArchived: false,
+      displayPrivate: true,
+      showLookItemGrid: false,
+      showMissingInfo: false,
     });
   });
 });

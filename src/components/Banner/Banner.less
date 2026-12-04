@@ -1,47 +1,79 @@
+// Banner sticking right under the fixed menu bar, so it stays visible while
+// scrolling.
 .banner__container {
-  position: relative;
-  z-index: 5;
-  width: 100vw;
-  font-size: 16px;
-  background-color: rgba(218, 133, 133, 1);
-  transition: max-height 0.5s linear;
+  position: sticky;
+  top: var(--menuHeight, 80px);
+  z-index: 9; // under the menu bar (z-index 10)
+  width: 100%;
+  max-height: 0;
+  overflow: hidden;
   visibility: hidden;
+  background-color: #c4463f;
+  box-shadow: 0 4px 12px var(--rw-shadow);
+  color: white;
+  cursor: pointer;
+  transition:
+    max-height 0.5s ease,
+    background-color 0.2s;
 
-  .banner__desc {
-    text-align: center;
-    font-weight: 300;
-    padding: 12px 36px 12px 10px; /* width of close button */
-    color: white;
-    cursor: pointer;
+  &:hover {
+    background-color: #ad3a34;
+  }
 
-    &:hover {
-      background-color: rgba(205, 92, 92, 1); /* IndianRed */
+  .banner__inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 10px 64px;
+
+    @media (width <= 800px) {
+      padding: 10px 16px;
     }
   }
 
-  .banner__close {
-    position: absolute;
-    height: 100%;
-    width: 36px;
-    padding: 10px;
-    z-index: 2;
-    right: 0;
-    top: 0;
-    color: white;
-    cursor: pointer;
+  .banner__icon {
+    flex-shrink: 0;
+    font-size: 18px;
+  }
 
-    &:hover {
-      color: firebrick;
-      background-color: rgba(255, 255, 255, 0.25);
+  .banner__desc {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: normal;
+  }
+
+  .banner__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      background-color: rgba(255, 255, 255, 0.2);
     }
   }
 }
 
 // Muted red, easier on the eyes on a dark background
 [data-theme="dark"] .banner__container {
-  background-color: rgba(138, 64, 64, 1);
+  background-color: #8a3a35;
 
-  .banner__desc:hover {
-    background-color: rgba(158, 72, 72, 1);
+  &:hover {
+    background-color: #9c423c;
   }
 }

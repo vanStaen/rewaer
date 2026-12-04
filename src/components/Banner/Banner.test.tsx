@@ -45,7 +45,7 @@ describe("Banner", () => {
       jest.advanceTimersByTime(2000);
     });
     expect(banner?.style.visibility).toBe("visible");
-    expect(banner?.style.maxHeight).toBe("100px");
+    expect(banner?.style.maxHeight).toBe("200px");
 
     // Now hide the banner
     rerender(<Banner {...defaultProps} show={false} />);

@@ -228,6 +228,31 @@ describe("ElementCard", () => {
     });
   });
 
+  it("hides missing info icon when the showMissingInfo setting is off", async () => {
+    const { userStore } = jest.requireMock(
+      "../../stores/userStore/userStore.js",
+    );
+    userStore.profilSettings = { showMissingInfo: false };
+    try {
+      render(
+        <ElementCard
+          element={{ ...mockItem, brand: null, category: null }}
+          type="items"
+          showDetailView={mockShowDetailView}
+        />,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByAltText(mockItem.title)).toBeInTheDocument();
+      });
+      expect(
+        document.querySelector(".card__missingInfo"),
+      ).not.toBeInTheDocument();
+    } finally {
+      userStore.profilSettings = {};
+    }
+  });
+
   it("displays archived overlay for inactive items", () => {
     const archivedItem: Item = {
       ...mockItem,

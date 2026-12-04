@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import { CloseOutlined, ExclamationCircleOutlined } from "@ant-design/icons";
 import { observer } from "mobx-react";
 
 import "./Banner.less";
@@ -29,7 +29,7 @@ export const Banner: React.FC<BannerProps> = observer((props) => {
       banner.style.visibility = "hidden";
       setTimeout(() => {
         banner.style.visibility = "visible";
-        banner.style.maxHeight = "100px";
+        banner.style.maxHeight = "200px";
       }, 2000);
     } else {
       banner.style.maxHeight = "0";
@@ -40,14 +40,19 @@ export const Banner: React.FC<BannerProps> = observer((props) => {
   }, [props.id, props.show]);
 
   return (
-    <div id={props.id} className="banner__container">
-      <div className="banner__desc">{props.desc}</div>
-      <div
-        className="banner__close"
-        data-testid="closeButton"
-        onClick={closeHandler}
-      >
-        <CloseOutlined />
+    <div id={props.id} className="banner__container" role="status">
+      <div className="banner__inner">
+        <ExclamationCircleOutlined className="banner__icon" />
+        <div className="banner__desc">{props.desc}</div>
+        <button
+          type="button"
+          className="banner__close"
+          data-testid="closeButton"
+          aria-label="Close"
+          onClick={closeHandler}
+        >
+          <CloseOutlined />
+        </button>
       </div>
     </div>
   );

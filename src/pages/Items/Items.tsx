@@ -96,7 +96,7 @@ export const Items: React.FC = observer(() => {
           <Banner
             id="missingTag"
             desc={t("items.missingTagsAlert")}
-            show={true}
+            show={userStore.profilSettings?.showMissingInfo !== false}
           />
           <div className="items__page">
             <ElementHeader type="items" total={visibleItems.length} />
