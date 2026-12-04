@@ -5,7 +5,18 @@ import {
   moderationService,
   ModerationError,
 } from "../service/moderationService.js";
+import {
+  emailTemplateService,
+  EmailTemplateError,
+} from "../service/emailTemplateService.js";
+import { mailService } from "../service/mailService.js";
+import { User } from "../../models/User.js";
 const router = Router();
+
+const sendError = (res, err) =>
+  res.status(err instanceof EmailTemplateError ? err.status : 400).json({
+    error: err.message,
+  });
 
 // Statistics about the users and the usage of the app.
 // The guard is set per route (not with router.use), so that a GET on the
@@ -72,6 +83,73 @@ router.post("/reports/:id/status", isAdmin, async (req, res) => {
     res.status(err instanceof ModerationError ? err.status : 400).json({
       error: err.message,
     });
+  }
+});
+
+// Email templates sent to the users: the customized ones, else the defaults
+router.get("/email-templates", isAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await emailTemplateService.getAll());
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Save a template: { subject, body }
+router.post("/email-templates/:key", isAdmin, async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(await emailTemplateService.update(req.params.key, req.body));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Back to the default template
+router.delete("/email-templates/:key", isAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await emailTemplateService.reset(req.params.key));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// The email with sample values: { subject, body } of a draft, or the saved one
+router.post("/email-templates/:key/preview", isAdmin, async (req, res) => {
+  try {
+    const draft = req.body?.body !== undefined ? req.body : undefined;
+    res
+      .status(200)
+      .json(await emailTemplateService.preview(req.params.key, draft));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Send the email (draft or saved one), with sample values, to the admin
+router.post("/email-templates/:key/test", isAdmin, async (req, res) => {
+  try {
+    const draft = req.body?.body !== undefined ? req.body : undefined;
+    const { subject, html } = await emailTemplateService.preview(
+      req.params.key,
+      draft,
+    );
+    const admin = await User.findOne({
+      where: { id: Number(req.userId) },
+      attributes: ["email"],
+    });
+    if (!admin?.email) {
+      throw new EmailTemplateError("The admin has no email address");
+    }
+    const sent = await mailService.sendRendered(
+      admin.email,
+      `[Test] ${subject || "Rewaer email layout"}`,
+      html,
+    );
+    res.status(200).json({ sent, to: admin.email });
+  } catch (err) {
+    sendError(res, err);
   }
 });
 

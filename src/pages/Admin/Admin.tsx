@@ -20,6 +20,7 @@ import { WardrobeTab } from "./components/WardrobeTab";
 import { EngagementTab } from "./components/EngagementTab";
 import { ReportsTab } from "./components/ReportsTab";
 import { MessagesTab } from "./components/MessagesTab";
+import { EmailsTab } from "./components/EmailsTab";
 
 import "./Admin.less";
 
@@ -263,6 +264,11 @@ export const Admin: React.FC = observer(() => {
                       onOpenCount={setOpenReports}
                     />
                   ),
+                },
+                {
+                  key: "emails",
+                  label: "Emails",
+                  children: <EmailsTab />,
                 },
               ]}
             />

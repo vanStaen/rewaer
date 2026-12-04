@@ -17,7 +17,9 @@ jest.mock("./moderationService.js", () => ({
 jest.mock("./notificationService.js", () => ({
   notificationService: { createNotificationNewFriendRequest: jest.fn() },
 }));
-jest.mock("./mailService.js", () => ({ mailService: { mail: jest.fn() } }));
+jest.mock("./mailService.js", () => ({
+  mailService: { sendTemplate: jest.fn() },
+}));
 
 const mockUsers = (recipient = {}) =>
   User.findOne.mockImplementation(async ({ where }) =>
@@ -37,7 +39,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   moderationService.isBlockedBetween.mockResolvedValue(false);
   Usersfriend.prototype.save.mockResolvedValue(undefined);
-  mailService.mail.mockResolvedValue(true);
+  mailService.sendTemplate.mockResolvedValue(true);
 });
 
 describe("wantsFriendRequestEmail", () => {
@@ -63,31 +65,36 @@ describe("friendService.addFriendRequest", () => {
     expect(
       notificationService.createNotificationNewFriendRequest,
     ).toHaveBeenCalledWith("1", "2");
-    expect(mailService.mail).toHaveBeenCalledTimes(1);
-    const [to, subject, body] = mailService.mail.mock.calls[0];
-    expect(to).toBe("bob@example.com");
-    expect(subject).toBe("Rewaer.app | New friend request from alice");
-    expect(body).toContain("<b>alice</b> sent you a friend request");
-    expect(body).toContain("https://rewaer.com/alice");
+    expect(mailService.sendTemplate).toHaveBeenCalledTimes(1);
+    expect(mailService.sendTemplate).toHaveBeenCalledWith(
+      "friendRequest",
+      "bob@example.com",
+      {
+        firstName: "Bob",
+        userName: "alice",
+        link: "https://rewaer.com/alice",
+        settingsLink: "https://rewaer.com/editsettings",
+      },
+    );
   });
 
   it("doesn't mail when the recipient turned the setting off", async () => {
     mockUsers({ emailSettings: '{"sendEmailFriendRequest":false}' });
 
     await expect(friendService.addFriendRequest(1, 2)).resolves.toBe(true);
-    expect(mailService.mail).not.toHaveBeenCalled();
+    expect(mailService.sendTemplate).not.toHaveBeenCalled();
   });
 
   it("doesn't mail an archived user", async () => {
     mockUsers({ archived: true });
 
     await friendService.addFriendRequest(1, 2);
-    expect(mailService.mail).not.toHaveBeenCalled();
+    expect(mailService.sendTemplate).not.toHaveBeenCalled();
   });
 
   it("still saves the request when the mail fails", async () => {
     mockUsers();
-    mailService.mail.mockRejectedValue(new Error("down"));
+    mailService.sendTemplate.mockRejectedValue(new Error("down"));
     jest.spyOn(console, "error").mockImplementation(() => {});
 
     await expect(friendService.addFriendRequest(1, 2)).resolves.toBe(true);
@@ -100,6 +107,6 @@ describe("friendService.addFriendRequest", () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
 
     await friendService.addFriendRequest(1, 2);
-    expect(mailService.mail).not.toHaveBeenCalled();
+    expect(mailService.sendTemplate).not.toHaveBeenCalled();
   });
 });

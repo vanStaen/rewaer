@@ -13,6 +13,7 @@ import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ProfileHeader } from "./ProfileHeader/ProfileHeader";
 import { ProfileGallery } from "./ProfileGallery/ProfileGallery";
 import { ProfileStylist } from "./ProfileStylist/ProfileStylist";
+import { ProfileInspiration } from "./ProfileInspiration/ProfileInspiration";
 import { getRelationship, ProfilSettings } from "./helpers/profileHelpers";
 
 import "./Profile.less";
@@ -85,13 +86,7 @@ export const Profile: React.FC = observer(() => {
             {t("profile.privateProfile")}
           </div>
         ) : (
-          <div
-            className={
-              isMe
-                ? "profile__layout profile__layout--single"
-                : "profile__layout"
-            }
-          >
+          <div className="profile__layout">
             <div className="profile__content">
               {isMe && (
                 <p className="profile__hint">{t("profile.publicOnlyHint")}</p>
@@ -105,13 +100,16 @@ export const Profile: React.FC = observer(() => {
                 canLike={Boolean(authStore.hasAccess && userStore.id)}
               />
             </div>
-            {!isMe && (
-              <aside className="profile__aside">
-                <ProfileStylist
-                  name={profileStore.firstName ?? profileStore.userName ?? ""}
-                />
-              </aside>
-            )}
+            <aside className="profile__aside">
+              <ProfileStylist
+                name={profileStore.firstName ?? profileStore.userName ?? ""}
+                isMe={isMe}
+              />
+              <ProfileInspiration
+                name={profileStore.firstName ?? profileStore.userName ?? ""}
+                isMe={isMe}
+              />
+            </aside>
           </div>
         )}
       </>
