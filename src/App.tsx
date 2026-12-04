@@ -117,14 +117,24 @@ const App: React.FC = observer(() => {
 
   return (
     <ConfigProvider
-      theme={
-        isDarkMode
+      theme={{
+        ...(isDarkMode
           ? {
               algorithm: theme.darkAlgorithm,
               token: { colorBgBase: "#262c29" },
             }
-          : undefined
-      }
+          : {}),
+        components: {
+          // Green accent (matches --rw-accent) instead of antd's default blue
+          Select: {
+            hoverBorderColor: isDarkMode ? "#8fc0a6" : "#2f5442",
+            activeBorderColor: isDarkMode ? "#8fc0a6" : "#2f5442",
+            activeOutlineColor: isDarkMode
+              ? "rgba(143, 192, 166, 0.2)"
+              : "rgba(47, 84, 66, 0.12)",
+          },
+        },
+      }}
     >
       <BrowserRouter>
         <div className="App">
