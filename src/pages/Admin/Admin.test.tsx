@@ -200,6 +200,16 @@ describe("Admin page", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows no unverified tag for an archived user", async () => {
+    mockFetch.mockResolvedValue(statsArchived as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    expect(await screen.findByText("newbie")).toBeInTheDocument();
+    // Only the "Unverified" filter is left, and the "Archived" tag shows
+    expect(screen.getAllByText("Unverified")).toHaveLength(1);
+    expect(screen.getAllByText("Archived").length).toBeGreaterThan(1);
+  });
+
   it("archives a user from the users table", async () => {
     mockFetch
       .mockResolvedValueOnce(stats as never)

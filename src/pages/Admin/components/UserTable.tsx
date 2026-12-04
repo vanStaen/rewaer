@@ -154,9 +154,12 @@ export const UserTable: React.FC<UserTableProps> = ({
               Verified
             </Tag>
           ) : (
-            <Tag icon={<ClockCircleOutlined />} color="warning">
-              Unverified
-            </Tag>
+            // Not worth a warning once the account is archived
+            !u.archived && (
+              <Tag icon={<ClockCircleOutlined />} color="warning">
+                Unverified
+              </Tag>
+            )
           )}
           {u.archived && (
             <Tag icon={<InboxOutlined />} color="default">
