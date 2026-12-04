@@ -71,12 +71,21 @@ export const LookPhoto: React.FC<LookPhotoProps> = ({
       );
     }
     return (
-      <img
-        className="lookPhoto__image"
-        id={`selected_item_picture_${look.id}`}
-        src={mediaUrl}
-        alt={look.title}
-      />
+      <>
+        {/* Blurred copy of the picture fills the empty sides of the frame */}
+        <img
+          className="lookPhoto__backdrop"
+          src={mediaUrl}
+          alt=""
+          aria-hidden="true"
+        />
+        <img
+          className="lookPhoto__image"
+          id={`selected_item_picture_${look.id}`}
+          src={mediaUrl}
+          alt={look.title}
+        />
+      </>
     );
   };
 
