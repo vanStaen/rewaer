@@ -11,20 +11,6 @@
   border-radius: 12px;
   background: var(--rw-image-bg-strong);
 
-  &__backdrop {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    // Scale up so the blur doesn't fade into the frame's edges
-    transform: scale(1.2);
-    filter: blur(28px) saturate(1.1);
-    opacity: 0.85;
-    pointer-events: none;
-    user-select: none;
-  }
-
   &__image {
     position: relative;
     z-index: 1;
