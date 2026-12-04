@@ -275,6 +275,7 @@
     "createALook": "Créer un look",
     "searchLooks": "Rechercher des looks",
     "allLooks": "Tous les looks",
+    "lookNotFound": "Ce look n'existe pas, ou vous n'y avez pas accès.",
     "publicLooks": "Looks publics",
     "privateLooks": "Looks privés",
     "filters": "Filtres",
@@ -542,5 +543,9 @@
     "sentDescription": "Merci. Nous examinerons votre signalement dès que possible.",
     "alreadyReported": "Vous avez déjà signalé cet utilisateur. Votre signalement est en cours d'examen.",
     "failed": "Le signalement n'a pas pu être envoyé. Veuillez réessayer."
+  },
+  "notFound": {
+    "text": "Cette page n'existe pas.",
+    "backHome": "Retour à l'accueil"
   }
 }

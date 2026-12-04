@@ -97,7 +97,7 @@ export const Notification: React.FC<NotificationProps> = ({ data }) => {
 
     // Navigate to look (the looks page opens its detail view)
     if (type === 13 || type === 16) {
-      navigate(`/looks/${actionData}`);
+      navigate(`/look/${actionData}`);
     }
   };
 

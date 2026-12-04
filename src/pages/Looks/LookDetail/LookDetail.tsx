@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { looksStore } from "../looksStore";
 import { itemsStore } from "@pages/Items/itemsStore";
 import { userStore } from "@stores/userStore/userStore.js";
 import { useDetailNavigation } from "@components/DetailView/useDetailNavigation";
+import { LOOKS_PATH, getLookPath } from "@helpers/routes";
 import { Item } from "@type/itemTypes";
 import {
   Language,
@@ -37,11 +39,16 @@ export const LookDetail: React.FC = observer(() => {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const updateLook = useLookUpdater();
 
-  const closeDetail = () => looksStore.setSelectedLook(null);
+  const navigate = useNavigate();
+
+  // The URL drives the detail view: /look/:id, back to the list on /looks
+  const closeDetail = () => navigate(LOOKS_PATH);
   const navigationHandlers = useDetailNavigation({
     page: "looks",
     showPrivate: looksStore.showPrivateLooks,
     onClose: closeDetail,
+    onSwitch: (element) => navigate(getLookPath(element.id), { replace: true }),
+    handleBrowserBack: false,
   });
 
   // The wardrobe items are needed to show (and pick) the items of the look

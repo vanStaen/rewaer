@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
-import { useNavigate, useParams } from "react-router-dom";
-import { Button, Spin } from "antd";
+import { Spin } from "antd";
 import { MehOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -15,7 +14,9 @@ import { Banner } from "@components/Banner/Banner";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
 import { getVisibleItems } from "./helpers/getVisibleItems";
-import { ITEMS_PATH } from "./helpers/itemRoutes";
+import { ITEMS_PATH } from "@helpers/routes";
+import { useRoutedElement } from "@hooks/useRoutedElement";
+import { NotFound } from "@pages/NotFound/NotFound";
 
 import "./Items.less";
 
@@ -23,19 +24,12 @@ import "./Items.less";
 
 export const Items: React.FC = observer(() => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   // /item/:id shows the detail view of the item, /items the item list
-  const { id } = useParams();
-
-  useEffect(() => {
-    if (!id) {
-      itemsStore.setSelectedItem(null);
-      return;
-    }
-    if (itemsStore.isLoading) return;
-    const item = itemsStore.items.find((el) => String(el.id) === id);
-    itemsStore.setSelectedItem(item ?? null);
-  }, [id, itemsStore.isLoading, itemsStore.items]);
+  const id = useRoutedElement({
+    elements: itemsStore.items,
+    isLoading: itemsStore.isLoading,
+    setSelected: itemsStore.setSelectedItem,
+  });
 
   useEffect(() => {
     itemsStore.loadItems();
@@ -91,13 +85,11 @@ export const Items: React.FC = observer(() => {
       ) : itemsStore.selectedItem ? (
         <ItemDetail />
       ) : id ? (
-        <div className="spinner" data-testid="item-not-found">
-          <MehOutlined style={{ fontSize: "120px", color: "#b6c8bf" }} />
-          <div className="errorText">{t("items.itemNotFound")}</div>
-          <Button onClick={() => navigate(ITEMS_PATH)}>
-            {t("items.allItems")}
-          </Button>
-        </div>
+        <NotFound
+          message={t("items.itemNotFound")}
+          backTo={ITEMS_PATH}
+          backLabel={t("items.allItems")}
+        />
       ) : (
         <>
           <Banner

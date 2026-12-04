@@ -277,6 +277,7 @@
     "createALook": "Create a look",
     "searchLooks": "Search looks",
     "allLooks": "All looks",
+    "lookNotFound": "This look doesn't exist, or you can't see it.",
     "publicLooks": "Public looks",
     "privateLooks": "Private looks",
     "filters": "Filters",
@@ -540,5 +541,9 @@
     "sentDescription": "Thank you. We will review your report as soon as possible.",
     "alreadyReported": "You already reported this user. Your report is being reviewed.",
     "failed": "The report could not be sent. Please try again."
+  },
+  "notFound": {
+    "text": "This page doesn't exist.",
+    "backHome": "Back to home"
   }
 }

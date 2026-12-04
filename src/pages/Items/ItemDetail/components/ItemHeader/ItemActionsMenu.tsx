@@ -18,7 +18,7 @@ import { Item } from "@type/itemTypes";
 import { itemsStore } from "../../../itemsStore";
 import { deleteItem } from "../../../itemApi";
 import { useItemUpdater } from "../../hooks/useItemUpdater";
-import { ITEMS_PATH } from "../../../helpers/itemRoutes";
+import { ITEMS_PATH } from "@helpers/routes";
 
 interface ItemActionsMenuProps {
   item: Item;

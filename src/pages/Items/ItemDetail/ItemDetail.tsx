@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { itemsStore } from "../itemsStore";
 import { userStore } from "@stores/userStore/userStore.js";
 import { useDetailNavigation } from "@components/DetailView/useDetailNavigation";
-import { ITEMS_PATH, getItemPath } from "../helpers/itemRoutes";
+import { ITEMS_PATH, getItemPath } from "@helpers/routes";
 
 import {
   DEFAULT_STATUS,

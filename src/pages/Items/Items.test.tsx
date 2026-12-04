@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { observable, runInAction } from "mobx";
 
 import { Items } from "./Items";
-import { LegacyItemRedirect } from "./helpers/itemRoutes";
+import { NotFound } from "@pages/NotFound/NotFound";
 import { Item } from "@type/itemTypes";
 
 const mockItems = [
@@ -80,8 +80,8 @@ const renderAt = (path: string) =>
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="items/" element={<Items />} />
-        <Route path="items/:id" element={<LegacyItemRedirect />} />
         <Route path="item/:id" element={<Items />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <LocationDisplay />
     </MemoryRouter>,
@@ -115,7 +115,9 @@ describe("Items routing", () => {
 
   it("shows a not found state for an unknown item, with a way back", () => {
     renderAt("/item/999");
-    expect(screen.getByTestId("item-not-found")).toBeInTheDocument();
+    expect(screen.getByTestId("not-found")).toHaveTextContent(
+      "items.itemNotFound",
+    );
     expect(screen.getByTestId("location")).toHaveTextContent("/item/999");
     fireEvent.click(screen.getByText("items.allItems"));
     expect(screen.getByTestId("location")).toHaveTextContent(/^\/items$/);
@@ -129,9 +131,10 @@ describe("Items routing", () => {
     expect(mockSetSelectedItem).not.toHaveBeenCalled();
   });
 
-  it("redirects the old /items/:id links to /item/:id", () => {
+  it("shows the 404 page on /items/:id", () => {
     renderAt("/items/64");
-    expect(screen.getByTestId("location")).toHaveTextContent("/item/64");
-    expect(screen.getByTestId("item-detail")).toHaveTextContent("RedChucks");
+    expect(screen.getByTestId("not-found")).toHaveTextContent("notFound.text");
+    expect(screen.getByTestId("location")).toHaveTextContent("/items/64");
+    expect(mockSetSelectedItem).not.toHaveBeenCalled();
   });
 });

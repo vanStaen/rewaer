@@ -38,6 +38,6 @@ export const getLookLink = (
   look: SearchLook,
   userId: UserId,
 ): string | null => {
-  if (isOwnedBy(look.user, userId)) return `/looks/${look.id}`;
+  if (isOwnedBy(look.user, userId)) return `/look/${look.id}`;
   return look.user?.userName ? getUserLink(look.user.userName) : null;
 };

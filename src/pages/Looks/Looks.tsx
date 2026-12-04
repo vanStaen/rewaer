@@ -13,7 +13,9 @@ import { LookList } from "./LookList/LookList";
 import { Banner } from "@components/Banner/Banner";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
-import { useDeepLinkedElement } from "@hooks/useDeepLinkedElement";
+import { useRoutedElement } from "@hooks/useRoutedElement";
+import { LOOKS_PATH } from "@helpers/routes";
+import { NotFound } from "@pages/NotFound/NotFound";
 import { getVisibleLooks } from "./helpers/getVisibleLooks";
 
 import "./Looks.less";
@@ -21,19 +23,11 @@ import "./Looks.less";
 export const Looks: React.FC = observer(() => {
   const { t } = useTranslation();
 
-  useEffect(() => {
-    looksStore.setSelectedLook(null);
-  }, []);
-
-  // Open the detail view of /looks/:id (from the search page, notifications, ...)
-  useDeepLinkedElement({
+  // /look/:id shows the detail view of the look, /looks the look list
+  const id = useRoutedElement({
     elements: looksStore.looks,
     isLoading: looksStore.isLoading,
-    select: (look) => {
-      looksStore.setOriginalScrollPosition(null);
-      looksStore.setSelectedLook(look);
-    },
-    basePath: "/looks",
+    setSelected: looksStore.setSelectedLook,
   });
 
   useEffect(() => {
@@ -89,6 +83,12 @@ export const Looks: React.FC = observer(() => {
         </div>
       ) : looksStore.selectedLook ? (
         <LookDetail />
+      ) : id ? (
+        <NotFound
+          message={t("looks.lookNotFound")}
+          backTo={LOOKS_PATH}
+          backLabel={t("looks.allLooks")}
+        />
       ) : (
         <>
           <Banner

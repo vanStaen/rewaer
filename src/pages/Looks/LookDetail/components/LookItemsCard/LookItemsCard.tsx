@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import { Item } from "@type/itemTypes";
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { ItemImage } from "../../../CreateLook/components/ItemImage";
-import { getItemPath } from "@pages/Items/helpers/itemRoutes";
+import { getItemPath } from "@helpers/routes";
 
 import "./LookItemsCard.less";
 

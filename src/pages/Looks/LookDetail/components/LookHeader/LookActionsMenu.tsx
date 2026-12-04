@@ -12,11 +12,13 @@ import {
   UndoOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import { Look } from "@type/lookTypes";
 import { looksStore } from "../../../looksStore";
 import { deleteLook } from "../../../lookApi";
 import { useLookUpdater } from "../../hooks/useLookUpdater";
+import { LOOKS_PATH } from "@helpers/routes";
 
 interface LookActionsMenuProps {
   look: Look;
@@ -26,6 +28,7 @@ export const LookActionsMenu: React.FC<LookActionsMenuProps> = ({ look }) => {
   const { t } = useTranslation();
   const [modal, contextHolder] = Modal.useModal();
   const updateLook = useLookUpdater();
+  const navigate = useNavigate();
 
   const confirm = (
     title: string,
@@ -49,8 +52,8 @@ export const LookActionsMenu: React.FC<LookActionsMenuProps> = ({ look }) => {
         message: t("looks.deletedSuccess"),
         placement: "bottomRight",
       });
-      looksStore.setSelectedLook(null);
       looksStore.setIsOutOfDate(true);
+      navigate(LOOKS_PATH);
     } catch (error) {
       notification.error({
         message: (error as Error).message,

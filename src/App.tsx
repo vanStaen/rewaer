@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Looks } from "./pages/Looks/Looks";
 import { CreateLook } from "./pages/Looks/CreateLook/CreateLook";
 import { Items } from "./pages/Items/Items";
-import { LegacyItemRedirect } from "./pages/Items/helpers/itemRoutes";
+import { NotFound } from "./pages/NotFound/NotFound";
 import { Info } from "./pages/Info/Info";
 import { Profile } from "./pages/Profile/Profile";
 import { EditSettings } from "./pages/Settings/EditSettings";
@@ -121,9 +121,8 @@ const App: React.FC = observer(() => {
             <Route path="info/" element={<Info />} />
             <Route path="looks/" element={<Looks />} />
             <Route path="looks/create" element={<CreateLook />} />
-            <Route path="looks/:id" element={<Looks />} />
+            <Route path="look/:id" element={<Looks />} />
             <Route path="items/" element={<Items />} />
-            <Route path="items/:id" element={<LegacyItemRedirect />} />
             <Route path="item/:id" element={<Items />} />
             <Route path="profile/" element={<Profile />} />
             <Route path="editsettings/" element={<EditSettings />} />
@@ -136,6 +135,8 @@ const App: React.FC = observer(() => {
             ) : (
               <Route path="/" element={<Welcome showLogin={true} />} />
             )}
+            {/* Includes /items/:id and /looks/:id: detail pages are /item/:id and /look/:id */}
+            <Route path="*" element={<NotFound />} />
           </Routes>
           {authStore.hasAccess && <Footer />}
         </div>

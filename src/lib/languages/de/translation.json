@@ -274,6 +274,7 @@
     "createALook": "Erstelle eine Look",
     "searchLooks": "Looks durchsuchen",
     "allLooks": "Alle Looks",
+    "lookNotFound": "Dieser Look existiert nicht oder du hast keinen Zugriff darauf.",
     "publicLooks": "Öffentliche Looks",
     "privateLooks": "Private Looks",
     "filters": "Filter",
@@ -538,5 +539,9 @@
     "sentDescription": "Danke. Wir prüfen deine Meldung so schnell wie möglich.",
     "alreadyReported": "Du hast diesen Nutzer bereits gemeldet. Deine Meldung wird geprüft.",
     "failed": "Die Meldung konnte nicht gesendet werden. Bitte versuche es erneut."
+  },
+  "notFound": {
+    "text": "Diese Seite existiert nicht.",
+    "backHome": "Zurück zur Startseite"
   }
 }

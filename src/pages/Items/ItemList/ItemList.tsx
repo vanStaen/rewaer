@@ -7,7 +7,7 @@ import { itemsStore } from "../itemsStore";
 import { ElementCard } from "@components/ElementCard/ElementCard";
 import { Item } from "@type/itemTypes";
 import { Look } from "@type/lookTypes";
-import { getItemPath } from "../helpers/itemRoutes";
+import { getItemPath } from "@helpers/routes";
 
 export interface ItemListProps {
   items: Item[];

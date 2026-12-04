@@ -1,7 +1,9 @@
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { getLookPath } from "@helpers/routes";
 import { looksStore } from "../looksStore";
 import { ElementCard } from "@components/ElementCard/ElementCard";
 import { Look } from "@type/lookTypes";
@@ -12,6 +14,7 @@ export interface LookListProps {
 
 export const LookList: React.FC<LookListProps> = observer(({ looks }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const scrollEventHandler = (): void => {
@@ -24,8 +27,9 @@ export const LookList: React.FC<LookListProps> = observer(({ looks }) => {
   }, []);
 
   const showDetailView = (look: Look): void => {
-    looksStore.setSelectedLook(look);
     looksStore.setOriginalScrollPosition(looksStore.lastKnownScrollPosition);
+    looksStore.setSelectedLook(look);
+    navigate(getLookPath(look.id));
   };
 
   if (looks.length === 0) {
