@@ -542,5 +542,34 @@
     "sentDescription": "Merci. Nous examinerons votre signalement dès que possible.",
     "alreadyReported": "Vous avez déjà signalé cet utilisateur. Votre signalement est en cours d'examen.",
     "failed": "Le signalement n'a pas pu être envoyé. Veuillez réessayer."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Demandes d'ami, abonnés et ce qui se passe autour de vos vêtements et looks.",
+    "new": "Nouvelles",
+    "earlier": "Plus anciennes",
+    "emptyTitle": "Vous êtes à jour",
+    "emptyDescription": "Les nouvelles demandes d'ami, abonnés, j'aime et partages apparaîtront ici.",
+    "delete": "Supprimer la notification",
+    "deleteFailed": "La notification n'a pas pu être supprimée. Veuillez réessayer.",
+    "accept": "Accepter",
+    "accepted": "Acceptée",
+    "followBack": "Suivre en retour",
+    "followingBack": "Suivi(e)",
+    "messages": {
+      "friendRequest": "vous a envoyé une demande d'ami",
+      "newFollower": "a commencé à vous suivre",
+      "mail": "vous a envoyé un message",
+      "newItem": "a ajouté un nouveau vêtement à sa garde-robe",
+      "newLook": "a ajouté un nouveau look à sa garde-robe",
+      "itemShared": "a partagé un vêtement avec vous",
+      "itemLiked": "aime votre vêtement",
+      "lookLiked": "aime votre look",
+      "newAvatar": "a une nouvelle photo de profil",
+      "itemDisliked": "n'aime pas votre vêtement",
+      "lookDisliked": "n'aime pas votre look",
+      "friendAccepted": "a accepté votre demande d'ami",
+      "default": "a du nouveau pour vous"
+    }
   }
 }

@@ -15,6 +15,12 @@ process.env.API_URL = "https://api.example.com";
 
 // Mock external dependencies
 jest.mock("./postNotificationsSeen");
+jest.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+jest.mock("../../stores/authStore/authStore.js", () => ({
+  authStore: { hasAccess: true, isCheckingAccess: false },
+}));
 jest.mock("../../stores/pageStore/pageStore", () => ({
   pageStore: {
     notifications: [],
@@ -68,7 +74,7 @@ describe("Notifications", () => {
   it("renders empty state when no notifications", () => {
     renderWithRouter(<Notifications />);
 
-    expect(screen.getByText("No notification for now")).toBeInTheDocument();
+    expect(screen.getByText("notifications.emptyTitle")).toBeInTheDocument();
   });
 
   it("calls postNotificationsSeen on mount", () => {
@@ -90,7 +96,7 @@ describe("Notifications", () => {
     expect(screen.getByTestId("notification-1")).toBeInTheDocument();
     expect(screen.getByTestId("notification-2")).toBeInTheDocument();
     expect(
-      screen.queryByText("No notification for now"),
+      screen.queryByText("notifications.emptyTitle"),
     ).not.toBeInTheDocument();
   });
 
@@ -117,7 +123,7 @@ describe("Notifications", () => {
     expect(screen.getByTestId("notification-1")).toBeInTheDocument();
     expect(screen.queryByTestId("notification-2")).not.toBeInTheDocument();
     expect(
-      screen.queryByText("No notification for now"),
+      screen.queryByText("notifications.emptyTitle"),
     ).not.toBeInTheDocument();
   });
 
@@ -125,16 +131,40 @@ describe("Notifications", () => {
     const { container } = renderWithRouter(<Notifications />);
 
     const notificationsContainer = container.querySelector(
-      ".notifications__container",
+      ".notifications__main",
     );
     expect(notificationsContainer).toBeInTheDocument();
+  });
+
+  it("lists unseen notifications under 'new' and seen ones under 'earlier'", () => {
+    pageStore.notifications = mockNotifications;
+    const { container } = renderWithRouter(<Notifications />);
+
+    const cards = container.querySelectorAll(".notifications__section");
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveTextContent("notifications.new");
+    expect(cards[0]).toHaveTextContent("Notification 1");
+    expect(cards[1]).toHaveTextContent("notifications.earlier");
+    expect(cards[1]).toHaveTextContent("Notification 2");
+  });
+
+  it("shows the most recent notifications first", () => {
+    pageStore.notifications = mockNotifications.map((n) => ({
+      ...n,
+      seen: true,
+    }));
+    renderWithRouter(<Notifications />);
+
+    const rows = screen.getAllByTestId(/notification-/);
+    expect(rows[0]).toHaveTextContent("Notification 2");
+    expect(rows[1]).toHaveTextContent("Notification 1");
   });
 
   it("applies correct CSS class to empty state", () => {
     renderWithRouter(<Notifications />);
 
-    const emptyState = screen.getByText("No notification for now");
-    expect(emptyState).toHaveClass("notification__nothing");
+    const emptyState = screen.getByText("notifications.emptyTitle");
+    expect(emptyState).toHaveClass("notifications__emptyTitle");
   });
 });
 
