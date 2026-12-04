@@ -14,6 +14,9 @@ For every task that changes code or files:
 4. Open a pull request against `master` when the work is done, without waiting
    to be asked, and share the PR link.
 
+5. After the pull request is merged into `master`, delete its branch (both the
+   remote branch on `origin` and the local branch).
+
 Never commit or push directly to `master`.
 
 ## Before opening the PR
