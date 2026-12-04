@@ -22,15 +22,13 @@ export class AuthStore {
   }
 
   login = async (email, username, password, remind) => {
-    if (!remind) {
-      remind = false;
-    }
+    remind = remind === true;
     // Call login endpoint
     const resultLogIn = await postLogin(email, username, password, remind);
-    if (resultLogIn.success) {
+    if (resultLogIn?.success) {
       this.setHasAccess(true);
     } else {
-      return resultLogIn.error;
+      return resultLogIn?.error || "Error: Login failed, please try again.";
     }
   };
 
@@ -63,9 +61,12 @@ export class AuthStore {
 
   checkAccess = async () => {
     this.setIsCheckingAccess(true);
-    const hasAccess = await getHasAccess();
-    this.setHasAccess(hasAccess);
-    this.setIsCheckingAccess(false);
+    try {
+      const hasAccess = await getHasAccess();
+      this.setHasAccess(hasAccess);
+    } finally {
+      this.setIsCheckingAccess(false);
+    }
   };
 }
 

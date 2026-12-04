@@ -1,12 +1,10 @@
-import jsonwebtoken from "jsonwebtoken";
-import path from "path";
-import dotenv from "dotenv";
+import "../lib/loadEnv.js";
 import { User } from "../models/User.js";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: __dirname + "/./../../.env" });
+import {
+  getSessionUserId,
+  isRememberedSession,
+  setAuthSession,
+} from "../lib/authSession.js";
 
 const LOOPBACK_ADDRESSES = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
 const DEV_USER_ID = "1";
@@ -35,59 +33,26 @@ export default async (req, res, next) => {
     return next();
   }
 
-  // Authorization: Bearer <token>
-  const token = req.session.token;
-  const refreshToken = req.session.refreshToken;
-
-  // Check tokens are valid:
-  if (!token || token === "undefined" || token === "") {
+  const userId = getSessionUserId(req.session);
+  if (!userId) {
     req.isAuth = false;
     return next();
   }
-  let decodedToken;
-  try {
-    decodedToken = jsonwebtoken.verify(token, process.env.AUTH_SECRET_KEY);
-  } catch (err) {
-    try {
-      // if refreshToken exist = user checked remind me
-      decodedToken = jsonwebtoken.verify(
-        refreshToken,
-        process.env.AUTH_SECRET_KEY_REFRESH,
-      );
-    } catch (err) {
-      req.isAuth = false;
-      return next();
-    }
-  }
 
-  // Set Auth variable
   req.isAuth = true;
-  req.userId = decodedToken.userId;
+  req.userId = userId;
 
-  // Update token in session cookie
-  const accessToken = await jsonwebtoken.sign(
-    { userId: decodedToken.userId },
-    process.env.AUTH_SECRET_KEY,
-    { expiresIn: "15m" },
-  );
+  // Renew both tokens (and the cookie's expiry) so the session slides
+  // forward while the user is active.
+  setAuthSession(req, userId, isRememberedSession(req.session));
 
-  req.session.token = accessToken;
-
-  // Update refrehstoken in session cookie
-  if (refreshToken) {
-    const refreshToken = await jsonwebtoken.sign(
-      { userId: decodedToken.userId },
-      process.env.AUTH_SECRET_KEY_REFRESH,
-      { expiresIn: "7d" },
-    );
-    req.session.refreshToken = refreshToken;
+  // Update lastActive in user table. A failure here must not fail the
+  // request, nor log the user out.
+  try {
+    await User.update({ lastActive: Date.now() }, { where: { id: userId } });
+  } catch (err) {
+    console.error("Could not update lastActive:", err);
   }
-
-  // Update lastLogin in user table
-  await User.update(
-    { lastActive: Date.now() },
-    { where: { id: decodedToken.userId } },
-  );
 
   next();
 };
