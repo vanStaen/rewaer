@@ -232,6 +232,7 @@
     "addAnItem": "Ajouter une pièce",
     "searchItems": "Rechercher des pièces",
     "allItems": "Toutes les pièces",
+    "itemNotFound": "Cet article n'existe pas, ou vous n'y avez pas accès.",
     "publicItems": "Pièces publiques",
     "privateItems": "Pièces privées",
     "filters": "Filtres",

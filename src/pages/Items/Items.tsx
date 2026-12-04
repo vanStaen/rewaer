@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
-import { Spin } from "antd";
+import { useNavigate, useParams } from "react-router-dom";
+import { Button, Spin } from "antd";
 import { MehOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -13,8 +14,8 @@ import { ItemList } from "./ItemList/ItemList";
 import { Banner } from "@components/Banner/Banner";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
-import { useDeepLinkedElement } from "@hooks/useDeepLinkedElement";
 import { getVisibleItems } from "./helpers/getVisibleItems";
+import { ITEMS_PATH } from "./helpers/itemRoutes";
 
 import "./Items.less";
 
@@ -22,21 +23,19 @@ import "./Items.less";
 
 export const Items: React.FC = observer(() => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  // /item/:id shows the detail view of the item, /items the item list
+  const { id } = useParams();
 
   useEffect(() => {
-    itemsStore.setSelectedItem(null);
-  }, []);
-
-  // Open the detail view of /items/:id (from the search page, notifications, ...)
-  useDeepLinkedElement({
-    elements: itemsStore.items,
-    isLoading: itemsStore.isLoading,
-    select: (item) => {
-      itemsStore.setOriginalScrollPosition(null);
-      itemsStore.setSelectedItem(item);
-    },
-    basePath: "/items",
-  });
+    if (!id) {
+      itemsStore.setSelectedItem(null);
+      return;
+    }
+    if (itemsStore.isLoading) return;
+    const item = itemsStore.items.find((el) => String(el.id) === id);
+    itemsStore.setSelectedItem(item ?? null);
+  }, [id, itemsStore.isLoading, itemsStore.items]);
 
   useEffect(() => {
     itemsStore.loadItems();
@@ -91,6 +90,14 @@ export const Items: React.FC = observer(() => {
         </div>
       ) : itemsStore.selectedItem ? (
         <ItemDetail />
+      ) : id ? (
+        <div className="spinner" data-testid="item-not-found">
+          <MehOutlined style={{ fontSize: "120px", color: "#b6c8bf" }} />
+          <div className="errorText">{t("items.itemNotFound")}</div>
+          <Button onClick={() => navigate(ITEMS_PATH)}>
+            {t("items.allItems")}
+          </Button>
+        </div>
       ) : (
         <>
           <Banner

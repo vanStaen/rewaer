@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { Item } from "@type/itemTypes";
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { ItemImage } from "../../../CreateLook/components/ItemImage";
+import { getItemPath } from "@pages/Items/helpers/itemRoutes";
 
 import "./LookItemsCard.less";
 
@@ -62,7 +63,7 @@ export const LookItemsCard: React.FC<LookItemsCardProps> = ({
         <ul className="lookItemsCard__list">
           {items.map((item) => (
             <li key={item.id} className="lookItemsCard__row">
-              <Link to={`/items/${item.id}`} className="lookItemsCard__link">
+              <Link to={getItemPath(item.id)} className="lookItemsCard__link">
                 <ItemImage
                   item={item}
                   size="t"

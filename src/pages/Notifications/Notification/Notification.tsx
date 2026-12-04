@@ -91,7 +91,7 @@ export const Notification: React.FC<NotificationProps> = ({ data }) => {
 
     // Navigate to item (the items page opens its detail view)
     if (type === 12 || type === 15 || type === 6) {
-      navigate(`/items/${actionData}`);
+      navigate(`/item/${actionData}`);
       return;
     }
 

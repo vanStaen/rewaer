@@ -231,6 +231,7 @@
     "addAnItem": "Teil hinzufügen",
     "searchItems": "Teile durchsuchen",
     "allItems": "Alle Teile",
+    "itemNotFound": "Dieses Teil existiert nicht oder du hast keinen Zugriff darauf.",
     "publicItems": "Öffentliche Teile",
     "privateItems": "Private Teile",
     "filters": "Filter",

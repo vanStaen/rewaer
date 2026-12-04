@@ -12,7 +12,7 @@ interface DeepLinkOptions<T> {
 
 /**
  * Opens the detail view of the element whose id is in the URL
- * (e.g. /items/42), once the elements are loaded. The URL is then
+ * (e.g. /looks/42), once the elements are loaded. The URL is then
  * replaced with the list path, as the detail view is driven by the store.
  */
 export function useDeepLinkedElement<T extends { id: number | string }>({

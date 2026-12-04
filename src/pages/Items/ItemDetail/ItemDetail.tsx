@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { observer } from "mobx-react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "../itemsStore";
 import { userStore } from "@stores/userStore/userStore.js";
 import { useDetailNavigation } from "@components/DetailView/useDetailNavigation";
+import { ITEMS_PATH, getItemPath } from "../helpers/itemRoutes";
 
 import {
   DEFAULT_STATUS,
@@ -31,11 +33,16 @@ export const ItemDetail: React.FC = observer(() => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const updateItem = useItemUpdater();
 
-  const closeDetail = () => itemsStore.setSelectedItem(null);
+  const navigate = useNavigate();
+
+  // The URL drives the detail view: /item/:id, back to the list on /items
+  const closeDetail = () => navigate(ITEMS_PATH);
   const navigationHandlers = useDetailNavigation({
     page: "items",
     showPrivate: itemsStore.showPrivateItems,
     onClose: closeDetail,
+    onSwitch: (element) => navigate(getItemPath(element.id), { replace: true }),
+    handleBrowserBack: false,
   });
 
   const item = itemsStore.selectedItem;

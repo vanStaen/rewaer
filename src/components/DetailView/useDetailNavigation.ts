@@ -16,6 +16,13 @@ interface UseDetailNavigationOptions {
   page: "items" | "looks";
   showPrivate: boolean;
   onClose: () => void;
+  /** Called with the element shown after an arrow key or a swipe */
+  onSwitch?: (element: { id: number | string }) => void;
+  /**
+   * Push a history entry and close the detail on browser back. Pages whose
+   * detail view has its own URL leave the history to the router instead.
+   */
+  handleBrowserBack?: boolean;
 }
 
 export interface DetailNavigationHandlers {
@@ -32,18 +39,28 @@ export const useDetailNavigation = ({
   page,
   showPrivate,
   onClose,
+  onSwitch,
+  handleBrowserBack = true,
 }: UseDetailNavigationOptions): DetailNavigationHandlers => {
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const throttling = useRef(false);
 
   // Keep the latest values reachable from the (once registered) listeners
-  const latest = useRef({ page, showPrivate, onClose });
-  latest.current = { page, showPrivate, onClose };
+  const latest = useRef({ page, showPrivate, onClose, onSwitch });
+  latest.current = { page, showPrivate, onClose, onSwitch };
+
+  const switchTo = (next: boolean) => {
+    const { page, showPrivate, onSwitch } = latest.current;
+    const element = switchElement(next, showPrivate, page);
+    if (element) onSwitch?.(element);
+  };
 
   useEffect(() => {
-    const url = new URL(window.location.href);
-    history.pushState({}, "", url);
+    if (handleBrowserBack) {
+      const url = new URL(window.location.href);
+      history.pushState({}, "", url);
+    }
 
     const browserBackHandler = (e: PopStateEvent) => {
       e.preventDefault();
@@ -59,22 +76,23 @@ export const useDetailNavigation = ({
         target?.isContentEditable;
       if (isTyping || isModalOpen()) return;
 
-      const { page, showPrivate, onClose } = latest.current;
       const keyPressed = event.key.toLowerCase();
       if (keyPressed === "escape") {
         event.preventDefault();
-        onClose();
+        latest.current.onClose();
       } else if (keyPressed === "arrowleft") {
         event.preventDefault();
-        switchElement(false, showPrivate, page);
+        switchTo(false);
       } else if (keyPressed === "arrowright") {
         event.preventDefault();
-        switchElement(true, showPrivate, page);
+        switchTo(true);
       }
     };
 
     window.addEventListener("keydown", keydownEventHandler);
-    window.addEventListener("popstate", browserBackHandler);
+    if (handleBrowserBack) {
+      window.addEventListener("popstate", browserBackHandler);
+    }
     return () => {
       window.removeEventListener("keydown", keydownEventHandler);
       window.removeEventListener("popstate", browserBackHandler);
@@ -97,9 +115,9 @@ export const useDetailNavigation = ({
     if (throttling.current) return;
     throttling.current = true;
     if (isRightSwipe) {
-      switchElement(false, showPrivate, page);
+      switchTo(false);
     } else if (isLeftSwipe) {
-      switchElement(true, showPrivate, page);
+      switchTo(true);
     }
     setTimeout(() => {
       throttling.current = false;

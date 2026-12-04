@@ -15,7 +15,7 @@ const Page: React.FC<{
   isLoading: boolean;
   select: (el: Element) => void;
 }> = ({ elements, isLoading, select }) => {
-  useDeepLinkedElement({ elements, isLoading, select, basePath: "/items" });
+  useDeepLinkedElement({ elements, isLoading, select, basePath: "/looks" });
   return <LocationDisplay />;
 };
 
@@ -29,13 +29,13 @@ const renderAt = (
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route
-          path="items/"
+          path="looks/"
           element={
             <Page elements={elements} isLoading={isLoading} select={select} />
           }
         />
         <Route
-          path="items/:id"
+          path="looks/:id"
           element={
             <Page elements={elements} isLoading={isLoading} select={select} />
           }
@@ -50,23 +50,23 @@ const elements = [
 ];
 
 describe("useDeepLinkedElement", () => {
-  it("selects the element of /items/:id and goes back to the list path", () => {
+  it("selects the element of /looks/:id and goes back to the list path", () => {
     const select = jest.fn();
-    renderAt("/items/2", elements, false, select);
+    renderAt("/looks/2", elements, false, select);
     expect(select).toHaveBeenCalledWith(elements[1]);
-    expect(screen.getByTestId("location")).toHaveTextContent(/^\/items$/);
+    expect(screen.getByTestId("location")).toHaveTextContent(/^\/looks$/);
   });
 
   it("waits for the elements to be loaded", () => {
     const select = jest.fn();
-    renderAt("/items/2", [], true, select);
+    renderAt("/looks/2", [], true, select);
     expect(select).not.toHaveBeenCalled();
-    expect(screen.getByTestId("location")).toHaveTextContent("/items/2");
+    expect(screen.getByTestId("location")).toHaveTextContent("/looks/2");
   });
 
   it("does nothing on the list path", () => {
     const select = jest.fn();
-    renderAt("/items", elements, false, select);
+    renderAt("/looks", elements, false, select);
     expect(select).not.toHaveBeenCalled();
   });
 });

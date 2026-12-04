@@ -232,6 +232,7 @@
     "addAnItem": "Add an item",
     "searchItems": "Search items",
     "allItems": "All items",
+    "itemNotFound": "This item doesn't exist, or you can't see it.",
     "publicItems": "Public items",
     "privateItems": "Private items",
     "filters": "Filters",

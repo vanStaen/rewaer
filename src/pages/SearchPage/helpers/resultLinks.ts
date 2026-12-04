@@ -28,7 +28,7 @@ export const getItemLink = (
   userId: UserId,
 ): string | null => {
   if (isOwnedBy(item.user, userId) || isSharedWith(item, userId)) {
-    return `/items/${item.id}`;
+    return `/item/${item.id}`;
   }
   return item.user?.userName ? getUserLink(item.user.userName) : null;
 };

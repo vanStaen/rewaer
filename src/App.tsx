@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Looks } from "./pages/Looks/Looks";
 import { CreateLook } from "./pages/Looks/CreateLook/CreateLook";
 import { Items } from "./pages/Items/Items";
+import { LegacyItemRedirect } from "./pages/Items/helpers/itemRoutes";
 import { Info } from "./pages/Info/Info";
 import { Profile } from "./pages/Profile/Profile";
 import { EditSettings } from "./pages/Settings/EditSettings";
@@ -122,7 +123,8 @@ const App: React.FC = observer(() => {
             <Route path="looks/create" element={<CreateLook />} />
             <Route path="looks/:id" element={<Looks />} />
             <Route path="items/" element={<Items />} />
-            <Route path="items/:id" element={<Items />} />
+            <Route path="items/:id" element={<LegacyItemRedirect />} />
+            <Route path="item/:id" element={<Items />} />
             <Route path="profile/" element={<Profile />} />
             <Route path="editsettings/" element={<EditSettings />} />
             <Route path="notifications/" element={<Notifications />} />

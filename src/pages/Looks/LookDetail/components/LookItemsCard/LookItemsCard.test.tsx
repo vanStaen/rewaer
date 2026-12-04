@@ -36,11 +36,11 @@ describe("LookItemsCard", () => {
     renderCard();
     expect(screen.getByText("BlackShirt").closest("a")).toHaveAttribute(
       "href",
-      "/items/1",
+      "/item/1",
     );
     expect(screen.getByText("RedChucks").closest("a")).toHaveAttribute(
       "href",
-      "/items/2",
+      "/item/2",
     );
   });
 
