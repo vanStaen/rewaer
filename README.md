@@ -18,7 +18,6 @@ The server can be accessed (after being started) on http://localhost:3003/ local
 
 You can access the deployed version under: https://rewaer.com/
 
-
 ### Debug
 
 To access Heroku's log, run `heroku logs --tail` in the terminal.
@@ -43,7 +42,15 @@ Delete the .netrc file in the home folder (and maybe restart your IDE).
 
 ### Upload
 
-The object files are saved in an AWS S3 bucket. The library `multer` is used to upload those.
+The object files are saved in AWS S3 buckets. The library `multer` is used to upload those.
+Each file is saved in a folder named after the id of the user who uploaded it (`<userId>/<uuid>`).
+
+| Bucket      | Environment variable  | Content                                                   |
+| ----------- | --------------------- | --------------------------------------------------------- |
+| `items`     | `S3_BUCKET_ITEMS`     | Item pictures                                             |
+| `looks`     | `S3_BUCKET_LOOKS`     | Look pictures                                             |
+| `users`     | `S3_BUCKET_USERS`     | Avatars                                                   |
+| `moodboard` | `S3_BUCKET_MOODBOARD` | Inspiration pictures (default: `rewaer-moodboard-bucket`) |
 
 ### Manipulation
 
@@ -51,11 +58,10 @@ To generate the image's thumbnail, the library _JIMP_ ("JavaScript Image Manipul
 
 ## Email
 
-### Email API : SendGrid 
+### Email API : SendGrid
 
 Mails are sent via the SendGrid API. To integrate the API into node, the package `@sendgrid/mail` is used. See its use in the Mail Service (API/Service). More in the documentation under https://app.sendgrid.com/
 
 Some details about the pricing and availability of Sendgrid: https://elements.heroku.com/addons/sendgrid (free up to 12,000 emails per month).
 
 Track email sent: https://app.sendgrid.com/email_activity
-

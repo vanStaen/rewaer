@@ -1,6 +1,7 @@
 import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
+import { Inspiration } from "../../models/Inspiration.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
 import { Usersfollower } from "../../models/Usersfollower.js";
 import { Notification } from "../../models/Notification.js";
@@ -115,8 +116,8 @@ export const adminService = {
     return { id: userId, archived };
   },
 
-  // Delete an archived account for good: the user, their items and looks
-  // (and photos), friendships, follows, messages and notifications, and every trace
+  // Delete an archived account for good: the user, their items, looks and
+  // inspirations (and photos), friendships, follows, messages and notifications, and every trace
   // of them in the content of the others (likes, shares, looks).
   async deleteUser(userId) {
     if (!Number.isInteger(userId) || userId <= 0) {
@@ -136,7 +137,7 @@ export const adminService = {
       throw new AdminError("Only an archived account can be deleted", 400);
     }
 
-    const [items, looks] = await Promise.all([
+    const [items, looks, inspirations] = await Promise.all([
       Item.findAll({
         where: { userId },
         attributes: ["id", "mediaId", "originalMediaId"],
@@ -144,6 +145,11 @@ export const adminService = {
       Look.findAll({
         where: { userId },
         attributes: ["id", "mediaId", "originalMediaId"],
+      }),
+      // On their moodboard, and the ones they sent to others
+      Inspiration.findAll({
+        where: { [Op.or]: [{ userId }, { uploaderId: userId }] },
+        attributes: ["id", "mediaId"],
       }),
     ]);
     const itemIds = items.map((i) => i.id);
@@ -194,6 +200,10 @@ export const adminService = {
       for (const itemId of itemIds) {
         await arrayRemove(Look, "items", itemId, transaction);
       }
+      await Inspiration.destroy({
+        where: { [Op.or]: [{ userId }, { uploaderId: userId }] },
+        transaction,
+      });
       await Item.destroy({ where: { userId }, transaction });
       await Look.destroy({ where: { userId }, transaction });
       await User.destroy({ where: { id: userId }, transaction });
@@ -211,6 +221,7 @@ export const adminService = {
       });
     addFiles(items, "items");
     addFiles(looks, "looks");
+    addFiles(inspirations, "moodboard");
     if (user.avatar) files.push([user.avatar, "users"]);
     await Promise.all(
       files.map(([path, bucket]) => deleteFileFromS3(path, bucket)),

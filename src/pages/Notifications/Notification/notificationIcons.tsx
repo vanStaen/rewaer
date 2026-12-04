@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  BulbOutlined,
   CameraOutlined,
   CheckOutlined,
   DislikeOutlined,
@@ -37,6 +38,8 @@ export const getNotificationIcon = (type: number): React.ReactNode => {
       return <DislikeOutlined />;
     case 17:
       return <CheckOutlined />;
+    case 18:
+      return <BulbOutlined />;
     default:
       return null;
   }

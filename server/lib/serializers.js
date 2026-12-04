@@ -98,6 +98,35 @@ export const serializeItem = serializeElement(ITEM_FIELDS);
 /** A look, with the public card of its owner when it was loaded. */
 export const serializeLook = serializeElement(LOOK_FIELDS);
 
+/**
+ * An inspiration of a moodboard. `source` tells whether the owner of the
+ * moodboard added it ("mine") or a visitor sent it ("visitors").
+ */
+export const serializeInspiration = (row) => {
+  const inspiration = plain(row);
+  if (!inspiration) return inspiration;
+  return {
+    ...pick(inspiration, [
+      "mediaId",
+      "category",
+      "season",
+      "text",
+      "link",
+      "private",
+    ]),
+    id: toId(inspiration.id),
+    userId: toId(inspiration.userId),
+    uploaderId: toId(inspiration.uploaderId),
+    source:
+      String(inspiration.uploaderId) === String(inspiration.userId)
+        ? "mine"
+        : "visitors",
+    uploader: serializeUserSummary(inspiration.uploader) ?? null,
+    createdAt: toTimestamp(inspiration.createdAt),
+    updatedAt: toTimestamp(inspiration.updatedAt),
+  };
+};
+
 const relations = (user) => ({
   friends: mapList(user.friends, serializeUserSummary),
   followers: mapList(user.followers, serializeUserSummary),

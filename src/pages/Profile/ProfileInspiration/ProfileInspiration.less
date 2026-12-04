@@ -28,44 +28,134 @@
     margin-bottom: 8px;
   }
 
-  // Empty drop zone hinting at the picture the visitor will share
+  &__fileInput {
+    position: absolute;
+    width: 0.1px;
+    height: 0.1px;
+    overflow: hidden;
+    opacity: 0;
+    z-index: -1;
+  }
+
+  &__note {
+    margin-bottom: 14px;
+  }
+
+  // Drop zone of the picture to send
   &__picture {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    width: 100%;
     min-height: 96px;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
     border: 1px dashed @items-border-strong;
     border-radius: @items-radius;
     background: @items-bg;
     color: @items-text-muted;
+    font: inherit;
     font-size: 12px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: @items-accent;
+      color: @items-accent;
+    }
   }
 
   &__pictureIcon {
     font-size: 22px;
   }
 
-  // Empty slots hinting at the links and pictures visitors will send
+  &__preview {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border-radius: @items-radius;
+    background: var(--rw-image-bg-strong);
+
+    img {
+      display: block;
+      max-width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+    }
+  }
+
+  &__uploading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--rw-surface-overlay);
+  }
+
+  &__removePicture {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 13px;
+    background: var(--rw-surface-overlay);
+    color: @items-text;
+    cursor: pointer;
+  }
+
+  // Latest inspirations received
   &__received {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+  }
 
-    span {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      aspect-ratio: 4 / 3;
-      border: 1px dashed @items-border-strong;
-      border-radius: @items-radius;
-      background: @items-bg;
-      color: @items-text-muted;
-      font-size: 20px;
+  &__thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: @items-radius;
+    background: @items-bg;
+    color: @items-text-muted;
+    font-size: 20px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
+  }
+
+  &__seeAll {
+    display: block;
+    color: @items-accent;
+    font-size: 13px;
+    text-align: center;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 12px 0;
   }
 
   &__empty {

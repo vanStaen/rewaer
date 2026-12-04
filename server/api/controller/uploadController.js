@@ -59,6 +59,15 @@ router.delete("/", async (req, res) => {
     return;
   }
   try {
+    // Moodboard pictures can only be deleted by their uploader here: the
+    // inspirations already saved are deleted with DELETE /inspiration/:id
+    if (
+      req.body.bucket === "moodboard" &&
+      !String(req.body.path ?? "").startsWith(`${req.userId}/`)
+    ) {
+      res.status(403).json({ error: "Forbidden!" });
+      return;
+    }
     await deleteFileFromS3(req.body.path, req.body.bucket);
     res.status(204).json({ success: true });
   } catch (err) {

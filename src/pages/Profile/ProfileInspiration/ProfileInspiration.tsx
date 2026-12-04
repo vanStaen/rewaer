@@ -1,29 +1,251 @@
-import React from "react";
-import { Button, Input, Tag } from "antd";
-import { BulbOutlined, LinkOutlined, PictureOutlined } from "@ant-design/icons";
+import React, { useEffect, useRef, useState } from "react";
+import { Button, Input, Spin, notification } from "antd";
+import {
+  BulbOutlined,
+  CloseOutlined,
+  LinkOutlined,
+  PictureOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
+import { notifyError } from "@helpers/notifyError";
+import { useMediaUrl } from "@hooks/useMediaUrl";
+import { MOODBOARD_PATH } from "@helpers/routes";
+import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
+import { addInspiration, fetchMoodboard } from "@pages/Moodboard/moodboardApi";
+import { useInspirationPicture } from "@pages/Moodboard/useInspirationPicture";
+import { isInvalidInspirationLink } from "@pages/Moodboard/AddInspiration/helpers/getAddInspirationStatus";
 
 import "./ProfileInspiration.less";
 
 interface ProfileInspirationProps {
   /** Name of the visited user, shown in the copy */
   name: string;
+  /** Id of the visited user, the inspiration is sent to them */
+  userId?: number | string | null;
   /** On one's own profile, show the inspirations sent by visitors instead */
   isMe?: boolean;
 }
 
+// Latest inspirations sent by visitors shown on one's own profile
+const RECEIVED_SHOWN = 4;
+const TEXT_MAX_LENGTH = 280;
+const ACCEPTED_TYPES = ["image/png", "image/jpeg"];
+
+const ReceivedThumb: React.FC<{ inspiration: Inspiration }> = ({
+  inspiration,
+}) => {
+  const [url, isLoading] = useMediaUrl(
+    inspiration.mediaId,
+    MOODBOARD_BUCKET,
+    "t",
+  );
+  return (
+    <Link
+      to={MOODBOARD_PATH}
+      className="profileInspiration__thumb"
+      title={inspiration.uploader?.userName}
+      data-testid="received-inspiration"
+    >
+      {url ? (
+        <img src={url} alt={inspiration.text ?? ""} loading="lazy" />
+      ) : isLoading ? (
+        <Spin size="small" />
+      ) : (
+        <BulbOutlined />
+      )}
+    </Link>
+  );
+};
+
+/** On one's own profile: the latest inspirations visitors sent */
+const ReceivedInspirations: React.FC = () => {
+  const { t } = useTranslation();
+  const [received, setReceived] = useState<Inspiration[] | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchMoodboard()
+      .then((inspirations) => {
+        if (isMounted) {
+          setReceived(inspirations.filter((i) => i.source === "visitors"));
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        if (isMounted) setReceived([]);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (received === null) {
+    return (
+      <div className="profileInspiration__loading">
+        <Spin size="small" />
+      </div>
+    );
+  }
+  if (received.length === 0) {
+    return (
+      <p className="profileInspiration__empty">{t("profile.noInspirations")}</p>
+    );
+  }
+  return (
+    <>
+      <div className="profileInspiration__received">
+        {received.slice(0, RECEIVED_SHOWN).map((inspiration) => (
+          <ReceivedThumb key={inspiration.id} inspiration={inspiration} />
+        ))}
+      </div>
+      <Link to={MOODBOARD_PATH} className="profileInspiration__seeAll">
+        {t("profile.seeMoodboard", { count: received.length })}
+      </Link>
+    </>
+  );
+};
+
+/** On someone else's profile: send them an inspiration */
+const SendInspiration: React.FC<{
+  name: string;
+  userId: number | string;
+}> = ({ name, userId }) => {
+  const { t } = useTranslation();
+  const picture = useInspirationPicture();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [link, setLink] = useState<string>("");
+  const [text, setText] = useState<string>("");
+  const [isSending, setIsSending] = useState<boolean>(false);
+  const isLinkInvalid = isInvalidInspirationLink(link);
+  const canSend =
+    Boolean(picture.mediaId) &&
+    !picture.isUploading &&
+    !isLinkInvalid &&
+    !isSending;
+
+  const pickFile = (file?: File) => {
+    if (file && ACCEPTED_TYPES.includes(file.type)) picture.choose(file);
+  };
+
+  const send = async () => {
+    if (!canSend) return;
+    setIsSending(true);
+    try {
+      await addInspiration({
+        userId,
+        mediaId: picture.mediaId,
+        link: link.trim() || null,
+        text: text.trim() || null,
+      });
+      picture.markSaved();
+      picture.remove();
+      setLink("");
+      setText("");
+      notification.success({
+        message: t("profile.inspirationSent", { name }),
+        placement: "bottomRight",
+      });
+    } catch (err) {
+      notifyError(err, t("profile.inspirationSendFailed"));
+    }
+    setIsSending(false);
+  };
+
+  return (
+    <>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={ACCEPTED_TYPES.join(", ")}
+        className="profileInspiration__fileInput"
+        onChange={(event) => {
+          pickFile(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+        data-testid="profile-inspiration-file-input"
+        tabIndex={-1}
+        aria-hidden="true"
+      />
+      {picture.previewUrl ? (
+        <div className="profileInspiration__preview">
+          <img src={picture.previewUrl} alt={t("addInspiration.pictureAlt")} />
+          {picture.isUploading && (
+            <div className="profileInspiration__uploading">
+              <Spin />
+            </div>
+          )}
+          <button
+            type="button"
+            className="profileInspiration__removePicture"
+            onClick={picture.remove}
+            aria-label={t("addInspiration.remove")}
+            disabled={isSending}
+          >
+            <CloseOutlined />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="profileInspiration__picture"
+          onClick={() => inputRef.current?.click()}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            pickFile(e.dataTransfer?.files?.[0]);
+          }}
+        >
+          <PictureOutlined className="profileInspiration__pictureIcon" />
+          <span>{t("profile.inspirationPicture")}</span>
+        </button>
+      )}
+      <Input
+        className="profileInspiration__link"
+        prefix={<LinkOutlined aria-hidden="true" />}
+        placeholder={t("profile.inspirationLinkPlaceholder")}
+        aria-label={t("profile.inspirationLinkPlaceholder")}
+        value={link}
+        status={isLinkInvalid ? "error" : undefined}
+        onChange={(e) => setLink(e.target.value)}
+      />
+      <Input.TextArea
+        className="profileInspiration__note"
+        placeholder={t("profile.inspirationNotePlaceholder")}
+        aria-label={t("profile.inspirationNotePlaceholder")}
+        value={text}
+        maxLength={TEXT_MAX_LENGTH}
+        autoSize={{ minRows: 2, maxRows: 4 }}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <Button
+        type="primary"
+        block
+        disabled={!canSend}
+        loading={isSending}
+        onClick={send}
+      >
+        {t("profile.sendInspiration", { name })}
+      </Button>
+    </>
+  );
+};
+
 /**
- * Placeholder for the upcoming feature letting visitors send the visited user
- * an inspiration: a link to, or a picture of, a look. On one's own profile,
- * it becomes the place where the inspirations sent by visitors will be listed.
+ * Inspirations on the profile: visitors send the visited user a picture
+ * (with an optional link and note) of a look, which lands, private, on that
+ * user's moodboard. On one's own profile, the latest ones received are shown.
  */
 export const ProfileInspiration: React.FC<ProfileInspirationProps> = ({
   name,
+  userId,
   isMe = false,
 }) => {
   const { t } = useTranslation();
+
+  if (!isMe && !userId) return null;
 
   return (
     <DetailCard
@@ -37,9 +259,6 @@ export const ProfileInspiration: React.FC<ProfileInspirationProps> = ({
           {isMe
             ? t("profile.inspiredForYou")
             : t("profile.inspireThem", { name })}
-          <Tag className="profileInspiration__tag">
-            {t("profile.comingSoon")}
-          </Tag>
         </span>
       }
     >
@@ -49,36 +268,9 @@ export const ProfileInspiration: React.FC<ProfileInspirationProps> = ({
           : t("profile.inspireThemDescription", { name })}
       </p>
       {isMe ? (
-        <>
-          <div className="profileInspiration__received" aria-hidden="true">
-            <span>
-              <LinkOutlined />
-            </span>
-            <span>
-              <PictureOutlined />
-            </span>
-          </div>
-          <p className="profileInspiration__empty">
-            {t("profile.noInspirations")}
-          </p>
-        </>
+        <ReceivedInspirations />
       ) : (
-        <>
-          <Input
-            className="profileInspiration__link"
-            prefix={<LinkOutlined aria-hidden="true" />}
-            placeholder={t("profile.inspirationLinkPlaceholder")}
-            aria-label={t("profile.inspirationLinkPlaceholder")}
-            disabled
-          />
-          <div className="profileInspiration__picture" aria-hidden="true">
-            <PictureOutlined className="profileInspiration__pictureIcon" />
-            <span>{t("profile.inspirationPicture")}</span>
-          </div>
-          <Button type="primary" block disabled>
-            {t("profile.sendInspiration", { name })}
-          </Button>
-        </>
+        <SendInspiration name={name} userId={userId as number | string} />
       )}
     </DetailCard>
   );

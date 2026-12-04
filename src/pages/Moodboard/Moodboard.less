@@ -112,6 +112,72 @@
     justify-content: center;
     width: 100%;
     background: @moodboard-skeleton;
+
+    // Room for the spinner (or icon) until the picture is loaded
+    &--empty {
+      aspect-ratio: 4 / 5;
+    }
+
+    &:hover .moodboard__cardActions,
+    &:focus-within .moodboard__cardActions {
+      opacity: 1;
+    }
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  // Shown on hover (always on touch screens)
+  &__cardActions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.2s;
+
+    @media (hover: none) {
+      opacity: 1;
+    }
+  }
+
+  &__cardAction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 15px;
+    background: var(--rw-surface-overlay);
+    color: @moodboard-text;
+    font-size: 14px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: @moodboard-accent;
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
+  }
+
+  &__uploader {
+    color: @moodboard-accent;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
   }
 
   &__badge {
