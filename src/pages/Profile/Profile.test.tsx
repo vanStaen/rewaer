@@ -136,6 +136,19 @@ describe("Profile page", () => {
     ).toBeDisabled();
   });
 
+  it("shows what visitors suggested on one's own profile", () => {
+    profileStore.id = 1;
+    renderProfile("/me");
+    expect(screen.getByText("profile.styledForYou")).toBeInTheDocument();
+    expect(screen.getByText("profile.noSuggestedLooks")).toBeInTheDocument();
+    expect(screen.getByText("profile.inspiredForYou")).toBeInTheDocument();
+    expect(screen.getByText("profile.noInspirations")).toBeInTheDocument();
+    expect(screen.queryByText("profile.styleThem")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "profile.sendInspiration" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("switches to the items tab", () => {
     renderProfile();
     fireEvent.click(screen.getByRole("tab", { name: /profile.items/ }));

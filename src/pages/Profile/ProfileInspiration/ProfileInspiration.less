@@ -47,4 +47,31 @@
   &__pictureIcon {
     font-size: 22px;
   }
+
+  // Empty slots hinting at the links and pictures visitors will send
+  &__received {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+
+    span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 4 / 3;
+      border: 1px dashed @items-border-strong;
+      border-radius: @items-radius;
+      background: @items-bg;
+      color: @items-text-muted;
+      font-size: 20px;
+    }
+  }
+
+  &__empty {
+    margin: 0;
+    color: @items-text-muted;
+    font-size: 12px;
+    text-align: center;
+  }
 }

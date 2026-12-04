@@ -103,16 +103,14 @@ export const Profile: React.FC = observer(() => {
             </div>
             <aside className="profile__aside">
               <ProfileFriends />
-              {!isMe && (
-                <>
-                  <ProfileStylist
-                    name={profileStore.firstName ?? profileStore.userName ?? ""}
-                  />
-                  <ProfileInspiration
-                    name={profileStore.firstName ?? profileStore.userName ?? ""}
-                  />
-                </>
-              )}
+              <ProfileStylist
+                name={profileStore.firstName ?? profileStore.userName ?? ""}
+                isMe={isMe}
+              />
+              <ProfileInspiration
+                name={profileStore.firstName ?? profileStore.userName ?? ""}
+                isMe={isMe}
+              />
             </aside>
           </div>
         )}
