@@ -46,6 +46,17 @@
     letter-spacing: normal;
   }
 
+  // The whole text is clickable, the hover color comes from the container
+  .banner__link {
+    color: inherit;
+
+    &:hover,
+    &:focus-visible {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+
   .banner__close {
     display: inline-flex;
     flex-shrink: 0;

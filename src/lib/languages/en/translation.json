@@ -457,6 +457,27 @@
       "S5": "Thrown away"
     }
   },
+  "quickEdit": {
+    "title": "Quick edit",
+    "description": "Complete the core information of your items: category, brand, size, color and pattern. Changes are saved automatically.",
+    "progress_one": "{{done}} of {{count}} item completed",
+    "progress_other": "{{done}} of {{count}} items completed",
+    "allDone": "All your items have their core information.",
+    "allDoneHint": "Nothing left to complete here. Well done!",
+    "backToItems": "Back to your items",
+    "filterLabel": "Missing",
+    "filterAll": "All",
+    "noItemForFilter": "No item is missing this information.",
+    "complete": "Complete",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "selectCategory": "Select a category",
+    "addBrand": "Add a brand",
+    "addSize": "Add a size",
+    "selectColors": "Select colors",
+    "selectPattern": "Select a pattern",
+    "openItem": "Open {{title}}"
+  },
   "createLook": {
     "tagline": "A favourite outfit today. Easy inspiration for tomorrow.",
     "howToCreate": "How do you want to create your look?",

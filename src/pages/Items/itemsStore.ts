@@ -26,6 +26,7 @@ export class ItemsStore {
     makeObservable(this, {
       items: observable,
       setItems: action,
+      patchItem: action,
       isLoading: observable,
       setIsLoading: action,
       isOutOfDate: observable,
@@ -57,6 +58,13 @@ export class ItemsStore {
 
   setItems = (items: Item[]): void => {
     this.items = items;
+  };
+
+  /** Locally applies saved changes to an item of the list */
+  patchItem = (id: number | string, changes: Partial<Item>): void => {
+    this.items = this.items.map((item) =>
+      item && String(item.id) === String(id) ? { ...item, ...changes } : item,
+    );
   };
 
   setIsLoading = (isLoading: boolean): void => {

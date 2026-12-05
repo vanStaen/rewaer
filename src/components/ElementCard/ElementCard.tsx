@@ -12,6 +12,7 @@ import {
   UndoOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import { LikeDislikeButton } from "../LikeDislikeButton/LikeDislikeButton";
 import { itemsStore } from "../../pages/Items/itemsStore";
@@ -26,6 +27,11 @@ import { UserAvatar } from "../UserAvatar/UserAvatar.jsx";
 import { LookPatchwork } from "../LookPatchwork/LookPatchwork";
 import { ElementCardMenu } from "./ElementCardMenu";
 import { ElementCardProps } from "./ElementCardTypes";
+import {
+  CORE_FIELD_LABEL_KEYS,
+  getMissingInfo,
+} from "../../pages/Items/helpers/getMissingInfo";
+import { ITEMS_QUICK_EDIT_PATH } from "@helpers/routes";
 
 import "./ElementCard.less";
 import { notifyError } from "@helpers/notifyError";
@@ -83,22 +89,19 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   // Once the photo has been requested, keep it loaded when switching back
   const [isPhotoRequested, setIsPhotoRequested] = useState<boolean>(false);
 
-  // Item-specific checks
-  const hasMissingBrand = isItem && (element as any).brand === null;
-  const hasMissingCategory = (element as any).category === null;
-  const hasMissingColor = isItem
-    ? (element as any).colors && (element as any).colors.length === 0
-    : false;
-  const hasMissingPattern = isItem && (element as any).pattern === null;
+  // Items need their core information (category, brand, size, color,
+  // pattern), looks only a category
+  const missingFields: string[] = isItem
+    ? getMissingInfo(element as any).map(
+        (field) => CORE_FIELD_LABEL_KEYS[field],
+      )
+    : (element as any).category === null
+      ? ["itemDetail.category"]
+      : [];
   // Users can hide the missing-info badge via the "showMissingInfo" display
   // setting (shown by default, also for settings saved before it existed)
   const showMissingInfo = userStore.profilSettings?.showMissingInfo !== false;
-  const hasMissingInfo =
-    showMissingInfo &&
-    (hasMissingBrand ||
-      hasMissingCategory ||
-      hasMissingColor ||
-      hasMissingPattern);
+  const hasMissingInfo = showMissingInfo && missingFields.length > 0;
 
   // Lazy load the picture once the card is close to the viewport
   useEffect(() => {
@@ -227,14 +230,8 @@ export const ElementCard: React.FC<ElementCardProps> = ({
       });
   };
 
-  const missingInfoLabel = [
-    hasMissingBrand && t("itemDetail.brand"),
-    hasMissingCategory && t("itemDetail.category"),
-    hasMissingColor && t("itemDetail.color"),
-    hasMissingPattern && t("itemDetail.pattern"),
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const missingInfoLabel = missingFields.map((key) => t(key)).join(", ");
+  const missingInfoTitle = `${t(`${isItem ? "item" : "look"}s.missing`)}: ${missingInfoLabel}`;
 
   const className = `card card--${type} ${element.active ? "" : "card--archived"}`;
   const testId = `${type}-card-${element.id}`;
@@ -320,12 +317,24 @@ export const ElementCard: React.FC<ElementCardProps> = ({
         </div>
 
         {hasMissingInfo && !isShared && (
-          <Tooltip
-            title={`${t(`${isItem ? "item" : "look"}s.missing`)}: ${missingInfoLabel}`}
-          >
-            <span className="card__missingInfo">
-              <ExclamationOutlined />
-            </span>
+          <Tooltip title={missingInfoTitle}>
+            {isItem ? (
+              // Opens the quick edit page, to complete the missing information
+              <Link
+                to={ITEMS_QUICK_EDIT_PATH}
+                className="card__missingInfo"
+                data-testid="card-missing-info-link"
+                aria-label={missingInfoTitle}
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+              >
+                <ExclamationOutlined />
+              </Link>
+            ) : (
+              <span className="card__missingInfo">
+                <ExclamationOutlined />
+              </span>
+            )}
           </Tooltip>
         )}
       </div>

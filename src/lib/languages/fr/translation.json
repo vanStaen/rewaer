@@ -459,6 +459,27 @@
       "S5": "Jeté"
     }
   },
+  "quickEdit": {
+    "title": "Édition rapide",
+    "description": "Complétez les informations principales de vos pièces : catégorie, marque, taille, couleur et motif. Les modifications sont enregistrées automatiquement.",
+    "progress_one": "{{done}} pièce sur {{count}} complétée",
+    "progress_other": "{{done}} pièces sur {{count}} complétées",
+    "allDone": "Toutes vos pièces ont leurs informations principales.",
+    "allDoneHint": "Plus rien à compléter ici. Bravo !",
+    "backToItems": "Retour à vos pièces",
+    "filterLabel": "Manquant",
+    "filterAll": "Toutes",
+    "noItemForFilter": "Aucune pièce ne manque de cette information.",
+    "complete": "Complète",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "selectCategory": "Choisir une catégorie",
+    "addBrand": "Ajouter une marque",
+    "addSize": "Ajouter une taille",
+    "selectColors": "Choisir des couleurs",
+    "selectPattern": "Choisir un motif",
+    "openItem": "Ouvrir {{title}}"
+  },
   "createLook": {
     "tagline": "Une tenue préférée aujourd'hui. De l'inspiration facile pour demain.",
     "howToCreate": "Comment voulez-vous créer votre look ?",

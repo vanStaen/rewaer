@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { CloseOutlined, ExclamationCircleOutlined } from "@ant-design/icons";
 import { observer } from "mobx-react";
+import { Link } from "react-router-dom";
 
 import "./Banner.less";
 
@@ -8,6 +9,8 @@ export interface BannerProps {
   id: string;
   desc: React.ReactNode;
   show: boolean;
+  /** When set, the description is a link to this path */
+  linkTo?: string;
 }
 
 export const Banner: React.FC<BannerProps> = observer((props) => {
@@ -43,7 +46,17 @@ export const Banner: React.FC<BannerProps> = observer((props) => {
     <div id={props.id} className="banner__container" role="status">
       <div className="banner__inner">
         <ExclamationCircleOutlined className="banner__icon" />
-        <div className="banner__desc">{props.desc}</div>
+        {props.linkTo ? (
+          <Link
+            to={props.linkTo}
+            className="banner__desc banner__link"
+            data-testid="bannerLink"
+          >
+            {props.desc}
+          </Link>
+        ) : (
+          <div className="banner__desc">{props.desc}</div>
+        )}
         <button
           type="button"
           className="banner__close"

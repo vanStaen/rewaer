@@ -455,6 +455,27 @@
       "S5": "Weggeworfen"
     }
   },
+  "quickEdit": {
+    "title": "Schnellbearbeitung",
+    "description": "Ergänze die wichtigsten Angaben deiner Teile: Kategorie, Marke, Größe, Farbe und Muster. Änderungen werden automatisch gespeichert.",
+    "progress_one": "{{done}} von {{count}} Teil vervollständigt",
+    "progress_other": "{{done}} von {{count}} Teilen vervollständigt",
+    "allDone": "Alle deine Teile haben ihre wichtigsten Angaben.",
+    "allDoneHint": "Hier gibt es nichts mehr zu ergänzen. Gut gemacht!",
+    "backToItems": "Zurück zu deinen Teilen",
+    "filterLabel": "Fehlt",
+    "filterAll": "Alle",
+    "noItemForFilter": "Bei keinem Teil fehlt diese Angabe.",
+    "complete": "Vollständig",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert",
+    "selectCategory": "Kategorie wählen",
+    "addBrand": "Marke hinzufügen",
+    "addSize": "Größe hinzufügen",
+    "selectColors": "Farben wählen",
+    "selectPattern": "Muster wählen",
+    "openItem": "{{title}} öffnen"
+  },
   "createLook": {
     "tagline": "Heute ein Lieblingsoutfit. Morgen einfache Inspiration.",
     "howToCreate": "Wie möchtest du deinen Look erstellen?",

@@ -1,5 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent, act } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { Banner, BannerProps } from "./Banner";
 
 describe("Banner", () => {
@@ -20,6 +21,18 @@ describe("Banner", () => {
   it("renders the banner with description", () => {
     render(<Banner {...defaultProps} />);
     expect(screen.getByText("Test Banner Description")).toBeInTheDocument();
+  });
+
+  it("renders the description as a link when linkTo is set", () => {
+    render(
+      <MemoryRouter>
+        <Banner {...defaultProps} linkTo="/items/quickedits" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId("bannerLink")).toHaveAttribute(
+      "href",
+      "/items/quickedits",
+    );
   });
 
   it("calls closeHandler and hides the banner on close click", () => {
