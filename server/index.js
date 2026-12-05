@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import db from "./models/index.js";
 import { User } from "./models/User.js";
 import { widenSettingsColumns } from "./lib/widenSettingsColumns.js";
+import { addMissingColumns } from "./lib/addMissingColumns.js";
 import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
@@ -99,6 +100,12 @@ db.sequelize
   .then((widened) => {
     if (widened.length) {
       console.log(`Widened user settings columns to TEXT: ${widened}`);
+    }
+    return addMissingColumns(User.sequelize.getQueryInterface());
+  })
+  .then((added) => {
+    if (added.length) {
+      console.log(`Added missing columns: ${added}`);
     }
   })
   .catch((error) => console.error("Database setup failed:", error));

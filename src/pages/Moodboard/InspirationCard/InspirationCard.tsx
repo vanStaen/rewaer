@@ -6,6 +6,7 @@ import {
   EyeInvisibleOutlined,
   EyeOutlined,
   LinkOutlined,
+  MessageOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -29,6 +30,8 @@ interface InspirationCardProps {
   onDelete?: (inspiration: Inspiration) => void;
   /** An update or deletion of this inspiration is running */
   isBusy?: boolean;
+  /** Open the inspiration in the full screen viewer */
+  onOpen?: (inspiration: Inspiration) => void;
 }
 
 export const InspirationCard: React.FC<InspirationCardProps> = ({
@@ -37,6 +40,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   onTogglePrivate,
   onDelete,
   isBusy = false,
+  onOpen,
 }) => {
   const { t } = useTranslation();
   const [mediaUrl, isLoading, error] = useMediaUrl(
@@ -58,7 +62,21 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
           mediaUrl ? "" : " moodboard__picture--empty"
         }`}
       >
-        {mediaUrl ? (
+        {mediaUrl && onOpen ? (
+          <button
+            type="button"
+            className="moodboard__open"
+            onClick={() => onOpen(inspiration)}
+            aria-label={t("moodboard.viewer.open")}
+          >
+            <img
+              src={mediaUrl}
+              alt={text || t("addInspiration.pictureAlt")}
+              className="moodboard__image"
+              loading="lazy"
+            />
+          </button>
+        ) : mediaUrl ? (
           <img
             src={mediaUrl}
             alt={text || t("addInspiration.pictureAlt")}
@@ -141,6 +159,17 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
           </div>
         )}
         {text && <p className="moodboard__text">{text}</p>}
+        {onOpen && (inspiration.commentCount ?? 0) > 0 && (
+          <button
+            type="button"
+            className="moodboard__comments"
+            onClick={() => onOpen(inspiration)}
+            data-testid="inspiration-comment-count"
+          >
+            <MessageOutlined />
+            <span>{inspiration.commentCount}</span>
+          </button>
+        )}
         {link && (
           <a
             className="moodboard__link"

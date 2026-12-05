@@ -21,6 +21,7 @@ import {
   restoreHandler,
   removeBackgroundHandler,
   whiteBalanceHandler,
+  MediaChange,
 } from "./imageEditHandlers";
 
 import { ImageCropModal } from "./ImageCropModal/ImageCropModal";
@@ -29,14 +30,17 @@ import { CropArea } from "./ImageCropModal/cropArea";
 import "./ImageEditBar.less";
 
 interface ImageEditBarProps {
-  page: "looks" | "items";
+  /** Page of the element, also the bucket of its picture */
+  page: "looks" | "items" | "moodboard";
   loading?: boolean;
   error?: boolean;
   selectedElement: any;
+  /** Saves the new picture, instead of updating the look or item */
+  onMediaChange?: MediaChange;
 }
 
 export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
-  ({ page, loading, error, selectedElement }) => {
+  ({ page, loading, error, selectedElement, onMediaChange }) => {
     const { t } = useTranslation();
     const [isLoading, setIsLoading] = useState<boolean>(loading || false);
     const [isCropOpen, setIsCropOpen] = useState<boolean>(false);
@@ -58,6 +62,7 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
                     true,
                     isLoading,
                     setIsLoading,
+                    onMediaChange,
                   )
                 }
               >
@@ -78,6 +83,7 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
                     false,
                     isLoading,
                     setIsLoading,
+                    onMediaChange,
                   )
                 }
               >
@@ -92,7 +98,13 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
               <div
                 className="imageEditBar__imageEditBarItem"
                 onClick={() =>
-                  rotateHandler(page, selectedElement, isLoading, setIsLoading)
+                  rotateHandler(
+                    page,
+                    selectedElement,
+                    isLoading,
+                    setIsLoading,
+                    onMediaChange,
+                  )
                 }
               >
                 <Tooltip title="Rotate">
@@ -117,6 +129,7 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
                     isLoading,
                     setIsLoading,
                     t,
+                    onMediaChange,
                   )
                 }
                 aria-label={"Auto white balance"}
@@ -135,6 +148,7 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
                       isLoading,
                       setIsLoading,
                       t,
+                      onMediaChange,
                     )
                   }
                   aria-label={"Remove background"}
@@ -153,6 +167,7 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
                       selectedElement,
                       isLoading,
                       setIsLoading,
+                      onMediaChange,
                     )
                   }
                   aria-label={"Restore original image"}
@@ -176,7 +191,13 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
                   name="inputfile"
                   id="file"
                   onChange={(e) =>
-                    fileSelectHandler(e, page, selectedElement, setIsLoading)
+                    fileSelectHandler(
+                      e,
+                      page,
+                      selectedElement,
+                      setIsLoading,
+                      onMediaChange,
+                    )
                   }
                 />
                 <label htmlFor="file">
@@ -200,6 +221,7 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
                 isLoading,
                 setIsLoading,
                 t,
+                onMediaChange,
               );
               setIsCropOpen(false);
             }}
