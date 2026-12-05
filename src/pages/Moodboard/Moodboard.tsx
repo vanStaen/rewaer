@@ -245,6 +245,7 @@ export const Moodboard: React.FC = observer(() => {
               onDelete={handleDelete}
               isBusy={busyId === inspiration.id}
               onOpen={openInspiration}
+              language={language}
             />
           ))}
         </div>

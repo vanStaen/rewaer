@@ -12,6 +12,7 @@ import { ErrorState } from "@components/ErrorState/ErrorState";
 import { MOODBOARD_PATH } from "@helpers/routes";
 import { notifyError } from "@helpers/notifyError";
 import { Inspiration } from "@type/inspirationTypes";
+import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { InspirationCard } from "../InspirationCard/InspirationCard";
 import { fetchUserMoodboard, repostInspiration } from "../moodboardApi";
 
@@ -25,6 +26,7 @@ export const UserMoodboard: React.FC = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { userName = "" } = useParams<{ userName: string }>();
+  const language = (userStore.language ?? "en") as Language;
   const [inspirations, setInspirations] = useState<Inspiration[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<unknown>(null);
@@ -108,6 +110,7 @@ export const UserMoodboard: React.FC = observer(() => {
             inspiration={inspiration}
             isBusy={busyId === inspiration.id}
             onRepost={handleRepost}
+            language={language}
           />
         ))}
       </div>

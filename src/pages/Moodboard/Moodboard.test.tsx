@@ -168,6 +168,14 @@ describe("Moodboard", () => {
     expect(fetchMoodboard).toHaveBeenCalledTimes(1);
   });
 
+  it("shows the creation date in the footer of the cards", async () => {
+    renderMoodboard();
+    const [card] = await screen.findAllByTestId("inspiration-card");
+    const date = within(card).getByTestId("inspiration-date");
+    expect(date).toHaveTextContent("June 1, 2026");
+    expect(date).toHaveAttribute("dateTime", "2026-06-01T00:00:00.000Z");
+  });
+
   it("opens the add inspiration page", async () => {
     renderMoodboard();
     fireEvent.click(

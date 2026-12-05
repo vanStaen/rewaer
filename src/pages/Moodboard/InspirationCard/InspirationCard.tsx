@@ -17,6 +17,8 @@ import { Link } from "react-router-dom";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { getUserMoodboardPath } from "@helpers/routes";
+import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import { formatLookDate } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
 import {
   getInspirationLinkLabel,
@@ -34,6 +36,8 @@ interface InspirationCardProps {
   onOpen?: (inspiration: Inspiration) => void;
   /** On another user's moodboard: repost it on one's own moodboard */
   onRepost?: (inspiration: Inspiration) => void;
+  /** Language the creation date is written in */
+  language?: Language;
 }
 
 export const InspirationCard: React.FC<InspirationCardProps> = ({
@@ -43,6 +47,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   isBusy = false,
   onOpen,
   onRepost,
+  language = "en",
 }) => {
   const { t } = useTranslation();
   const [mediaUrl, isLoading, error] = useMediaUrl(
@@ -59,6 +64,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   const itemCount = inspiration.linkedItems?.length ?? 0;
   const lookCount = inspiration.linkedLooks?.length ?? 0;
   const isReposted = Boolean(inspiration.reposted);
+  const createdOn = formatLookDate(inspiration.createdAt, language);
   const hasStats =
     commentCount > 0 || itemCount > 0 || lookCount > 0 || Boolean(onRepost);
   const isSentByVisitor = inspiration.source === "visitors";
@@ -212,107 +218,114 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
             <span>{getInspirationLinkLabel(link)}</span>
           </a>
         )}
-        {(hasStats || isSentByVisitor || isRepost) && (
-          <div className="moodboard__cardFooter">
-            {hasStats && (
-              <div className="moodboard__stats">
-                {commentCount > 0 &&
-                  (onOpen ? (
-                    <button
-                      type="button"
-                      className="moodboard__stat moodboard__comments"
-                      onClick={() => onOpen(inspiration)}
-                      aria-label={t("moodboard.commentsCount", {
-                        count: commentCount,
-                      })}
+        <div className="moodboard__cardFooter">
+          {hasStats && (
+            <div className="moodboard__stats">
+              {commentCount > 0 &&
+                (onOpen ? (
+                  <button
+                    type="button"
+                    className="moodboard__stat moodboard__comments"
+                    onClick={() => onOpen(inspiration)}
+                    aria-label={t("moodboard.commentsCount", {
+                      count: commentCount,
+                    })}
+                    data-testid="inspiration-comment-count"
+                  >
+                    <MessageOutlined />
+                    <span>{commentCount}</span>
+                  </button>
+                ) : (
+                  <Tooltip
+                    title={t("moodboard.commentsCount", {
+                      count: commentCount,
+                    })}
+                  >
+                    <span
+                      className="moodboard__stat"
                       data-testid="inspiration-comment-count"
                     >
                       <MessageOutlined />
                       <span>{commentCount}</span>
-                    </button>
-                  ) : (
-                    <Tooltip
-                      title={t("moodboard.commentsCount", {
-                        count: commentCount,
-                      })}
-                    >
-                      <span
-                        className="moodboard__stat"
-                        data-testid="inspiration-comment-count"
-                      >
-                        <MessageOutlined />
-                        <span>{commentCount}</span>
-                      </span>
-                    </Tooltip>
-                  ))}
-                {itemCount > 0 && (
-                  <Tooltip
-                    title={t("moodboard.linkedItemsCount", {
+                    </span>
+                  </Tooltip>
+                ))}
+              {itemCount > 0 && (
+                <Tooltip
+                  title={t("moodboard.linkedItemsCount", {
+                    count: itemCount,
+                  })}
+                >
+                  <span
+                    className="moodboard__stat"
+                    data-testid="inspiration-item-count"
+                    aria-label={t("moodboard.linkedItemsCount", {
                       count: itemCount,
                     })}
                   >
-                    <span
-                      className="moodboard__stat"
-                      data-testid="inspiration-item-count"
-                      aria-label={t("moodboard.linkedItemsCount", {
-                        count: itemCount,
-                      })}
-                    >
-                      <SkinOutlined />
-                      <span aria-hidden="true">{itemCount}</span>
-                    </span>
-                  </Tooltip>
-                )}
-                {lookCount > 0 && (
-                  <Tooltip
-                    title={t("moodboard.linkedLooksCount", {
+                    <SkinOutlined />
+                    <span aria-hidden="true">{itemCount}</span>
+                  </span>
+                </Tooltip>
+              )}
+              {lookCount > 0 && (
+                <Tooltip
+                  title={t("moodboard.linkedLooksCount", {
+                    count: lookCount,
+                  })}
+                >
+                  <span
+                    className="moodboard__stat"
+                    data-testid="inspiration-look-count"
+                    aria-label={t("moodboard.linkedLooksCount", {
                       count: lookCount,
                     })}
                   >
-                    <span
-                      className="moodboard__stat"
-                      data-testid="inspiration-look-count"
-                      aria-label={t("moodboard.linkedLooksCount", {
-                        count: lookCount,
-                      })}
-                    >
-                      <CameraOutlined />
-                      <span aria-hidden="true">{lookCount}</span>
-                    </span>
-                  </Tooltip>
-                )}
-                {onRepost && (
-                  <Tooltip
-                    title={
+                    <CameraOutlined />
+                    <span aria-hidden="true">{lookCount}</span>
+                  </span>
+                </Tooltip>
+              )}
+              {onRepost && (
+                <Tooltip
+                  title={
+                    isReposted ? t("moodboard.reposted") : t("moodboard.repost")
+                  }
+                >
+                  <button
+                    type="button"
+                    className={`moodboard__stat moodboard__repost${
+                      isReposted ? " moodboard__repost--done" : ""
+                    }`}
+                    onClick={() => onRepost(inspiration)}
+                    disabled={isBusy || isReposted}
+                    aria-label={
                       isReposted
                         ? t("moodboard.reposted")
                         : t("moodboard.repost")
                     }
+                    aria-pressed={isReposted}
+                    data-testid="inspiration-repost"
                   >
-                    <button
-                      type="button"
-                      className={`moodboard__stat moodboard__repost${
-                        isReposted ? " moodboard__repost--done" : ""
-                      }`}
-                      onClick={() => onRepost(inspiration)}
-                      disabled={isBusy || isReposted}
-                      aria-label={
-                        isReposted
-                          ? t("moodboard.reposted")
-                          : t("moodboard.repost")
-                      }
-                      aria-pressed={isReposted}
-                      data-testid="inspiration-repost"
-                    >
-                      <RetweetOutlined />
-                    </button>
-                  </Tooltip>
-                )}
-              </div>
-            )}
+                    <RetweetOutlined />
+                  </button>
+                </Tooltip>
+              )}
+            </div>
+          )}
+          <div className="moodboard__meta">
             {renderOrigin()}
+            {createdOn && inspiration.createdAt !== undefined && (
+              <time
+                className="moodboard__date"
+                dateTime={new Date(inspiration.createdAt).toISOString()}
+                data-testid="inspiration-date"
+              >
+                {createdOn}
+              </time>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
