@@ -31,3 +31,6 @@ export const updateAvatar = (avatar: string) => updateUser({ avatar });
 
 export const updateUserName = (userName: string, usernameChange: number) =>
   updateUser({ userName, usernameChange });
+
+export const updateName = (firstName: string, lastName: string) =>
+  updateUser({ firstName, lastName });

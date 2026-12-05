@@ -646,6 +646,8 @@
     "subtitle": "Gérez votre compte, l'affichage, la confidentialité et les notifications.",
     "account": "Compte",
     "username": "Nom d'utilisateur",
+    "name": "Nom",
+    "nameUpdated": "Votre nom a été mis à jour.",
     "email": "E-mail",
     "password": "Mot de passe",
     "passwordDescription": "Nous vous enverrons un lien pour choisir un nouveau mot de passe",

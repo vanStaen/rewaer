@@ -642,6 +642,8 @@
     "subtitle": "Verwalte dein Konto, die Anzeige, die Privatsphäre und Benachrichtigungen.",
     "account": "Konto",
     "username": "Benutzername",
+    "name": "Name",
+    "nameUpdated": "Dein Name wurde aktualisiert.",
     "email": "E-Mail",
     "password": "Passwort",
     "passwordDescription": "Wir schicken dir einen Link, um ein neues Passwort zu wählen",

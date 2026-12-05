@@ -644,6 +644,8 @@
     "subtitle": "Manage your account, display preferences, privacy and notifications.",
     "account": "Account",
     "username": "Username",
+    "name": "Name",
+    "nameUpdated": "Your name has been updated.",
     "email": "Email",
     "password": "Password",
     "passwordDescription": "We will email you a link to choose a new password",
