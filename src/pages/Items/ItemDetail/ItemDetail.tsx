@@ -1,12 +1,18 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "../itemsStore";
+import { looksStore } from "@pages/Looks/looksStore";
 import { userStore } from "@stores/userStore/userStore.js";
 import { useDetailNavigation } from "@components/DetailView/useDetailNavigation";
 import { ITEMS_PATH, getItemPath } from "@helpers/routes";
+import { Look } from "@type/lookTypes";
+import {
+  getLookCategoryLabel,
+  getSeasonLabel,
+} from "@pages/Looks/LookDetail/helpers/lookLabels";
 
 import {
   DEFAULT_STATUS,
@@ -15,6 +21,7 @@ import {
   getColorsLabel,
   getPatternLabel,
 } from "./helpers/itemLabels";
+import { getLooksWithItem } from "./helpers/getLooksWithItem";
 import { useItemUpdater } from "./hooks/useItemUpdater";
 import { ItemBreadcrumb } from "./components/ItemBreadcrumb/ItemBreadcrumb";
 import { ItemPhoto } from "./components/ItemPhoto/ItemPhoto";
@@ -25,6 +32,7 @@ import { ItemDetailsCard } from "./components/ItemDetailsCard/ItemDetailsCard";
 import { ItemStatusCard } from "./components/ItemStatusCard/ItemStatusCard";
 import { ItemLocationCard } from "./components/ItemLocationCard/ItemLocationCard";
 import { ItemFriendsCard } from "./components/ItemFriendsCard/ItemFriendsCard";
+import { ItemLooksCard } from "./components/ItemLooksCard/ItemLooksCard";
 
 import "./ItemDetail.less";
 
@@ -45,11 +53,31 @@ export const ItemDetail: React.FC = observer(() => {
     handleBrowserBack: false,
   });
 
-  const item = itemsStore.selectedItem;
-  if (!item) return null;
+  // The looks are needed to show which of them include the item
+  useEffect(() => {
+    if (looksStore.looks.length === 0 || looksStore.isOutOfDate) {
+      looksStore.loadLooks();
+    }
+  }, []);
 
   const language = (userStore.language ?? "en") as Language;
   const gender: number | null = userStore.gender;
+
+  const getLookSubtitle = useCallback(
+    (look: Look) =>
+      [
+        getLookCategoryLabel(look.category, language),
+        getSeasonLabel(look.season, language),
+        look.active ? null : t("lookDetail.archived"),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    [language, t],
+  );
+
+  const item = itemsStore.selectedItem;
+  if (!item) return null;
+
   const isSharedItem = parseInt(String(item.user?.id)) !== userStore.id;
   const canEdit = !isSharedItem && item.active;
 
@@ -124,6 +152,13 @@ export const ItemDetail: React.FC = observer(() => {
             disabled={!canEdit}
             onChange={updateItem}
           />
+          {!isSharedItem && !looksStore.error && (
+            <ItemLooksCard
+              looks={getLooksWithItem(looksStore.looks, item.id)}
+              isLoading={looksStore.isLoading && looksStore.looks.length === 0}
+              getLookSubtitle={getLookSubtitle}
+            />
+          )}
           {!isSharedItem && <ItemFriendsCard item={item} />}
         </div>
 
