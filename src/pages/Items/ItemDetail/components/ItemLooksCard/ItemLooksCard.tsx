@@ -8,7 +8,7 @@ import { Look } from "@type/lookTypes";
 import { getLookPath } from "@helpers/routes";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
-import { DetailCard } from "../DetailCard/DetailCard";
+import { CreateLookCard } from "../CreateLookCard/CreateLookCard";
 
 import "./ItemLooksCard.less";
 
@@ -38,55 +38,49 @@ const LookThumb: React.FC<LookThumbProps> = ({ look }) => {
 
 interface ItemLooksCardProps {
   looks: Look[];
-  isLoading: boolean;
+  /** Item pre-selected when creating another look */
+  itemId?: number | string;
   getLookSubtitle: (look: Look) => string;
 }
 
-/** Lists the looks of the user that include the item */
+/**
+ * Call to action of an item already used in looks: lists these looks and
+ * invites to create another one with the item.
+ */
 export const ItemLooksCard: React.FC<ItemLooksCardProps> = ({
   looks,
-  isLoading,
+  itemId,
   getLookSubtitle,
 }) => {
   const { t } = useTranslation();
 
   return (
-    <DetailCard
+    <CreateLookCard
       className="itemLooksCard"
+      itemId={itemId}
       title={t("itemDetail.inLooks")}
-      description={
-        isLoading
-          ? null
-          : looks.length === 0
-            ? t("itemDetail.noLooks")
-            : t("itemDetail.looksCount", { count: looks.length })
-      }
+      text={`${t("itemDetail.looksCount", { count: looks.length })} ${t(
+        "itemDetail.looksCta",
+      )}`}
     >
-      {isLoading && (
-        <div className="itemLooksCard__loading">
-          <Spin />
-        </div>
-      )}
-      {!isLoading && looks.length > 0 && (
-        <ul className="itemLooksCard__list">
-          {looks.map((look) => {
-            const subtitle = getLookSubtitle(look);
-            return (
-              <li key={look.id} className="itemLooksCard__row">
-                <Link to={getLookPath(look.id)} className="itemLooksCard__link">
-                  <LookThumb look={look} />
-                  <div className="itemLooksCard__info">
-                    <span className="itemLooksCard__title">{look.title}</span>
-                    {subtitle && (
-                      <span className="itemLooksCard__meta">{subtitle}</span>
-                    )}
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </DetailCard>
+      <ul className="itemLooksCard__list">
+        {looks.map((look) => {
+          const subtitle = getLookSubtitle(look);
+          return (
+            <li key={look.id} className="itemLooksCard__row">
+              <Link to={getLookPath(look.id)} className="itemLooksCard__link">
+                <LookThumb look={look} />
+                <div className="itemLooksCard__info">
+                  <span className="itemLooksCard__title">{look.title}</span>
+                  {subtitle && (
+                    <span className="itemLooksCard__meta">{subtitle}</span>
+                  )}
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </CreateLookCard>
   );
 };

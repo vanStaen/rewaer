@@ -88,6 +88,11 @@ export const ItemDetail: React.FC = observer(() => {
     Boolean(part),
   );
 
+  // Shared items can't be in the user's looks
+  const itemLooks = isSharedItem
+    ? []
+    : getLooksWithItem(looksStore.looks, item.id);
+
   const status = item.status || DEFAULT_STATUS;
   const badge = !item.active
     ? { label: t("itemDetail.archived"), variant: "archived" as const }
@@ -152,18 +157,19 @@ export const ItemDetail: React.FC = observer(() => {
             disabled={!canEdit}
             onChange={updateItem}
           />
-          {!isSharedItem && !looksStore.error && (
-            <ItemLooksCard
-              looks={getLooksWithItem(looksStore.looks, item.id)}
-              isLoading={looksStore.isLoading && looksStore.looks.length === 0}
-              getLookSubtitle={getLookSubtitle}
-            />
-          )}
           {!isSharedItem && <ItemFriendsCard item={item} />}
         </div>
 
         <div className="itemDetail__cta">
-          <CreateLookCard itemId={canEdit ? item.id : undefined} />
+          {itemLooks.length > 0 ? (
+            <ItemLooksCard
+              looks={itemLooks}
+              itemId={canEdit ? item.id : undefined}
+              getLookSubtitle={getLookSubtitle}
+            />
+          ) : (
+            <CreateLookCard itemId={canEdit ? item.id : undefined} />
+          )}
         </div>
       </div>
 

@@ -1,9 +1,16 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { ItemLooksCard } from "./ItemLooksCard";
 import { Look } from "@type/lookTypes";
+
+const mockNavigate = jest.fn();
+
+jest.mock("react-router-dom", () => ({
+  ...jest.requireActual("react-router-dom"),
+  useNavigate: () => mockNavigate,
+}));
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -16,20 +23,26 @@ jest.mock("@hooks/useMediaUrl", () => ({
 const makeLook = (id: number, title: string) =>
   ({ id, title, mediaId: null, itemMediaIds: [] }) as unknown as Look;
 
-const renderCard = (looks: Look[], isLoading = false) =>
+const renderCard = (itemId?: number) =>
   render(
     <MemoryRouter>
       <ItemLooksCard
-        looks={looks}
-        isLoading={isLoading}
+        looks={[makeLook(7, "Sunday brunch"), makeLook(8, "Office")]}
+        itemId={itemId}
         getLookSubtitle={(look) => `subtitle ${look.id}`}
       />
     </MemoryRouter>,
   );
 
 describe("ItemLooksCard", () => {
+  beforeEach(() => mockNavigate.mockClear());
+
   it("links each look to its look page", () => {
-    renderCard([makeLook(7, "Sunday brunch"), makeLook(8, "Office")]);
+    renderCard(3);
+    expect(screen.getByText("itemDetail.inLooks")).toBeInTheDocument();
+    expect(
+      screen.getByText("itemDetail.looksCount itemDetail.looksCta"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Sunday brunch").closest("a")).toHaveAttribute(
       "href",
       "/look/7",
@@ -39,18 +52,17 @@ describe("ItemLooksCard", () => {
       "/look/8",
     );
     expect(screen.getByText("subtitle 7")).toBeInTheDocument();
-    expect(screen.getByText("itemDetail.looksCount")).toBeInTheDocument();
   });
 
-  it("says when the item is in no look", () => {
-    renderCard([]);
-    expect(screen.getByText("itemDetail.noLooks")).toBeInTheDocument();
-    expect(screen.queryByRole("link")).toBeNull();
+  it("creates another look with the item pre-selected", () => {
+    renderCard(3);
+    fireEvent.click(screen.getByRole("button", { name: /looks.createALook/ }));
+    expect(mockNavigate).toHaveBeenCalledWith("/looks/create?item=3");
   });
 
-  it("shows neither the list nor the empty text while loading", () => {
-    renderCard([], true);
-    expect(screen.queryByText("itemDetail.noLooks")).toBeNull();
-    expect(screen.queryByRole("link")).toBeNull();
+  it("creates a look without item when none is given", () => {
+    renderCard();
+    fireEvent.click(screen.getByRole("button", { name: /looks.createALook/ }));
+    expect(mockNavigate).toHaveBeenCalledWith("/looks/create");
   });
 });
