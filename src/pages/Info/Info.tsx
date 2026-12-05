@@ -47,7 +47,6 @@ const SOCIAL_CARDS: InfoCard[] = [
 /** Help page: what Rewaer is for and how to use it */
 export const Info: React.FC = () => {
   const { t } = useTranslation();
-  const year = new Date().getFullYear();
 
   useEffect(() => {
     pageStore.setMenuSelected("info");
@@ -129,10 +128,6 @@ export const Info: React.FC = () => {
             {CONTACT_EMAIL}
           </a>
         </section>
-
-        <footer className="info__footer">
-          © {year} Rewaer · {t("info.footer")}
-        </footer>
       </div>
     </div>
   );
