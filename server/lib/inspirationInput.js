@@ -1,22 +1,31 @@
-import { lookCategory } from "../../src/lib/data/categories.js";
-import { seasons } from "../../src/lib/data/seasons.js";
 import { HttpError } from "./httpError.js";
 
 export const INSPIRATION_TEXT_MAX_LENGTH = 280;
 export const INSPIRATION_LINK_MAX_LENGTH = 2048;
-
-const CATEGORY_CODES = new Set(lookCategory.map(({ code }) => code));
-const SEASON_CODES = new Set(seasons.map(({ code }) => code));
+// Most items, and most looks, an inspiration can be linked to
+export const INSPIRATION_LINKED_MAX = 20;
 
 const isEmpty = (value) =>
   value === null || value === undefined || String(value).trim() === "";
 
-const checkCode = (value, codes, name) => {
-  if (isEmpty(value)) return null;
-  if (!codes.has(value)) {
+/** A list of ids (items or looks): positive integers, without duplicates */
+const normalizeIds = (value, name) => {
+  if (value === null || value === undefined) return [];
+  if (!Array.isArray(value)) {
     throw new HttpError(400, `Unknown ${name}!`);
   }
-  return value;
+  const ids = [];
+  for (const raw of value) {
+    const id = Number(raw);
+    if (!Number.isInteger(id) || id <= 0 || String(raw).trim() === "") {
+      throw new HttpError(400, `Unknown ${name}!`);
+    }
+    if (!ids.includes(id)) ids.push(id);
+  }
+  if (ids.length > INSPIRATION_LINKED_MAX) {
+    throw new HttpError(400, `Too many ${name}s linked!`);
+  }
+  return ids;
 };
 
 /** A web link (http or https), "https://" added when it has no protocol */
@@ -53,12 +62,8 @@ const normalizeText = (value) => {
  */
 export const parseInspirationFields = (input = {}) => {
   const fields = {};
-  if ("category" in input) {
-    fields.category = checkCode(input.category, CATEGORY_CODES, "category");
-  }
-  if ("season" in input) {
-    fields.season = checkCode(input.season, SEASON_CODES, "season");
-  }
+  if ("items" in input) fields.items = normalizeIds(input.items, "item");
+  if ("looks" in input) fields.looks = normalizeIds(input.looks, "look");
   if ("text" in input) fields.text = normalizeText(input.text);
   if ("link" in input) fields.link = normalizeInspirationLink(input.link);
   if ("private" in input) fields.private = Boolean(input.private);

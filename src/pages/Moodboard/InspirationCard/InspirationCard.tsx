@@ -13,9 +13,8 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
-import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
-import { getInspirationTags } from "../helpers/inspirationTags";
+import { LinkedElementsList } from "../LinkedElements/LinkedElementsList";
 import {
   getInspirationLinkLabel,
   getSafeInspirationLink,
@@ -23,7 +22,6 @@ import {
 
 interface InspirationCardProps {
   inspiration: Inspiration;
-  language: Language;
   /** Make the inspiration private or public */
   onTogglePrivate?: (inspiration: Inspiration) => void;
   onDelete?: (inspiration: Inspiration) => void;
@@ -35,7 +33,6 @@ interface InspirationCardProps {
 
 export const InspirationCard: React.FC<InspirationCardProps> = ({
   inspiration,
-  language,
   onTogglePrivate,
   onDelete,
   isBusy = false,
@@ -47,7 +44,6 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
     MOODBOARD_BUCKET,
     "m",
   );
-  const tags = getInspirationTags(inspiration, language);
   const link = getSafeInspirationLink(inspiration.link);
   const text = inspiration.text?.trim();
   const isPrivate = inspiration.private;
@@ -147,16 +143,8 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
         )}
       </div>
       <div className="moodboard__cardBody">
-        {tags.length > 0 && (
-          <div className="moodboard__tags">
-            {tags.map((tag) => (
-              <Link key={tag.type} to={tag.to} className="moodboard__tag">
-                {tag.label}
-              </Link>
-            ))}
-          </div>
-        )}
         {text && <p className="moodboard__text">{text}</p>}
+        <LinkedElementsList inspiration={inspiration} />
         {onOpen && (inspiration.commentCount ?? 0) > 0 && (
           <button
             type="button"

@@ -2,8 +2,8 @@ import { sequelize, DataTypes } from "../lib/sequelizedb.js";
 import { User } from "./User.js";
 
 /**
- * An inspiration of a moodboard: a picture, with optional tags, text and
- * link. `userId` is the owner of the moodboard, `uploaderId` the user who
+ * An inspiration of a moodboard: a picture, with an optional text and link,
+ * and the items and looks of the owner it is linked to. `userId` is the owner of the moodboard, `uploaderId` the user who
  * added it: the owner, or a visitor who sent it to them.
  */
 export const Inspiration = sequelize.sequelize.define("inspiration", {
@@ -24,14 +24,15 @@ export const Inspiration = sequelize.sequelize.define("inspiration", {
     type: DataTypes.STRING,
     defaultValue: null,
   },
-  // Same tags as looks: codes of lookCategory and seasons
-  category: {
-    type: DataTypes.STRING,
-    defaultValue: null,
+  // Ids of the items and looks of the owner of the moodboard the
+  // inspiration is linked to
+  items: {
+    type: DataTypes.ARRAY(DataTypes.INTEGER),
+    defaultValue: [],
   },
-  season: {
-    type: DataTypes.STRING,
-    defaultValue: null,
+  looks: {
+    type: DataTypes.ARRAY(DataTypes.INTEGER),
+    defaultValue: [],
   },
   text: {
     type: DataTypes.TEXT,

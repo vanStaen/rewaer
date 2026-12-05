@@ -1,0 +1,292 @@
+// Items and looks linked to an inspiration: their pictures (on the cards,
+// in the viewer and in the forms), and the modal to pick them.
+
+/* stylelint-disable no-descending-specificity */
+
+.linkedElements {
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__entry {
+    position: relative;
+    min-width: 0;
+  }
+
+  &__picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border: 1px solid var(--rw-border);
+    border-radius: 6px;
+    background: var(--rw-image-bg);
+    color: var(--rw-text-muted);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .lookPatchwork {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &__fallback {
+    font-size: 16px;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--rw-text);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--rw-accent);
+
+      .linkedElements__picture {
+        border-color: var(--rw-accent);
+      }
+    }
+  }
+
+  &__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  // In the viewer: one per line, with the title
+  &--panel {
+    flex-direction: column;
+    gap: 8px;
+
+    .linkedElements__picture {
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  // On the cards: small pictures
+  &--card {
+    .linkedElements__picture {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+    }
+  }
+
+  // In the forms: the picked ones, and the button to pick more
+  &--field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    .linkedElements__picture {
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+  &__remove {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 1px solid var(--rw-border-strong);
+    border-radius: 50%;
+    background: var(--rw-surface);
+    color: var(--rw-text-muted);
+    font-size: 9px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--rw-danger);
+      color: var(--rw-danger);
+    }
+  }
+
+  &__add {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px dashed var(--rw-border-strong);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--rw-text-muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      border-color: var(--rw-accent);
+      color: var(--rw-accent);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+}
+
+.linkedPicker {
+  max-width: calc(100vw - 32px);
+  letter-spacing: normal;
+
+  &__tabs {
+    margin-bottom: 12px;
+  }
+
+  &__search.ant-input-affix-wrapper {
+    height: 40px;
+    margin-bottom: 16px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    max-height: 56vh;
+    padding: 2px;
+    overflow-y: auto;
+  }
+
+  &__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 10px;
+    overflow: hidden;
+    border: 1px solid var(--rw-border);
+    border-radius: 8px;
+    background: var(--rw-surface);
+    color: var(--rw-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s;
+
+    &:hover {
+      border-color: var(--rw-border-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--rw-accent);
+      outline-offset: 1px;
+    }
+
+    &--selected,
+    &--selected:hover {
+      border-color: var(--rw-accent);
+      box-shadow: 0 0 0 1px var(--rw-accent);
+    }
+  }
+
+  .linkedElements__picture.linkedPicker__image {
+    width: 100%;
+    height: 140px;
+    margin-bottom: 8px;
+    border: none;
+    border-radius: 0;
+  }
+
+  &__check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--rw-border-strong);
+    border-radius: 50%;
+    background: var(--rw-surface);
+    color: var(--rw-on-accent);
+    font-size: 12px;
+  }
+
+  &__card--selected &__check {
+    border-color: var(--rw-accent);
+    background: var(--rw-accent);
+  }
+
+  &__title,
+  &__meta {
+    padding: 0 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  &__meta {
+    margin-top: 2px;
+    color: var(--rw-text-muted);
+    font-size: 12px;
+  }
+
+  &__state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    color: var(--rw-text-muted);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__count {
+    color: var(--rw-text-muted);
+    font-size: 13px;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+@media (width <= 600px) {
+  .linkedPicker__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}

@@ -73,14 +73,10 @@
     margin-bottom: 24px;
   }
 
-  &__tagFilters {
+  &__filters {
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
-  }
-
-  &__tagFilter {
-    min-width: 180px;
   }
 
   &__empty {
@@ -252,25 +248,6 @@
     padding: 12px;
   }
 
-  &__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 10px;
-  }
-
-  // Hashtag links, not chips
-  &__tag {
-    color: @moodboard-accent;
-    font-size: 13px;
-    font-weight: 500;
-
-    &:hover,
-    &:focus-visible {
-      color: @moodboard-accent-hover;
-      text-decoration: underline;
-    }
-  }
-
   &__text {
     display: -webkit-box;
     margin: 0;
@@ -344,17 +321,12 @@
       }
     }
 
-    &__tagFilters {
+    &__filters {
       width: 100%;
     }
 
     &__visibility {
       flex: 1 1 100%;
-    }
-
-    &__tagFilter {
-      flex: 1 1 0;
-      min-width: 0;
     }
 
     &__grid {

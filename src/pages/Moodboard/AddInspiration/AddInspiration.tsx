@@ -10,7 +10,6 @@ import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { MOODBOARD_PATH } from "@helpers/routes";
 import { notifyError } from "@helpers/notifyError";
-import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { addInspiration } from "../moodboardApi";
 import { useInspirationPicture } from "../useInspirationPicture";
 import {
@@ -18,6 +17,10 @@ import {
   getAddInspirationStatusKey,
 } from "./helpers/getAddInspirationStatus";
 import { InspirationPicturePanel } from "./components/InspirationPicturePanel";
+import {
+  useItemSubtitle,
+  useOwnLinkables,
+} from "../LinkedElements/useLinkables";
 import {
   InspirationDetails,
   InspirationDetailsCard,
@@ -28,19 +31,21 @@ import "./AddInspiration.less";
 const EMPTY_DETAILS: InspirationDetails = {
   link: "",
   text: "",
-  category: null,
-  season: null,
+  linked: { items: [], looks: [] },
   isPrivate: false,
 };
 
 /**
- * Page to add an inspiration to one's moodboard: a picture, with optional
- * tags (same as looks), link and text.
+ * Page to add an inspiration to one's moodboard: a picture, with an optional
+ * link and text, linked to some of one's items and looks.
  */
 export const AddInspiration: React.FC = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const language = (userStore.language ?? "en") as Language;
+  const linkables = {
+    ...useOwnLinkables(),
+    getItemSubtitle: useItemSubtitle(userStore.gender),
+  };
   const picture = useInspirationPicture();
   const [details, setDetails] = useState<InspirationDetails>(EMPTY_DETAILS);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -71,8 +76,8 @@ export const AddInspiration: React.FC = observer(() => {
     try {
       await addInspiration({
         mediaId: picture.mediaId,
-        category: details.category,
-        season: details.season,
+        items: details.linked.items,
+        looks: details.linked.looks,
         text: details.text.trim() || null,
         link: details.link.trim() || null,
         private: details.isPrivate,
@@ -137,7 +142,7 @@ export const AddInspiration: React.FC = observer(() => {
           <div className="addInspiration__side">
             <InspirationDetailsCard
               details={details}
-              language={language}
+              linkables={linkables}
               onChange={(changes) =>
                 setDetails((prev) => ({ ...prev, ...changes }))
               }

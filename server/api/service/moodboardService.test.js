@@ -5,6 +5,9 @@ import { InspirationComment } from "../../models/InspirationComment.js";
 import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
+import { Item } from "../../models/Item.js";
+import { Look } from "../../models/Look.js";
+import { showsPrivateToFriendById } from "../../lib/privateSharing.js";
 
 jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
 jest.mock("../../models/Inspiration.js", () => ({
@@ -36,6 +39,18 @@ jest.mock("./moderationService.js", () => ({
 jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
   deleteFileFromS3: jest.fn(),
 }));
+jest.mock("../../models/Item.js", () => ({
+  Item: { count: jest.fn(), findAll: jest.fn() },
+}));
+jest.mock("../../models/Look.js", () => ({
+  Look: { count: jest.fn(), findAll: jest.fn() },
+}));
+jest.mock("../../lib/attachItemMediaIds.js", () => ({
+  attachItemMediaIds: jest.fn(),
+}));
+jest.mock("../../lib/privateSharing.js", () => ({
+  showsPrivateToFriendById: jest.fn(),
+}));
 
 const OWNER = 1;
 const VISITOR = 2;
@@ -57,6 +72,9 @@ describe("moodboardService", () => {
       row({ id: 7, ...data }),
     );
     InspirationComment.count.mockResolvedValue([]);
+    Item.findAll.mockResolvedValue([]);
+    Look.findAll.mockResolvedValue([]);
+    showsPrivateToFriendById.mockResolvedValue(false);
     InspirationComment.create.mockImplementation(async (data) =>
       row({ id: 9, ...data }),
     );
@@ -100,13 +118,11 @@ describe("moodboardService", () => {
     it("adds an inspiration to the user's own moodboard", async () => {
       const result = await moodboardService.addInspiration(OWNER, {
         mediaId: "1/abc",
-        category: "L5",
         link: "example.com",
         private: true,
       });
       expect(Inspiration.create).toHaveBeenCalledWith({
         mediaId: "1/abc",
-        category: "L5",
         link: "https://example.com/",
         private: true,
         userId: OWNER,
@@ -176,6 +192,105 @@ describe("moodboardService", () => {
     });
   });
 
+  describe("linked items and looks", () => {
+    it("links the inspiration to items and looks of the owner", async () => {
+      Item.count.mockResolvedValue(2);
+      Look.count.mockResolvedValue(1);
+      Item.findAll.mockResolvedValue([
+        { id: 5, userId: OWNER, title: "Coat", mediaId: "1/coat" },
+        { id: 4, userId: OWNER, title: "Shoes", mediaId: "1/shoes" },
+      ]);
+      Look.findAll.mockResolvedValue([
+        { id: 8, userId: OWNER, title: "Sunday", mediaId: null, items: [4] },
+      ]);
+      const result = await moodboardService.addInspiration(OWNER, {
+        mediaId: "1/abc",
+        items: [4, 5],
+        looks: [8],
+      });
+      expect(Item.count).toHaveBeenCalledWith({
+        where: { id: [4, 5], userId: OWNER, active: true },
+      });
+      expect(Inspiration.create).toHaveBeenCalledWith(
+        expect.objectContaining({ items: [4, 5], looks: [8] }),
+      );
+      expect(result.items).toEqual([4, 5]);
+      expect(result.linkedItems).toEqual([
+        { id: "4", title: "Shoes", mediaId: "1/shoes" },
+        { id: "5", title: "Coat", mediaId: "1/coat" },
+      ]);
+      expect(result.linkedLooks).toEqual([
+        { id: "8", title: "Sunday", mediaId: null },
+      ]);
+    });
+
+    it("lets a visitor link only the public items of the owner", async () => {
+      User.findOne
+        .mockResolvedValueOnce({ id: OWNER, archived: false })
+        .mockResolvedValueOnce(UPLOADER);
+      Item.count.mockResolvedValue(1);
+      await moodboardService.addInspiration(VISITOR, {
+        userId: OWNER,
+        mediaId: "2/abc",
+        items: [4],
+      });
+      expect(Item.count).toHaveBeenCalledWith({
+        where: expect.objectContaining({
+          id: [4],
+          userId: OWNER,
+          active: true,
+          status: "S0",
+          private: expect.anything(),
+        }),
+      });
+    });
+
+    it("refuses items that are not the owner's", async () => {
+      User.findOne
+        .mockResolvedValueOnce({ id: OWNER, archived: false })
+        .mockResolvedValueOnce(UPLOADER);
+      Item.count.mockResolvedValue(1);
+      await expect(
+        moodboardService.addInspiration(VISITOR, {
+          userId: OWNER,
+          mediaId: "2/abc",
+          items: [4, 99],
+        }),
+      ).rejects.toMatchObject({ status: 400 });
+      expect(Inspiration.create).not.toHaveBeenCalled();
+    });
+
+    it("only checks the newly linked elements on update", async () => {
+      const inspiration = row({
+        id: 3,
+        userId: OWNER,
+        uploaderId: OWNER,
+        items: [4],
+        looks: [],
+      });
+      Inspiration.findOne.mockResolvedValue(inspiration);
+      Item.count.mockResolvedValue(1);
+      await moodboardService.updateInspiration(OWNER, 3, { items: [4, 6] });
+      expect(Item.count).toHaveBeenCalledWith({
+        where: { id: [6], userId: OWNER, active: true },
+      });
+      expect(inspiration.update).toHaveBeenCalledWith({ items: [4, 6] });
+    });
+
+    it("leaves out the deleted elements and those of other users", async () => {
+      Inspiration.findAll.mockResolvedValue([
+        row({ id: 1, userId: OWNER, uploaderId: OWNER, items: [4, 5, 6] }),
+      ]);
+      Item.findAll.mockResolvedValue([
+        { id: 4, userId: OWNER, title: "Shoes", mediaId: "1/shoes" },
+        { id: 6, userId: VISITOR, title: "Hat", mediaId: "2/hat" },
+      ]);
+      const [result] = await moodboardService.getMoodboard(OWNER);
+      expect(result.linkedItems.map((i) => i.id)).toEqual(["4"]);
+      expect(result.linkedLooks).toEqual([]);
+    });
+  });
+
   describe("updateInspiration", () => {
     it("updates the inspiration of the owner of the moodboard", async () => {
       const inspiration = row({ id: 3, userId: OWNER, uploaderId: OWNER });
@@ -195,11 +310,11 @@ describe("moodboardService", () => {
       const inspiration = row({ id: 3, userId: OWNER, uploaderId: VISITOR });
       Inspiration.findOne.mockResolvedValue(inspiration);
       await moodboardService.updateInspiration(OWNER, 3, {
-        season: "S2",
+        text: "Love it",
         private: false,
       });
       expect(inspiration.update).toHaveBeenCalledWith({
-        season: "S2",
+        text: "Love it",
         private: false,
       });
     });

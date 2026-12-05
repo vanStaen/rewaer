@@ -385,7 +385,7 @@
     "replacePicture": "Remplacer l'image",
     "remove": "Retirer",
     "details": "Détails",
-    "detailsDesc": "Ajoute des tags, un lien et une note pour la retrouver facilement.",
+    "detailsDesc": "Ajoute un lien et une note, et lie-la à tes pièces et looks.",
     "link": "Lien",
     "linkPlaceholder": "https://…",
     "text": "Note",
@@ -889,5 +889,27 @@
       "text": "Rewaer est un petit projet indépendant qui grandit grâce à vos retours. Dites-nous ce que vous aimeriez voir, ou ce qui ne fonctionne pas."
     },
     "comingSoon": "Bientôt"
+  },
+  "inspirationLinks": {
+    "itemsAndLooks": "Pièces & looks",
+    "linkItemsAndLooks": "Lier des pièces & looks",
+    "pickerTitle": "Lier des pièces & looks à cette inspiration",
+    "pickTheirItems": "Choisir des pièces de {{name}}",
+    "items": "Pièces",
+    "looks": "Looks",
+    "searchItems": "Rechercher des pièces",
+    "searchLooks": "Rechercher des looks",
+    "selected_one": "{{count}} sélectionné",
+    "selected_other": "{{count}} sélectionnés",
+    "noItems": "Aucune pièce à lier.",
+    "noLooks": "Aucun look à lier.",
+    "noMatch": "Rien ne correspond à ta recherche.",
+    "done": "Terminé",
+    "remove": "Retirer {{title}}",
+    "untitled": "Sans titre",
+    "untitledItem": "Pièce sans titre",
+    "untitledLook": "Look sans titre",
+    "linkedTo": "Pièces et looks liés",
+    "edit": "Pièces & looks liés"
   }
 }

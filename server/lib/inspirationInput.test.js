@@ -25,36 +25,46 @@ describe("normalizeInspirationLink", () => {
 
 describe("parseInspirationFields", () => {
   it("only returns the fields given", () => {
-    expect(parseInspirationFields({ season: "S1" })).toEqual({ season: "S1" });
+    expect(parseInspirationFields({ text: "Hi" })).toEqual({ text: "Hi" });
     expect(parseInspirationFields({})).toEqual({});
   });
 
   it("checks and normalizes the fields", () => {
     expect(
       parseInspirationFields({
-        category: "L5",
-        season: "",
         text: "  Nice  ",
         link: "example.com",
         private: 1,
+        items: ["3", 5, 3],
+        looks: null,
         mediaId: "ignored",
+        category: "ignored",
+        season: "ignored",
       }),
     ).toEqual({
-      category: "L5",
-      season: null,
       text: "Nice",
       link: "https://example.com/",
       private: true,
+      items: [3, 5],
+      looks: [],
     });
   });
 
-  it("refuses unknown tags and too long texts", () => {
-    expect(() => parseInspirationFields({ category: "X1" })).toThrow(
-      "Unknown category!",
+  it("refuses unknown ids, too many links and too long texts", () => {
+    expect(() => parseInspirationFields({ items: [0] })).toThrow(
+      "Unknown item!",
     );
-    expect(() => parseInspirationFields({ season: "L1" })).toThrow(
-      "Unknown season!",
+    expect(() => parseInspirationFields({ looks: ["x"] })).toThrow(
+      "Unknown look!",
     );
+    expect(() => parseInspirationFields({ items: "3" })).toThrow(
+      "Unknown item!",
+    );
+    expect(() =>
+      parseInspirationFields({
+        looks: Array.from({ length: 21 }, (_, i) => i + 1),
+      }),
+    ).toThrow("Too many looks linked!");
     expect(() => parseInspirationFields({ text: "a".repeat(281) })).toThrow(
       "The text is too long!",
     );

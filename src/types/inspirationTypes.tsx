@@ -10,6 +10,29 @@ export type InspirationSource = "mine" | "visitors";
 /** S3 bucket of the inspiration pictures (folders named after the uploader id) */
 export const MOODBOARD_BUCKET = "moodboard";
 
+/** An item an inspiration is linked to, as the API sends it */
+export interface LinkedItem {
+  id: number | string;
+  title?: string | null;
+  mediaId?: string | null;
+  category?: string | null;
+}
+
+/** A look an inspiration is linked to, as the API sends it */
+export interface LinkedLook {
+  id: number | string;
+  title?: string | null;
+  /** null for a look made of items: a patchwork of their pictures */
+  mediaId?: string | null;
+  itemMediaIds?: string[] | null;
+}
+
+/** The ids of the items and looks an inspiration is linked to */
+export interface LinkedSelection {
+  items: number[];
+  looks: number[];
+}
+
 export interface Inspiration {
   id: number | string;
   /** Owner of the moodboard */
@@ -26,9 +49,11 @@ export interface Inspiration {
   mediaId?: string;
   /** The picture as first added, while the picture is edited */
   originalMediaId?: string | null;
-  // Same tags as looks: codes from lib/data/categories (lookCategory) and seasons
-  category: string | null;
-  season: string | null;
+  // Ids of the items and looks of the owner it is linked to, and their cards
+  items?: number[];
+  looks?: number[];
+  linkedItems?: LinkedItem[];
+  linkedLooks?: LinkedLook[];
   // Optional text and link attached to the inspiration
   text?: string | null;
   link?: string | null;
@@ -58,8 +83,9 @@ export interface InspirationInput {
   mediaId: string;
   /** Moodboard to add it to: the user's own when missing */
   userId?: number | string;
-  category?: string | null;
-  season?: string | null;
+  /** Items and looks of the owner of the moodboard to link it to */
+  items?: number[];
+  looks?: number[];
   text?: string | null;
   link?: string | null;
   private?: boolean;

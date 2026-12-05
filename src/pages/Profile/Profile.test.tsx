@@ -174,6 +174,12 @@ describe("Profile page", () => {
       }),
       { target: { value: "example.com" } },
     );
+    // Link one of their items
+    fireEvent.click(screen.getByTestId("linked-elements-add"));
+    // Only their items, no looks
+    expect(screen.queryByText("inspirationLinks.looks")).toBeNull();
+    fireEvent.click(await screen.findByTestId("linked-picker-item-20"));
+    fireEvent.click(screen.getByTestId("linked-picker-confirm"));
     fireEvent.click(send);
     await waitFor(() =>
       expect(addInspiration).toHaveBeenCalledWith({
@@ -181,6 +187,7 @@ describe("Profile page", () => {
         mediaId: "1/uuid",
         link: "example.com",
         text: null,
+        items: [20],
       }),
     );
   });

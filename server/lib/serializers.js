@@ -98,6 +98,24 @@ export const serializeItem = serializeElement(ITEM_FIELDS);
 /** A look, with the public card of its owner when it was loaded. */
 export const serializeLook = serializeElement(LOOK_FIELDS);
 
+/** An item an inspiration is linked to: what its card shows */
+const serializeLinkedItem = (row) => {
+  const item = plain(row);
+  return {
+    ...pick(item, ["title", "mediaId", "category"]),
+    id: toId(item.id),
+  };
+};
+
+/** A look an inspiration is linked to: what its card shows */
+const serializeLinkedLook = (row) => {
+  const look = plain(row);
+  return {
+    ...pick(look, ["title", "mediaId", "itemMediaIds"]),
+    id: toId(look.id),
+  };
+};
+
 /**
  * An inspiration of a moodboard. `source` tells whether the owner of the
  * moodboard added it ("mine") or a visitor sent it ("visitors").
@@ -109,12 +127,14 @@ export const serializeInspiration = (row) => {
     ...pick(inspiration, [
       "mediaId",
       "originalMediaId",
-      "category",
-      "season",
       "text",
       "link",
       "private",
     ]),
+    items: (inspiration.items ?? []).map(Number),
+    looks: (inspiration.looks ?? []).map(Number),
+    linkedItems: mapList(inspiration.linkedItems ?? [], serializeLinkedItem),
+    linkedLooks: mapList(inspiration.linkedLooks ?? [], serializeLinkedLook),
     id: toId(inspiration.id),
     userId: toId(inspiration.userId),
     uploaderId: toId(inspiration.uploaderId),

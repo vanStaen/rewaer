@@ -11,13 +11,18 @@ import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ADD_INSPIRATION_PATH } from "@helpers/routes";
 import { notifyError } from "@helpers/notifyError";
-import { Inspiration, InspirationSource } from "@type/inspirationTypes";
-import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import {
-  lookCategoryOptions,
-  seasonOptions,
-} from "@pages/Looks/LookDetail/helpers/lookLabels";
+  Inspiration,
+  InspirationSource,
+  LinkedSelection,
+} from "@type/inspirationTypes";
+import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { InspirationCard } from "./InspirationCard/InspirationCard";
+import { LinkedElementsPicker } from "./LinkedElements/LinkedElementsPicker";
+import {
+  useItemSubtitle,
+  useOwnLinkables,
+} from "./LinkedElements/useLinkables";
 import { InspirationViewer } from "./InspirationViewer/InspirationViewer";
 import {
   deleteInspiration,
@@ -41,19 +46,14 @@ export const Moodboard: React.FC = observer(() => {
   const [busyId, setBusyId] = useState<Inspiration["id"] | null>(null);
   const [source, setSource] = useState<SourceFilter>("all");
   const [visibility, setVisibility] = useState<VisibilityFilter>("all");
-  // Tag filters live in the URL, so the tag links of the cards can set them
   const [searchParams, setSearchParams] = useSearchParams();
-  const category = searchParams.get("category");
-  const season = searchParams.get("season");
-  // Inspiration open in the full screen viewer, in the URL too (shareable,
-  // and the back button closes it)
+  // Inspiration open in the full screen viewer, in the URL (shareable, and
+  // the back button closes it)
   const openId = searchParams.get("inspiration");
-  const setTagFilter = (key: "category" | "season", value: string | null) => {
-    const params = new URLSearchParams(searchParams);
-    if (value) params.set(key, value);
-    else params.delete(key);
-    setSearchParams(params);
-  };
+  // Inspiration whose linked items and looks are being changed
+  const [linking, setLinking] = useState<Inspiration | null>(null);
+  const linkables = useOwnLinkables();
+  const getItemSubtitle = useItemSubtitle(userStore.gender);
 
   // The viewer was opened from this page (not from a link): closing it
   // goes back in the history, so the back button does not open it again
@@ -160,6 +160,27 @@ export const Moodboard: React.FC = observer(() => {
     );
   };
 
+  const openLinkPicker = (inspiration: Inspiration) => {
+    linkables.load();
+    setLinking(inspiration);
+  };
+
+  const handleLinksChange = async (selection: LinkedSelection) => {
+    const inspiration = linking;
+    setLinking(null);
+    if (!inspiration) return;
+    setBusyId(inspiration.id);
+    try {
+      const updated = await updateInspiration(inspiration.id, selection);
+      setInspirations((prev) =>
+        prev.map((i) => (i.id === inspiration.id ? { ...i, ...updated } : i)),
+      );
+    } catch (err) {
+      notifyError(err, t("moodboard.updateFailed"));
+    }
+    setBusyId(null);
+  };
+
   const handleDelete = async (inspiration: Inspiration) => {
     setBusyId(inspiration.id);
     try {
@@ -189,9 +210,7 @@ export const Moodboard: React.FC = observer(() => {
     (inspiration) =>
       (source === "all" || inspiration.source === source) &&
       (visibility === "all" ||
-        inspiration.private === (visibility === "private")) &&
-      (!category || inspiration.category === category) &&
-      (!season || inspiration.season === season),
+        inspiration.private === (visibility === "private")),
   );
 
   const renderContent = () => {
@@ -222,7 +241,6 @@ export const Moodboard: React.FC = observer(() => {
             <InspirationCard
               key={inspiration.id}
               inspiration={inspiration}
-              language={language}
               onTogglePrivate={handleTogglePrivate}
               onDelete={handleDelete}
               isBusy={busyId === inspiration.id}
@@ -277,7 +295,7 @@ export const Moodboard: React.FC = observer(() => {
               { value: "visitors", label: t("moodboard.fromVisitors") },
             ]}
           />
-          <div className="moodboard__tagFilters">
+          <div className="moodboard__filters">
             <Select<VisibilityFilter>
               className="moodboard__visibility"
               value={visibility}
@@ -294,24 +312,6 @@ export const Moodboard: React.FC = observer(() => {
                 { value: "public", label: t("moodboard.publicInspirations") },
                 { value: "private", label: t("moodboard.privateInspirations") },
               ]}
-            />
-            <Select
-              className="moodboard__tagFilter"
-              allowClear
-              value={category ?? undefined}
-              placeholder={t("looks.selectCategory")}
-              aria-label={t("looks.selectCategory")}
-              options={lookCategoryOptions(language)}
-              onChange={(value) => setTagFilter("category", value ?? null)}
-            />
-            <Select
-              className="moodboard__tagFilter"
-              allowClear
-              value={season ?? undefined}
-              placeholder={t("looks.selectSeason")}
-              aria-label={t("looks.selectSeason")}
-              options={seasonOptions(language)}
-              onChange={(value) => setTagFilter("season", value ?? null)}
             />
           </div>
         </div>
@@ -336,9 +336,24 @@ export const Moodboard: React.FC = observer(() => {
             onDelete={handleDelete}
             busyId={busyId}
             onMediaChange={handleMediaChange}
+            onEditLinks={openLinkPicker}
             onClose={closeViewer}
           />
         )}
+      <LinkedElementsPicker
+        open={linking !== null}
+        title={t("inspirationLinks.pickerTitle")}
+        items={linkables.items}
+        looks={linkables.looks}
+        isLoading={linkables.isLoading}
+        selection={{
+          items: linking?.items ?? [],
+          looks: linking?.looks ?? [],
+        }}
+        getItemSubtitle={getItemSubtitle}
+        onConfirm={handleLinksChange}
+        onClose={() => setLinking(null)}
+      />
     </div>
   );
 });

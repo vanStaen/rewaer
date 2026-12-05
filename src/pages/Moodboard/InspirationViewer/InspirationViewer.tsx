@@ -64,12 +64,15 @@ interface InspirationViewerProps {
   busyId?: Inspiration["id"] | null;
   /** Saves an edit of the picture (rotated, cropped, replaced…) */
   onMediaChange?: (inspiration: Inspiration, mediaId: string) => Promise<void>;
+  /** Change the items and looks an inspiration is linked to */
+  onEditLinks?: (inspiration: Inspiration) => void;
   onClose: () => void;
 }
 
 /**
  * An inspiration opened over the moodboard, like a post: the picture on
- * the left; who added it, its comments, tags, link and data on the right.
+ * the left; who added it, its comments, linked items and looks, link and
+ * data on the right.
  * The arrows on the sides (or the arrow keys, or a swipe) go through the
  * moodboard.
  */
@@ -84,6 +87,7 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
   onDelete,
   busyId = null,
   onMediaChange,
+  onEditLinks,
   onClose,
 }) => {
   const { t } = useTranslation();
@@ -263,6 +267,7 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
           onDelete={onDelete}
           isBusy={busyId !== null && String(busyId) === String(active.id)}
           onEditPicture={onMediaChange ? () => setIsEditing(true) : undefined}
+          onEditLinks={onEditLinks}
         />
       </div>
     </div>,

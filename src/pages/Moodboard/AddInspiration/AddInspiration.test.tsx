@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { AddInspiration } from "./AddInspiration";
@@ -16,7 +22,7 @@ jest.mock("@stores/pageStore/pageStore.js", () => ({
   pageStore: { setMenuSelected: (key: string) => mockSetMenuSelected(key) },
 }));
 jest.mock("@stores/userStore/userStore.js", () => ({
-  userStore: { language: "en" },
+  userStore: { language: "en", id: 1, gender: 1 },
 }));
 jest.mock("@stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
@@ -26,6 +32,43 @@ jest.mock("@helpers/picture/deletePicture", () => ({
   deletePicture: jest.fn(),
 }));
 jest.mock("../moodboardApi", () => ({ addInspiration: jest.fn() }));
+jest.mock("@hooks/useMediaUrl", () => ({
+  useMediaUrl: (mediaId: string) => [`https://s3/${mediaId}`, false, false],
+}));
+jest.mock("@pages/Items/itemsStore", () => ({
+  itemsStore: {
+    items: [
+      {
+        id: "4",
+        title: "Linen shirt",
+        mediaId: "1/shirt",
+        category: null,
+        active: true,
+        user: { id: "1" },
+      },
+      // Shared with the user: not theirs
+      {
+        id: "6",
+        title: "Borrowed coat",
+        mediaId: "2/coat",
+        category: null,
+        active: true,
+        user: { id: "2" },
+      },
+    ],
+    isOutOfDate: false,
+    isLoading: false,
+    loadItems: jest.fn(),
+  },
+}));
+jest.mock("@pages/Looks/looksStore", () => ({
+  looksStore: {
+    looks: [{ id: "8", title: "Summer", mediaId: "1/summer", active: true }],
+    isOutOfDate: false,
+    isLoading: false,
+    loadLooks: jest.fn(),
+  },
+}));
 
 const renderPage = () =>
   render(
@@ -124,12 +167,24 @@ describe("AddInspiration", () => {
       target: { value: "Love it" },
     });
     fireEvent.click(screen.getByRole("switch"));
+    // Link an item and a look
+    fireEvent.click(screen.getByTestId("linked-elements-add"));
+    expect(screen.queryByTestId("linked-picker-item-6")).toBeNull();
+    fireEvent.click(await screen.findByTestId("linked-picker-item-4"));
+    fireEvent.click(screen.getByText(/inspirationLinks.looks/));
+    fireEvent.click(screen.getByTestId("linked-picker-look-8"));
+    fireEvent.click(screen.getByTestId("linked-picker-confirm"));
+    expect(
+      within(screen.getByTestId("linked-elements-selected")).getAllByRole(
+        "listitem",
+      ),
+    ).toHaveLength(2);
     fireEvent.click(submit());
     expect(await screen.findByText("moodboard page")).toBeInTheDocument();
     expect(addInspiration).toHaveBeenCalledWith({
       mediaId: "1/uuid",
-      category: null,
-      season: null,
+      items: [4],
+      looks: [8],
       text: "Love it",
       link: "example.com/look",
       private: true,
