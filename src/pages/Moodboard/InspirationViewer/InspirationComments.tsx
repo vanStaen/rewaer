@@ -99,15 +99,13 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
   currentId.current = inspirationId;
 
   const isMine = inspiration.source === "mine";
-  const uploader: ViewerUser | null = isMine
+  const uploader: ViewerUser = isMine
     ? me
-    : inspiration.uploader
-      ? {
-          id: inspiration.uploader.id,
-          userName: inspiration.uploader.userName,
-          avatar: inspiration.uploader.avatar,
-        }
-      : null;
+    : {
+        id: inspiration.uploader.id,
+        userName: inspiration.uploader.userName,
+        avatar: inspiration.uploader.avatar,
+      };
   const isPrivate = inspiration.private;
   const text = inspiration.text?.trim();
   const link = getSafeInspirationLink(inspiration.link);
@@ -255,6 +253,8 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
       );
     }
     if (comments.length === 0) {
+      // With a note there already is a first comment
+      if (text) return null;
       return (
         <div className="inspirationPanel__state">
           <p className="inspirationPanel__stateTitle">
@@ -321,7 +321,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
       {modalContext}
 
       <div className="inspirationPanel__scroll" ref={listRef}>
-        {text && uploader && (
+        {text && (
           <div className="inspirationPanel__entry inspirationPanel__entry--caption">
             <FriendAvatar
               friend={{
@@ -404,17 +404,11 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
 
         {!isMine && (
           <p className="inspirationPanel__sender">
-            {uploader?.userName ? (
-              <>
-                {t("moodboard.sentBy")}{" "}
-                <UserName
-                  userName={uploader.userName}
-                  className="inspirationPanel__name"
-                />
-              </>
-            ) : (
-              t("moodboard.uploadedByVisitor")
-            )}
+            {t("moodboard.sentBy")}{" "}
+            <UserName
+              userName={uploader.userName}
+              className="inspirationPanel__name"
+            />
           </p>
         )}
 

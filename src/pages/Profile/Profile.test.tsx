@@ -259,8 +259,22 @@ describe("Profile page", () => {
 
   it("shows the latest inspirations visitors sent on one's own profile", async () => {
     (fetchMoodboard as jest.Mock).mockResolvedValueOnce([
-      { id: "1", source: "mine", private: false, mediaId: "1/a" },
-      { id: "2", source: "visitors", private: true, mediaId: "3/b" },
+      {
+        id: "1",
+        source: "mine",
+        private: false,
+        mediaId: "1/a",
+        uploaderId: "1",
+        uploader: { id: "1", userName: "me" },
+      },
+      {
+        id: "2",
+        source: "visitors",
+        private: true,
+        mediaId: "3/b",
+        uploaderId: "3",
+        uploader: { id: "3", userName: "vic" },
+      },
     ]);
     profileStore.id = 1;
     renderProfile("/me");

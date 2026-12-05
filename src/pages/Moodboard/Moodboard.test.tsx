@@ -94,6 +94,8 @@ const INSPIRATIONS: Inspiration[] = [
     id: "1",
     private: false,
     source: "mine",
+    uploaderId: "1",
+    uploader: { id: "1", userName: "me" },
     mediaId: "1/a",
     items: [4],
     looks: [8],
@@ -108,6 +110,7 @@ const INSPIRATIONS: Inspiration[] = [
     private: true,
     source: "visitors",
     mediaId: "2/b",
+    uploaderId: "2",
     uploader: { id: "2", userName: "vic" },
     commentCount: 2,
   },
@@ -115,6 +118,8 @@ const INSPIRATIONS: Inspiration[] = [
     id: "3",
     private: true,
     source: "mine",
+    uploaderId: "1",
+    uploader: { id: "1", userName: "me" },
     mediaId: "1/c",
   },
 ];
@@ -362,6 +367,35 @@ describe("Moodboard", () => {
       ).toBeInTheDocument();
       expect(
         within(viewer()).getByText("moodboard.private"),
+      ).toBeInTheDocument();
+    });
+
+    it("shows the note as the first comment, without the empty state", async () => {
+      (fetchComments as jest.Mock).mockResolvedValue([]);
+      renderMoodboard();
+      const found = await screen.findAllByTestId("inspiration-card");
+      fireEvent.click(
+        within(found[0]).getByRole("button", { name: "moodboard.viewer.open" }),
+      );
+      await waitFor(() => expect(fetchComments).toHaveBeenCalledWith("1"));
+      await waitFor(() =>
+        expect(within(viewer()).queryByRole("progressbar")).toBeNull(),
+      );
+      expect(
+        within(viewer()).getByText("Linen shirt tucked in, rolled sleeves.", {
+          selector: "p",
+        }),
+      ).toBeInTheDocument();
+      expect(
+        within(viewer()).queryByText("moodboard.viewer.noCommentTitle"),
+      ).toBeNull();
+
+      // Without a note, the empty state invites to comment
+      fireEvent.click(
+        within(viewer()).getByRole("button", { name: "moodboard.viewer.next" }),
+      );
+      expect(
+        await within(viewer()).findByText("moodboard.viewer.noCommentTitle"),
       ).toBeInTheDocument();
     });
 
