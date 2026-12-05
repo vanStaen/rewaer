@@ -214,6 +214,8 @@
     "untitled": "Untitled",
     "lastSeen": "Last seen {{date}}",
     "editSettings": "Edit settings",
+    "collapseSidePanel": "Hide the side panel",
+    "expandSidePanel": "Show the side panel",
     "comingSoon": "Coming soon",
     "noFriends": "No friends yet",
     "noFollowers": "No followers yet",

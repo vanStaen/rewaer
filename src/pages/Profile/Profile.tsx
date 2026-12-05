@@ -1,8 +1,13 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { observer } from "mobx-react";
-import { Spin } from "antd";
-import { LockOutlined, StopOutlined } from "@ant-design/icons";
+import { Button, Spin, Tooltip } from "antd";
+import {
+  LockOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  StopOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { userStore } from "@stores/userStore/userStore.js";
@@ -19,10 +24,36 @@ import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 
 import "./Profile.less";
 
+/** Remembers whether the side panel (style and inspire) is collapsed */
+const ASIDE_COLLAPSED_KEY = "profileAsideCollapsed";
+
+const readAsideCollapsed = (): boolean => {
+  try {
+    return window.localStorage.getItem(ASIDE_COLLAPSED_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
+
 /** Public profile of a user: /profile for your own, /:username for others */
 export const Profile: React.FC = observer(() => {
   const params = useParams();
   const { t } = useTranslation();
+  // Hides the side panel so that the gallery gets the whole width
+  // (large screens only: on small ones the panel sits under the gallery)
+  const [isAsideCollapsed, setIsAsideCollapsed] =
+    useState<boolean>(readAsideCollapsed);
+
+  const toggleAside = () => {
+    setIsAsideCollapsed((collapsed) => {
+      try {
+        window.localStorage.setItem(ASIDE_COLLAPSED_KEY, String(!collapsed));
+      } catch {
+        // Private mode: the choice is simply not remembered
+      }
+      return !collapsed;
+    });
+  };
 
   useEffect(() => {
     const username = params.username ?? userStore.userName;
@@ -91,7 +122,11 @@ export const Profile: React.FC = observer(() => {
             {t("profile.privateProfile")}
           </div>
         ) : (
-          <div className="profile__layout">
+          <div
+            className={`profile__layout ${
+              isAsideCollapsed ? "profile__layout--asideCollapsed" : ""
+            }`.trim()}
+          >
             <div className="profile__content">
               {isMe && (
                 <p className="profile__hint">{t("profile.publicOnlyHint")}</p>
@@ -110,24 +145,59 @@ export const Profile: React.FC = observer(() => {
                     : null
                 }
                 language={(userStore.language ?? "en") as Language}
+                toolbarExtra={
+                  <Tooltip
+                    title={
+                      isAsideCollapsed
+                        ? t("profile.expandSidePanel")
+                        : t("profile.collapseSidePanel")
+                    }
+                  >
+                    <Button
+                      className="profile__asideToggle"
+                      type="text"
+                      // The panel is on the right: the arrow points to where
+                      // it goes (out to the right) or comes from (back in)
+                      icon={
+                        isAsideCollapsed ? (
+                          <MenuFoldOutlined />
+                        ) : (
+                          <MenuUnfoldOutlined />
+                        )
+                      }
+                      onClick={toggleAside}
+                      aria-label={
+                        isAsideCollapsed
+                          ? t("profile.expandSidePanel")
+                          : t("profile.collapseSidePanel")
+                      }
+                      aria-expanded={!isAsideCollapsed}
+                      aria-controls="profile-aside"
+                      data-testid="profile-aside-toggle"
+                    />
+                  </Tooltip>
+                }
               />
             </div>
-            <aside className="profile__aside">
-              <ProfileStylist
-                name={profileStore.firstName ?? profileStore.userName ?? ""}
-                isMe={isMe}
-                friendsOnly={looksFriendsOnly}
-              />
-              {(isMe || authStore.hasAccess) && (
-                <ProfileInspiration
-                  // Start again with an empty form on another profile
-                  key={profileStore.id ?? "none"}
+            {/* visibility: hidden hides the collapsed panel from everyone */}
+            <aside id="profile-aside" className="profile__aside">
+              <div className="profile__asideInner">
+                <ProfileStylist
                   name={profileStore.firstName ?? profileStore.userName ?? ""}
-                  userId={profileStore.id}
                   isMe={isMe}
-                  friendsOnly={inspirationsFriendsOnly}
+                  friendsOnly={looksFriendsOnly}
                 />
-              )}
+                {(isMe || authStore.hasAccess) && (
+                  <ProfileInspiration
+                    // Start again with an empty form on another profile
+                    key={profileStore.id ?? "none"}
+                    name={profileStore.firstName ?? profileStore.userName ?? ""}
+                    userId={profileStore.id}
+                    isMe={isMe}
+                    friendsOnly={inspirationsFriendsOnly}
+                  />
+                )}
+              </div>
             </aside>
           </div>
         )}

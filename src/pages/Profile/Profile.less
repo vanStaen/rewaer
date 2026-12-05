@@ -1,5 +1,8 @@
 @import url("../Items/itemsTokens.less");
 
+@profile-aside-duration: 0.3s;
+@profile-aside-transition: @profile-aside-duration ease;
+
 // Full-width background, as on the items and looks pages
 .profile__main {
   width: 100%;
@@ -32,11 +35,24 @@
   }
 
   &__layout {
+    --profile-aside-width: 340px;
+    --profile-aside-gap: 32px;
+
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 32px;
+    grid-template-columns: minmax(0, 1fr) var(--profile-aside-width);
+    gap: var(--profile-aside-gap);
     align-items: start;
     margin-top: 28px;
+    // Grid tracks animate between two lengths: the gallery grows smoothly
+    transition:
+      grid-template-columns @profile-aside-transition,
+      gap @profile-aside-transition;
+
+    // The gallery takes the whole width, the side panel slides out
+    &--asideCollapsed {
+      grid-template-columns: minmax(0, 1fr) 0;
+      gap: 0;
+    }
   }
 
   &__content {
@@ -44,9 +60,39 @@
   }
 
   &__aside {
+    min-width: 0;
+    overflow: hidden;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity @profile-aside-transition,
+      visibility 0s linear 0s;
+  }
+
+  &__layout--asideCollapsed &__aside {
+    opacity: 0;
+    // Hidden once the panel has slid out: out of the tab order too
+    visibility: hidden;
+    transition:
+      opacity @profile-aside-transition,
+      visibility 0s linear @profile-aside-duration;
+  }
+
+  // Keeps its width while the column shrinks, so the cards do not reflow
+  &__asideInner {
     display: flex;
     flex-direction: column;
     gap: 20px;
+    width: var(--profile-aside-width);
+  }
+
+  &__asideToggle.ant-btn {
+    flex-shrink: 0;
+    color: @items-text-muted;
+
+    &:hover {
+      color: @items-text;
+    }
   }
 
   &__hint {
@@ -79,8 +125,8 @@
     padding: 32px 32px 48px;
 
     &__layout {
-      grid-template-columns: minmax(0, 1fr) 280px;
-      gap: 24px;
+      --profile-aside-width: 280px;
+      --profile-aside-gap: 24px;
     }
   }
 }
@@ -89,13 +135,37 @@
   .profile {
     padding: 20px 16px 32px;
 
-    &__layout {
+    // The side panel sits under the gallery: nothing to collapse
+    &__layout,
+    &__layout--asideCollapsed {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--profile-aside-gap);
       margin-top: 20px;
+    }
+
+    &__layout--asideCollapsed &__aside {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    &__asideInner {
+      width: auto;
+    }
+
+    &__asideToggle.ant-btn {
+      display: none;
     }
 
     .detailCard {
       padding: 20px 16px;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile__layout,
+  .profile__aside,
+  .profile__layout--asideCollapsed .profile__aside {
+    transition: none;
   }
 }

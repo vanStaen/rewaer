@@ -213,6 +213,8 @@
     "untitled": "Ohne Titel",
     "lastSeen": "Zuletzt online am {{date}}",
     "editSettings": "Einstellungen bearbeiten",
+    "collapseSidePanel": "Seitenleiste ausblenden",
+    "expandSidePanel": "Seitenleiste einblenden",
     "comingSoon": "Demnächst verfügbar",
     "noFriends": "Noch keine Freunde",
     "noFollowers": "Noch keine Follower",

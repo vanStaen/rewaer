@@ -214,6 +214,8 @@
     "untitled": "Sans titre",
     "lastSeen": "Vu pour la dernière fois le {{date}}",
     "editSettings": "Modifier les paramètres",
+    "collapseSidePanel": "Masquer le panneau latéral",
+    "expandSidePanel": "Afficher le panneau latéral",
     "comingSoon": "Bientôt disponible",
     "noFriends": "Pas encore d'amis",
     "noFollowers": "Personne ne suit ce profil pour l'instant",

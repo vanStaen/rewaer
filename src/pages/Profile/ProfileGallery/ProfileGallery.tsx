@@ -151,11 +151,21 @@ interface ProfileGalleryProps {
   moodboardOf?: string | null;
   /** Language the dates of the inspirations are written in */
   language?: Language;
+  /** Extra control shown at the right end of the toolbar */
+  toolbarExtra?: React.ReactNode;
 }
 
 /** Public looks, items and moodboard of a user, one tab each */
 export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
-  ({ looks, items, isMe, canLike, moodboardOf, language = "en" }) => {
+  ({
+    looks,
+    items,
+    isMe,
+    canLike,
+    moodboardOf,
+    language = "en",
+    toolbarExtra,
+  }) => {
     const { t } = useTranslation();
     const viewer = useViewerParam();
     // A link to an inspiration (?inspiration=<id>) opens the moodboard tab
@@ -246,7 +256,12 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
               </button>
             ))}
           </div>
-          {pagination}
+          {(pagination || toolbarExtra) && (
+            <div className="profileGallery__toolbarEnd">
+              {pagination}
+              {toolbarExtra}
+            </div>
+          )}
         </div>
 
         {tab === "moodboard" ? (
