@@ -215,6 +215,11 @@
     "editSettings": "Einstellungen bearbeiten",
     "collapseSidePanel": "Seitenleiste ausblenden",
     "expandSidePanel": "Seitenleiste einblenden",
+    "openFullPage": {
+      "looks": "Looks ganzseitig öffnen",
+      "items": "Items ganzseitig öffnen",
+      "moodboard": "Moodboard ganzseitig öffnen"
+    },
     "comingSoon": "Demnächst verfügbar",
     "noFriends": "Noch keine Freunde",
     "noFollowers": "Noch keine Follower",

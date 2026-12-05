@@ -216,6 +216,11 @@
     "editSettings": "Edit settings",
     "collapseSidePanel": "Hide the side panel",
     "expandSidePanel": "Show the side panel",
+    "openFullPage": {
+      "looks": "Open the looks in full page",
+      "items": "Open the items in full page",
+      "moodboard": "Open the moodboard in full page"
+    },
     "comingSoon": "Coming soon",
     "noFriends": "No friends yet",
     "noFollowers": "No followers yet",
