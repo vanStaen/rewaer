@@ -12,22 +12,28 @@ interface CreateLookCardProps {
   /** Texts of the card, the item detail ones by default */
   title?: string;
   text?: string;
+  /** Content shown between the text and the button */
+  children?: React.ReactNode;
+  className?: string;
 }
 
 export const CreateLookCard: React.FC<CreateLookCardProps> = ({
   itemId,
   title,
   text,
+  children,
+  className,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
-    <section className="createLookCard">
+    <section className={`createLookCard ${className ?? ""}`.trim()}>
       <h2 className="createLookCard__title">
         {title ?? t("itemDetail.ctaTitle")}
       </h2>
       <p className="createLookCard__text">{text ?? t("itemDetail.ctaText")}</p>
+      {children}
       <Button
         type="primary"
         size="large"
