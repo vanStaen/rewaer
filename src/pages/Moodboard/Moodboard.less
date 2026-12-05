@@ -10,7 +10,7 @@
   &__page {
     max-width: 1440px;
     margin: 0 auto;
-    padding: 40px 64px 64px;
+    padding: 24px 64px 48px;
     color: @moodboard-text;
     letter-spacing: normal;
   }
@@ -20,11 +20,11 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 24px;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
 
     .upload-button.ant-btn {
-      height: 46px;
-      padding: 0 20px;
+      height: 38px;
+      padding: 0 16px;
       border-radius: 6px;
       font-weight: 500;
     }
@@ -33,35 +33,35 @@
   &__titleRow {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
   }
 
   &__title {
     margin: 0;
     color: @moodboard-text;
-    font-size: 38px;
+    font-size: 28px;
     font-weight: 600;
-    line-height: 1.1;
+    line-height: 1.2;
     letter-spacing: -0.02em;
   }
 
   &__count {
     display: inline-flex;
     align-items: center;
-    height: 30px;
-    padding: 0 14px;
-    border-radius: 15px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 12px;
     background: @moodboard-accent-soft;
     color: @moodboard-accent;
-    font-size: 13px;
+    font-size: 12px;
     white-space: nowrap;
   }
 
   &__tagline {
-    margin: 12px 0 0;
+    margin: 4px 0 0;
     color: @moodboard-text-muted;
-    font-size: 15px;
+    font-size: 14px;
   }
 
   &__toolbar {
@@ -70,7 +70,7 @@
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 32px;
+    margin-bottom: 24px;
   }
 
   &__tagFilters {
@@ -275,19 +275,19 @@
 
 @media (width <= 900px) {
   .moodboard__page {
-    padding: 32px 24px 48px;
+    padding: 20px 24px 48px;
   }
 }
 
 @media (width <= 540px) {
   .moodboard {
     &__page {
-      padding: 24px 16px 40px;
+      padding: 16px 16px 40px;
     }
 
     &__header {
       flex-direction: column;
-      margin-bottom: 28px;
+      margin-bottom: 16px;
 
       .upload-button.ant-btn {
         width: 100%;
@@ -295,7 +295,7 @@
     }
 
     &__title {
-      font-size: 30px;
+      font-size: 24px;
     }
 
     &__toolbar {
