@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, notification } from "antd";
+import { notification } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -46,14 +46,26 @@ export const useUserMoodboard = (userName: string, enabled = true) => {
           i.id === inspiration.id ? { ...i, reposted: true } : i,
         ),
       );
+      const key = `repost-${inspiration.id}`;
       notification.success({
-        message: t("moodboard.repostDone"),
-        placement: "bottomRight",
-        btn: (
-          <Button size="small" onClick={() => navigate(MOODBOARD_PATH)}>
-            {t("moodboard.openMine")}
-          </Button>
+        key,
+        message: (
+          <>
+            {t("moodboard.repostDonePrefix")}
+            <a
+              href={MOODBOARD_PATH}
+              onClick={(e) => {
+                e.preventDefault();
+                notification.destroy(key);
+                navigate(MOODBOARD_PATH);
+              }}
+            >
+              {t("moodboard.repostDoneLink")}
+            </a>
+            {t("moodboard.repostDoneSuffix")}
+          </>
         ),
+        placement: "bottomRight",
       });
     } catch (err) {
       notifyError(err, t("moodboard.repostFailed"));
