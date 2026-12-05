@@ -19,7 +19,8 @@ export interface Inspiration {
   uploader?: UserSummary | null;
   source: InspirationSource;
   // Private inspirations are only shown to the owner of the moodboard.
-  // Visitors can only post private inspirations (see isPrivateInspiration).
+  // Inspirations sent by visitors start private; the owner can make them
+  // public, like their own.
   private: boolean;
   /** Path of the picture in the moodboard bucket */
   mediaId?: string;

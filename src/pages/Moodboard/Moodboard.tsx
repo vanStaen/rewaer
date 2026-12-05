@@ -17,7 +17,6 @@ import {
   lookCategoryOptions,
   seasonOptions,
 } from "@pages/Looks/LookDetail/helpers/lookLabels";
-import { isPrivateInspiration } from "./helpers/isPrivateInspiration";
 import { InspirationCard } from "./InspirationCard/InspirationCard";
 import { InspirationViewer } from "./InspirationViewer/InspirationViewer";
 import {
@@ -190,7 +189,7 @@ export const Moodboard: React.FC = observer(() => {
     (inspiration) =>
       (source === "all" || inspiration.source === source) &&
       (visibility === "all" ||
-        isPrivateInspiration(inspiration) === (visibility === "private")) &&
+        inspiration.private === (visibility === "private")) &&
       (!category || inspiration.category === category) &&
       (!season || inspiration.season === season),
   );

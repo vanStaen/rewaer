@@ -15,7 +15,6 @@ import { Link } from "react-router-dom";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
-import { isPrivateInspiration } from "../helpers/isPrivateInspiration";
 import { getInspirationTags } from "../helpers/inspirationTags";
 import {
   getInspirationLinkLabel,
@@ -25,7 +24,7 @@ import {
 interface InspirationCardProps {
   inspiration: Inspiration;
   language: Language;
-  /** Make the inspiration private or public (own inspirations only) */
+  /** Make the inspiration private or public */
   onTogglePrivate?: (inspiration: Inspiration) => void;
   onDelete?: (inspiration: Inspiration) => void;
   /** An update or deletion of this inspiration is running */
@@ -51,8 +50,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   const tags = getInspirationTags(inspiration, language);
   const link = getSafeInspirationLink(inspiration.link);
   const text = inspiration.text?.trim();
-  const isPrivate = isPrivateInspiration(inspiration);
-  const isMine = inspiration.source === "mine";
+  const isPrivate = inspiration.private;
   const uploaderName = inspiration.uploader?.userName;
 
   return (
@@ -104,7 +102,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
         )}
         {(onTogglePrivate || onDelete) && (
           <div className="moodboard__cardActions">
-            {isMine && onTogglePrivate && (
+            {onTogglePrivate && (
               <Tooltip
                 title={
                   isPrivate

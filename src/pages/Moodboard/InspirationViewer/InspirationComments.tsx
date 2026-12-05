@@ -23,7 +23,6 @@ import {
 } from "@type/inspirationTypes";
 import { addComment, deleteComment, fetchComments } from "../moodboardApi";
 import { formatRelativeTime } from "../helpers/relativeTime";
-import { isPrivateInspiration } from "../helpers/isPrivateInspiration";
 import { getInspirationTags } from "../helpers/inspirationTags";
 import {
   getInspirationLinkLabel,
@@ -43,7 +42,7 @@ interface InspirationCommentsProps {
   me: ViewerUser;
   /** The number of comments changed (loaded, added or deleted) */
   onCountChange: (inspirationId: Inspiration["id"], count: number) => void;
-  /** Make the inspiration private or public (own inspirations only) */
+  /** Make the inspiration private or public */
   onTogglePrivate?: (inspiration: Inspiration) => void;
   onDelete?: (inspiration: Inspiration) => void;
   /** An update or deletion of the inspiration is running */
@@ -105,7 +104,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
           avatar: inspiration.uploader.avatar,
         }
       : null;
-  const isPrivate = isPrivateInspiration(inspiration);
+  const isPrivate = inspiration.private;
   const text = inspiration.text?.trim();
   const tags = getInspirationTags(inspiration, language);
   const link = getSafeInspirationLink(inspiration.link);
@@ -191,7 +190,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
           },
         ]
       : []),
-    ...(isMine && onTogglePrivate
+    ...(onTogglePrivate
       ? [
           {
             key: "private",

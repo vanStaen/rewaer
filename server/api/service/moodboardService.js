@@ -96,7 +96,8 @@ export const moodboardService = {
    * Adds an inspiration to the moodboard of `input.userId` (the uploader's
    * own moodboard when missing). The picture must have been uploaded by the
    * uploader to the moodboard bucket. Inspirations sent to someone else are
-   * always private, and that user is notified.
+   * private at first (the owner may make them public), and that user is
+   * notified.
    */
   async addInspiration(uploaderId, input = {}) {
     const ownerId = Number(input.userId ?? uploaderId);
@@ -148,8 +149,8 @@ export const moodboardService = {
 
   /**
    * Partially updates an inspiration of the user's moodboard: tags, text,
-   * link, private, and its picture. Inspirations sent by visitors stay
-   * private.
+   * link, private, and its picture. The owner may also make the
+   * inspirations visitors sent them public or private.
    *
    * A new picture (`mediaId`) is an edit of the picture (rotated, cropped…)
    * or a replacement, uploaded by the user, or the original picture back.
@@ -159,9 +160,6 @@ export const moodboardService = {
   async updateInspiration(userId, id, input = {}) {
     const inspiration = await findOwnInspiration(userId, id);
     const fields = parseInspirationFields(input);
-    if (!sameId(inspiration.uploaderId, userId)) {
-      delete fields.private;
-    }
     let replacedMediaId = null;
     if (input.mediaId !== undefined && input.mediaId !== inspiration.mediaId) {
       const original = inspiration.originalMediaId ?? inspiration.mediaId;
