@@ -222,6 +222,11 @@ export const serializeProfile = (row) => {
         "dislikes",
       ]),
     ),
+    // Public inspirations only: the query leaves out the private ones
+    inspirations: mapList(
+      user.inspirations ?? [],
+      serializeProfileElement(["mediaId", "text", "link"]),
+    ),
   };
 };
 

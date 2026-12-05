@@ -2,6 +2,7 @@ import { Op } from "sequelize";
 import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
+import { Inspiration } from "../../models/Inspiration.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import jsonwebtoken from "jsonwebtoken";
 import bcrypt from "bcryptjs";
@@ -50,7 +51,9 @@ export const userService = {
   /**
    * The profile of a user, with their active looks and items, as `viewer`
    * ({ isAuth, userId }) may see it. The private looks and items are only
-   * included for the friends of the user, if the user allows it.
+   * included for the friends of the user, if the user allows it. Their
+   * inspirations are the public ones only, newest first: private ones are
+   * never sent, not even to friends.
    */
   async getProfileByName(userName, viewer = {}) {
     const owner = await User.findOne({
@@ -70,6 +73,7 @@ export const userService = {
         ...plain(user),
         items: [],
         looks: [],
+        inspirations: [],
         friends: [],
         followers: [],
         followed: [],
@@ -78,26 +82,33 @@ export const userService = {
     const withPrivate =
       !!viewer.isAuth && (await showsPrivateToFriend(owner, viewer.userId));
     const visibility = withPrivate ? {} : notPrivate;
-    const user = await User.findOne({
-      where: { id: owner.id },
-      include: [
-        {
-          model: Item,
-          required: false,
-          where: { active: true, status: "S0", ...visibility },
-        },
-        {
-          model: Look,
-          required: false,
-          where: { active: true, ...visibility },
-        },
-        "friends",
-        "followers",
-        "followed",
-      ],
-    });
+    const [user, inspirations] = await Promise.all([
+      User.findOne({
+        where: { id: owner.id },
+        include: [
+          {
+            model: Item,
+            required: false,
+            where: { active: true, status: "S0", ...visibility },
+          },
+          {
+            model: Look,
+            required: false,
+            where: { active: true, ...visibility },
+          },
+          "friends",
+          "followers",
+          "followed",
+        ],
+      }),
+      Inspiration.findAll({
+        where: { userId: owner.id, private: false },
+        attributes: ["id", "mediaId", "text", "link"],
+        order: [["id", "DESC"]],
+      }),
+    ]);
     await attachItemMediaIds(user?.looks);
-    return serializeProfile(user);
+    return serializeProfile(user ? { ...plain(user), inspirations } : user);
   },
 
   /** The user name and avatar of a user. */

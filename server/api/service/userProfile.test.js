@@ -2,12 +2,16 @@ import { userService } from "./userService.js";
 import { User } from "../../models/User.js";
 import { showsPrivateToFriend } from "../../lib/privateSharing.js";
 import { moderationService } from "./moderationService.js";
+import { Inspiration } from "../../models/Inspiration.js";
 
 jest.mock("../../models/User.js", () => ({
   User: { findOne: jest.fn(), update: jest.fn() },
 }));
 jest.mock("../../models/Item.js", () => ({ Item: "Item" }));
 jest.mock("../../models/Look.js", () => ({ Look: "Look" }));
+jest.mock("../../models/Inspiration.js", () => ({
+  Inspiration: { findAll: jest.fn(() => Promise.resolve([])) },
+}));
 jest.mock("../../models/Honeypot.js", () => ({
   Honeypot: { create: jest.fn() },
 }));
@@ -116,6 +120,41 @@ describe("getProfileByName", () => {
   });
 });
 
+describe("getProfileByName: inspirations", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    User.findOne.mockResolvedValueOnce(owner).mockResolvedValueOnce(profile);
+  });
+
+  it("sends only the public inspirations, newest first, even to friends", async () => {
+    showsPrivateToFriend.mockResolvedValue(true);
+    Inspiration.findAll.mockResolvedValueOnce([
+      {
+        id: 6,
+        mediaId: "1/b",
+        text: "Denim",
+        link: null,
+        private: false,
+        userId: 1,
+      },
+      { id: 5, mediaId: "1/a", text: null, link: "https://example.com/" },
+    ]);
+    const user = await userService.getProfileByName("owner", {
+      isAuth: true,
+      userId: 2,
+    });
+    expect(Inspiration.findAll).toHaveBeenCalledWith({
+      where: { userId: 1, private: false },
+      attributes: ["id", "mediaId", "text", "link"],
+      order: [["id", "DESC"]],
+    });
+    expect(user.inspirations).toEqual([
+      { id: "6", mediaId: "1/b", text: "Denim", link: null },
+      { id: "5", mediaId: "1/a", text: null, link: "https://example.com/" },
+    ]);
+  });
+});
+
 it("answers not found for an unknown profile", async () => {
   User.findOne.mockReset().mockResolvedValueOnce(null);
   await expect(
@@ -125,6 +164,7 @@ it("answers not found for an unknown profile", async () => {
 });
 
 it("shows nothing but the name to a visitor blocked by the owner", async () => {
+  Inspiration.findAll.mockClear();
   User.findOne
     .mockReset()
     .mockResolvedValueOnce(owner)
@@ -140,9 +180,11 @@ it("shows nothing but the name to a visitor blocked by the owner", async () => {
     userName: "owner",
     items: [],
     looks: [],
+    inspirations: [],
     friends: [],
   });
   expect(User.findOne.mock.calls[1][0].include).toBeUndefined();
+  expect(Inspiration.findAll).not.toHaveBeenCalled();
 });
 
 describe("getUserSummary", () => {
