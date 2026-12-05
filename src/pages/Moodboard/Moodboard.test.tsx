@@ -318,7 +318,7 @@ describe("Moodboard", () => {
       ).toHaveTextContent("me Linen shirt");
       const details = within(viewer()).getByTestId("inspiration-caption");
       expect(
-        within(details).getByRole("link", { name: "Linen shirt" }),
+        within(viewer()).getByRole("link", { name: "Linen shirt" }),
       ).toHaveAttribute("href", "/item/4");
       expect(
         within(details).getByRole("link", { name: /example.com/ }),
@@ -353,6 +353,10 @@ describe("Moodboard", () => {
     it("shows who sent an inspiration from a visitor", async () => {
       renderMoodboard("/moodboard?inspiration=2");
       await screen.findByTestId("inspiration-viewer");
+      // Nothing linked: no linked items and looks section
+      expect(
+        within(viewer()).queryByTestId("inspiration-linked-elements"),
+      ).toBeNull();
       expect(
         within(viewer()).getByText("moodboard.sentBy"),
       ).toBeInTheDocument();

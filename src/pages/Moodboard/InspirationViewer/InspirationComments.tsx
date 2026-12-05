@@ -350,6 +350,9 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
         {renderComments()}
       </div>
 
+      {/* Only when the inspiration is linked to items or looks */}
+      <LinkedElementsList inspiration={inspiration} variant="panel" />
+
       <section
         className="inspirationPanel__details"
         data-testid="inspiration-caption"
@@ -385,8 +388,6 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
             </Dropdown>
           )}
         </div>
-
-        <LinkedElementsList inspiration={inspiration} variant="panel" />
 
         {link && (
           <a
