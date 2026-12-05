@@ -113,7 +113,9 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
         </div>
       </div>
 
-      <h3 className="addItem__sectionTitle">{t("addItem.moreDetails")}</h3>
+      <h2 className="addItem__cardTitle addItem__cardTitle--section">
+        {t("addItem.moreDetails")}
+      </h2>
 
       <div className="addItem__fieldRow">
         <div className="addItem__field">
