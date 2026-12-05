@@ -384,7 +384,7 @@
     "replacePicture": "Bild ersetzen",
     "remove": "Entfernen",
     "details": "Details",
-    "detailsDesc": "Füge Tags, einen Link und eine Notiz hinzu, um sie leicht wiederzufinden.",
+    "detailsDesc": "Füge einen Link und eine Notiz hinzu und verknüpfe sie mit deinen Teilen und Looks.",
     "link": "Link",
     "linkPlaceholder": "https://…",
     "text": "Notiz",
@@ -884,5 +884,29 @@
       "text": "Rewaer ist ein kleines, unabhängiges Projekt, das mit deinem Feedback wächst. Sag uns, was du dir wünschst oder was nicht funktioniert."
     },
     "comingSoon": "Demnächst"
+  },
+  "inspirationLinks": {
+    "itemsAndLooks": "Teile & Looks",
+    "linkItemsAndLooks": "Teile & Looks verknüpfen",
+    "pickerTitle": "Teile & Looks mit dieser Inspiration verknüpfen",
+    "pickTheirItems": "Teile von {{name}} auswählen",
+    "items": "Teile",
+    "looks": "Looks",
+    "searchItems": "Teile suchen",
+    "searchLooks": "Looks suchen",
+    "selected_one": "{{count}} ausgewählt",
+    "selected_other": "{{count}} ausgewählt",
+    "noItems": "Keine Teile zum Verknüpfen.",
+    "noLooks": "Keine Looks zum Verknüpfen.",
+    "noMatch": "Nichts passt zu deiner Suche.",
+    "done": "Fertig",
+    "remove": "{{title}} entfernen",
+    "untitled": "Ohne Titel",
+    "untitledItem": "Teil ohne Titel",
+    "untitledLook": "Look ohne Titel",
+    "linkedTo": "Verknüpfte Teile & Looks",
+    "edit": "Teil/Look verknüpfen",
+    "item": "Teil",
+    "look": "Look"
   }
 }

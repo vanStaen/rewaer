@@ -1,26 +1,36 @@
 import React from "react";
-import { Input, Select, Switch } from "antd";
+import { Input, Switch } from "antd";
 import { LinkOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import {
-  lookCategoryOptions,
-  seasonOptions,
-} from "@pages/Looks/LookDetail/helpers/lookLabels";
+  LinkedItem,
+  LinkedLook,
+  LinkedSelection,
+} from "@type/inspirationTypes";
+import { LinkedElementsField } from "../../LinkedElements/LinkedElementsField";
 import { isInvalidInspirationLink } from "../helpers/getAddInspirationStatus";
 
 export interface InspirationDetails {
   link: string;
   text: string;
-  category: string | null;
-  season: string | null;
+  /** The items and looks of the user it is linked to */
+  linked: LinkedSelection;
   isPrivate: boolean;
+}
+
+/** The items and looks the inspiration can be linked to */
+export interface Linkables {
+  items: LinkedItem[];
+  looks: LinkedLook[];
+  isLoading: boolean;
+  load: () => void;
+  getItemSubtitle: (item: LinkedItem) => string;
 }
 
 interface InspirationDetailsCardProps {
   details: InspirationDetails;
-  language: Language;
+  linkables: Linkables;
   onChange: (changes: Partial<InspirationDetails>) => void;
 }
 
@@ -28,7 +38,7 @@ export const TEXT_MAX_LENGTH = 280;
 
 export const InspirationDetailsCard: React.FC<InspirationDetailsCardProps> = ({
   details,
-  language,
+  linkables,
   onChange,
 }) => {
   const { t } = useTranslation();
@@ -42,45 +52,6 @@ export const InspirationDetailsCard: React.FC<InspirationDetailsCardProps> = ({
       <p className="addInspiration__cardText">
         {t("addInspiration.detailsDesc")}
       </p>
-
-      <div className="addInspiration__fieldRow">
-        <div className="addInspiration__field">
-          <label
-            htmlFor="add-inspiration-category"
-            className="addInspiration__label"
-          >
-            {t("createLook.category")}
-          </label>
-          <Select
-            id="add-inspiration-category"
-            size="large"
-            allowClear
-            value={details.category ?? undefined}
-            placeholder={t("looks.selectCategory")}
-            options={lookCategoryOptions(language)}
-            onChange={(value) => onChange({ category: value ?? null })}
-            className="addInspiration__select"
-          />
-        </div>
-        <div className="addInspiration__field">
-          <label
-            htmlFor="add-inspiration-season"
-            className="addInspiration__label"
-          >
-            {t("createLook.season")}
-          </label>
-          <Select
-            id="add-inspiration-season"
-            size="large"
-            allowClear
-            value={details.season ?? undefined}
-            placeholder={t("looks.selectSeason")}
-            options={seasonOptions(language)}
-            onChange={(value) => onChange({ season: value ?? null })}
-            className="addInspiration__select"
-          />
-        </div>
-      </div>
 
       <div className="addInspiration__field">
         <label htmlFor="add-inspiration-link" className="addInspiration__label">
@@ -115,6 +86,25 @@ export const InspirationDetailsCard: React.FC<InspirationDetailsCardProps> = ({
           onChange={(e) => onChange({ text: e.target.value })}
           className="addInspiration__textarea"
         />
+      </div>
+
+      <div className="addInspiration__field">
+        <span className="addInspiration__label" id="add-inspiration-linked">
+          {t("inspirationLinks.itemsAndLooks")}
+        </span>
+        <div aria-labelledby="add-inspiration-linked" role="group">
+          <LinkedElementsField
+            buttonLabel={t("inspirationLinks.linkItemsAndLooks")}
+            pickerTitle={t("inspirationLinks.pickerTitle")}
+            items={linkables.items}
+            looks={linkables.looks}
+            isLoading={linkables.isLoading}
+            selection={details.linked}
+            onChange={(linked) => onChange({ linked })}
+            getItemSubtitle={linkables.getItemSubtitle}
+            onOpen={linkables.load}
+          />
+        </div>
       </div>
 
       <div className="addInspiration__field addInspiration__private">

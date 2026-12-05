@@ -1,10 +1,15 @@
+import { Op } from "sequelize";
 import { User } from "../../models/User.js";
+import { Item } from "../../models/Item.js";
+import { Look } from "../../models/Look.js";
 import { Inspiration } from "../../models/Inspiration.js";
 import { InspirationComment } from "../../models/InspirationComment.js";
 import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { parseInspirationFields } from "../../lib/inspirationInput.js";
+import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
+import { showsPrivateToFriendById } from "../../lib/privateSharing.js";
 import { HttpError } from "../../lib/httpError.js";
 import {
   serializeInspiration,
@@ -54,6 +59,95 @@ const findCommentableInspiration = async (userId, id) => {
   return inspiration;
 };
 
+const notPrivate = { private: { [Op.or]: [false, null] } };
+
+const plain = (row) => (row?.get ? row.get({ plain: true }) : row);
+
+const LINKED = [
+  { field: "items", model: Item, name: "item" },
+  { field: "looks", model: Look, name: "look" },
+];
+
+/**
+ * Checks the items and looks an inspiration gets linked to (`fields.items`,
+ * `fields.looks`): active elements of the owner of the moodboard. A visitor
+ * may only link the ones they see on the owner's profile. The ones the
+ * inspiration is already linked to (`current`) are kept as they are.
+ */
+const checkLinkedElements = async (fields, ownerId, userId, current = {}) => {
+  const isVisitor = !sameId(ownerId, userId);
+  let visibility = null;
+  for (const { field, model, name } of LINKED) {
+    const kept = new Set((current[field] ?? []).map(Number));
+    const ids = (fields[field] ?? []).filter((id) => !kept.has(id));
+    if (ids.length === 0) continue;
+    if (visibility === null) {
+      visibility =
+        isVisitor && !(await showsPrivateToFriendById(ownerId, userId))
+          ? notPrivate
+          : {};
+    }
+    const where = { id: ids, userId: ownerId, active: true, ...visibility };
+    // Visitors only see the items still in the wardrobe
+    if (isVisitor && model === Item) where.status = "S0";
+    if ((await model.count({ where })) !== ids.length) {
+      throw new HttpError(400, `Unknown ${name}!`);
+    }
+  }
+};
+
+/**
+ * Adds to each inspiration (plain objects) the items and looks it is
+ * linked to, in their order: `linkedItems` and `linkedLooks`. The deleted
+ * ones are left out.
+ */
+const attachLinkedElements = async (inspirations) => {
+  const idsOf = (field) => [
+    ...new Set(inspirations.flatMap((i) => (i[field] ?? []).map(Number))),
+  ];
+  const itemIds = idsOf("items");
+  const lookIds = idsOf("looks");
+  const [items, looks] = await Promise.all([
+    itemIds.length > 0
+      ? Item.findAll({
+          where: { id: itemIds },
+          attributes: ["id", "userId", "title", "mediaId", "category"],
+        })
+      : [],
+    lookIds.length > 0
+      ? Look.findAll({
+          where: { id: lookIds },
+          attributes: ["id", "userId", "title", "mediaId", "items"],
+        })
+      : [],
+  ]);
+  await attachItemMediaIds(looks);
+  const byId = (rows) =>
+    new Map(rows.map((row) => [Number(row.id), plain(row)]));
+  const itemById = byId(items);
+  const lookById = byId(looks);
+  // Only the elements of the owner of the moodboard
+  const linked = (inspiration, field, map) =>
+    (inspiration[field] ?? [])
+      .map((id) => map.get(Number(id)))
+      .filter(
+        (element) => element && sameId(element.userId, inspiration.userId),
+      );
+  return inspirations.map((inspiration) => ({
+    ...inspiration,
+    linkedItems: linked(inspiration, "items", itemById),
+    linkedLooks: linked(inspiration, "looks", lookById),
+  }));
+};
+
+/** An inspiration, with its uploader and the elements it is linked to */
+const serializeWithLinks = async (inspiration, uploader) => {
+  const [withLinks] = await attachLinkedElements([
+    { ...plain(inspiration), uploader },
+  ]);
+  return serializeInspiration(withLinks);
+};
+
 const COMMENT_AUTHOR = {
   model: User,
   as: "author",
@@ -84,18 +178,20 @@ export const moodboardService = {
       order: [["id", "DESC"]],
     });
     const counts = await countComments(inspirations.map(({ id }) => id));
-    return inspirations.map((inspiration) =>
-      serializeInspiration({
-        ...inspiration.get({ plain: true }),
+    const withLinks = await attachLinkedElements(
+      inspirations.map((inspiration) => ({
+        ...plain(inspiration),
         commentCount: counts[String(inspiration.id)] ?? 0,
-      }),
+      })),
     );
+    return withLinks.map(serializeInspiration);
   },
 
   /**
    * Adds an inspiration to the moodboard of `input.userId` (the uploader's
    * own moodboard when missing). The picture must have been uploaded by the
-   * uploader to the moodboard bucket. Inspirations sent to someone else are
+   * uploader to the moodboard bucket. It may be linked to items and looks
+   * of the owner of the moodboard (`input.items`, `input.looks`). Inspirations sent to someone else are
    * private at first (the owner may make them public), and that user is
    * notified.
    */
@@ -121,6 +217,7 @@ export const moodboardService = {
       }
     }
     const fields = parseInspirationFields(input);
+    await checkLinkedElements(fields, ownerId, uploaderId);
     const inspiration = await Inspiration.create({
       ...fields,
       private: isVisitor ? true : Boolean(fields.private),
@@ -141,15 +238,12 @@ export const moodboardService = {
       where: { id: uploaderId },
       attributes: ["id", "userName", "avatar"],
     });
-    return serializeInspiration({
-      ...inspiration.get({ plain: true }),
-      uploader,
-    });
+    return serializeWithLinks(inspiration, uploader);
   },
 
   /**
-   * Partially updates an inspiration of the user's moodboard: tags, text,
-   * link, private, and its picture. The owner may also make the
+   * Partially updates an inspiration of the user's moodboard: text, link,
+   * private, the items and looks it is linked to, and its picture. The owner may also make the
    * inspirations visitors sent them public or private.
    *
    * A new picture (`mediaId`) is an edit of the picture (rotated, cropped…)
@@ -160,6 +254,7 @@ export const moodboardService = {
   async updateInspiration(userId, id, input = {}) {
     const inspiration = await findOwnInspiration(userId, id);
     const fields = parseInspirationFields(input);
+    await checkLinkedElements(fields, userId, userId, inspiration);
     let replacedMediaId = null;
     if (input.mediaId !== undefined && input.mediaId !== inspiration.mediaId) {
       const original = inspiration.originalMediaId ?? inspiration.mediaId;
@@ -181,10 +276,7 @@ export const moodboardService = {
       where: { id: inspiration.uploaderId },
       attributes: ["id", "userName", "avatar"],
     });
-    return serializeInspiration({
-      ...inspiration.get({ plain: true }),
-      uploader,
-    });
+    return serializeWithLinks(inspiration, uploader);
   },
 
   /** Deletes an inspiration of the user's moodboard, and its picture. */

@@ -8,15 +8,24 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { observer } from "mobx-react";
 
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { notifyError } from "@helpers/notifyError";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { MOODBOARD_PATH } from "@helpers/routes";
-import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
+import { profileStore } from "@stores/profileStore/profileStore";
+import {
+  Inspiration,
+  LinkedItem,
+  LinkedSelection,
+  MOODBOARD_BUCKET,
+} from "@type/inspirationTypes";
 import { addInspiration, fetchMoodboard } from "@pages/Moodboard/moodboardApi";
 import { useInspirationPicture } from "@pages/Moodboard/useInspirationPicture";
 import { isInvalidInspirationLink } from "@pages/Moodboard/AddInspiration/helpers/getAddInspirationStatus";
+import { LinkedElementsField } from "@pages/Moodboard/LinkedElements/LinkedElementsField";
+import { useItemSubtitle } from "@pages/Moodboard/LinkedElements/useLinkables";
 
 import "./ProfileInspiration.less";
 
@@ -33,6 +42,7 @@ interface ProfileInspirationProps {
 const RECEIVED_SHOWN = 4;
 const TEXT_MAX_LENGTH = 280;
 const ACCEPTED_TYPES = ["image/png", "image/jpeg"];
+const NO_LINK: LinkedSelection = { items: [], looks: [] };
 
 const ReceivedThumb: React.FC<{ inspiration: Inspiration }> = ({
   inspiration,
@@ -108,12 +118,19 @@ const ReceivedInspirations: React.FC = () => {
   );
 };
 
-/** On someone else's profile: send them an inspiration */
+/**
+ * On someone else's profile: send them an inspiration, linked to some of
+ * their items (the ones the profile shows)
+ */
 const SendInspiration: React.FC<{
   name: string;
   userId: number | string;
-}> = ({ name, userId }) => {
+}> = observer(({ name, userId }) => {
   const { t } = useTranslation();
+  const getItemSubtitle = useItemSubtitle(profileStore.gender);
+  // The items of the visited user, as their profile shows them
+  const theirItems: LinkedItem[] = (profileStore.items ?? []) as LinkedItem[];
+  const [linked, setLinked] = useState<LinkedSelection>(NO_LINK);
   const picture = useInspirationPicture();
   const inputRef = useRef<HTMLInputElement>(null);
   const [link, setLink] = useState<string>("");
@@ -139,11 +156,13 @@ const SendInspiration: React.FC<{
         mediaId: picture.mediaId,
         link: link.trim() || null,
         text: text.trim() || null,
+        items: linked.items,
       });
       picture.markSaved();
       picture.remove();
       setLink("");
       setText("");
+      setLinked(NO_LINK);
       notification.success({
         message: t("profile.inspirationSent", { name }),
         placement: "bottomRight",
@@ -220,6 +239,19 @@ const SendInspiration: React.FC<{
         autoSize={{ minRows: 2, maxRows: 4 }}
         onChange={(e) => setText(e.target.value)}
       />
+      {theirItems.length > 0 && (
+        <div className="profileInspiration__items">
+          <LinkedElementsField
+            buttonLabel={t("inspirationLinks.pickTheirItems", { name })}
+            pickerTitle={t("inspirationLinks.pickTheirItems", { name })}
+            items={theirItems}
+            selection={linked}
+            onChange={setLinked}
+            getItemSubtitle={getItemSubtitle}
+            disabled={isSending}
+          />
+        </div>
+      )}
       <Button
         type="primary"
         block
@@ -231,11 +263,11 @@ const SendInspiration: React.FC<{
       </Button>
     </>
   );
-};
+});
 
 /**
  * Inspirations on the profile: visitors send the visited user a picture
- * (with an optional link and note) of a look, which lands, private, on that
+ * (with an optional link and note, and some of the user's items) of a look, which lands, private, on that
  * user's moodboard. On one's own profile, the latest ones received are shown.
  */
 export const ProfileInspiration: React.FC<ProfileInspirationProps> = ({

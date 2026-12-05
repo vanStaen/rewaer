@@ -4,6 +4,8 @@ import { DataTypes } from "sequelize";
 export const ADDED_COLUMNS = {
   inspirations: {
     originalMediaId: { type: DataTypes.STRING, allowNull: true },
+    items: { type: DataTypes.ARRAY(DataTypes.INTEGER), defaultValue: [] },
+    looks: { type: DataTypes.ARRAY(DataTypes.INTEGER), defaultValue: [] },
   },
 };
 

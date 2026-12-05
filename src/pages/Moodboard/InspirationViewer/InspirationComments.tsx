@@ -8,6 +8,7 @@ import {
   EyeInvisibleOutlined,
   EyeOutlined,
   LinkOutlined,
+  SkinOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -23,7 +24,7 @@ import {
 } from "@type/inspirationTypes";
 import { addComment, deleteComment, fetchComments } from "../moodboardApi";
 import { formatRelativeTime } from "../helpers/relativeTime";
-import { getInspirationTags } from "../helpers/inspirationTags";
+import { LinkedElementsList } from "../LinkedElements/LinkedElementsList";
 import {
   getInspirationLinkLabel,
   getSafeInspirationLink,
@@ -49,6 +50,8 @@ interface InspirationCommentsProps {
   isBusy?: boolean;
   /** Show the tools to edit the picture (own moodboard only) */
   onEditPicture?: () => void;
+  /** Change the items and looks it is linked to */
+  onEditLinks?: (inspiration: Inspiration) => void;
 }
 
 const UserName: React.FC<{ userName?: string | null; className: string }> = ({
@@ -65,7 +68,7 @@ const UserName: React.FC<{ userName?: string | null; className: string }> = ({
 
 /**
  * The side of the inspiration viewer: who added the inspiration, its note
- * and comments, its tags, link and data, and the field to comment it.
+ * and comments, the items and looks it is linked to, its link and data, and the field to comment it.
  */
 export const InspirationComments: React.FC<InspirationCommentsProps> = ({
   inspiration,
@@ -76,6 +79,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
   onDelete,
   isBusy = false,
   onEditPicture,
+  onEditLinks,
 }) => {
   const { t } = useTranslation();
   const [modal, modalContext] = Modal.useModal();
@@ -106,7 +110,6 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
       : null;
   const isPrivate = inspiration.private;
   const text = inspiration.text?.trim();
-  const tags = getInspirationTags(inspiration, language);
   const link = getSafeInspirationLink(inspiration.link);
   const date = formatLookDate(inspiration.createdAt, language);
   const commentCount = isLoading
@@ -187,6 +190,16 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
             icon: <EditOutlined />,
             label: t("moodboard.viewer.editPicture"),
             onClick: onEditPicture,
+          },
+        ]
+      : []),
+    ...(onEditLinks
+      ? [
+          {
+            key: "links",
+            icon: <SkinOutlined />,
+            label: t("inspirationLinks.edit"),
+            onClick: () => onEditLinks(inspiration),
           },
         ]
       : []),
@@ -337,6 +350,9 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
         {renderComments()}
       </div>
 
+      {/* Only when the inspiration is linked to items or looks */}
+      <LinkedElementsList inspiration={inspiration} variant="panel" />
+
       <section
         className="inspirationPanel__details"
         data-testid="inspiration-caption"
@@ -372,20 +388,6 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
             </Dropdown>
           )}
         </div>
-
-        {tags.length > 0 && (
-          <div className="inspirationPanel__tags">
-            {tags.map((tag) => (
-              <Link
-                key={tag.type}
-                to={tag.to}
-                className="inspirationPanel__tag"
-              >
-                {tag.label}
-              </Link>
-            ))}
-          </div>
-        )}
 
         {link && (
           <a

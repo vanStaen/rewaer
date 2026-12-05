@@ -47,6 +47,39 @@ jest.mock("@components/ImageEditBar/ImageEditBar", () => ({
     </button>
   ),
 }));
+jest.mock("@pages/Items/itemsStore", () => ({
+  itemsStore: {
+    items: [
+      {
+        id: "4",
+        title: "Linen shirt",
+        mediaId: "1/shirt",
+        category: null,
+        active: true,
+        user: { id: "1" },
+      },
+      {
+        id: "5",
+        title: "Chinos",
+        mediaId: "1/chinos",
+        category: null,
+        active: true,
+        user: { id: "1" },
+      },
+    ],
+    isOutOfDate: false,
+    isLoading: false,
+    loadItems: jest.fn(),
+  },
+}));
+jest.mock("@pages/Looks/looksStore", () => ({
+  looksStore: {
+    looks: [{ id: "8", title: "Summer", mediaId: "1/summer", active: true }],
+    isOutOfDate: false,
+    isLoading: false,
+    loadLooks: jest.fn(),
+  },
+}));
 jest.mock("./moodboardApi", () => ({
   fetchMoodboard: jest.fn(),
   updateInspiration: jest.fn(),
@@ -62,8 +95,10 @@ const INSPIRATIONS: Inspiration[] = [
     private: false,
     source: "mine",
     mediaId: "1/a",
-    category: "L5",
-    season: "S1",
+    items: [4],
+    looks: [8],
+    linkedItems: [{ id: "4", title: "Linen shirt", mediaId: "1/shirt" }],
+    linkedLooks: [{ id: "8", title: "Summer", mediaId: "1/summer" }],
     text: "Linen shirt tucked in, rolled sleeves.",
     link: "https://www.example.com/summer-linen",
     createdAt: Date.UTC(2026, 5, 1),
@@ -73,8 +108,6 @@ const INSPIRATIONS: Inspiration[] = [
     private: true,
     source: "visitors",
     mediaId: "2/b",
-    category: "L2",
-    season: "S2",
     uploader: { id: "2", userName: "vic" },
     commentCount: 2,
   },
@@ -83,8 +116,6 @@ const INSPIRATIONS: Inspiration[] = [
     private: true,
     source: "mine",
     mediaId: "1/c",
-    category: "L5",
-    season: null,
   },
 ];
 
@@ -157,23 +188,21 @@ describe("Moodboard", () => {
     ).toHaveAttribute("href", "/vic");
   });
 
-  it("shows the tags as hashtag links, the text and the link", async () => {
+  it("shows the linked items and looks, the text and the link", async () => {
     renderMoodboard();
     const [card] = await screen.findAllByTestId("inspiration-card");
-    expect(within(card).getByRole("link", { name: "#Casual" })).toHaveAttribute(
+    expect(
+      within(card).getByRole("link", { name: "Linen shirt" }),
+    ).toHaveAttribute("href", "/item/4");
+    expect(within(card).getByRole("link", { name: "Summer" })).toHaveAttribute(
       "href",
-      "/moodboard?category=L5",
+      "/look/8",
     );
     expect(
       within(card).getByText("Linen shirt tucked in, rolled sleeves."),
     ).toBeInTheDocument();
     const link = within(card).getByRole("link", { name: /example.com/ });
     expect(link).toHaveAttribute("target", "_blank");
-  });
-
-  it("filters on a tag from the URL", async () => {
-    renderMoodboard("/moodboard?category=L5");
-    expect(await screen.findAllByTestId("inspiration-card")).toHaveLength(2);
   });
 
   it("filters on public or private inspirations", async () => {
@@ -289,8 +318,8 @@ describe("Moodboard", () => {
       ).toHaveTextContent("me Linen shirt");
       const details = within(viewer()).getByTestId("inspiration-caption");
       expect(
-        within(details).getByRole("link", { name: "#Casual" }),
-      ).toHaveAttribute("href", "/moodboard?category=L5");
+        within(viewer()).getByRole("link", { name: "Linen shirt" }),
+      ).toHaveAttribute("href", "/item/4");
       expect(
         within(details).getByRole("link", { name: /example.com/ }),
       ).toHaveAttribute("target", "_blank");
@@ -324,6 +353,10 @@ describe("Moodboard", () => {
     it("shows who sent an inspiration from a visitor", async () => {
       renderMoodboard("/moodboard?inspiration=2");
       await screen.findByTestId("inspiration-viewer");
+      // Nothing linked: no linked items and looks section
+      expect(
+        within(viewer()).queryByTestId("inspiration-linked-elements"),
+      ).toBeNull();
       expect(
         within(viewer()).getByText("moodboard.sentBy"),
       ).toBeInTheDocument();
@@ -461,6 +494,34 @@ describe("Moodboard", () => {
         within(viewer()).getByRole("button", { name: /moodboard.viewer.done/ }),
       );
       expect(screen.queryByTestId("inspiration-edit-bar")).toBeNull();
+    });
+
+    it("changes the linked items and looks from the menu", async () => {
+      (updateInspiration as jest.Mock).mockResolvedValue({
+        ...INSPIRATIONS[0],
+        items: [4, 5],
+        looks: [],
+        linkedItems: [
+          { id: "4", title: "Linen shirt", mediaId: "1/shirt" },
+          { id: "5", title: "Chinos", mediaId: "1/chinos" },
+        ],
+        linkedLooks: [],
+      });
+      renderMoodboard("/moodboard?inspiration=1");
+      await screen.findByTestId("inspiration-viewer");
+      const menu = await openMenu();
+      fireEvent.click(within(menu).getByText("inspirationLinks.edit"));
+      fireEvent.click(await screen.findByTestId("linked-picker-item-5"));
+      fireEvent.click(screen.getByText(/inspirationLinks.looks/));
+      fireEvent.click(screen.getByTestId("linked-picker-look-8"));
+      fireEvent.click(screen.getByTestId("linked-picker-confirm"));
+      expect(updateInspiration).toHaveBeenCalledWith("1", {
+        items: [4, 5],
+        looks: [],
+      });
+      expect(
+        await within(cards()[0]).findByRole("link", { name: "Chinos" }),
+      ).toHaveAttribute("href", "/item/5");
     });
 
     it("shows the comment count on the cards", async () => {
