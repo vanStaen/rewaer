@@ -49,8 +49,8 @@ export const userService = {
   },
 
   /**
-   * The profile of a user, with their active looks and items, as `viewer`
-   * ({ isAuth, userId }) may see it. The private looks and items are only
+   * The profile of a user, with their active looks and items (newest
+   * first), as `viewer` ({ isAuth, userId }) may see it. The private looks and items are only
    * included for the friends of the user, if the user allows it. Their
    * inspirations are the public ones only, newest first: private ones are
    * never sent, not even to friends.
@@ -99,6 +99,11 @@ export const userService = {
           "friends",
           "followers",
           "followed",
+        ],
+        // Newest looks and items first
+        order: [
+          [Look, "id", "DESC"],
+          [Item, "id", "DESC"],
         ],
       }),
       Inspiration.findAll({
