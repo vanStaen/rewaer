@@ -352,11 +352,11 @@
       "previous": "Previous inspiration",
       "next": "Next inspiration",
       "position": "{{current}} / {{total}}",
-      "comments": "Comments",
+      "comments": "Conversation",
       "showComments": "Show comments",
       "hideComments": "Hide comments",
-      "noComment": "No comment yet. Start the conversation!",
-      "addComment": "Add a comment…",
+      "noComment": "No message yet. Start the conversation about this inspiration.",
+      "addComment": "Write a message…",
       "send": "Send",
       "commentFailed": "The comment could not be added",
       "commentsFailed": "The comments could not be loaded",
@@ -364,11 +364,13 @@
       "deleteComment": "Delete comment",
       "deleteCommentConfirm": "Delete this comment?",
       "commentDeleteFailed": "The comment could not be deleted",
-      "addedOn": "Added on {{date}}",
       "you": "You",
-      "openLink": "Open the link",
       "public": "Public",
-      "justNow": "just now"
+      "justNow": "just now",
+      "addedBy": "Added by",
+      "added": "Added",
+      "thumbnails": "All inspirations",
+      "goTo": "Show inspiration {{number}}"
     }
   },
   "addInspiration": {

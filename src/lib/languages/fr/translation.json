@@ -350,11 +350,11 @@
       "previous": "Inspiration précédente",
       "next": "Inspiration suivante",
       "position": "{{current}} / {{total}}",
-      "comments": "Commentaires",
+      "comments": "Conversation",
       "showComments": "Afficher les commentaires",
       "hideComments": "Masquer les commentaires",
-      "noComment": "Pas encore de commentaire. Lance la conversation !",
-      "addComment": "Ajouter un commentaire…",
+      "noComment": "Pas encore de message. Lance la conversation sur cette inspiration.",
+      "addComment": "Écrire un message…",
       "send": "Envoyer",
       "commentFailed": "Le commentaire n'a pas pu être ajouté",
       "commentsFailed": "Les commentaires n'ont pas pu être chargés",
@@ -362,11 +362,13 @@
       "deleteComment": "Supprimer le commentaire",
       "deleteCommentConfirm": "Supprimer ce commentaire ?",
       "commentDeleteFailed": "Le commentaire n'a pas pu être supprimé",
-      "addedOn": "Ajoutée le {{date}}",
       "you": "Toi",
-      "openLink": "Ouvrir le lien",
       "public": "Publique",
-      "justNow": "à l'instant"
+      "justNow": "à l'instant",
+      "addedBy": "Ajoutée par",
+      "added": "Ajoutée le",
+      "thumbnails": "Toutes les inspirations",
+      "goTo": "Afficher l'inspiration {{number}}"
     }
   },
   "addInspiration": {

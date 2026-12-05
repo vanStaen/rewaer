@@ -60,6 +60,11 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
   const currentId = useRef(inspirationId);
   currentId.current = inspirationId;
 
+  const scrollToEnd = () => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  };
+
   const load = useCallback(async () => {
     setIsLoading(true);
     setHasError(false);
@@ -68,6 +73,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
       if (currentId.current !== inspirationId) return;
       setComments(result);
       onCountChange(inspirationId, result.length);
+      requestAnimationFrame(scrollToEnd);
     } catch (err) {
       console.error(err);
       if (currentId.current !== inspirationId) return;
@@ -81,11 +87,6 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
     setDraft("");
     load();
   }, [load]);
-
-  const scrollToEnd = () => {
-    const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  };
 
   const handleSend = async () => {
     const text = draft.trim();
@@ -138,7 +139,9 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
     if (comments.length === 0) {
       return (
         <div className="inspirationComments__state">
-          <MessageOutlined className="inspirationComments__stateIcon" />
+          <span className="inspirationComments__stateIcon" aria-hidden="true">
+            <MessageOutlined />
+          </span>
           <p>{t("moodboard.viewer.noComment")}</p>
         </div>
       );
@@ -149,57 +152,82 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
         ref={listRef}
         data-testid="inspiration-comments"
       >
-        {comments.map((comment) => {
+        {comments.map((comment, i) => {
           const userName = comment.author?.userName;
+          const isOwn =
+            me.id !== null && String(comment.authorId) === String(me.id);
+          // Messages in a row from the same author are grouped
+          const isFollowUp =
+            i > 0 &&
+            String(comments[i - 1].authorId) === String(comment.authorId);
           const when = comment.createdAt
             ? (formatRelativeTime(comment.createdAt, language) ??
               t("moodboard.viewer.justNow"))
             : null;
           return (
-            <li key={comment.id} className="inspirationComments__comment">
-              <FriendAvatar
-                friend={{
-                  id: comment.authorId,
-                  userName: userName ?? "?",
-                  avatar: comment.author?.avatar,
-                }}
-                size={32}
-              />
-              <div className="inspirationComments__content">
-                <div className="inspirationComments__meta">
-                  {userName ? (
-                    <Link
-                      to={`/${encodeURIComponent(userName)}`}
-                      className="inspirationComments__author"
-                    >
-                      {userName}
-                    </Link>
-                  ) : (
-                    <span className="inspirationComments__author">?</span>
-                  )}
-                  {when && (
-                    <span className="inspirationComments__time">{when}</span>
+            <li
+              key={comment.id}
+              className={[
+                "inspirationComments__comment",
+                isOwn && "inspirationComments__comment--own",
+                isFollowUp && "inspirationComments__comment--followUp",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              {!isOwn && (
+                <div className="inspirationComments__avatar">
+                  {!isFollowUp && (
+                    <FriendAvatar
+                      friend={{
+                        id: comment.authorId,
+                        userName: userName ?? "?",
+                        avatar: comment.author?.avatar,
+                      }}
+                      size={28}
+                    />
                   )}
                 </div>
-                <p className="inspirationComments__text">{comment.text}</p>
+              )}
+              <div className="inspirationComments__content">
+                {!isFollowUp && !isOwn && (
+                  <div className="inspirationComments__meta">
+                    {userName ? (
+                      <Link
+                        to={`/${encodeURIComponent(userName)}`}
+                        className="inspirationComments__author"
+                      >
+                        {userName}
+                      </Link>
+                    ) : (
+                      <span className="inspirationComments__author">?</span>
+                    )}
+                  </div>
+                )}
+                <div className="inspirationComments__bubbleRow">
+                  <p className="inspirationComments__text">{comment.text}</p>
+                  {/* The Moodboard page is the owner's: they may delete any comment */}
+                  <Popconfirm
+                    title={t("moodboard.viewer.deleteCommentConfirm")}
+                    okText={t("moodboard.delete")}
+                    cancelText={t("main.cancel")}
+                    okButtonProps={{ danger: true }}
+                    onConfirm={() => handleDelete(comment)}
+                  >
+                    <button
+                      type="button"
+                      className="inspirationComments__delete"
+                      aria-label={t("moodboard.viewer.deleteComment")}
+                      disabled={deletingId === comment.id}
+                    >
+                      <DeleteOutlined />
+                    </button>
+                  </Popconfirm>
+                </div>
+                {when && (
+                  <span className="inspirationComments__time">{when}</span>
+                )}
               </div>
-              {/* The Moodboard page is the owner's: they may delete any comment */}
-              <Popconfirm
-                title={t("moodboard.viewer.deleteCommentConfirm")}
-                okText={t("moodboard.delete")}
-                cancelText={t("main.cancel")}
-                okButtonProps={{ danger: true }}
-                onConfirm={() => handleDelete(comment)}
-              >
-                <button
-                  type="button"
-                  className="inspirationComments__delete"
-                  aria-label={t("moodboard.viewer.deleteComment")}
-                  disabled={deletingId === comment.id}
-                >
-                  <DeleteOutlined />
-                </button>
-              </Popconfirm>
             </li>
           );
         })}
@@ -240,14 +268,6 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
           handleSend();
         }}
       >
-        <FriendAvatar
-          friend={{
-            id: me.id ?? "me",
-            userName: me.userName ?? "?",
-            avatar: me.avatar,
-          }}
-          size={32}
-        />
         <Input.TextArea
           className="inspirationComments__input"
           value={draft}
@@ -268,6 +288,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
         <Button
           type="primary"
           shape="circle"
+          className="inspirationComments__send"
           htmlType="submit"
           icon={<SendOutlined />}
           aria-label={t("moodboard.viewer.send")}

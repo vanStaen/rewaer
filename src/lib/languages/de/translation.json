@@ -349,11 +349,11 @@
       "previous": "Vorherige Inspiration",
       "next": "Nächste Inspiration",
       "position": "{{current}} / {{total}}",
-      "comments": "Kommentare",
+      "comments": "Unterhaltung",
       "showComments": "Kommentare anzeigen",
       "hideComments": "Kommentare ausblenden",
-      "noComment": "Noch keine Kommentare. Starte das Gespräch!",
-      "addComment": "Kommentar hinzufügen…",
+      "noComment": "Noch keine Nachricht. Starte die Unterhaltung über diese Inspiration.",
+      "addComment": "Nachricht schreiben…",
       "send": "Senden",
       "commentFailed": "Der Kommentar konnte nicht hinzugefügt werden",
       "commentsFailed": "Die Kommentare konnten nicht geladen werden",
@@ -361,11 +361,13 @@
       "deleteComment": "Kommentar löschen",
       "deleteCommentConfirm": "Diesen Kommentar löschen?",
       "commentDeleteFailed": "Der Kommentar konnte nicht gelöscht werden",
-      "addedOn": "Hinzugefügt am {{date}}",
       "you": "Du",
-      "openLink": "Link öffnen",
       "public": "Öffentlich",
-      "justNow": "gerade eben"
+      "justNow": "gerade eben",
+      "addedBy": "Hinzugefügt von",
+      "added": "Hinzugefügt am",
+      "thumbnails": "Alle Inspirationen",
+      "goTo": "Inspiration {{number}} anzeigen"
     }
   },
   "addInspiration": {

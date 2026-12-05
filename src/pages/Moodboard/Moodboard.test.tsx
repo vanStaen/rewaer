@@ -246,22 +246,27 @@ describe("Moodboard", () => {
       expect(within(viewer()).getAllByTestId("inspiration-slide")).toHaveLength(
         3,
       );
-      const [slide] = within(viewer()).getAllByTestId("inspiration-slide");
+      const caption = within(viewer()).getByTestId("inspiration-caption");
       expect(
-        within(slide).getByRole("link", { name: "#Casual" }),
+        within(caption).getByRole("link", { name: "#Casual" }),
       ).toHaveAttribute("href", "/moodboard?category=L5");
       expect(
-        within(slide).getByRole("link", { name: /example.com/ }),
+        within(caption).getByRole("link", { name: /example.com/ }),
       ).toHaveAttribute("target", "_blank");
       expect(
-        within(slide).getByText("moodboard.viewer.you"),
+        within(caption).getByText("moodboard.viewer.you"),
       ).toBeInTheDocument();
       expect(
-        within(slide).getByText("moodboard.viewer.addedOn"),
+        within(caption).getByText("moodboard.viewer.added"),
       ).toBeInTheDocument();
+      expect(within(caption).getByText(/2026/)).toBeInTheDocument();
       expect(
-        within(slide).getByText("moodboard.viewer.public"),
+        within(caption).getByText("moodboard.viewer.public"),
       ).toBeInTheDocument();
+      // The comment of a visitor, on the left with their name
+      expect(
+        await within(viewer()).findByRole("link", { name: "vic" }),
+      ).toHaveAttribute("href", "/vic");
 
       expect(
         await within(viewer()).findByText("Great look!"),
@@ -329,6 +334,24 @@ describe("Moodboard", () => {
       await waitFor(() =>
         expect(screen.queryByTestId("inspiration-viewer")).toBeNull(),
       );
+    });
+
+    it("goes to an inspiration from its thumbnail or with left/right", async () => {
+      renderMoodboard("/moodboard?inspiration=1");
+      await screen.findByTestId("inspiration-viewer");
+      fireEvent.click(
+        within(viewer()).getAllByRole("button", {
+          name: "moodboard.viewer.goTo",
+        })[2],
+      );
+      await waitFor(() => expect(fetchComments).toHaveBeenCalledWith("3"));
+      expect(
+        within(viewer()).getAllByRole("button", {
+          name: "moodboard.viewer.goTo",
+        })[2],
+      ).toHaveAttribute("aria-current", "true");
+      fireEvent.keyDown(window, { key: "ArrowLeft" });
+      await waitFor(() => expect(fetchComments).toHaveBeenCalledWith("2"));
     });
 
     it("shows the comment count on the cards", async () => {
