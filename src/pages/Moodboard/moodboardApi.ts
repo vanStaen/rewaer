@@ -10,7 +10,7 @@ export const fetchMoodboard = () => apiJson<Inspiration[]>("/inspiration");
 
 /**
  * Adds an inspiration: to the user's own moodboard, or to the moodboard of
- * `input.userId` (then always private, the user is notified).
+ * `input.userId` (then private at first, the user is notified).
  */
 export const addInspiration = (input: InspirationInput) =>
   apiJson<Inspiration>("/inspiration", "POST", input);

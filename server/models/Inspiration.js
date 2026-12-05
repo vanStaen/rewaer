@@ -41,7 +41,8 @@ export const Inspiration = sequelize.sequelize.define("inspiration", {
     type: DataTypes.STRING(2048),
     defaultValue: null,
   },
-  // Inspirations sent by visitors are always private
+  // Inspirations sent by visitors start private: the owner of the moodboard
+  // can make them public, like their own
   private: {
     type: DataTypes.BOOLEAN,
     defaultValue: false,

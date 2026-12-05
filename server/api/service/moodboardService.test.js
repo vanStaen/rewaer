@@ -191,14 +191,17 @@ describe("moodboardService", () => {
       });
     });
 
-    it("keeps the inspirations sent by visitors private", async () => {
+    it("lets the owner make an inspiration sent by a visitor public", async () => {
       const inspiration = row({ id: 3, userId: OWNER, uploaderId: VISITOR });
       Inspiration.findOne.mockResolvedValue(inspiration);
       await moodboardService.updateInspiration(OWNER, 3, {
         season: "S2",
         private: false,
       });
-      expect(inspiration.update).toHaveBeenCalledWith({ season: "S2" });
+      expect(inspiration.update).toHaveBeenCalledWith({
+        season: "S2",
+        private: false,
+      });
     });
 
     it("refuses other users, even the visitor who sent it", async () => {

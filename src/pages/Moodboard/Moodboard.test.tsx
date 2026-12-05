@@ -205,12 +205,24 @@ describe("Moodboard", () => {
     expect(
       await within(card).findByTestId("inspiration-private"),
     ).toBeInTheDocument();
-    // Inspirations sent by visitors stay private
-    expect(
-      within(cards()[1]).queryByRole("button", {
-        name: /moodboard.make/,
-      }),
-    ).toBeNull();
+  });
+
+  it("makes an inspiration sent by a visitor public", async () => {
+    (updateInspiration as jest.Mock).mockResolvedValue({
+      ...INSPIRATIONS[1],
+      private: false,
+    });
+    renderMoodboard();
+    await screen.findAllByTestId("inspiration-card");
+    const card = cards()[1];
+    expect(within(card).getByTestId("inspiration-private")).toBeInTheDocument();
+    fireEvent.click(
+      within(card).getByRole("button", { name: "moodboard.makePublic" }),
+    );
+    expect(updateInspiration).toHaveBeenCalledWith("2", { private: false });
+    await waitFor(() =>
+      expect(within(card).queryByTestId("inspiration-private")).toBeNull(),
+    );
   });
 
   it("deletes an inspiration after confirmation", async () => {
