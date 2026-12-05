@@ -56,7 +56,7 @@ const ReceivedThumb: React.FC<{ inspiration: Inspiration }> = ({
     <Link
       to={MOODBOARD_PATH}
       className="profileInspiration__thumb"
-      title={inspiration.uploader?.userName}
+      title={inspiration.uploader.userName}
       data-testid="received-inspiration"
     >
       {url ? (
