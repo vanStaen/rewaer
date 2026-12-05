@@ -97,6 +97,8 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
   const [ratios, setRatios] = useState<Record<string, number>>({});
   // The tools to edit the picture are shown
   const [isEditing, setIsEditing] = useState(false);
+  // The picture could not be fetched: it can only be replaced
+  const [isBroken, setIsBroken] = useState(false);
   const index = Math.max(
     0,
     inspirations.findIndex((i) => String(i.id) === String(activeId)),
@@ -233,6 +235,7 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
             onRatio={(ratio) =>
               setRatios((prev) => ({ ...prev, [String(active.id)]: ratio }))
             }
+            onBrokenChange={setIsBroken}
           />
           {isEditing && onMediaChange && (
             <div
@@ -242,6 +245,9 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
               <ImageEditBar
                 page="moodboard"
                 selectedElement={active}
+                error={isBroken}
+                hideTransforms
+                replaceOnlyOnError
                 onMediaChange={(mediaId) => onMediaChange(active, mediaId)}
               />
               <button

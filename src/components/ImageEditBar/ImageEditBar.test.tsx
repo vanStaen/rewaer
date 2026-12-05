@@ -119,6 +119,42 @@ describe("ImageEditBar", () => {
       expect(items.length).toBe(1); // only upload button
     });
 
+    it("hides flip, mirror, rotate and replace for an inspiration", () => {
+      const { container, queryByLabelText } = render(
+        <ImageEditBar
+          page="moodboard"
+          selectedElement={mockLookElement}
+          hideTransforms
+          replaceOnlyOnError
+        />,
+      );
+
+      const items = container.querySelectorAll(
+        ".imageEditBar__imageEditBarItem",
+      );
+      expect(items.length).toBe(3); // crop, white balance, restore
+      expect(queryByLabelText("Crop")).toBeInTheDocument();
+      expect(container.querySelector("input[type=file]")).toBeNull();
+    });
+
+    it("only offers to replace a broken inspiration picture", () => {
+      const { container } = render(
+        <ImageEditBar
+          page="moodboard"
+          error
+          selectedElement={mockLookElement}
+          hideTransforms
+          replaceOnlyOnError
+        />,
+      );
+
+      const items = container.querySelectorAll(
+        ".imageEditBar__imageEditBarItem",
+      );
+      expect(items.length).toBe(1);
+      expect(container.querySelector("input[type=file]")).toBeInTheDocument();
+    });
+
     it("should show loading icon when loading prop is true", () => {
       const { container } = render(
         <ImageEditBar

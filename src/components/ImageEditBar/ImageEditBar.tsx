@@ -37,10 +37,22 @@ interface ImageEditBarProps {
   selectedElement: any;
   /** Saves the new picture, instead of updating the look or item */
   onMediaChange?: MediaChange;
+  /** Hides the flip, mirror and rotate tools */
+  hideTransforms?: boolean;
+  /** Only offers to replace the picture when it is broken (error) */
+  replaceOnlyOnError?: boolean;
 }
 
 export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
-  ({ page, loading, error, selectedElement, onMediaChange }) => {
+  ({
+    page,
+    loading,
+    error,
+    selectedElement,
+    onMediaChange,
+    hideTransforms = false,
+    replaceOnlyOnError = false,
+  }) => {
     const { t } = useTranslation();
     const [isLoading, setIsLoading] = useState<boolean>(loading || false);
     const [isCropOpen, setIsCropOpen] = useState<boolean>(false);
@@ -53,64 +65,68 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
         <div className="imageEditBar__imageEditBar">
           {!error && (
             <>
-              <div
-                className="imageEditBar__imageEditBarItem"
-                onClick={() =>
-                  flipHandler(
-                    page,
-                    selectedElement,
-                    true,
-                    isLoading,
-                    setIsLoading,
-                    onMediaChange,
-                  )
-                }
-              >
-                <Tooltip title="Flip">
-                  {isLoading ? (
-                    <LoadingOutlined />
-                  ) : (
-                    <VerticalAlignMiddleOutlined />
-                  )}
-                </Tooltip>
-              </div>
-              <div
-                className="imageEditBar__imageEditBarItem"
-                onClick={() =>
-                  flipHandler(
-                    page,
-                    selectedElement,
-                    false,
-                    isLoading,
-                    setIsLoading,
-                    onMediaChange,
-                  )
-                }
-              >
-                <Tooltip title="Mirror">
-                  {isLoading ? (
-                    <LoadingOutlined />
-                  ) : (
-                    <VerticalAlignMiddleOutlined className="imageEditBar__rotate90" />
-                  )}
-                </Tooltip>
-              </div>
-              <div
-                className="imageEditBar__imageEditBarItem"
-                onClick={() =>
-                  rotateHandler(
-                    page,
-                    selectedElement,
-                    isLoading,
-                    setIsLoading,
-                    onMediaChange,
-                  )
-                }
-              >
-                <Tooltip title="Rotate">
-                  {isLoading ? <LoadingOutlined /> : <RedoOutlined />}
-                </Tooltip>
-              </div>
+              {!hideTransforms && (
+                <>
+                  <div
+                    className="imageEditBar__imageEditBarItem"
+                    onClick={() =>
+                      flipHandler(
+                        page,
+                        selectedElement,
+                        true,
+                        isLoading,
+                        setIsLoading,
+                        onMediaChange,
+                      )
+                    }
+                  >
+                    <Tooltip title="Flip">
+                      {isLoading ? (
+                        <LoadingOutlined />
+                      ) : (
+                        <VerticalAlignMiddleOutlined />
+                      )}
+                    </Tooltip>
+                  </div>
+                  <div
+                    className="imageEditBar__imageEditBarItem"
+                    onClick={() =>
+                      flipHandler(
+                        page,
+                        selectedElement,
+                        false,
+                        isLoading,
+                        setIsLoading,
+                        onMediaChange,
+                      )
+                    }
+                  >
+                    <Tooltip title="Mirror">
+                      {isLoading ? (
+                        <LoadingOutlined />
+                      ) : (
+                        <VerticalAlignMiddleOutlined className="imageEditBar__rotate90" />
+                      )}
+                    </Tooltip>
+                  </div>
+                  <div
+                    className="imageEditBar__imageEditBarItem"
+                    onClick={() =>
+                      rotateHandler(
+                        page,
+                        selectedElement,
+                        isLoading,
+                        setIsLoading,
+                        onMediaChange,
+                      )
+                    }
+                  >
+                    <Tooltip title="Rotate">
+                      {isLoading ? <LoadingOutlined /> : <RedoOutlined />}
+                    </Tooltip>
+                  </div>
+                </>
+              )}
               <div
                 className="imageEditBar__imageEditBarItem"
                 onClick={() => !isLoading && setIsCropOpen(true)}
@@ -179,33 +195,35 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
               )}
             </>
           )}
-          <div className="imageEditBar__imageEditBarItem">
-            <Tooltip title="Replace image">
-              <form
-                onSubmit={(e) => e.preventDefault()}
-                className="imageEditBar__form"
-              >
-                <input
-                  type="file"
-                  className="imageEditBar__inputfile"
-                  name="inputfile"
-                  id="file"
-                  onChange={(e) =>
-                    fileSelectHandler(
-                      e,
-                      page,
-                      selectedElement,
-                      setIsLoading,
-                      onMediaChange,
-                    )
-                  }
-                />
-                <label htmlFor="file">
-                  {isLoading ? <LoadingOutlined /> : <UploadOutlined />}
-                </label>
-              </form>
-            </Tooltip>
-          </div>
+          {(!replaceOnlyOnError || error) && (
+            <div className="imageEditBar__imageEditBarItem">
+              <Tooltip title="Replace image">
+                <form
+                  onSubmit={(e) => e.preventDefault()}
+                  className="imageEditBar__form"
+                >
+                  <input
+                    type="file"
+                    className="imageEditBar__inputfile"
+                    name="inputfile"
+                    id="file"
+                    onChange={(e) =>
+                      fileSelectHandler(
+                        e,
+                        page,
+                        selectedElement,
+                        setIsLoading,
+                        onMediaChange,
+                      )
+                    }
+                  />
+                  <label htmlFor="file">
+                    {isLoading ? <LoadingOutlined /> : <UploadOutlined />}
+                  </label>
+                </form>
+              </Tooltip>
+            </div>
+          )}
         </div>
         {isCropOpen && (
           <ImageCropModal
