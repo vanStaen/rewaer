@@ -196,11 +196,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    flex: 1 1 auto;
     gap: 4px 12px;
     min-width: 0;
   }
 
+  // Always sits at the right edge of the card footer
   &__date {
+    margin-left: auto;
     white-space: nowrap;
   }
 
