@@ -50,6 +50,7 @@ export class LooksStore {
       setLastKnownScrollPosition: action,
       error: observable,
       setError: action,
+      patchLook: action,
       loadLooks: action,
       retryLooks: action,
     });
@@ -105,6 +106,13 @@ export class LooksStore {
 
   setLastKnownScrollPosition = (lastKnownScrollPosition: number): void => {
     this.lastKnownScrollPosition = lastKnownScrollPosition;
+  };
+
+  /** Updates some fields of a look in the list, e.g. optimistically */
+  patchLook = (id: number | string, changes: Partial<Look>): void => {
+    this.looks = this.looks.map((look) =>
+      look && look.id === id ? { ...look, ...changes } : look,
+    );
   };
 
   loadLooks = async (): Promise<void> => {

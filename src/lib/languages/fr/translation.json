@@ -391,7 +391,9 @@
     "titleDesc": "Nom (Z–A)",
     "noLooks": "Aucun look à afficher pour le moment.",
     "missing": "Manquant",
-    "missingTagsAlert": "Assurez-vous de baliser vos looks pour une meilleure organisation",
+    "missingTagsAlert_one": "{{count}} look n'a pas de catégorie ou de saison.",
+    "missingTagsAlert_other": "{{count}} looks n'ont pas de catégorie ou de saison.",
+    "missingTagsAlertLink": "Cliquez ici pour les ajouter.",
     "look": "look",
     "addLook": "Ajoute un look",
     "addNewLook": "Ajoute un nouveau look",
@@ -526,6 +528,15 @@
     "filterBrokenPicture": "Photo cassée",
     "checkingPictures": "Vérification des photos… {{done}}/{{total}}",
     "noBrokenPicture": "Toutes les photos se chargent correctement."
+  },
+  "lookQuickEdit": {
+    "description": "Complétez les informations de vos looks : catégorie et saison. Les modifications sont enregistrées automatiquement.",
+    "progress_one": "{{done}} look sur {{count}} complété",
+    "progress_other": "{{done}} looks sur {{count}} complétés",
+    "allDone": "Tous vos looks ont une catégorie et une saison.",
+    "backToLooks": "Retour à vos looks",
+    "noLookForFilter": "Aucun look ne manque de cette information.",
+    "selectSeason": "Choisir une saison"
   },
   "createLook": {
     "tagline": "Une tenue préférée aujourd'hui. De l'inspiration facile pour demain.",

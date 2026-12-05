@@ -31,7 +31,11 @@ import {
   FIELD_LABEL_KEYS,
   getMissingInfo,
 } from "../../pages/Items/helpers/getMissingInfo";
-import { ITEMS_QUICK_EDIT_PATH } from "@helpers/routes";
+import {
+  LOOK_FIELD_LABEL_KEYS,
+  getLookMissingInfo,
+} from "../../pages/Looks/helpers/getLookMissingInfo";
+import { ITEMS_QUICK_EDIT_PATH, LOOKS_QUICK_EDIT_PATH } from "@helpers/routes";
 
 import "./ElementCard.less";
 import { notifyError } from "@helpers/notifyError";
@@ -90,12 +94,12 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   const [isPhotoRequested, setIsPhotoRequested] = useState<boolean>(false);
 
   // Items need their core information (category, brand, size, color,
-  // pattern), looks only a category
+  // pattern), looks a category and a season
   const missingFields: string[] = isItem
     ? getMissingInfo(element as any).map((field) => FIELD_LABEL_KEYS[field])
-    : (element as any).category === null
-      ? ["itemDetail.category"]
-      : [];
+    : getLookMissingInfo(element as any).map(
+        (field) => LOOK_FIELD_LABEL_KEYS[field],
+      );
   // Users can hide the missing-info badge via the "showMissingInfo" display
   // setting (shown by default, also for settings saved before it existed)
   const showMissingInfo = userStore.profilSettings?.showMissingInfo !== false;
@@ -316,23 +320,17 @@ export const ElementCard: React.FC<ElementCardProps> = ({
 
         {hasMissingInfo && !isShared && (
           <Tooltip title={missingInfoTitle}>
-            {isItem ? (
-              // Opens the quick edit page, to complete the missing information
-              <Link
-                to={ITEMS_QUICK_EDIT_PATH}
-                className="card__missingInfo"
-                data-testid="card-missing-info-link"
-                aria-label={missingInfoTitle}
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-              >
-                <ExclamationOutlined />
-              </Link>
-            ) : (
-              <span className="card__missingInfo">
-                <ExclamationOutlined />
-              </span>
-            )}
+            {/* Opens the quick edit page, to complete the missing information */}
+            <Link
+              to={isItem ? ITEMS_QUICK_EDIT_PATH : LOOKS_QUICK_EDIT_PATH}
+              className="card__missingInfo"
+              data-testid="card-missing-info-link"
+              aria-label={missingInfoTitle}
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <ExclamationOutlined />
+            </Link>
           </Tooltip>
         )}
       </div>
