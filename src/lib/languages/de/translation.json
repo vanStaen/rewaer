@@ -417,7 +417,9 @@
     "titleDesc": "Name (Z–A)",
     "noLooks": "Noch keine Looks zum Anzeigen.",
     "missing": "Fehlt",
-    "missingTagsAlert": "Vergiss nicht, deine Looks zu kennzeichnen, damit sie besser organisiert sind",
+    "missingTagsAlert_one": "Bei {{count}} Look fehlt die Kategorie oder Saison.",
+    "missingTagsAlert_other": "Bei {{count}} Looks fehlt die Kategorie oder Saison.",
+    "missingTagsAlertLink": "Klicken Sie hier, um diese hinzuzufügen.",
     "look": "look",
     "addLook": "Look hinzufügen",
     "addNewLook": "Neue Look hinzufügen",
@@ -549,6 +551,15 @@
     "filterBrokenPicture": "Defektes Bild",
     "checkingPictures": "Bilder werden geprüft… {{done}}/{{total}}",
     "noBrokenPicture": "Alle Bilder werden korrekt geladen."
+  },
+  "lookQuickEdit": {
+    "description": "Ergänze die Angaben deiner Looks: Kategorie und Saison. Änderungen werden automatisch gespeichert.",
+    "progress_one": "{{done}} von {{count}} Look vervollständigt",
+    "progress_other": "{{done}} von {{count}} Looks vervollständigt",
+    "allDone": "Alle deine Looks haben eine Kategorie und eine Saison.",
+    "backToLooks": "Zurück zu deinen Looks",
+    "noLookForFilter": "Bei keinem Look fehlt diese Angabe.",
+    "selectSeason": "Saison wählen"
   },
   "createLook": {
     "tagline": "Heute ein Lieblingsoutfit. Morgen einfache Inspiration.",

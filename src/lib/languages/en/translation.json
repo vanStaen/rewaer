@@ -420,7 +420,9 @@
     "titleDesc": "Name (Z–A)",
     "noLooks": "No looks to show yet.",
     "missing": "Missing",
-    "missingTagsAlert": "Make sure to tag your looks for better organization",
+    "missingTagsAlert_one": "{{count}} look is missing a category or season.",
+    "missingTagsAlert_other": "{{count}} looks are missing a category or season.",
+    "missingTagsAlertLink": "Click here to add those.",
     "look": "look",
     "addLook": "Add Look",
     "addNewLook": "Add a new Look",
@@ -551,6 +553,15 @@
     "filterBrokenPicture": "Broken picture",
     "checkingPictures": "Checking the pictures… {{done}}/{{total}}",
     "noBrokenPicture": "All pictures load fine."
+  },
+  "lookQuickEdit": {
+    "description": "Complete the information of your looks: category and season. Changes are saved automatically.",
+    "progress_one": "{{done}} of {{count}} look completed",
+    "progress_other": "{{done}} of {{count}} looks completed",
+    "allDone": "All your looks have a category and a season.",
+    "backToLooks": "Back to your looks",
+    "noLookForFilter": "No look is missing this information.",
+    "selectSeason": "Select a season"
   },
   "createLook": {
     "tagline": "A favourite outfit today. Easy inspiration for tomorrow.",

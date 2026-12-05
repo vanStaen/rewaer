@@ -5,7 +5,7 @@ export interface Look {
   id: number | string;
   title: string;
   category: string | null;
-  season?: string;
+  season?: string | null;
   active: boolean;
   favorite: boolean;
   private: boolean;
@@ -24,7 +24,7 @@ export interface Look {
 export interface LookInput {
   title?: string;
   category?: string | null;
-  season?: string;
+  season?: string | null;
   mediaId?: string;
   originalMediaId?: string;
   private?: boolean;

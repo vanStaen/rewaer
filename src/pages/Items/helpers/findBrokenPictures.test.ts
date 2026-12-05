@@ -1,6 +1,11 @@
 import { Item } from "@type/itemTypes";
 import { findBrokenPictures } from "./findBrokenPictures";
 
+// Fails, so that the pictures count as broken
+jest.mock("@helpers/picture/getPictureUrl", () => ({
+  getPictureUrl: jest.fn(() => Promise.reject(new Error("not found"))),
+}));
+
 const items = [
   { id: 1, mediaId: "ok-1" },
   { id: 2, mediaId: "broken" },
@@ -37,5 +42,19 @@ describe("findBrokenPictures", () => {
       isCancelled: () => cancelled,
     });
     expect(check).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("findBrokenPictures with the default check", () => {
+  it("loads the pictures from the given bucket", async () => {
+    const { getPictureUrl } = jest.requireMock(
+      "@helpers/picture/getPictureUrl",
+    );
+    getPictureUrl.mockClear();
+    const ids = await findBrokenPictures([{ id: 7, mediaId: "look-pic" }], {
+      bucket: "looks",
+    });
+    expect(getPictureUrl).toHaveBeenCalledWith("look-pic", "looks", "t");
+    expect(ids).toEqual(["7"]);
   });
 });

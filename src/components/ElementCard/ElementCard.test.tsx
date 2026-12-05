@@ -115,6 +115,7 @@ describe("ElementCard", () => {
     id: 2,
     title: "Test Look",
     category: "Test Category",
+    season: "S1",
     active: true,
     favorite: false,
     private: false,
@@ -496,8 +497,23 @@ describe("ElementCard", () => {
     expect(screen.queryByTestId("card-view-toggle")).not.toBeInTheDocument();
   });
 
+  it("links the missing info icon of a look to the looks quick edit page", async () => {
+    render(
+      <ElementCard
+        element={{ ...mockLook, season: null }}
+        type="looks"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    const link = await screen.findByTestId("card-missing-info-link");
+    expect(link).toHaveAttribute("href", "/looks/quickedits");
+    fireEvent.click(link);
+    expect(mockShowDetailView).not.toHaveBeenCalled();
+  });
+
   it("shows missing info for a look without category", async () => {
-    // Looks have no brand, colors or pattern: only the category is checked
+    // Looks have no brand, colors or pattern: category and season are checked
     const lookWithMissingData: Look = {
       ...mockLook,
       category: null,

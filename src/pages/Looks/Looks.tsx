@@ -14,9 +14,10 @@ import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
 import { useRoutedElement } from "@hooks/useRoutedElement";
-import { LOOKS_PATH } from "@helpers/routes";
+import { LOOKS_PATH, LOOKS_QUICK_EDIT_PATH } from "@helpers/routes";
 import { NotFound } from "@pages/NotFound/NotFound";
 import { getVisibleLooks } from "./helpers/getVisibleLooks";
+import { getLooksMissingInfo } from "./helpers/getLookMissingInfo";
 
 import "./Looks.less";
 
@@ -67,6 +68,12 @@ export const Looks: React.FC = observer(() => {
     sortOrder: looksStore.sortOrder,
   });
 
+  // The banner only shows up when some looks need to be completed
+  const missingInfoCount = getLooksMissingInfo(looksStore.looks, {
+    userId: userStore.id,
+    displayArchived: userStore.profilSettings?.displayArchived ?? false,
+  }).length;
+
   return (
     <div className="looks__main">
       {looksStore.error !== null ? (
@@ -87,8 +94,15 @@ export const Looks: React.FC = observer(() => {
         <>
           <Banner
             id="missingTag"
-            desc={t("looks.missingTagsAlert")}
-            show={userStore.profilSettings?.showMissingInfo !== false}
+            desc={t("looks.missingTagsAlert", { count: missingInfoCount })}
+            link={{
+              to: LOOKS_QUICK_EDIT_PATH,
+              label: t("looks.missingTagsAlertLink"),
+            }}
+            show={
+              userStore.profilSettings?.showMissingInfo !== false &&
+              missingInfoCount > 0
+            }
           />
           <div className="looks__page">
             <ElementHeader type="looks" total={visibleLooks.length} />
