@@ -192,15 +192,17 @@
     }
   }
 
-  &__meta {
+  // Counts on the left, date on the right
+  &__footerRow {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 12px;
-    min-width: 0;
+    gap: 8px 16px;
   }
 
+  // Always sits at the right edge of the card footer
   &__date {
+    margin-left: auto;
     white-space: nowrap;
   }
 
@@ -326,12 +328,11 @@
     }
   }
 
+  // "Sent by" / "Reposted from" line above the counts and date row
   &__cardFooter {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
+    flex-direction: column;
+    gap: 8px;
     color: @moodboard-text-muted;
     font-size: 13px;
   }
