@@ -9,7 +9,11 @@ import { moderationService } from "./moderationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { parseInspirationFields } from "../../lib/inspirationInput.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
-import { showsPrivateToFriendById } from "../../lib/privateSharing.js";
+import {
+  acceptsFromVisitor,
+  INSPIRATIONS_FROM_FRIENDS_ONLY,
+  showsPrivateToFriendById,
+} from "../../lib/privateSharing.js";
 import { HttpError } from "../../lib/httpError.js";
 import {
   serializeInspiration,
@@ -191,7 +195,9 @@ export const moodboardService = {
    * Adds an inspiration to the moodboard of `input.userId` (the uploader's
    * own moodboard when missing). The picture must have been uploaded by the
    * uploader to the moodboard bucket. It may be linked to items and looks
-   * of the owner of the moodboard (`input.items`, `input.looks`). Inspirations sent to someone else are
+   * of the owner of the moodboard (`input.items`, `input.looks`). The owner
+   * may only accept inspirations from their friends (profile setting
+   * `inspirationsFromFriendsOnly`). Inspirations sent to someone else are
    * private at first (the owner may make them public), and that user is
    * notified.
    */
@@ -207,13 +213,23 @@ export const moodboardService = {
     if (isVisitor) {
       const owner = await User.findOne({
         where: { id: ownerId },
-        attributes: ["id", "archived"],
+        attributes: ["id", "archived", "profilSettings"],
       });
       if (!owner || owner.archived) {
         throw new HttpError(404, "Not found!");
       }
       if (await moderationService.isBlockedBetween(ownerId, uploaderId)) {
         throw new HttpError(403, "Forbidden!");
+      }
+      // The owner may only accept inspirations from their friends
+      if (
+        !(await acceptsFromVisitor(
+          owner,
+          uploaderId,
+          INSPIRATIONS_FROM_FRIENDS_ONLY,
+        ))
+      ) {
+        throw new HttpError(403, "Only friends can send inspirations!");
       }
     }
     const fields = parseInspirationFields(input);

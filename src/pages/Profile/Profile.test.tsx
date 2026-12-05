@@ -103,6 +103,7 @@ describe("Profile page", () => {
     jest.clearAllMocks();
     profileStore.id = 2;
     userStore.blockedUsers = [];
+    userStore.friends = [];
     profileStore.profilSettings = { showLastName: true };
     profileStore.looks = [
       { id: 10, title: "Summer look", mediaId: "look.jpg", likes: [1] },
@@ -206,6 +207,54 @@ describe("Profile page", () => {
     expect(
       screen.queryByRole("button", { name: "profile.sendInspiration" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("only lets friends send inspirations and create looks when the user chose so", () => {
+    profileStore.profilSettings = {
+      inspirationsFromFriendsOnly: true,
+      looksFromFriendsOnly: true,
+    };
+    renderProfile();
+    expect(
+      screen.getByText("profile.inspirationsFriendsOnly"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("profile.looksFriendsOnly")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "profile.sendInspiration" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "profile.createLookFor" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lets friends send inspirations and create looks when the user chose friends only", () => {
+    profileStore.profilSettings = {
+      inspirationsFromFriendsOnly: true,
+      looksFromFriendsOnly: true,
+    };
+    userStore.friends = [{ id: 2, userName: "jdoe", avatar: null }];
+    renderProfile();
+    expect(
+      screen.queryByText("profile.inspirationsFriendsOnly"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("profile.looksFriendsOnly"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "profile.sendInspiration" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "profile.createLookFor" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps each setting separate", () => {
+    profileStore.profilSettings = { looksFromFriendsOnly: true };
+    renderProfile();
+    expect(screen.getByText("profile.looksFriendsOnly")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "profile.sendInspiration" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the latest inspirations visitors sent on one's own profile", async () => {
