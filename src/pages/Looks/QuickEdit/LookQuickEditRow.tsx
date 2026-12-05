@@ -1,11 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Select, notification } from "antd";
-import {
-  CheckCircleFilled,
-  LoadingOutlined,
-  UploadOutlined,
-} from "@ant-design/icons";
+import { CheckCircleFilled, LoadingOutlined } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
@@ -14,6 +10,7 @@ import { getLookPath } from "@helpers/routes";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { notifyError } from "@helpers/notifyError";
 import { postPicture } from "@helpers/picture/postPicture";
+import { QuickEditReupload } from "@pages/Items/QuickEdit/QuickEditReupload";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import {
   lookCategoryOptions,
@@ -81,11 +78,7 @@ const LookQuickEditThumbnail: React.FC<LookQuickEditThumbnailProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  const uploadPicture = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    // Allows picking the same file again after a failed upload
-    event.target.value = "";
-    if (!file) return;
+  const uploadPicture = async (file: File) => {
     setIsUploading(true);
     try {
       const response = await postPicture(file, "looks");
@@ -116,23 +109,7 @@ const LookQuickEditThumbnail: React.FC<LookQuickEditThumbnailProps> = ({
         {isUploading ? (
           <LoadingOutlined aria-label={t("main.uploading")} />
         ) : (
-          <label
-            className="quickEditRow__reupload"
-            title={t("quickEdit.pictureNotFound")}
-          >
-            <input
-              type="file"
-              accept="image/*"
-              className="quickEditRow__fileInput"
-              aria-label={t("quickEdit.reuploadPicture", { title: look.title })}
-              data-testid="quick-edit-reupload"
-              onChange={uploadPicture}
-            />
-            <UploadOutlined className="quickEditRow__reuploadIcon" />
-            <span className="quickEditRow__reuploadText">
-              {t("quickEdit.reupload")}
-            </span>
-          </label>
+          <QuickEditReupload title={look.title} onFile={uploadPicture} />
         )}
       </div>
     );

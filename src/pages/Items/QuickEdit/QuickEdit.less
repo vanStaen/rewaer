@@ -267,7 +267,7 @@
     }
   }
 
-  // The whole thumbnail opens the file picker
+  // The whole thumbnail opens the file picker, and takes a dropped picture
   &__reupload {
     display: flex;
     flex-direction: column;
@@ -286,6 +286,12 @@
 
     &:focus-within {
       outline: 2px solid @items-accent;
+      outline-offset: -2px;
+    }
+
+    &--dragOver {
+      background: var(--rw-danger-border);
+      outline: 2px dashed @items-accent;
       outline-offset: -2px;
     }
   }

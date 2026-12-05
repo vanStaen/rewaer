@@ -317,6 +317,30 @@ describe("QuickEdit", () => {
     );
   });
 
+  it("uploads a picture dropped on the re-upload tile", async () => {
+    mockPostPicture.mockResolvedValueOnce({ path: "dropped-picture" });
+    renderPage();
+    const row = await screen.findByTestId("quick-edit-row-2");
+    const dropzone = await within(row).findByTestId(
+      "quick-edit-reupload-dropzone",
+    );
+    const text = new File(["txt"], "notes.txt", { type: "text/plain" });
+    const file = new File(["img"], "shirt.png", { type: "image/png" });
+    const dataTransfer = { files: [text, file], types: ["Files"] };
+
+    fireEvent.dragOver(dropzone, { dataTransfer });
+    expect(dropzone).toHaveClass("quickEditRow__reupload--dragOver");
+    fireEvent.drop(dropzone, { dataTransfer });
+
+    // The first image is uploaded, other files are ignored
+    await waitFor(() =>
+      expect(mockUpdateItem).toHaveBeenCalledWith(2, {
+        mediaId: "dropped-picture",
+      }),
+    );
+    expect(mockPostPicture).toHaveBeenCalledWith(file, "items");
+  });
+
   it("keeps the picture when the upload fails", async () => {
     mockPostPicture.mockResolvedValueOnce({ error: "too big" });
     renderPage();
