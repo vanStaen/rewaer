@@ -39,10 +39,14 @@ export const Profile: React.FC = observer(() => {
 
   const isMe = userStore.id !== null && userStore.id === profileStore.id;
   const settings = (profileStore.profilSettings ?? {}) as ProfilSettings;
+  const isFriend = getRelationship(profileStore.id, userStore).isFriend;
   const isHidden =
-    !isMe &&
-    Boolean(settings.hideProfilToStrangers) &&
-    !getRelationship(profileStore.id, userStore).isFriend;
+    !isMe && Boolean(settings.hideProfilToStrangers) && !isFriend;
+  // The user may only accept inspirations and looks from their friends
+  const inspirationsFriendsOnly =
+    !isMe && Boolean(settings.inspirationsFromFriendsOnly) && !isFriend;
+  const looksFriendsOnly =
+    !isMe && Boolean(settings.looksFromFriendsOnly) && !isFriend;
 
   const isBlocked =
     !isMe &&
@@ -104,6 +108,7 @@ export const Profile: React.FC = observer(() => {
               <ProfileStylist
                 name={profileStore.firstName ?? profileStore.userName ?? ""}
                 isMe={isMe}
+                friendsOnly={looksFriendsOnly}
               />
               {(isMe || authStore.hasAccess) && (
                 <ProfileInspiration
@@ -112,6 +117,7 @@ export const Profile: React.FC = observer(() => {
                   name={profileStore.firstName ?? profileStore.userName ?? ""}
                   userId={profileStore.id}
                   isMe={isMe}
+                  friendsOnly={inspirationsFriendsOnly}
                 />
               )}
             </aside>

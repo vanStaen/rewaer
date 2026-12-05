@@ -1,5 +1,8 @@
 import {
+  acceptsFromVisitor,
   areFriends,
+  INSPIRATIONS_FROM_FRIENDS_ONLY,
+  LOOKS_FROM_FRIENDS_ONLY,
   parseProfilSettings,
   showsPrivateToFriend,
   showsPrivateToFriendById,
@@ -102,6 +105,59 @@ describe("privateSharing", () => {
     it("is false when the owner does not exist", async () => {
       User.findOne.mockResolvedValue(null);
       await expect(showsPrivateToFriendById(1, 2)).resolves.toBe(false);
+    });
+  });
+
+  describe("acceptsFromVisitor", () => {
+    it.each([INSPIRATIONS_FROM_FRIENDS_ONLY, LOOKS_FROM_FRIENDS_ONLY])(
+      "accepts everyone with an account when %s is off",
+      async (key) => {
+        await expect(acceptsFromVisitor(owner({}), 2, key)).resolves.toBe(true);
+        await expect(
+          acceptsFromVisitor(owner({ [key]: false }), 2, key),
+        ).resolves.toBe(true);
+        expect(Usersfriend.findOne).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([INSPIRATIONS_FROM_FRIENDS_ONLY, LOOKS_FROM_FRIENDS_ONLY])(
+      "only accepts friends when %s is on",
+      async (key) => {
+        Usersfriend.findOne.mockResolvedValueOnce({ id: 3 });
+        await expect(
+          acceptsFromVisitor(owner({ [key]: true }), 2, key),
+        ).resolves.toBe(true);
+        expect(Usersfriend.findOne).toHaveBeenCalledWith({
+          where: { userId: 1, friendId: 2, pending: false },
+        });
+        Usersfriend.findOne.mockResolvedValueOnce(null);
+        await expect(
+          acceptsFromVisitor(owner({ [key]: true }), 2, key),
+        ).resolves.toBe(false);
+      },
+    );
+
+    it("does not mix up the two settings", async () => {
+      await expect(
+        acceptsFromVisitor(
+          owner({ [LOOKS_FROM_FRIENDS_ONLY]: true }),
+          2,
+          INSPIRATIONS_FROM_FRIENDS_ONLY,
+        ),
+      ).resolves.toBe(true);
+    });
+
+    it("is false without an owner or a visitor", async () => {
+      await expect(
+        acceptsFromVisitor(null, 2, INSPIRATIONS_FROM_FRIENDS_ONLY),
+      ).resolves.toBe(false);
+      await expect(
+        acceptsFromVisitor(
+          owner({}),
+          undefined,
+          INSPIRATIONS_FROM_FRIENDS_ONLY,
+        ),
+      ).resolves.toBe(false);
     });
   });
 });

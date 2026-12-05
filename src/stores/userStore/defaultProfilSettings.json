@@ -8,5 +8,7 @@
   "displayPrivate": false,
   "showLookItemGrid": false,
   "showMissingInfo": true,
-  "showLastName": false
+  "showLastName": false,
+  "inspirationsFromFriendsOnly": false,
+  "looksFromFriendsOnly": false
 }

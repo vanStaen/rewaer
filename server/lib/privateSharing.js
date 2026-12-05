@@ -47,3 +47,24 @@ export const showsPrivateToFriendById = async (ownerId, viewerId) => {
   });
   return await showsPrivateToFriend(owner, viewerId);
 };
+
+/** Setting: only the friends of the user may send them inspirations */
+export const INSPIRATIONS_FROM_FRIENDS_ONLY = "inspirationsFromFriendsOnly";
+/** Setting: only the friends of the user may create looks for them */
+export const LOOKS_FROM_FRIENDS_ONLY = "looksFromFriendsOnly";
+
+/**
+ * The owner accepts what a visitor sends them (an inspiration, a look…):
+ * from everyone with an account, unless the owner turned on the setting
+ * `friendsOnlyKey`, then only from their friends.
+ */
+export const acceptsFromVisitor = async (owner, visitorId, friendsOnlyKey) => {
+  if (!owner || !visitorId) {
+    return false;
+  }
+  const settings = parseProfilSettings(owner.profilSettings);
+  if (!settings[friendsOnlyKey]) {
+    return true;
+  }
+  return await areFriends(owner.id, visitorId);
+};

@@ -36,6 +36,11 @@ interface ProfileInspirationProps {
   userId?: number | string | null;
   /** On one's own profile, show the inspirations sent by visitors instead */
   isMe?: boolean;
+  /**
+   * The visited user only accepts inspirations from friends, and the visitor
+   * isn't one
+   */
+  friendsOnly?: boolean;
 }
 
 // Latest inspirations sent by visitors shown on one's own profile
@@ -274,10 +279,23 @@ export const ProfileInspiration: React.FC<ProfileInspirationProps> = ({
   name,
   userId,
   isMe = false,
+  friendsOnly = false,
 }) => {
   const { t } = useTranslation();
 
   if (!isMe && !userId) return null;
+
+  const renderContent = () => {
+    if (isMe) return <ReceivedInspirations />;
+    if (friendsOnly) {
+      return (
+        <p className="profileInspiration__empty">
+          {t("profile.inspirationsFriendsOnly", { name })}
+        </p>
+      );
+    }
+    return <SendInspiration name={name} userId={userId as number | string} />;
+  };
 
   return (
     <DetailCard
@@ -299,11 +317,7 @@ export const ProfileInspiration: React.FC<ProfileInspirationProps> = ({
           ? t("profile.inspiredForYouDescription")
           : t("profile.inspireThemDescription", { name })}
       </p>
-      {isMe ? (
-        <ReceivedInspirations />
-      ) : (
-        <SendInspiration name={name} userId={userId as number | string} />
-      )}
+      {renderContent()}
     </DetailCard>
   );
 };
