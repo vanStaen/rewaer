@@ -23,7 +23,7 @@ const mockUserStore = observable({
     this.profilSettings = settings;
   },
 });
-const mockUpdateSettings = jest.fn();
+const mockUpdateSettings = jest.fn((..._args: unknown[]) => Promise.resolve());
 
 const baseItem = {
   title: "Item",
@@ -324,5 +324,22 @@ describe("QuickEdit", () => {
       ).toBeInTheDocument(),
     );
     expect(mockUpdateItem).not.toHaveBeenCalled();
+  });
+
+  it("restores the extra fields when they cannot be saved", async () => {
+    mockUpdateSettings.mockRejectedValueOnce(new Error("Server error"));
+    renderPage();
+    await screen.findByTestId("quick-edit-row-2");
+    fireEvent.mouseDown(
+      screen.getByRole("combobox", { name: "quickEdit.extraFieldsLabel" }),
+    );
+    fireEvent.click(await screen.findByTitle("itemDetail.link"));
+
+    await waitFor(() =>
+      expect(mockUserStore.profilSettings.quickEditExtraFields).toBeUndefined(),
+    );
+    const { notifyError } = jest.requireMock("@helpers/notifyError");
+    expect(notifyError).toHaveBeenCalled();
+    expect(screen.queryByTestId("quick-edit-row-6")).not.toBeInTheDocument();
   });
 });

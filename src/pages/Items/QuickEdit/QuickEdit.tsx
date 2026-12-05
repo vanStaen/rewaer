@@ -103,7 +103,8 @@ export const QuickEdit: React.FC = observer(() => {
     setFilteredIds(null);
   }, [isReady, itemIds, listedExtraKey, extraKey]);
 
-  const changeExtraFields = (fields: ExtraField[]) => {
+  const changeExtraFields = async (fields: ExtraField[]) => {
+    const previousSettings = userStore.profilSettings;
     // Keep the display order of the fields, whatever the selection order
     const profilSettings = {
       ...userStore.profilSettings,
@@ -112,7 +113,13 @@ export const QuickEdit: React.FC = observer(() => {
       ),
     };
     userStore.setProfilSettings(profilSettings);
-    updateSettings(userStore.emailSettings, profilSettings);
+    try {
+      await updateSettings(userStore.emailSettings, profilSettings);
+    } catch (error) {
+      // Back to the saved selection
+      userStore.setProfilSettings(previousSettings);
+      notifyError(error);
+    }
   };
 
   const itemsById = new Map(

@@ -4,6 +4,8 @@ import cors from "cors";
 import { fileURLToPath } from "url";
 
 import db from "./models/index.js";
+import { User } from "./models/User.js";
+import { widenSettingsColumns } from "./lib/widenSettingsColumns.js";
 import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
@@ -86,7 +88,20 @@ app.use("/admin", AdminRouter);
 app.use("/healthcheck", HealthcheckRouter);
 
 // Start DB
-db.sequelize.sync();
+db.sequelize
+  .sync()
+  .then(() =>
+    widenSettingsColumns(
+      User.sequelize.getQueryInterface(),
+      User.getTableName(),
+    ),
+  )
+  .then((widened) => {
+    if (widened.length) {
+      console.log(`Widened user settings columns to TEXT: ${widened}`);
+    }
+  })
+  .catch((error) => console.error("Database setup failed:", error));
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
