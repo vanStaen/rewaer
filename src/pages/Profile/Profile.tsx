@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { observer } from "mobx-react";
-import { Button, Spin, Tooltip } from "antd";
+import { Button, Tooltip } from "antd";
 import {
   LockOutlined,
   MenuFoldOutlined,
@@ -16,9 +16,10 @@ import { authStore } from "@stores/authStore/authStore.js";
 import { MenuBar } from "@components/MenuBar/MenuBar";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ProfileHeader } from "./ProfileHeader/ProfileHeader";
-import { ProfileGallery } from "./ProfileGallery/ProfileGallery";
+import { ElementTab, ProfileGallery } from "./ProfileGallery/ProfileGallery";
 import { ProfileStylist } from "./ProfileStylist/ProfileStylist";
 import { ProfileInspiration } from "./ProfileInspiration/ProfileInspiration";
+import { ProfileSkeleton } from "./ProfileSkeleton/ProfileSkeleton";
 import { getRelationship, ProfilSettings } from "./helpers/profileHelpers";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 
@@ -54,6 +55,11 @@ export const Profile: React.FC = observer(() => {
       return !collapsed;
     });
   };
+
+  const loadElements = useCallback(
+    (tab: ElementTab, upTo: number) => profileStore.loadElements(tab, upTo),
+    [],
+  );
 
   useEffect(() => {
     const username = params.username ?? userStore.userName;
@@ -103,9 +109,10 @@ export const Profile: React.FC = observer(() => {
     }
     if (profileStore.isLoading) {
       return (
-        <div className="profile__state">
-          <Spin size="large" />
-        </div>
+        <ProfileSkeleton
+          userName={params.username ?? userStore.userName}
+          isAsideCollapsed={isAsideCollapsed}
+        />
       );
     }
     return (
@@ -136,6 +143,10 @@ export const Profile: React.FC = observer(() => {
                 key={profileStore.id ?? "none"}
                 looks={profileStore.looks ?? []}
                 items={profileStore.items ?? []}
+                looksCount={profileStore.looksCount}
+                itemsCount={profileStore.itemsCount}
+                onLoadElements={loadElements}
+                elementsError={profileStore.elementsError}
                 isMe={isMe}
                 canLike={Boolean(authStore.hasAccess && userStore.id)}
                 // The moodboard is only shown to logged-in users
@@ -217,9 +228,7 @@ export const Profile: React.FC = observer(() => {
       <div className="profile__main">
         <div
           className={
-            profileStore.isLoading || profileStore.error
-              ? "profile profile--centered"
-              : "profile"
+            profileStore.error ? "profile profile--centered" : "profile"
           }
         >
           {renderContent()}

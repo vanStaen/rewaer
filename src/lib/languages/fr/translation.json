@@ -243,6 +243,7 @@
     "noPublicItems": "Pas encore de pièce publique",
     "noPublicInspirations": "Pas encore d'inspiration publique",
     "privateProfile": "Ce profil n'est visible que par ses amis",
+    "loading": "Chargement du profil",
     "publicOnlyHint": "Voici comment les autres voient votre profil : seuls vos looks publics et vos pièces disponibles sont affichés.",
     "report": "Signaler",
     "block": "Bloquer",

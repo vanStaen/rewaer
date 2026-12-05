@@ -133,8 +133,11 @@ const SendInspiration: React.FC<{
 }> = observer(({ name, userId }) => {
   const { t } = useTranslation();
   const getItemSubtitle = useItemSubtitle(profileStore.gender);
-  // The items of the visited user, as their profile shows them
+  // The items of the visited user, as their profile shows them: the profile
+  // loads the first ones, the picker loads them all when it opens
   const theirItems: LinkedItem[] = (profileStore.items ?? []) as LinkedItem[];
+  const loadAllItems = () =>
+    profileStore.loadElements("items", profileStore.itemsCount);
   const [linked, setLinked] = useState<LinkedSelection>(NO_LINK);
   const picture = useInspirationPicture();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -244,12 +247,14 @@ const SendInspiration: React.FC<{
         autoSize={{ minRows: 2, maxRows: 4 }}
         onChange={(e) => setText(e.target.value)}
       />
-      {theirItems.length > 0 && (
+      {profileStore.itemsCount > 0 && (
         <div className="profileInspiration__items">
           <LinkedElementsField
             buttonLabel={t("inspirationLinks.pickTheirItems", { name })}
             pickerTitle={t("inspirationLinks.pickTheirItems", { name })}
             items={theirItems}
+            isLoading={profileStore.elementsLoading.items}
+            onOpen={loadAllItems}
             selection={linked}
             onChange={setLinked}
             getItemSubtitle={getItemSubtitle}
