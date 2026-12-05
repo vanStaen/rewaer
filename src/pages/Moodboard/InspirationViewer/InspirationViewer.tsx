@@ -1,11 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  CheckOutlined,
-  CloseOutlined,
-  LeftOutlined,
-  RightOutlined,
-} from "@ant-design/icons";
+import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { ImageEditBar } from "@components/ImageEditBar/ImageEditBar";
@@ -15,6 +10,25 @@ import { InspirationSlide } from "./InspirationSlide";
 import { InspirationComments, ViewerUser } from "./InspirationComments";
 
 import "./InspirationViewer.less";
+
+/** A thin chevron, pointing left or right */
+const Chevron: React.FC<{ direction: "left" | "right" }> = ({ direction }) => (
+  <svg
+    viewBox="0 0 24 48"
+    width="24"
+    height="48"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline
+      points={direction === "left" ? "21,3 3,24 21,45" : "3,3 21,24 3,45"}
+    />
+  </svg>
+);
 
 // Shape of the picture until it is loaded (portrait, as most looks)
 const DEFAULT_RATIO = 4 / 5;
@@ -171,7 +185,7 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
           onClick={() => goTo(previous)}
           aria-label={t("moodboard.viewer.previous")}
         >
-          <LeftOutlined />
+          <Chevron direction="left" />
         </button>
       )}
       {next && (
@@ -181,7 +195,7 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
           onClick={() => goTo(next)}
           aria-label={t("moodboard.viewer.next")}
         >
-          <RightOutlined />
+          <Chevron direction="right" />
         </button>
       )}
 

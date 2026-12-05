@@ -54,35 +54,46 @@
     cursor: pointer;
   }
 
+  // Thin white chevrons on the backdrop, on each side of the post
   &__arrow {
     position: absolute;
     top: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 56px;
+    height: 88px;
     padding: 0;
     border: none;
-    border-radius: 18px;
-    background: @moodboard-surface;
-    color: @moodboard-text;
-    font-size: 13px;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+    background: none;
+    color: @viewer-on-backdrop;
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.5));
+    opacity: 0.85;
     cursor: pointer;
     transform: translateY(-50%);
-    transition: transform 0.15s;
+    transition:
+      opacity 0.15s,
+      transform 0.15s;
 
-    &:hover {
-      transform: translateY(-50%) scale(1.08);
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
     }
 
     &--prev {
-      left: 28px;
+      left: 16px;
+
+      &:hover {
+        transform: translateY(-50%) translateX(-3px);
+      }
     }
 
     &--next {
-      right: 28px;
+      right: 16px;
+
+      &:hover {
+        transform: translateY(-50%) translateX(3px);
+      }
     }
   }
 
@@ -507,11 +518,11 @@
     --viewer-panel: 340px;
 
     &__arrow--prev {
-      left: 14px;
+      left: 4px;
     }
 
     &__arrow--next {
-      right: 14px;
+      right: 4px;
     }
   }
 }
