@@ -166,6 +166,37 @@ describe("Profile page", () => {
     ).toBeDisabled();
   });
 
+  it("collapses and expands the side panel, and remembers the choice", () => {
+    window.localStorage.removeItem("profileAsideCollapsed");
+    const { container, unmount } = renderProfile();
+    const layout = container.querySelector(".profile__layout");
+    const toggle = screen.getByRole("button", {
+      name: "profile.collapseSidePanel",
+    });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(layout).not.toHaveClass("profile__layout--asideCollapsed");
+
+    fireEvent.click(toggle);
+    expect(layout).toHaveClass("profile__layout--asideCollapsed");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAccessibleName("profile.expandSidePanel");
+    expect(window.localStorage.getItem("profileAsideCollapsed")).toBe("true");
+
+    // Still collapsed on the next visit
+    unmount();
+    const { container: next } = renderProfile();
+    expect(next.querySelector(".profile__layout")).toHaveClass(
+      "profile__layout--asideCollapsed",
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "profile.expandSidePanel" }),
+    );
+    expect(next.querySelector(".profile__layout")).not.toHaveClass(
+      "profile__layout--asideCollapsed",
+    );
+    expect(window.localStorage.getItem("profileAsideCollapsed")).toBe("false");
+  });
+
   it("sends an inspiration to the visited user", async () => {
     URL.createObjectURL = jest.fn(() => "blob:preview");
     URL.revokeObjectURL = jest.fn();
