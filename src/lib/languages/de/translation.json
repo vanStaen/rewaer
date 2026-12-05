@@ -240,6 +240,7 @@
     "inspirationNotePlaceholder": "Eine Notiz (optional)",
     "inspirationSent": "Inspiration an {{name}} geschickt",
     "inspirationSendFailed": "Die Inspiration konnte nicht geschickt werden",
+    "seeTheirMoodboard": "Moodboard von {{name}} ansehen",
     "seeMoodboard_one": "Auf deinem Moodboard ansehen",
     "seeMoodboard_other": "Alle {{count}} auf deinem Moodboard ansehen"
   },
@@ -329,6 +330,23 @@
     "fromMe": "Von mir",
     "fromVisitors": "Von Besuchern",
     "uploadedByVisitor": "Von einem Besucher hochgeladen",
+    "repost": "Zu meinem Moodboard hinzufügen",
+    "reposted": "Schon auf deinem Moodboard",
+    "repostDone": "Zu deinem Moodboard hinzugefügt",
+    "repostFailed": "Die Inspiration konnte nicht zu deinem Moodboard hinzugefügt werden",
+    "repostedFrom": "Von",
+    "repostedFromUnknown": "Übernommen",
+    "openMine": "Mein Moodboard",
+    "userMoodboard": "Moodboard von {{name}}",
+    "userTagline": "Öffentliche Styling-Ideen: füge die, die du magst, zu deinem Moodboard hinzu.",
+    "seeProfile": "Profil von {{name}} ansehen",
+    "noPublicInspiration": "{{name}} hat noch keine öffentliche Inspiration.",
+    "commentsCount_one": "{{count}} Kommentar",
+    "commentsCount_other": "{{count}} Kommentare",
+    "linkedItemsCount_one": "Mit {{count}} Teil verknüpft",
+    "linkedItemsCount_other": "Mit {{count}} Teilen verknüpft",
+    "linkedLooksCount_one": "Mit {{count}} Look verknüpft",
+    "linkedLooksCount_other": "Mit {{count}} Looks verknüpft",
     "noInspiration": "Keine Inspiration passt zu diesen Filtern.",
     "visibility": "Sichtbarkeit",
     "allInspirations": "Alle Inspirationen",
@@ -752,7 +770,8 @@
       "lookDisliked": "gefällt dein Look nicht",
       "friendAccepted": "hat deine Freundschaftsanfrage angenommen",
       "default": "hat etwas Neues für dich",
-      "inspirationReceived": "hat dir eine Inspiration geschickt"
+      "inspirationReceived": "hat dir eine Inspiration geschickt",
+      "inspirationReposted": "hat deine Inspiration auf das eigene Moodboard übernommen"
     }
   },
   "errors": {

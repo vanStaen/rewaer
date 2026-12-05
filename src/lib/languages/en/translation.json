@@ -241,6 +241,7 @@
     "inspirationNotePlaceholder": "A note (optional)",
     "inspirationSent": "Inspiration sent to {{name}}",
     "inspirationSendFailed": "The inspiration could not be sent",
+    "seeTheirMoodboard": "See {{name}}'s moodboard",
     "seeMoodboard_one": "See it on your moodboard",
     "seeMoodboard_other": "See all {{count}} on your moodboard"
   },
@@ -332,6 +333,23 @@
     "fromMe": "From me",
     "fromVisitors": "From visitors",
     "uploadedByVisitor": "Uploaded by a visitor",
+    "repost": "Add to my moodboard",
+    "reposted": "Already on your moodboard",
+    "repostDone": "Added to your moodboard",
+    "repostFailed": "The inspiration could not be added to your moodboard",
+    "repostedFrom": "From",
+    "repostedFromUnknown": "Reposted",
+    "openMine": "My moodboard",
+    "userMoodboard": "{{name}}'s moodboard",
+    "userTagline": "Their public styling ideas: add the ones you love to your moodboard.",
+    "seeProfile": "See {{name}}'s profile",
+    "noPublicInspiration": "{{name}} has no public inspiration yet.",
+    "commentsCount_one": "{{count}} comment",
+    "commentsCount_other": "{{count}} comments",
+    "linkedItemsCount_one": "Linked to {{count}} item",
+    "linkedItemsCount_other": "Linked to {{count}} items",
+    "linkedLooksCount_one": "Linked to {{count}} look",
+    "linkedLooksCount_other": "Linked to {{count}} looks",
     "noInspiration": "No inspiration matches these filters.",
     "visibility": "Visibility",
     "allInspirations": "All inspirations",
@@ -754,7 +772,8 @@
       "lookDisliked": "disliked your look",
       "friendAccepted": "accepted your friend request",
       "default": "has something new for you",
-      "inspirationReceived": "sent you an inspiration"
+      "inspirationReceived": "sent you an inspiration",
+      "inspirationReposted": "added your inspiration to their moodboard"
     }
   },
   "errors": {

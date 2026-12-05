@@ -7,6 +7,7 @@ import {
   HeartOutlined,
   MailOutlined,
   PictureOutlined,
+  RetweetOutlined,
   ShareAltOutlined,
   SkinOutlined,
   UserAddOutlined,
@@ -40,6 +41,8 @@ export const getNotificationIcon = (type: number): React.ReactNode => {
       return <CheckOutlined />;
     case 18:
       return <BulbOutlined />;
+    case 19:
+      return <RetweetOutlined />;
     default:
       return null;
   }

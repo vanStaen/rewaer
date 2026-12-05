@@ -141,9 +141,15 @@
     }
   }
 
-  &__comments {
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &__stat {
     display: inline-flex;
-    align-self: flex-start;
     align-items: center;
     gap: 6px;
     padding: 0;
@@ -151,12 +157,38 @@
     background: none;
     color: @moodboard-text-muted;
     font-size: 13px;
+  }
+
+  &__comments,
+  &__repost {
     cursor: pointer;
 
     &:hover,
     &:focus-visible {
       color: @moodboard-accent;
     }
+  }
+
+  &__repost {
+    font-size: 15px;
+
+    &--done,
+    &--done:disabled {
+      color: @moodboard-accent;
+      cursor: default;
+    }
+
+    &:disabled:not(&--done) {
+      cursor: wait;
+      opacity: 0.6;
+    }
+  }
+
+  &__origin {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
   }
 
   // Shown on hover (always on touch screens)
@@ -276,8 +308,10 @@
 
   &__cardFooter {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    gap: 8px 16px;
     color: @moodboard-text-muted;
     font-size: 13px;
   }

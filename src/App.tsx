@@ -11,6 +11,7 @@ import { QuickEdit } from "./pages/Items/QuickEdit/QuickEdit";
 import { LookQuickEdit } from "./pages/Looks/QuickEdit/LookQuickEdit";
 import { Moodboard } from "./pages/Moodboard/Moodboard";
 import { AddInspiration } from "./pages/Moodboard/AddInspiration/AddInspiration";
+import { UserMoodboard } from "./pages/Moodboard/UserMoodboard/UserMoodboard";
 import { AddItem } from "./pages/Items/AddItem/AddItem";
 import { NotFound } from "./pages/NotFound/NotFound";
 import { Info } from "./pages/Info/Info";
@@ -156,6 +157,7 @@ const App: React.FC = observer(() => {
             <Route path="item/:id" element={<Items />} />
             <Route path="moodboard/" element={<Moodboard />} />
             <Route path="moodboard/add" element={<AddInspiration />} />
+            <Route path="moodboard/:userName" element={<UserMoodboard />} />
             <Route path="profile/" element={<Profile />} />
             <Route path="editsettings/" element={<EditSettings />} />
             <Route path="notifications/" element={<Notifications />} />

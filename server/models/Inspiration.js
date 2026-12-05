@@ -49,6 +49,17 @@ export const Inspiration = sequelize.sequelize.define("inspiration", {
     defaultValue: false,
     allowNull: false,
   },
+  // A repost: the inspiration of another moodboard it was taken from, and
+  // the owner of that moodboard. Kept as plain ids, so the repost stays
+  // when the inspiration it was taken from is deleted.
+  repostOfId: {
+    type: DataTypes.INTEGER,
+    defaultValue: null,
+  },
+  repostOfUserId: {
+    type: DataTypes.INTEGER,
+    defaultValue: null,
+  },
 });
 
 User.hasMany(Inspiration, { foreignKey: "userId", onDelete: "CASCADE" });

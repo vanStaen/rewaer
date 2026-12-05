@@ -534,5 +534,24 @@ describe("Moodboard", () => {
         within(cards()[0]).queryByTestId("inspiration-comment-count"),
       ).toBeNull();
     });
+
+    it("counts the linked items and looks, hidden when there are none", async () => {
+      renderMoodboard();
+      await screen.findAllByTestId("inspiration-card");
+      expect(
+        within(cards()[0]).getByTestId("inspiration-item-count"),
+      ).toHaveTextContent("1");
+      expect(
+        within(cards()[0]).getByTestId("inspiration-look-count"),
+      ).toHaveTextContent("1");
+      expect(
+        within(cards()[1]).queryByTestId("inspiration-item-count"),
+      ).toBeNull();
+      expect(
+        within(cards()[1]).queryByTestId("inspiration-look-count"),
+      ).toBeNull();
+      // No repost on one's own moodboard
+      expect(screen.queryByTestId("inspiration-repost")).toBeNull();
+    });
   });
 });

@@ -241,6 +241,7 @@
     "inspirationNotePlaceholder": "Une note (facultatif)",
     "inspirationSent": "Inspiration envoyée à {{name}}",
     "inspirationSendFailed": "L'inspiration n'a pas pu être envoyée",
+    "seeTheirMoodboard": "Voir le moodboard de {{name}}",
     "seeMoodboard_one": "La voir sur ton moodboard",
     "seeMoodboard_other": "Voir les {{count}} sur ton moodboard"
   },
@@ -330,6 +331,23 @@
     "fromMe": "De moi",
     "fromVisitors": "Des visiteurs",
     "uploadedByVisitor": "Ajouté par un visiteur",
+    "repost": "Ajouter à mon moodboard",
+    "reposted": "Déjà sur ton moodboard",
+    "repostDone": "Ajoutée à ton moodboard",
+    "repostFailed": "L'inspiration n'a pas pu être ajoutée à ton moodboard",
+    "repostedFrom": "De",
+    "repostedFromUnknown": "Repartagée",
+    "openMine": "Mon moodboard",
+    "userMoodboard": "Moodboard de {{name}}",
+    "userTagline": "Ses idées de style publiques : ajoute celles que tu aimes à ton moodboard.",
+    "seeProfile": "Voir le profil de {{name}}",
+    "noPublicInspiration": "{{name}} n'a pas encore d'inspiration publique.",
+    "commentsCount_one": "{{count}} commentaire",
+    "commentsCount_other": "{{count}} commentaires",
+    "linkedItemsCount_one": "Liée à {{count}} pièce",
+    "linkedItemsCount_other": "Liée à {{count}} pièces",
+    "linkedLooksCount_one": "Liée à {{count}} look",
+    "linkedLooksCount_other": "Liée à {{count}} looks",
     "noInspiration": "Aucune inspiration ne correspond à ces filtres.",
     "visibility": "Visibilité",
     "allInspirations": "Toutes les inspirations",
@@ -756,7 +774,8 @@
       "lookDisliked": "n'aime pas votre look",
       "friendAccepted": "a accepté votre demande d'ami",
       "default": "a du nouveau pour vous",
-      "inspirationReceived": "t'a envoyé une inspiration"
+      "inspirationReceived": "t'a envoyé une inspiration",
+      "inspirationReposted": "a ajouté ton inspiration à son moodboard"
     }
   },
   "errors": {

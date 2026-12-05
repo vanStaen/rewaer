@@ -144,6 +144,13 @@ export const serializeInspiration = (row) => {
         : "visitors",
     uploader: serializeUserSummary(inspiration.uploader) ?? null,
     commentCount: Number(inspiration.commentCount ?? 0),
+    repostOf: inspiration.repostOfId
+      ? {
+          id: toId(inspiration.repostOfId),
+          user: serializeUserSummary(inspiration.repostOfUser) ?? null,
+        }
+      : null,
+    reposted: Boolean(inspiration.reposted),
     createdAt: toTimestamp(inspiration.createdAt),
     updatedAt: toTimestamp(inspiration.updatedAt),
   };

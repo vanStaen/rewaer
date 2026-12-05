@@ -20,6 +20,8 @@ export const MOODBOARD_BUCKET = "moodboard";
 export const COMMENT_MAX_LENGTH = 1000;
 // Notification: someone sent you an inspiration
 export const NOTIFICATION_NEW_INSPIRATION = 18;
+// Notification: someone reposted your inspiration on their moodboard
+export const NOTIFICATION_INSPIRATION_REPOSTED = 19;
 
 const sameId = (a, b) => String(a) === String(b);
 
@@ -101,7 +103,7 @@ const checkLinkedElements = async (fields, ownerId, userId, current = {}) => {
  * linked to, in their order: `linkedItems` and `linkedLooks`. The deleted
  * ones are left out.
  */
-const attachLinkedElements = async (inspirations) => {
+const attachLinkedElements = async (inspirations, { hidePrivate } = {}) => {
   const idsOf = (field) => [
     ...new Set(inspirations.flatMap((i) => (i[field] ?? []).map(Number))),
   ];
@@ -111,13 +113,20 @@ const attachLinkedElements = async (inspirations) => {
     itemIds.length > 0
       ? Item.findAll({
           where: { id: itemIds },
-          attributes: ["id", "userId", "title", "mediaId", "category"],
+          attributes: [
+            "id",
+            "userId",
+            "title",
+            "mediaId",
+            "category",
+            "private",
+          ],
         })
       : [],
     lookIds.length > 0
       ? Look.findAll({
           where: { id: lookIds },
-          attributes: ["id", "userId", "title", "mediaId", "items"],
+          attributes: ["id", "userId", "title", "mediaId", "items", "private"],
         })
       : [],
   ]);
@@ -131,7 +140,10 @@ const attachLinkedElements = async (inspirations) => {
     (inspiration[field] ?? [])
       .map((id) => map.get(Number(id)))
       .filter(
-        (element) => element && sameId(element.userId, inspiration.userId),
+        (element) =>
+          element &&
+          sameId(element.userId, inspiration.userId) &&
+          !(hidePrivate && element.private),
       );
   return inspirations.map((inspiration) => ({
     ...inspiration,
@@ -140,12 +152,59 @@ const attachLinkedElements = async (inspirations) => {
   }));
 };
 
+/**
+ * Adds to each repost (plain objects) the public card of the owner of the
+ * moodboard it was taken from: `repostOfUser`.
+ */
+const attachRepostSources = async (inspirations) => {
+  const userIds = [
+    ...new Set(
+      inspirations
+        .map((i) => i.repostOfUserId)
+        .filter((id) => id !== null && id !== undefined)
+        .map(Number),
+    ),
+  ];
+  if (userIds.length === 0) return inspirations;
+  const users = await User.findAll({
+    where: { id: userIds },
+    attributes: ["id", "userName", "avatar"],
+  });
+  const userById = new Map(
+    (users ?? []).map((user) => [Number(user.id), plain(user)]),
+  );
+  return inspirations.map((inspiration) =>
+    inspiration.repostOfUserId
+      ? {
+          ...inspiration,
+          repostOfUser: userById.get(Number(inspiration.repostOfUserId)),
+        }
+      : inspiration,
+  );
+};
+
 /** An inspiration, with its uploader and the elements it is linked to */
 const serializeWithLinks = async (inspiration, uploader) => {
   const [withLinks] = await attachLinkedElements([
     { ...plain(inspiration), uploader },
   ]);
-  return serializeInspiration(withLinks);
+  const [withSource] = await attachRepostSources([withLinks]);
+  return serializeInspiration(withSource);
+};
+
+/**
+ * Deletes a picture of the moodboard bucket, unless an inspiration still
+ * shows it: a repost shares the picture of the inspiration it was taken
+ * from.
+ */
+const deletePictureIfUnused = async (mediaId) => {
+  if (!mediaId) return;
+  const users = await Inspiration.count({
+    where: { [Op.or]: [{ mediaId }, { originalMediaId: mediaId }] },
+  });
+  if (!users) {
+    await deleteFileFromS3(mediaId, MOODBOARD_BUCKET);
+  }
 };
 
 const COMMENT_AUTHOR = {
@@ -184,7 +243,110 @@ export const moodboardService = {
         commentCount: counts[String(inspiration.id)] ?? 0,
       })),
     );
-    return withLinks.map(serializeInspiration);
+    return (await attachRepostSources(withLinks)).map(serializeInspiration);
+  },
+
+  /**
+   * The moodboard of another user (`userName`), as `viewerId` may see it:
+   * its public inspirations only, linked to the public items and looks of
+   * the user (and the private ones too for their friends, if the user
+   * allows it). `reposted` tells whether the viewer already reposted each
+   * one on their own moodboard.
+   */
+  async getUserMoodboard(viewerId, userName) {
+    const owner = await User.findOne({
+      where: { userName: String(userName ?? "") },
+      attributes: ["id", "userName", "avatar", "archived"],
+    });
+    if (!owner || owner.archived) {
+      throw new HttpError(404, "Not found!");
+    }
+    if (
+      !sameId(owner.id, viewerId) &&
+      (await moderationService.isBlockedBetween(owner.id, viewerId))
+    ) {
+      throw new HttpError(404, "Not found!");
+    }
+    const isOwner = sameId(owner.id, viewerId);
+    const inspirations = await Inspiration.findAll({
+      where: isOwner
+        ? { userId: owner.id }
+        : { userId: owner.id, ...notPrivate },
+      include: [{ model: User, as: "uploader" }],
+      order: [["id", "DESC"]],
+    });
+    const ids = inspirations.map(({ id }) => id);
+    const counts = await countComments(ids);
+    const reposts =
+      !isOwner && ids.length > 0
+        ? await Inspiration.findAll({
+            where: { userId: viewerId, repostOfId: ids },
+            attributes: ["repostOfId"],
+          })
+        : [];
+    const repostedIds = new Set(
+      (reposts ?? []).map(({ repostOfId }) => String(repostOfId)),
+    );
+    const hidePrivate =
+      !isOwner && !(await showsPrivateToFriendById(owner.id, viewerId));
+    const withLinks = await attachLinkedElements(
+      inspirations.map((inspiration) => ({
+        ...plain(inspiration),
+        commentCount: counts[String(inspiration.id)] ?? 0,
+        reposted: repostedIds.has(String(inspiration.id)),
+      })),
+      { hidePrivate },
+    );
+    return (await attachRepostSources(withLinks)).map(serializeInspiration);
+  },
+
+  /**
+   * Reposts a public inspiration of another user's moodboard on the user's
+   * own moodboard: a new public inspiration with the same picture, text and
+   * link, which refers to the one it was taken from. The owner of that
+   * moodboard is notified. An inspiration is reposted once at most.
+   */
+  async repostInspiration(userId, id) {
+    const source = await Inspiration.findOne({ where: { id } });
+    if (!source || source.private) {
+      throw new HttpError(404, "Not found!");
+    }
+    if (sameId(source.userId, userId)) {
+      throw new HttpError(400, "This inspiration is already yours!");
+    }
+    if (await moderationService.isBlockedBetween(source.userId, userId)) {
+      throw new HttpError(404, "Not found!");
+    }
+    const existing = await Inspiration.findOne({
+      where: { userId, repostOfId: source.id },
+    });
+    if (existing) {
+      throw new HttpError(409, "Already reposted!");
+    }
+    const repost = await Inspiration.create({
+      mediaId: source.mediaId,
+      text: source.text ?? null,
+      link: source.link ?? null,
+      items: [],
+      looks: [],
+      private: false,
+      userId: Number(userId),
+      uploaderId: Number(userId),
+      repostOfId: Number(source.id),
+      repostOfUserId: Number(source.userId),
+    });
+    await notificationService.createNotificationSingle(
+      userId,
+      source.userId,
+      repost.mediaId,
+      NOTIFICATION_INSPIRATION_REPOSTED,
+      repost.id,
+    );
+    const uploader = await User.findOne({
+      where: { id: userId },
+      attributes: ["id", "userName", "avatar"],
+    });
+    return serializeWithLinks(repost, uploader);
   },
 
   /**
@@ -269,9 +431,7 @@ export const moodboardService = {
       }
     }
     await inspiration.update(fields);
-    if (replacedMediaId) {
-      await deleteFileFromS3(replacedMediaId, MOODBOARD_BUCKET);
-    }
+    await deletePictureIfUnused(replacedMediaId);
     const uploader = await User.findOne({
       where: { id: inspiration.uploaderId },
       attributes: ["id", "userName", "avatar"],
@@ -284,12 +444,13 @@ export const moodboardService = {
     const inspiration = await findOwnInspiration(userId, id);
     await Inspiration.destroy({ where: { id: inspiration.id } });
     await notificationService.deleteNotificationInspiration(inspiration.id);
-    await deleteFileFromS3(inspiration.mediaId, MOODBOARD_BUCKET);
+    // A repost shares its picture with the inspiration it was taken from
+    await deletePictureIfUnused(inspiration.mediaId);
     if (
       inspiration.originalMediaId &&
       inspiration.originalMediaId !== inspiration.mediaId
     ) {
-      await deleteFileFromS3(inspiration.originalMediaId, MOODBOARD_BUCKET);
+      await deletePictureIfUnused(inspiration.originalMediaId);
     }
     return true;
   },

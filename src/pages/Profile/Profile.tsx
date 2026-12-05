@@ -111,6 +111,7 @@ export const Profile: React.FC = observer(() => {
                   key={profileStore.id ?? "none"}
                   name={profileStore.firstName ?? profileStore.userName ?? ""}
                   userId={profileStore.id}
+                  userName={profileStore.userName}
                   isMe={isMe}
                 />
               )}

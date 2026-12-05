@@ -16,6 +16,36 @@ router.get("/", async (req, res) => {
   }
 });
 
+// The moodboard of another user, as the user may see it:
+// GET /inspiration/user/:userName
+router.get("/user/:userName", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(
+        await moodboardService.getUserMoodboard(
+          req.userId,
+          req.params.userName,
+        ),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Repost an inspiration of another user's moodboard on the user's own
+router.post("/:id/repost", async (req, res) => {
+  try {
+    res
+      .status(201)
+      .json(
+        await moodboardService.repostInspiration(req.userId, req.params.id),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // Add an inspiration: to the user's own moodboard, or to the moodboard of
 // the user given as `userId` in the body
 router.post("/", async (req, res) => {
