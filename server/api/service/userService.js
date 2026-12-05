@@ -15,12 +15,83 @@ import { HttpError } from "../../lib/httpError.js";
 import {
   serializeOwnUser,
   serializeProfile,
+  serializeProfileElements,
   serializeUserSummary,
 } from "../../lib/serializers.js";
 
 const notPrivate = { private: { [Op.or]: [false, null] } };
 
 const plain = (row) => (row?.get ? row.get({ plain: true }) : row);
+
+/** Number of looks and items sent with the profile: the first page */
+export const PROFILE_PAGE_SIZE = 12;
+/** Most looks or items sent at once by getProfileElements */
+export const PROFILE_ELEMENTS_MAX_LIMIT = 200;
+const PROFILE_ELEMENT_KINDS = ["items", "looks"];
+
+/** The columns of the user the profile shows */
+const PROFILE_USER_ATTRIBUTES = [
+  "id",
+  "userName",
+  "firstName",
+  "lastName",
+  "avatar",
+  "gender",
+  "profilSettings",
+  "lastActive",
+];
+/** The columns of the public card of a user */
+const SUMMARY_ATTRIBUTES = ["id", "userName", "avatar"];
+/** The columns of the looks and items the profile shows */
+const ELEMENT_ATTRIBUTES = {
+  items: ["id", "title", "mediaId", "likes", "dislikes"],
+  // The ids of the items, to build the patchwork of their pictures
+  looks: ["id", "title", "mediaId", "items", "likes", "dislikes"],
+};
+
+const clampInt = (value, fallback, min, max) => {
+  const number = Number.parseInt(value, 10);
+  if (Number.isNaN(number)) return fallback;
+  return Math.min(Math.max(number, min), max);
+};
+
+/**
+ * Who owns the profile `userName`, whether they blocked `viewer`, and the
+ * visibility condition of the looks and items `viewer` may see.
+ */
+const profileAccess = async (userName, viewer) => {
+  const owner = await User.findOne({
+    where: { userName },
+    attributes: ["id", "profilSettings"],
+  });
+  if (!owner) {
+    throw new HttpError(404, "Not found!");
+  }
+  if (!viewer.isAuth) {
+    return { owner, isBlocked: false, visibility: notPrivate };
+  }
+  const [isBlocked, withPrivate] = await Promise.all([
+    moderationService.hasBlocked(owner.id, viewer.userId),
+    showsPrivateToFriend(owner, viewer.userId),
+  ]);
+  return { owner, isBlocked, visibility: withPrivate ? {} : notPrivate };
+};
+
+/** The looks or items of a user the profile shows */
+const elementsWhere = (kind, userId, visibility) =>
+  kind === "items"
+    ? { userId, active: true, status: "S0", ...visibility }
+    : { userId, active: true, ...visibility };
+
+/** A page of the looks or items of a user, newest first */
+const findProfileElements = (kind, userId, visibility, { offset, limit }) =>
+  (kind === "items" ? Item : Look).findAll({
+    where: elementsWhere(kind, userId, visibility),
+    attributes: ELEMENT_ATTRIBUTES[kind],
+    order: [["id", "DESC"]],
+    offset,
+    limit,
+  });
 
 const UPDATABLE_FIELDS = [
   "avatar",
@@ -49,62 +120,73 @@ export const userService = {
   },
 
   /**
-   * The profile of a user, with their active looks and items (newest
-   * first), as `viewer` ({ isAuth, userId }) may see it. The private looks and items are only
-   * included for the friends of the user, if the user allows it. Their
-   * inspirations are the public ones only, newest first: private ones are
-   * never sent, not even to friends.
+   * The profile of a user, as `viewer` ({ isAuth, userId }) may see it: the
+   * first page of their active looks and items (newest first) with their
+   * total counts, their accepted friends, followers and followed, and their
+   * public inspirations (newest first: private ones are never sent, not even
+   * to friends). The private looks and items are only included for the
+   * friends of the user, if the user allows it. The next pages come from
+   * getProfileElements.
+   *
+   * Each list is its own query, run in parallel: joining them all in one
+   * query returned (items × looks × friends × followers × followed) rows.
    */
   async getProfileByName(userName, viewer = {}) {
-    const owner = await User.findOne({
-      where: { userName },
-      attributes: ["id", "profilSettings"],
-    });
-    if (!owner) {
-      throw new HttpError(404, "Not found!");
-    }
+    const { owner, isBlocked, visibility } = await profileAccess(
+      userName,
+      viewer,
+    );
     // A user who blocked the visitor only shows their name and avatar
-    if (
-      viewer.isAuth &&
-      (await moderationService.hasBlocked(owner.id, viewer.userId))
-    ) {
-      const user = await User.findOne({ where: { id: owner.id } });
+    if (isBlocked) {
+      const user = await User.findOne({
+        where: { id: owner.id },
+        attributes: PROFILE_USER_ATTRIBUTES,
+      });
       return serializeProfile({
         ...plain(user),
         items: [],
         looks: [],
+        itemsCount: 0,
+        looksCount: 0,
         inspirations: [],
         friends: [],
         followers: [],
         followed: [],
       });
     }
-    const withPrivate =
-      !!viewer.isAuth && (await showsPrivateToFriend(owner, viewer.userId));
-    const visibility = withPrivate ? {} : notPrivate;
-    const [user, inspirations] = await Promise.all([
+    const page = { offset: 0, limit: PROFILE_PAGE_SIZE };
+    const [
+      user,
+      items,
+      itemsCount,
+      looks,
+      looksCount,
+      friends,
+      followers,
+      followed,
+      inspirations,
+    ] = await Promise.all([
       User.findOne({
         where: { id: owner.id },
-        include: [
-          {
-            model: Item,
-            required: false,
-            where: { active: true, status: "S0", ...visibility },
-          },
-          {
-            model: Look,
-            required: false,
-            where: { active: true, ...visibility },
-          },
-          "friends",
-          "followers",
-          "followed",
-        ],
-        // Newest looks and items first
-        order: [
-          [Look, "id", "DESC"],
-          [Item, "id", "DESC"],
-        ],
+        attributes: PROFILE_USER_ATTRIBUTES,
+      }),
+      findProfileElements("items", owner.id, visibility, page),
+      Item.count({ where: elementsWhere("items", owner.id, visibility) }),
+      findProfileElements("looks", owner.id, visibility, page),
+      Look.count({ where: elementsWhere("looks", owner.id, visibility) }),
+      // Pending friend requests are not friendships (yet)
+      owner.getFriends({
+        attributes: SUMMARY_ATTRIBUTES,
+        joinTableAttributes: [],
+        through: { where: { pending: { [Op.not]: true } } },
+      }),
+      owner.getFollowers({
+        attributes: SUMMARY_ATTRIBUTES,
+        joinTableAttributes: [],
+      }),
+      owner.getFollowed({
+        attributes: SUMMARY_ATTRIBUTES,
+        joinTableAttributes: [],
       }),
       Inspiration.findAll({
         where: { userId: owner.id, private: false },
@@ -112,8 +194,58 @@ export const userService = {
         order: [["id", "DESC"]],
       }),
     ]);
-    await attachItemMediaIds(user?.looks);
-    return serializeProfile(user ? { ...plain(user), inspirations } : user);
+    if (!user) {
+      throw new HttpError(404, "Not found!");
+    }
+    await attachItemMediaIds(looks);
+    return serializeProfile({
+      ...plain(user),
+      items,
+      itemsCount,
+      looks,
+      looksCount,
+      friends,
+      followers,
+      followed,
+      inspirations,
+    });
+  },
+
+  /**
+   * A page of the active looks or items (`kind`) of a user, newest first, as
+   * `viewer` may see them (see getProfileByName), with their total count.
+   * Nothing is shown to a visitor the user blocked.
+   */
+  async getProfileElements(userName, kind, viewer = {}, page = {}) {
+    if (!PROFILE_ELEMENT_KINDS.includes(kind)) {
+      throw new HttpError(404, "Not found!");
+    }
+    const offset = clampInt(page.offset, 0, 0, Number.MAX_SAFE_INTEGER);
+    const limit = clampInt(
+      page.limit,
+      PROFILE_PAGE_SIZE,
+      1,
+      PROFILE_ELEMENTS_MAX_LIMIT,
+    );
+    const { owner, isBlocked, visibility } = await profileAccess(
+      userName,
+      viewer,
+    );
+    if (isBlocked) {
+      return { elements: [], total: 0 };
+    }
+    const Model = kind === "items" ? Item : Look;
+    const [elements, total] = await Promise.all([
+      findProfileElements(kind, owner.id, visibility, { offset, limit }),
+      Model.count({ where: elementsWhere(kind, owner.id, visibility) }),
+    ]);
+    if (kind === "looks") {
+      await attachItemMediaIds(elements);
+    }
+    return {
+      elements: serializeProfileElements(kind, elements),
+      total,
+    };
   },
 
   /** The user name and avatar of a user. */

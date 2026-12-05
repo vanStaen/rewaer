@@ -1,14 +1,21 @@
-import { userService } from "./userService.js";
+import { userService, PROFILE_PAGE_SIZE } from "./userService.js";
 import { User } from "../../models/User.js";
+import { Item } from "../../models/Item.js";
+import { Look } from "../../models/Look.js";
 import { showsPrivateToFriend } from "../../lib/privateSharing.js";
+import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { moderationService } from "./moderationService.js";
 import { Inspiration } from "../../models/Inspiration.js";
 
 jest.mock("../../models/User.js", () => ({
   User: { findOne: jest.fn(), update: jest.fn() },
 }));
-jest.mock("../../models/Item.js", () => ({ Item: "Item" }));
-jest.mock("../../models/Look.js", () => ({ Look: "Look" }));
+jest.mock("../../models/Item.js", () => ({
+  Item: { findAll: jest.fn(), count: jest.fn() },
+}));
+jest.mock("../../models/Look.js", () => ({
+  Look: { findAll: jest.fn(), count: jest.fn() },
+}));
 jest.mock("../../models/Inspiration.js", () => ({
   Inspiration: { findAll: jest.fn(() => Promise.resolve([])) },
 }));
@@ -29,13 +36,19 @@ jest.mock("../../lib/privateSharing.js", () => ({
   showsPrivateToFriend: jest.fn(),
 }));
 
-const owner = { id: 1, profilSettings: '{"showPrivateToFriends":true}' };
 const friend = {
   id: 2,
   userName: "friend",
   avatar: "a2",
   email: "friend@example.com",
   password: "hash",
+};
+const owner = {
+  id: 1,
+  profilSettings: '{"showPrivateToFriends":true}',
+  getFriends: jest.fn(),
+  getFollowers: jest.fn(),
+  getFollowed: jest.fn(),
 };
 const profile = {
   id: 1,
@@ -50,23 +63,33 @@ const profile = {
   friends: [friend],
   followers: [friend],
   followed: [],
-  looks: [{ id: 4, title: "look", private: true, userId: 1 }],
-  items: [{ id: 3, title: "item", sharedWith: [2], userId: 1 }],
+};
+const look = { id: 4, title: "look", private: true, userId: 1 };
+const item = { id: 3, title: "item", sharedWith: [2], userId: 1 };
+
+/** The owner, then the profile, with one look and one item of 7 and 5 */
+const mockProfile = () => {
+  User.findOne.mockReset().mockResolvedValueOnce(owner);
+  User.findOne.mockResolvedValueOnce(profile);
+  Item.findAll.mockReset().mockResolvedValue([item]);
+  Item.count.mockReset().mockResolvedValue(7);
+  Look.findAll.mockReset().mockResolvedValue([look]);
+  Look.count.mockReset().mockResolvedValue(5);
+  owner.getFriends.mockReset().mockResolvedValue([friend]);
+  owner.getFollowers.mockReset().mockResolvedValue([friend]);
+  owner.getFollowed.mockReset().mockResolvedValue([]);
 };
 
 /** The where clauses used for the items and looks of the profile */
-const includedWhere = () => {
-  const { include } = User.findOne.mock.calls[1][0];
-  return {
-    item: include.find((i) => i.model === "Item").where,
-    look: include.find((i) => i.model === "Look").where,
-  };
-};
+const elementsWhere = () => ({
+  item: Item.findAll.mock.calls[0][0].where,
+  look: Look.findAll.mock.calls[0][0].where,
+});
 
 describe("getProfileByName", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    User.findOne.mockResolvedValueOnce(owner).mockResolvedValueOnce(profile);
+    mockProfile();
   });
 
   it("hides private looks and items from strangers", async () => {
@@ -74,23 +97,57 @@ describe("getProfileByName", () => {
     await userService.getProfileByName("owner", { isAuth: true, userId: 2 });
     expect(User.findOne.mock.calls[0][0].where).toEqual({ userName: "owner" });
     expect(showsPrivateToFriend).toHaveBeenCalledWith(owner, 2);
-    const { item, look } = includedWhere();
+    const { item, look } = elementsWhere();
     expect(item).toHaveProperty("private");
     expect(look).toHaveProperty("private");
+    expect(Item.count.mock.calls[0][0].where).toEqual(item);
+    expect(Look.count.mock.calls[0][0].where).toEqual(look);
   });
 
   it("shows private looks and items to friends when allowed", async () => {
     showsPrivateToFriend.mockResolvedValue(true);
     await userService.getProfileByName("owner", { isAuth: true, userId: 2 });
-    const { item, look } = includedWhere();
-    expect(item).toEqual({ active: true, status: "S0" });
-    expect(look).toEqual({ active: true });
+    const { item, look } = elementsWhere();
+    expect(item).toEqual({ userId: 1, active: true, status: "S0" });
+    expect(look).toEqual({ userId: 1, active: true });
   });
 
   it("never shows private elements to visitors not logged in", async () => {
     await userService.getProfileByName("owner", { isAuth: false });
     expect(showsPrivateToFriend).not.toHaveBeenCalled();
-    expect(includedWhere().look).toHaveProperty("private");
+    expect(moderationService.hasBlocked).not.toHaveBeenCalled();
+    expect(elementsWhere().look).toHaveProperty("private");
+  });
+
+  it("sends the first page of looks and items, newest first, with their totals", async () => {
+    const result = await userService.getProfileByName("owner");
+    for (const Model of [Item, Look]) {
+      expect(Model.findAll.mock.calls[0][0]).toMatchObject({
+        order: [["id", "DESC"]],
+        offset: 0,
+        limit: PROFILE_PAGE_SIZE,
+      });
+    }
+    expect(result).toMatchObject({ itemsCount: 7, looksCount: 5 });
+    expect(attachItemMediaIds).toHaveBeenCalledWith([look]);
+  });
+
+  it("only reads the columns it sends", async () => {
+    await userService.getProfileByName("owner");
+    expect(User.findOne.mock.calls[1][0].attributes).not.toContain("email");
+    expect(User.findOne.mock.calls[1][0].attributes).not.toContain("password");
+    expect(User.findOne.mock.calls[1][0].include).toBeUndefined();
+    expect(owner.getFriends.mock.calls[0][0].attributes).toEqual([
+      "id",
+      "userName",
+      "avatar",
+    ]);
+  });
+
+  it("leaves the pending friend requests out of the friends", async () => {
+    await userService.getProfileByName("owner");
+    const { through } = owner.getFriends.mock.calls[0][0];
+    expect(Object.keys(through.where)).toEqual(["pending"]);
   });
 
   it("never sends emails, passwords or email settings", async () => {
@@ -120,20 +177,10 @@ describe("getProfileByName", () => {
   });
 });
 
-it("sends the looks and items newest first", async () => {
-  jest.clearAllMocks();
-  User.findOne.mockResolvedValueOnce(owner).mockResolvedValueOnce(profile);
-  await userService.getProfileByName("owner");
-  expect(User.findOne.mock.calls[1][0].order).toEqual([
-    ["Look", "id", "DESC"],
-    ["Item", "id", "DESC"],
-  ]);
-});
-
 describe("getProfileByName: inspirations", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    User.findOne.mockResolvedValueOnce(owner).mockResolvedValueOnce(profile);
+    mockProfile();
   });
 
   it("sends only the public inspirations, newest first, even to friends", async () => {
@@ -174,11 +221,8 @@ it("answers not found for an unknown profile", async () => {
 });
 
 it("shows nothing but the name to a visitor blocked by the owner", async () => {
-  Inspiration.findAll.mockClear();
-  User.findOne
-    .mockReset()
-    .mockResolvedValueOnce(owner)
-    .mockResolvedValueOnce({ id: 1, userName: "owner", items: [{ id: 3 }] });
+  jest.clearAllMocks();
+  mockProfile();
   moderationService.hasBlocked.mockResolvedValueOnce(true);
   const user = await userService.getProfileByName("owner", {
     isAuth: true,
@@ -190,11 +234,85 @@ it("shows nothing but the name to a visitor blocked by the owner", async () => {
     userName: "owner",
     items: [],
     looks: [],
+    itemsCount: 0,
+    looksCount: 0,
     inspirations: [],
     friends: [],
   });
-  expect(User.findOne.mock.calls[1][0].include).toBeUndefined();
+  expect(Item.findAll).not.toHaveBeenCalled();
+  expect(owner.getFriends).not.toHaveBeenCalled();
   expect(Inspiration.findAll).not.toHaveBeenCalled();
+});
+
+describe("getProfileElements", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockProfile();
+  });
+
+  it("sends a page of looks, newest first, with their total", async () => {
+    const result = await userService.getProfileElements(
+      "owner",
+      "looks",
+      { isAuth: false },
+      { offset: "12", limit: "24" },
+    );
+    expect(Look.findAll.mock.calls[0][0]).toMatchObject({
+      where: { userId: 1, active: true },
+      order: [["id", "DESC"]],
+      offset: 12,
+      limit: 24,
+    });
+    expect(Look.findAll.mock.calls[0][0].where).toHaveProperty("private");
+    expect(attachItemMediaIds).toHaveBeenCalledWith([look]);
+    expect(result).toEqual({
+      elements: [{ id: "4", title: "look" }],
+      total: 5,
+    });
+  });
+
+  it("sends private items to friends when allowed", async () => {
+    showsPrivateToFriend.mockResolvedValue(true);
+    await userService.getProfileElements("owner", "items", {
+      isAuth: true,
+      userId: 2,
+    });
+    expect(Item.findAll.mock.calls[0][0].where).toEqual({
+      userId: 1,
+      active: true,
+      status: "S0",
+    });
+  });
+
+  it("caps the page size and ignores invalid values", async () => {
+    await userService.getProfileElements(
+      "owner",
+      "items",
+      {},
+      { offset: "-3", limit: "100000" },
+    );
+    expect(Item.findAll.mock.calls[0][0]).toMatchObject({
+      offset: 0,
+      limit: 200,
+    });
+  });
+
+  it("sends nothing to a visitor blocked by the owner", async () => {
+    moderationService.hasBlocked.mockResolvedValueOnce(true);
+    await expect(
+      userService.getProfileElements("owner", "items", {
+        isAuth: true,
+        userId: 2,
+      }),
+    ).resolves.toEqual({ elements: [], total: 0 });
+    expect(Item.findAll).not.toHaveBeenCalled();
+  });
+
+  it("answers not found for another kind of element", async () => {
+    await expect(
+      userService.getProfileElements("owner", "users", {}),
+    ).rejects.toMatchObject({ status: 404 });
+  });
 });
 
 describe("getUserSummary", () => {
