@@ -735,5 +735,74 @@
     "firstMessageIsRequest": "@{{userName}} ist nicht dein Freund: Deine erste Nachricht wird als Anfrage geschickt, die angenommen werden muss.",
     "cantWrite": "Du kannst diesem Nutzer nicht schreiben.",
     "cantWriteToYourself": "Du kannst dir nicht selbst schreiben."
+  },
+  "info": {
+    "title": "Über Rewaer",
+    "subtitle": "Rewaer ist eine einfache App, um deinen Kleiderschrank zu organisieren – rund um eine Idee: das wieder zu tragen, was du schon besitzt, mit ein wenig Hilfe von deinen Freunden.",
+    "principle": "Das nachhaltigste Kleidungsstück ist das, das schon in deinem Schrank hängt.",
+    "why": {
+      "title": "Warum Rewaer?",
+      "text1": "„Ich habe nichts anzuziehen!“ Das sagen die meisten von uns vor einem vollen Kleiderschrank. Teile geraten hinten in der Schublade in Vergessenheit, und etwas Neues zu kaufen scheint einfacher, als eine neue Art zu finden, das zu tragen, was man hat. Dabei ist die Modeindustrie eine der umweltschädlichsten der Welt, und jedes Kleidungsstück, das wieder getragen wird, muss nicht neu hergestellt werden.",
+      "text2": "Rewaer hilft dir, deinen Kleiderschrank wieder als Ganzes zu sehen: was du besitzt, was du gern zusammen trägst und was du noch nie kombiniert hast. Ohne etwas zu kaufen, entdeckst du deine eigene Kleidung neu – und sie fühlt sich wieder wie neu an."
+    },
+    "how": {
+      "title": "So funktioniert’s",
+      "intro": "Dein Kleiderschrank besteht aus zwei Teilen: deinen Teilen, also den Kleidungsstücken, die du besitzt, und deinen Looks, den Outfits, die du daraus zusammenstellst.",
+      "items": {
+        "title": "Füge deine Teile hinzu",
+        "text": "Fotografiere jedes Teil. Schneide es zu, entferne den Hintergrund und ergänze Kategorie, Marke, Größe, Farben, Material und sogar, wo du es aufbewahrst. Mit der Schnellbearbeitung ist alles in wenigen Minuten vervollständigt.",
+        "link": "Zu deinen Teilen"
+      },
+      "looks": {
+        "title": "Erstelle Looks",
+        "text": "Speichere die Outfits, die du liebst: Starte mit einem Foto von dem, was du trägst, oder wähle Teile aus deinem Kleiderschrank. Mit Kategorie und Saison findest du den passenden Look wieder, wenn du ihn brauchst.",
+        "link": "Zu deinen Looks"
+      },
+      "moodboard": {
+        "title": "Sammle Inspiration",
+        "text": "Ein Outfit gesehen, das dir gefällt? Speichere das Bild mit Link und Notiz auf deinem Moodboard. Versuche dann, es mit Teilen nachzustellen, die du schon hast, statt sie zu kaufen.",
+        "link": "Zu deinem Moodboard"
+      },
+      "rediscover": {
+        "title": "Entdecke, was du hast",
+        "text": "Durchsuche deinen Kleiderschrank und finde das Teil wieder, das du vergessen hattest. Starte von jedem Teil aus einen neuen Look rund um es, und sieh bei jedem Look genau, aus welchen Teilen er besteht.",
+        "link": "Kleiderschrank durchsuchen"
+      }
+    },
+    "social": {
+      "title": "Gemeinsam besser",
+      "intro": "Rewaer ist auch ein kleines soziales Netzwerk, gemacht, um mehr von dem zu tragen, was es schon gibt: Deine Freunde können dich inspirieren, dich stylen und ihren Kleiderschrank mit dir teilen – und du mit ihnen.",
+      "friends": {
+        "title": "Freunde und Follower",
+        "text": "Füge Freunde hinzu und folge Menschen, deren Stil dir gefällt. Freunde bekommen mehr Einblick: Du entscheidest, ob sie auch deine privaten Looks und Teile sehen. Du kannst ihre Looks liken und ihnen schreiben."
+      },
+      "share": {
+        "title": "Teile deinen Kleiderschrank",
+        "text": "Teile ein Teil mit Freunden deiner Wahl. Sie können es in ihren eigenen Looks verwenden und es sich auch im echten Leben ausleihen: Markiere es als verliehen, und du weißt immer, wo es ist. Zwei Kleiderschränke, doppelt so viele Möglichkeiten."
+      },
+      "inspire": {
+        "title": "Inspiriert euch gegenseitig",
+        "text": "Schicke einem Freund das Bild eines Looks, der ihm stehen würde, mit Link oder Notiz. Es landet auf seinem Moodboard, bereit, mit dem nachgestellt zu werden, was er schon besitzt."
+      },
+      "style": {
+        "title": "Style deine Freunde",
+        "text": "Stelle einen Look für einen Freund aus den Teilen seines eigenen Kleiderschranks zusammen und hilf ihm, seine Kleidung mit neuen Augen zu sehen."
+      }
+    },
+    "privacy": {
+      "title": "Du entscheidest, wer was sieht",
+      "text": "Jedes Teil und jeder Look kann öffentlich oder privat sein. Blende deine Looks und Teile aus Suchergebnissen aus, mache dein Profil nur für Freunde sichtbar und blockiere oder melde alle, die dich stören.",
+      "link": "Einstellungen bearbeiten"
+    },
+    "status": {
+      "title": "Gib deiner Kleidung ein zweites Leben",
+      "text": "Behalte im Blick, was mit jedem Teil passiert: verfügbar, verliehen, zu verkaufen, verkauft. Archivierte Teile bleiben in deinem Verlauf, ohne deinen Kleiderschrank zu überfüllen."
+    },
+    "contact": {
+      "title": "Fragen oder Ideen?",
+      "text": "Rewaer ist ein kleines, unabhängiges Projekt, das mit deinem Feedback wächst. Sag uns, was du dir wünschst oder was nicht funktioniert."
+    },
+    "comingSoon": "Demnächst",
+    "footer": "Ein bisschen weniger kaufen. Viel mehr rewaeren."
   }
 }

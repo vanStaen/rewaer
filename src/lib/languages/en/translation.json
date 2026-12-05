@@ -737,5 +737,74 @@
     "firstMessageIsRequest": "@{{userName}} is not your friend: your first message will be sent as a request they have to accept.",
     "cantWrite": "You can't write to this user.",
     "cantWriteToYourself": "You can't write to yourself."
+  },
+  "info": {
+    "title": "About Rewaer",
+    "subtitle": "Rewaer is a simple app to organise your wardrobe, built around one idea: wearing again what you already own, with a little help from your friends.",
+    "principle": "The most sustainable piece of clothing is the one already hanging in your wardrobe.",
+    "why": {
+      "title": "Why Rewaer?",
+      "text1": "“I have nothing to wear!” Most of us say it in front of a full wardrobe. Pieces get forgotten at the back of a drawer, and buying something new feels easier than finding a new way to wear what we have. Yet fashion is one of the most polluting industries in the world, and every garment that gets worn again is one that doesn't need to be made.",
+      "text2": "Rewaer helps you see your wardrobe as a whole again: what you own, what you love wearing together, and what you have not thought of combining yet. Without buying anything, you rediscover your own clothes, and they start to feel new again."
+    },
+    "how": {
+      "title": "How it works",
+      "intro": "Your wardrobe lives in two places: your items, the pieces you own, and your looks, the outfits you put together with them.",
+      "items": {
+        "title": "Add your items",
+        "text": "Take a picture of each piece. Crop it, remove the background, then add its category, brand, size, colours, material and even where you store it. Quick edit helps you complete everything in a few minutes.",
+        "link": "Go to your items"
+      },
+      "looks": {
+        "title": "Create looks",
+        "text": "Save the outfits you love: start from a photo of what you are wearing, or pick pieces from your wardrobe. Tag them with a category and a season to find the right look again when you need it.",
+        "link": "Go to your looks"
+      },
+      "moodboard": {
+        "title": "Collect inspiration",
+        "text": "Seen an outfit you like? Save the picture on your moodboard, with a link and a note. Then try to recreate it with the pieces you already own rather than buying them.",
+        "link": "Open your moodboard"
+      },
+      "rediscover": {
+        "title": "Rediscover what you own",
+        "text": "Search your wardrobe to find that piece you had forgotten about. From any item, start a new look around it, and from any look, see exactly which items it is made of.",
+        "link": "Search your wardrobe"
+      }
+    },
+    "social": {
+      "title": "Better together",
+      "intro": "Rewaer is also a small social network, made to wear more of what already exists: your friends can inspire you, style you and share their wardrobe with you, and you can do the same for them.",
+      "friends": {
+        "title": "Friends and followers",
+        "text": "Add friends and follow the people whose style you like. Friends get closer access: you choose whether they can see your private looks and items too. You can like their looks and write to them."
+      },
+      "share": {
+        "title": "Share your wardrobe",
+        "text": "Share an item with the friends of your choice. They can use it in their own looks, and borrow it in real life: mark it as lent and you'll always know where it is. Two wardrobes, twice the possibilities."
+      },
+      "inspire": {
+        "title": "Inspire each other",
+        "text": "Send a friend a picture of a look you think would suit them, with a link or a note. It lands on their moodboard, ready to be recreated with what they already own."
+      },
+      "style": {
+        "title": "Style your friends",
+        "text": "Put together a look for a friend using the items in their own wardrobe, and help them see their clothes with new eyes."
+      }
+    },
+    "privacy": {
+      "title": "You decide who sees what",
+      "text": "Every item and look can be public or private. Hide your looks and items from search results, make your profile visible to friends only, and block or report anyone who bothers you.",
+      "link": "Edit your settings"
+    },
+    "status": {
+      "title": "Give your clothes a second life",
+      "text": "Keep track of what happens to each piece: available, lent, for sale, sold. Archived items stay in your history without cluttering your wardrobe."
+    },
+    "contact": {
+      "title": "Questions or ideas?",
+      "text": "Rewaer is a small, independent project and it keeps growing with your feedback. Tell us what you would like to see, or what doesn't work."
+    },
+    "comingSoon": "Coming soon",
+    "footer": "A little less buying. A lot more rewaering."
   }
 }

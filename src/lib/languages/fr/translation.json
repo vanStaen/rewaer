@@ -739,5 +739,74 @@
     "firstMessageIsRequest": "@{{userName}} n'est pas ton ami : ton premier message sera envoyé comme une demande qu'il devra accepter.",
     "cantWrite": "Tu ne peux pas écrire à cet utilisateur.",
     "cantWriteToYourself": "Tu ne peux pas t'écrire à toi-même."
+  },
+  "info": {
+    "title": "À propos de Rewaer",
+    "subtitle": "Rewaer est une application simple pour organiser votre garde-robe, construite autour d’une idée : reporter ce que vous possédez déjà, avec un peu d’aide de vos amis.",
+    "principle": "Le vêtement le plus durable est celui qui est déjà dans votre armoire.",
+    "why": {
+      "title": "Pourquoi Rewaer ?",
+      "text1": "« Je n’ai rien à me mettre ! » Nous le disons presque tous devant une armoire pleine. Des pièces s’oublient au fond d’un tiroir, et acheter du neuf paraît plus simple que de trouver une nouvelle façon de porter ce que l’on a. Pourtant, la mode est l’une des industries les plus polluantes au monde, et chaque vêtement reporté est un vêtement qui n’a pas besoin d’être fabriqué.",
+      "text2": "Rewaer vous aide à voir de nouveau votre garde-robe dans son ensemble : ce que vous possédez, ce que vous aimez porter ensemble, et ce que vous n’avez pas encore pensé à combiner. Sans rien acheter, vous redécouvrez vos propres vêtements, et ils retrouvent un air de neuf."
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "intro": "Votre garde-robe se compose de deux choses : vos articles, les pièces que vous possédez, et vos looks, les tenues que vous composez avec elles.",
+      "items": {
+        "title": "Ajoutez vos articles",
+        "text": "Prenez chaque pièce en photo. Recadrez-la, retirez l’arrière-plan, puis ajoutez sa catégorie, sa marque, sa taille, ses couleurs, sa matière et même l’endroit où vous la rangez. L’édition rapide vous aide à tout compléter en quelques minutes.",
+        "link": "Voir vos articles"
+      },
+      "looks": {
+        "title": "Créez des looks",
+        "text": "Gardez les tenues que vous aimez : partez d’une photo de ce que vous portez, ou choisissez des pièces de votre garde-robe. Ajoutez une catégorie et une saison pour retrouver le bon look au bon moment.",
+        "link": "Voir vos looks"
+      },
+      "moodboard": {
+        "title": "Collectionnez l’inspiration",
+        "text": "Vous avez vu une tenue qui vous plaît ? Enregistrez la photo sur votre moodboard, avec un lien et une note. Puis essayez de la recréer avec les pièces que vous avez déjà plutôt que de les acheter.",
+        "link": "Ouvrir votre moodboard"
+      },
+      "rediscover": {
+        "title": "Redécouvrez ce que vous avez",
+        "text": "Cherchez dans votre garde-robe pour retrouver la pièce que vous aviez oubliée. Depuis un article, lancez un nouveau look autour de lui, et depuis un look, voyez exactement de quels articles il est composé.",
+        "link": "Chercher dans votre garde-robe"
+      }
+    },
+    "social": {
+      "title": "Mieux à plusieurs",
+      "intro": "Rewaer est aussi un petit réseau social, pensé pour porter davantage ce qui existe déjà : vos amis peuvent vous inspirer, vous styliser et partager leur garde-robe avec vous, et vous pouvez faire de même pour eux.",
+      "friends": {
+        "title": "Amis et abonnés",
+        "text": "Ajoutez des amis et suivez les personnes dont vous aimez le style. Vos amis ont un accès privilégié : vous choisissez s’ils peuvent aussi voir vos looks et articles privés. Vous pouvez aimer leurs looks et leur écrire."
+      },
+      "share": {
+        "title": "Partagez votre garde-robe",
+        "text": "Partagez un article avec les amis de votre choix. Ils peuvent l’utiliser dans leurs propres looks, et vous l’emprunter en vrai : marquez-le comme prêté et vous saurez toujours où il est. Deux garde-robes, deux fois plus de possibilités."
+      },
+      "inspire": {
+        "title": "Inspirez-vous les uns les autres",
+        "text": "Envoyez à un ami la photo d’un look qui lui irait bien, avec un lien ou une note. Elle arrive sur son moodboard, prête à être recréée avec ce qu’il possède déjà."
+      },
+      "style": {
+        "title": "Stylisez vos amis",
+        "text": "Composez un look pour un ami avec les articles de sa propre garde-robe, et aidez-le à voir ses vêtements d’un œil nouveau."
+      }
+    },
+    "privacy": {
+      "title": "Vous décidez qui voit quoi",
+      "text": "Chaque article et chaque look peut être public ou privé. Masquez vos looks et articles des résultats de recherche, rendez votre profil visible uniquement par vos amis, et bloquez ou signalez toute personne qui vous importune.",
+      "link": "Modifier vos paramètres"
+    },
+    "status": {
+      "title": "Offrez une seconde vie à vos vêtements",
+      "text": "Suivez ce que devient chaque pièce : disponible, prêtée, à vendre, vendue. Les articles archivés restent dans votre historique sans encombrer votre garde-robe."
+    },
+    "contact": {
+      "title": "Des questions ou des idées ?",
+      "text": "Rewaer est un petit projet indépendant qui grandit grâce à vos retours. Dites-nous ce que vous aimeriez voir, ou ce qui ne fonctionne pas."
+    },
+    "comingSoon": "Bientôt",
+    "footer": "Acheter un peu moins. Reporter beaucoup plus."
   }
 }
