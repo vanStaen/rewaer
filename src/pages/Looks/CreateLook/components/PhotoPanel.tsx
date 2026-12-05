@@ -15,7 +15,7 @@ interface PhotoPanelProps {
 
 /**
  * Upload area of the "From a photo" mode. Upload logic mirrors
- * UploadModal/UploadForm: the file is posted to the "looks" bucket and the
+ * the former upload modal: the file is posted to the "looks" bucket and the
  * returned path is used as mediaId of the new look.
  */
 export const PhotoPanel: React.FC<PhotoPanelProps> = ({

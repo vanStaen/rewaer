@@ -16,7 +16,7 @@ import { itemsStore } from "@pages/Items/itemsStore";
 import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
-import { postNewLook } from "@components/UploadModal/UploadForm/postNewLook";
+import { postNewLook } from "../lookApi";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { deletePicture } from "@helpers/picture/deletePicture";
 import { getCategoryLabel } from "@pages/Items/ItemDetail/helpers/itemLabels";
@@ -84,7 +84,7 @@ export const CreateLook: React.FC = observer(() => {
     }
   }, [authStore.hasAccess]);
 
-  // Load the preview of the uploaded photo (same approach as UploadModal)
+  // Load the preview of the uploaded photo
   useEffect(() => {
     if (!mediaId) {
       setMediaUrl("");

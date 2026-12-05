@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { CreateLook } from "./CreateLook";
-import { postNewLook } from "@components/UploadModal/UploadForm/postNewLook";
+import { postNewLook } from "../lookApi";
 import { postPicture } from "@helpers/picture/postPicture";
 import { looksStore } from "../looksStore";
 
@@ -67,7 +67,7 @@ jest.mock("@stores/userStore/userStore.js", () => ({
   userStore: { id: 1, language: "en", gender: null },
 }));
 
-jest.mock("@components/UploadModal/UploadForm/postNewLook", () => ({
+jest.mock("../lookApi", () => ({
   postNewLook: jest.fn(() => Promise.resolve({ id: "1" })),
 }));
 

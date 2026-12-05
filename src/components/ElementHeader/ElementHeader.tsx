@@ -4,7 +4,7 @@ import { PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import { UploadModal } from "@components/UploadModal/UploadModal";
+import { ADD_ITEM_PATH, LOOKS_PATH } from "@helpers/routes";
 
 export type ElementHeaderType = "items" | "looks";
 
@@ -20,6 +20,7 @@ const getTranslationKeys = (type: ElementHeaderType) => {
       count: "items.itemsCount",
       tagline: "items.tagline",
       buttonLabel: "items.addAnItem",
+      buttonPath: ADD_ITEM_PATH,
     };
   }
   return {
@@ -27,6 +28,7 @@ const getTranslationKeys = (type: ElementHeaderType) => {
     count: "looks.looksCount",
     tagline: "looks.tagline",
     buttonLabel: "looks.createALook",
+    buttonPath: `${LOOKS_PATH}/create`,
   };
 };
 
@@ -56,23 +58,15 @@ export const ElementHeader: React.FC<ElementHeaderProps> = ({
         </div>
         <p className={taglineClassName}>{t(keys.tagline)}</p>
       </div>
-      {type === "looks" ? (
-        <Button
-          type="primary"
-          size="large"
-          icon={<PlusOutlined />}
-          onClick={() => navigate("/looks/create")}
-          className="upload-button"
-        >
-          {t(keys.buttonLabel)}
-        </Button>
-      ) : (
-        <UploadModal
-          page={type}
-          trigger="button"
-          triggerLabel={t(keys.buttonLabel)}
-        />
-      )}
+      <Button
+        type="primary"
+        size="large"
+        icon={<PlusOutlined />}
+        onClick={() => navigate(keys.buttonPath)}
+        className="upload-button"
+      >
+        {t(keys.buttonLabel)}
+      </Button>
     </div>
   );
 };
