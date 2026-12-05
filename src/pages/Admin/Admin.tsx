@@ -13,6 +13,7 @@ import { fetchAdminReports } from "./reports";
 import { archiveUser } from "./archiveUser";
 import { deleteUser } from "./deleteUser";
 import { isAdminUser } from "./helpers/isAdmin";
+import { isDevMode } from "./helpers/isDevMode";
 import { formatDate, formatNumber } from "./helpers/format";
 import { OverviewTab } from "./components/OverviewTab";
 import { UsersTab } from "./components/UsersTab";
@@ -21,6 +22,7 @@ import { EngagementTab } from "./components/EngagementTab";
 import { ReportsTab } from "./components/ReportsTab";
 import { MessagesTab } from "./components/MessagesTab";
 import { EmailsTab } from "./components/EmailsTab";
+import { DevTab } from "./components/DevTab";
 
 import "./Admin.less";
 
@@ -44,6 +46,10 @@ export const Admin: React.FC = observer(() => {
   const [openReports, setOpenReports] = useState<number | null>(null);
 
   const isAdmin = authStore.hasAccess && isAdminUser(userStore.id);
+  // In development on localhost, the page also has a "Dev" tab, to be any
+  // user. It stays reachable once being a user who is not the admin.
+  const devMode = isDevMode();
+  const canSeePage = isAdmin || (devMode && authStore.hasAccess);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -139,8 +145,8 @@ export const Admin: React.FC = observer(() => {
     );
   }
 
-  // The page doesn't exist for anybody but the admin
-  if (!isAdmin) {
+  // The page doesn't exist for anybody but the admin (outside development)
+  if (!canSeePage) {
     return <Navigate to="/" replace />;
   }
 
@@ -174,23 +180,25 @@ export const Admin: React.FC = observer(() => {
                   : "Users and usage of Rewaer"}
               </p>
             </div>
-            <div className="admin__controls">
-              <Segmented
-                className="admin__range"
-                options={RANGES}
-                value={range}
-                onChange={(value) => setRange(value as Range)}
-                aria-label="Time range of the monthly charts"
-              />
-              <Button
-                className="admin__refresh"
-                icon={<ReloadOutlined />}
-                onClick={load}
-                loading={loading}
-              >
-                Refresh
-              </Button>
-            </div>
+            {isAdmin && (
+              <div className="admin__controls">
+                <Segmented
+                  className="admin__range"
+                  options={RANGES}
+                  value={range}
+                  onChange={(value) => setRange(value as Range)}
+                  aria-label="Time range of the monthly charts"
+                />
+                <Button
+                  className="admin__refresh"
+                  icon={<ReloadOutlined />}
+                  onClick={load}
+                  loading={loading}
+                >
+                  Refresh
+                </Button>
+              </div>
+            )}
           </header>
 
           {error && (
@@ -208,68 +216,83 @@ export const Admin: React.FC = observer(() => {
             />
           )}
 
-          {!stats && !error && (
+          {isAdmin && !stats && !error && (
             <div className="admin__loading">
               <Spin size="large" />
             </div>
           )}
 
-          {stats && (
+          {(stats || !isAdmin || (devMode && error)) && (
             <Tabs
               className="admin__tabs"
-              defaultActiveKey="overview"
+              defaultActiveKey={isAdmin && stats ? "overview" : "dev"}
               items={[
-                {
-                  key: "overview",
-                  label: "Overview",
-                  children: <OverviewTab stats={stats} timeline={timeline} />,
-                },
-                {
-                  key: "users",
-                  label: "Users",
-                  children: (
-                    <UsersTab
-                      stats={stats}
-                      timeline={timeline}
-                      now={now}
-                      onArchive={handleArchive}
-                      onDelete={handleDelete}
-                    />
-                  ),
-                },
-                {
-                  key: "wardrobe",
-                  label: "Items & Looks",
-                  children: <WardrobeTab stats={stats} timeline={timeline} />,
-                },
-                {
-                  key: "engagement",
-                  label: "Engagement",
-                  children: <EngagementTab stats={stats} timeline={timeline} />,
-                },
-                {
-                  key: "messages",
-                  label: "Messages",
-                  children: <MessagesTab stats={stats} timeline={timeline} />,
-                },
-                {
-                  key: "reports",
-                  label: openReports
-                    ? `Reports (${formatNumber(openReports)})`
-                    : "Reports",
-                  children: (
-                    <ReportsTab
-                      now={now}
-                      onArchive={handleArchive}
-                      onOpenCount={setOpenReports}
-                    />
-                  ),
-                },
-                {
-                  key: "emails",
-                  label: "Emails",
-                  children: <EmailsTab />,
-                },
+                ...(isAdmin && stats
+                  ? [
+                      {
+                        key: "overview",
+                        label: "Overview",
+                        children: (
+                          <OverviewTab stats={stats} timeline={timeline} />
+                        ),
+                      },
+                      {
+                        key: "users",
+                        label: "Users",
+                        children: (
+                          <UsersTab
+                            stats={stats}
+                            timeline={timeline}
+                            now={now}
+                            onArchive={handleArchive}
+                            onDelete={handleDelete}
+                          />
+                        ),
+                      },
+                      {
+                        key: "wardrobe",
+                        label: "Items & Looks",
+                        children: (
+                          <WardrobeTab stats={stats} timeline={timeline} />
+                        ),
+                      },
+                      {
+                        key: "engagement",
+                        label: "Engagement",
+                        children: (
+                          <EngagementTab stats={stats} timeline={timeline} />
+                        ),
+                      },
+                      {
+                        key: "messages",
+                        label: "Messages",
+                        children: (
+                          <MessagesTab stats={stats} timeline={timeline} />
+                        ),
+                      },
+                      {
+                        key: "reports",
+                        label: openReports
+                          ? `Reports (${formatNumber(openReports)})`
+                          : "Reports",
+                        children: (
+                          <ReportsTab
+                            now={now}
+                            onArchive={handleArchive}
+                            onOpenCount={setOpenReports}
+                          />
+                        ),
+                      },
+                      {
+                        key: "emails",
+                        label: "Emails",
+                        children: <EmailsTab />,
+                      },
+                    ]
+                  : []),
+                ...(devMode
+                  ? [{ key: "dev", label: "Dev", children: <DevTab /> }]
+                  : []),
               ]}
             />
           )}

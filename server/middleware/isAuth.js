@@ -5,9 +5,9 @@ import {
   isRememberedSession,
   setAuthSession,
 } from "../lib/authSession.js";
+import { getDevUserId } from "../lib/devUser.js";
 
 const LOOPBACK_ADDRESSES = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
-const DEV_USER_ID = "1";
 
 // The dev auth bypass must be explicitly enabled (npm run dev:backend does it)
 // and is never available in production.
@@ -17,7 +17,7 @@ export const devBypassEnabled =
 
 if (devBypassEnabled) {
   console.warn(
-    `>>>> Development mode: local requests are authenticated as user ${DEV_USER_ID} <<<<`,
+    `>>>> Development mode: local requests are authenticated as user ${getDevUserId()} <<<<`,
   );
 }
 
@@ -29,7 +29,8 @@ export const isLoopbackRequest = (req) =>
 export default async (req, res, next) => {
   if (devBypassEnabled && isLoopbackRequest(req)) {
     req.isAuth = true;
-    req.userId = DEV_USER_ID;
+    // The user chosen in the "Dev" tab of the admin page (1 by default)
+    req.userId = getDevUserId();
     return next();
   }
 

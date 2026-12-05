@@ -25,6 +25,7 @@ import { profileStore } from "@stores/profileStore/profileStore";
 import { AddToHomeScreen } from "../AddToHomeScreen/AddToHomeScreen";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { isAdminUser } from "@pages/Admin/helpers/isAdmin";
+import { isDevMode } from "@pages/Admin/helpers/isDevMode";
 
 import "./MenuBar.less";
 
@@ -267,7 +268,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                       <SettingOutlined />
                       {t("menu.editSetting")}
                     </Link>
-                    {isAdminUser(userStore.id) && (
+                    {(isAdminUser(userStore.id) || isDevMode()) && (
                       <Link
                         to="/admin"
                         role="menuitem"
