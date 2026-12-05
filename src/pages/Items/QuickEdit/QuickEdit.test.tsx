@@ -342,4 +342,18 @@ describe("QuickEdit", () => {
     expect(notifyError).toHaveBeenCalled();
     expect(screen.queryByTestId("quick-edit-row-6")).not.toBeInTheDocument();
   });
+
+  it("shows notes as a one-line field taking the rest of its row", async () => {
+    runInAction(() => {
+      mockUserStore.profilSettings = { quickEditExtraFields: ["notes"] };
+    });
+    renderPage();
+    const row = await screen.findByTestId("quick-edit-row-2");
+    const notes = within(row).getByLabelText("itemDetail.notes");
+    expect(notes.tagName).toBe("INPUT");
+    // jsdom has no grid layout: one column, so notes start at column 1
+    expect(within(row).getByTestId("field-notes")).toHaveStyle({
+      gridColumn: "1 / -1",
+    });
+  });
 });

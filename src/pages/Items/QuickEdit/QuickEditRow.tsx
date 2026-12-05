@@ -23,11 +23,13 @@ import {
   toSelectOptions,
 } from "../ItemDetail/helpers/itemLabels";
 import {
+  CORE_FIELDS,
   ExtraField,
   FIELD_LABEL_KEYS,
   InfoField,
   getMissingInfo,
 } from "../helpers/getMissingInfo";
+import { useGridColumnCount } from "./useGridColumnCount";
 
 type SaveStatus = "idle" | "saving" | "saved";
 
@@ -156,8 +158,6 @@ interface TextFieldProps {
   placeholder: string;
   maxLength: number;
   ariaLabel: string;
-  /** Multi-line text, only saved when leaving the field */
-  multiline?: boolean;
   onCommit: (value: string) => Promise<boolean>;
 }
 
@@ -167,7 +167,6 @@ const TextField: React.FC<TextFieldProps> = ({
   placeholder,
   maxLength,
   ariaLabel,
-  multiline = false,
   onCommit,
 }) => {
   const [draft, setDraft] = useState(value ?? "");
@@ -187,24 +186,14 @@ const TextField: React.FC<TextFieldProps> = ({
     if (!saved) setDraft(value ?? "");
   };
 
-  const commonProps = {
-    value: draft,
-    placeholder,
-    maxLength,
-    "aria-label": ariaLabel,
-    onBlur: commit,
-  };
-
-  return multiline ? (
-    <Input.TextArea
-      {...commonProps}
-      autoSize={{ minRows: 1, maxRows: 4 }}
-      onChange={(e) => setDraft(e.target.value)}
-    />
-  ) : (
+  return (
     <Input
-      {...commonProps}
+      value={draft}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      aria-label={ariaLabel}
       onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
       onPressEnter={(e) => (e.target as HTMLInputElement).blur()}
     />
   );
@@ -220,6 +209,14 @@ export const QuickEditRow: React.FC<QuickEditRowProps> = observer(
     useEffect(() => () => clearTimeout(savedTimeout.current), []);
 
     const missing = getMissingInfo(item, extraFields);
+    const fieldsRef = useRef<HTMLDivElement>(null);
+    const columnCount = useGridColumnCount(fieldsRef);
+    // Notes are the last field: they start where the previous fields end and
+    // take the rest of that row
+    const notesIndex = CORE_FIELDS.length + extraFields.length - 1;
+    const notesStyle: React.CSSProperties = {
+      gridColumn: `${(notesIndex % columnCount) + 1} / -1`,
+    };
     const isComplete = missing.length === 0;
 
     const save = async (changes: ItemInput): Promise<boolean> => {
@@ -295,7 +292,6 @@ export const QuickEditRow: React.FC<QuickEditRowProps> = observer(
               placeholder={t("itemDetail.notesPlaceholder")}
               ariaLabel={label(field)}
               maxLength={2000}
-              multiline
               onCommit={(notes) => save({ notes })}
             />,
           );
@@ -305,14 +301,19 @@ export const QuickEditRow: React.FC<QuickEditRowProps> = observer(
     };
 
     const fieldClassName = (field: InfoField) =>
-      `quickEditRow__field ${
-        missing.includes(field) ? "quickEditRow__field--missing" : ""
-      }`.trim();
+      [
+        "quickEditRow__field",
+        `quickEditRow__field--${field}`,
+        missing.includes(field) && "quickEditRow__field--missing",
+      ]
+        .filter(Boolean)
+        .join(" ");
 
     const renderField = (field: InfoField, control: React.ReactNode) => (
       <div
         key={field}
         className={fieldClassName(field)}
+        style={field === "notes" ? notesStyle : undefined}
         data-testid={`field-${field}`}
       >
         <span className="quickEditRow__label">{label(field)}</span>
@@ -361,7 +362,7 @@ export const QuickEditRow: React.FC<QuickEditRowProps> = observer(
           </div>
         </div>
 
-        <div className="quickEditRow__fields">
+        <div ref={fieldsRef} className="quickEditRow__fields">
           {renderField(
             "category",
             <Select
