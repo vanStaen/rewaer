@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { Button, Segmented, Select, Spin, notification } from "antd";
 import { EyeOutlined, PlusOutlined } from "@ant-design/icons";
@@ -19,6 +19,7 @@ import {
 } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { isPrivateInspiration } from "./helpers/isPrivateInspiration";
 import { InspirationCard } from "./InspirationCard/InspirationCard";
+import { InspirationViewer } from "./InspirationViewer/InspirationViewer";
 import {
   deleteInspiration,
   fetchMoodboard,
@@ -45,12 +46,71 @@ export const Moodboard: React.FC = observer(() => {
   const [searchParams, setSearchParams] = useSearchParams();
   const category = searchParams.get("category");
   const season = searchParams.get("season");
+  // Inspiration open in the full screen viewer, in the URL too (shareable,
+  // and the back button closes it)
+  const openId = searchParams.get("inspiration");
   const setTagFilter = (key: "category" | "season", value: string | null) => {
     const params = new URLSearchParams(searchParams);
     if (value) params.set(key, value);
     else params.delete(key);
     setSearchParams(params);
   };
+
+  // The viewer was opened from this page (not from a link): closing it
+  // goes back in the history, so the back button does not open it again
+  const openedHere = useRef(false);
+  useEffect(() => {
+    if (!openId) openedHere.current = false;
+  }, [openId]);
+  const openInspiration = (inspiration: Inspiration) => {
+    const params = new URLSearchParams(searchParams);
+    params.set("inspiration", String(inspiration.id));
+    openedHere.current = true;
+    setSearchParams(params);
+  };
+
+  const showInspiration = useCallback(
+    (id: Inspiration["id"]) => {
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+          params.set("inspiration", String(id));
+          return params;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
+  const closeViewer = useCallback(() => {
+    if (openedHere.current) {
+      openedHere.current = false;
+      navigate(-1);
+      return;
+    }
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        params.delete("inspiration");
+        return params;
+      },
+      { replace: true },
+    );
+  }, [navigate, setSearchParams]);
+
+  const setCommentCount = useCallback(
+    (id: Inspiration["id"], commentCount: number) => {
+      setInspirations((prev) =>
+        prev.map((i) =>
+          i.id === id && i.commentCount !== commentCount
+            ? { ...i, commentCount }
+            : i,
+        ),
+      );
+    },
+    [],
+  );
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -146,6 +206,7 @@ export const Moodboard: React.FC = observer(() => {
               onTogglePrivate={handleTogglePrivate}
               onDelete={handleDelete}
               isBusy={busyId === inspiration.id}
+              onOpen={openInspiration}
             />
           ))}
         </div>
@@ -237,6 +298,23 @@ export const Moodboard: React.FC = observer(() => {
 
         {renderContent()}
       </div>
+      {openId &&
+        !isLoading &&
+        visibleInspirations.some((i) => String(i.id) === openId) && (
+          <InspirationViewer
+            inspirations={visibleInspirations}
+            activeId={openId}
+            language={language}
+            me={{
+              id: userStore.id,
+              userName: userStore.userName,
+              avatar: userStore.avatar,
+            }}
+            onActiveChange={showInspiration}
+            onCommentCountChange={setCommentCount}
+            onClose={closeViewer}
+          />
+        )}
     </div>
   );
 });

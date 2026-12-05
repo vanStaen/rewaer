@@ -1,0 +1,528 @@
+@import url("../moodboardTokens.less");
+
+// The pictures are shown on a dark stage (whatever the theme), the
+// comments and the data on the surfaces of the theme.
+@viewer-stage: #141816;
+@viewer-on-stage: #eef2ef;
+@viewer-button-on-stage: rgb(255 255 255 / 0.12);
+@viewer-button-on-stage-hover: rgb(255 255 255 / 0.22);
+@viewer-panel-width: 400px;
+@viewer-gap: 24px;
+@viewer-card-width: 520px;
+
+.inspirationViewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000; // Over the menu, under the popups of antd (1030+)
+  display: flex;
+  gap: @viewer-gap;
+  padding: @viewer-gap;
+  background: @viewer-stage;
+  color: @moodboard-text;
+  letter-spacing: normal;
+
+  // Rendered outside of the page: links are styled here
+  a {
+    text-decoration: none;
+  }
+
+  &__topbar {
+    position: absolute;
+    top: @viewer-gap;
+    left: @viewer-gap;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__position {
+    color: @viewer-on-stage;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+
+  &__iconButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 18px;
+    background: transparent;
+    color: @moodboard-text;
+    font-size: 16px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--rw-surface-hover);
+    }
+
+    &--onDark {
+      width: 44px;
+      height: 44px;
+      border-radius: 22px;
+      background: @viewer-button-on-stage;
+      color: @viewer-on-stage;
+      font-size: 18px;
+
+      &:hover,
+      &:focus-visible {
+        background: @viewer-button-on-stage-hover;
+      }
+    }
+  }
+
+  // The picture column, its actions and the arrows
+  &__stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+    justify-content: center;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  // One slide per screen, snapping like a feed of short videos
+  &__feed {
+    flex: 0 1 @viewer-card-width;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__slide {
+    display: flex;
+    height: 100%;
+    padding: 0 0 12px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background: @moodboard-surface;
+    box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+  }
+
+  &__media {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    background: #000;
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  &__mediaIcon {
+    color: @viewer-on-stage;
+    font-size: 40px;
+    opacity: 0.4;
+  }
+
+  // Below the picture: who, note, tags, link and data
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 40%;
+    padding: 16px 18px 18px;
+    overflow-y: auto;
+    border-top: 1px solid @moodboard-border;
+    font-size: 14px;
+  }
+
+  &__byline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: @moodboard-text-muted;
+    font-size: 13px;
+  }
+
+  &__uploader {
+    color: @moodboard-text;
+    font-weight: 600;
+
+    a& {
+      color: @moodboard-accent;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__text {
+    margin: 0;
+    color: @moodboard-text;
+    font-size: 15px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  &__tag {
+    color: @moodboard-accent;
+    font-size: 14px;
+    font-weight: 500;
+
+    &:hover,
+    &:focus-visible {
+      color: @moodboard-accent-hover;
+      text-decoration: underline;
+    }
+  }
+
+  &__data {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    color: @moodboard-text-muted;
+    font-size: 13px;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: @moodboard-accent;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:hover span,
+    &:focus-visible span {
+      text-decoration: underline;
+    }
+  }
+
+  // Actions next to the picture, at its bottom
+  &__rail {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 16px;
+    padding-bottom: 28px;
+  }
+
+  &__railAction {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: @viewer-on-stage;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__roundButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: none;
+    border-radius: 24px;
+    background: @viewer-button-on-stage;
+    color: @viewer-on-stage;
+    font-size: 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      background: @viewer-button-on-stage-hover;
+      color: @viewer-on-stage;
+    }
+
+    &--active,
+    &--active:hover,
+    &--active:focus-visible {
+      background: @viewer-on-stage;
+      color: @viewer-stage;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.3;
+    }
+  }
+
+  // Previous / next, at the right of the stage
+  &__nav {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transform: translateY(-50%);
+  }
+
+  &__panel {
+    display: flex;
+    flex: 0 0 @viewer-panel-width;
+    min-height: 0;
+  }
+}
+
+.inspirationComments {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid @moodboard-border;
+  border-radius: 12px;
+  background: @moodboard-surface;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 12px 14px 20px;
+    border-bottom: 1px solid @moodboard-border;
+  }
+
+  &__title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    color: @moodboard-text;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  &__count {
+    color: @moodboard-text-muted;
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  &__state {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px;
+    color: @moodboard-text-muted;
+    text-align: center;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__stateIcon {
+    font-size: 28px;
+    opacity: 0.5;
+  }
+
+  &__list {
+    flex: 1;
+    margin: 0;
+    padding: 8px 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px 10px 20px;
+
+    &:hover .inspirationComments__delete,
+    &:focus-within .inspirationComments__delete {
+      opacity: 1;
+    }
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  &__author {
+    color: @moodboard-text;
+    font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+      color: @moodboard-accent;
+    }
+  }
+
+  &__time {
+    color: @moodboard-text-muted;
+  }
+
+  &__text {
+    margin: 2px 0 0;
+    color: @moodboard-text;
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__delete {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    background: transparent;
+    color: @moodboard-text-muted;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--rw-surface-hover);
+      color: var(--rw-danger);
+    }
+
+    &:disabled {
+      cursor: wait;
+    }
+
+    @media (hover: none) {
+      opacity: 1;
+    }
+  }
+
+  &__form {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid @moodboard-border;
+  }
+
+  &__input.ant-input {
+    flex: 1;
+    border-radius: 18px;
+    padding: 6px 14px;
+    resize: none;
+  }
+}
+
+// Tablets and phones: the picture fills the screen, the comments come up
+// as a sheet over it
+@media (width <= 900px) {
+  .inspirationViewer {
+    padding: 0;
+
+    &__topbar {
+      top: 12px;
+      left: 12px;
+    }
+
+    &__iconButton--onDark {
+      background: rgb(0 0 0 / 0.45);
+    }
+
+    &__stage {
+      gap: 0;
+    }
+
+    &__feed {
+      flex: 1;
+    }
+
+    &__slide {
+      padding: 0;
+    }
+
+    &__card {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    &__rail {
+      position: absolute;
+      right: 12px;
+      bottom: 45%;
+      padding: 0;
+    }
+
+    &__roundButton {
+      background: rgb(0 0 0 / 0.45);
+    }
+
+    &__nav {
+      display: none;
+    }
+
+    &__panel {
+      position: absolute;
+      inset: auto 0 0;
+      z-index: 3;
+      height: 70%;
+    }
+  }
+
+  .inspirationComments {
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 0.35);
+  }
+}

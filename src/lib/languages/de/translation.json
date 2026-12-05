@@ -342,7 +342,31 @@
     "deleteConfirm": "Diese Inspiration löschen?",
     "deleted": "Inspiration gelöscht",
     "deleteFailed": "Die Inspiration konnte nicht gelöscht werden",
-    "updateFailed": "Die Inspiration konnte nicht geändert werden"
+    "updateFailed": "Die Inspiration konnte nicht geändert werden",
+    "viewer": {
+      "open": "Inspiration öffnen",
+      "close": "Schließen",
+      "previous": "Vorherige Inspiration",
+      "next": "Nächste Inspiration",
+      "position": "{{current}} / {{total}}",
+      "comments": "Kommentare",
+      "showComments": "Kommentare anzeigen",
+      "hideComments": "Kommentare ausblenden",
+      "noComment": "Noch keine Kommentare. Starte das Gespräch!",
+      "addComment": "Kommentar hinzufügen…",
+      "send": "Senden",
+      "commentFailed": "Der Kommentar konnte nicht hinzugefügt werden",
+      "commentsFailed": "Die Kommentare konnten nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "deleteComment": "Kommentar löschen",
+      "deleteCommentConfirm": "Diesen Kommentar löschen?",
+      "commentDeleteFailed": "Der Kommentar konnte nicht gelöscht werden",
+      "addedOn": "Hinzugefügt am {{date}}",
+      "you": "Du",
+      "openLink": "Link öffnen",
+      "public": "Öffentlich",
+      "justNow": "gerade eben"
+    }
   },
   "addInspiration": {
     "tagline": "Speichere ein Bild oder einen Link, der deinen Stil inspiriert.",

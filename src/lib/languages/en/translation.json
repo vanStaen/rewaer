@@ -345,7 +345,31 @@
     "deleteConfirm": "Delete this inspiration?",
     "deleted": "Inspiration deleted",
     "deleteFailed": "The inspiration could not be deleted",
-    "updateFailed": "The inspiration could not be updated"
+    "updateFailed": "The inspiration could not be updated",
+    "viewer": {
+      "open": "Open the inspiration",
+      "close": "Close",
+      "previous": "Previous inspiration",
+      "next": "Next inspiration",
+      "position": "{{current}} / {{total}}",
+      "comments": "Comments",
+      "showComments": "Show comments",
+      "hideComments": "Hide comments",
+      "noComment": "No comment yet. Start the conversation!",
+      "addComment": "Add a comment…",
+      "send": "Send",
+      "commentFailed": "The comment could not be added",
+      "commentsFailed": "The comments could not be loaded",
+      "retry": "Try again",
+      "deleteComment": "Delete comment",
+      "deleteCommentConfirm": "Delete this comment?",
+      "commentDeleteFailed": "The comment could not be deleted",
+      "addedOn": "Added on {{date}}",
+      "you": "You",
+      "openLink": "Open the link",
+      "public": "Public",
+      "justNow": "just now"
+    }
   },
   "addInspiration": {
     "tagline": "Save a picture or a link that inspires your style.",

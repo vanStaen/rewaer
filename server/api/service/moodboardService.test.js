@@ -1,6 +1,7 @@
 import { moodboardService } from "./moodboardService.js";
 import { User } from "../../models/User.js";
 import { Inspiration } from "../../models/Inspiration.js";
+import { InspirationComment } from "../../models/InspirationComment.js";
 import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
@@ -8,6 +9,15 @@ import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
 jest.mock("../../models/Inspiration.js", () => ({
   Inspiration: {
+    findAll: jest.fn(),
+    findOne: jest.fn(),
+    create: jest.fn(),
+    destroy: jest.fn(),
+  },
+}));
+jest.mock("../../models/InspirationComment.js", () => ({
+  InspirationComment: {
+    count: jest.fn(),
     findAll: jest.fn(),
     findOne: jest.fn(),
     create: jest.fn(),
@@ -46,6 +56,10 @@ describe("moodboardService", () => {
     Inspiration.create.mockImplementation(async (data) =>
       row({ id: 7, ...data }),
     );
+    InspirationComment.count.mockResolvedValue([]);
+    InspirationComment.create.mockImplementation(async (data) =>
+      row({ id: 9, ...data }),
+    );
   });
 
   describe("getMoodboard", () => {
@@ -64,6 +78,21 @@ describe("moodboardService", () => {
         userName: "vic",
         avatar: null,
       });
+    });
+
+    it("counts the comments of each inspiration", async () => {
+      Inspiration.findAll.mockResolvedValue([
+        row({ id: 2, userId: OWNER, uploaderId: OWNER }),
+        row({ id: 1, userId: OWNER, uploaderId: OWNER }),
+      ]);
+      InspirationComment.count.mockResolvedValue([
+        { inspirationId: 2, count: "3" },
+      ]);
+      const result = await moodboardService.getMoodboard(OWNER);
+      expect(InspirationComment.count).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { inspirationId: [2, 1] } }),
+      );
+      expect(result.map((i) => i.commentCount)).toEqual([3, 0]);
     });
   });
 
@@ -209,6 +238,99 @@ describe("moodboardService", () => {
         moodboardService.deleteInspiration(VISITOR, 3),
       ).rejects.toMatchObject({ status: 403 });
       expect(deleteFileFromS3).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("comments", () => {
+    const INSPIRATION = { id: 5, userId: OWNER, uploaderId: VISITOR };
+    const STRANGER = 3;
+
+    beforeEach(() => {
+      Inspiration.findOne.mockResolvedValue(row({ ...INSPIRATION }));
+    });
+
+    it("lists the comments to the owner and to the visitor who sent it", async () => {
+      InspirationComment.findAll.mockResolvedValue([
+        row({
+          id: 1,
+          inspirationId: 5,
+          authorId: VISITOR,
+          author: UPLOADER,
+          text: "Love it",
+        }),
+      ]);
+      for (const userId of [OWNER, VISITOR]) {
+        const result = await moodboardService.getComments(userId, 5);
+        expect(result).toEqual([
+          expect.objectContaining({
+            id: "1",
+            inspirationId: "5",
+            authorId: "2",
+            text: "Love it",
+            author: { id: "2", userName: "vic", avatar: null },
+          }),
+        ]);
+      }
+    });
+
+    it("refuses other users and unknown inspirations", async () => {
+      await expect(
+        moodboardService.getComments(STRANGER, 5),
+      ).rejects.toMatchObject({ status: 403 });
+      await expect(
+        moodboardService.addComment(STRANGER, 5, { text: "Hi" }),
+      ).rejects.toMatchObject({ status: 403 });
+      Inspiration.findOne.mockResolvedValue(null);
+      await expect(
+        moodboardService.getComments(OWNER, 5),
+      ).rejects.toMatchObject({ status: 404 });
+    });
+
+    it("adds a trimmed comment", async () => {
+      const result = await moodboardService.addComment(VISITOR, 5, {
+        text: "  Nice colors  ",
+      });
+      expect(InspirationComment.create).toHaveBeenCalledWith({
+        text: "Nice colors",
+        inspirationId: 5,
+        authorId: VISITOR,
+      });
+      expect(result).toMatchObject({
+        id: "9",
+        text: "Nice colors",
+        author: { userName: "vic" },
+      });
+    });
+
+    it("refuses empty and too long comments", async () => {
+      for (const text of [undefined, "   ", "a".repeat(1001)]) {
+        await expect(
+          moodboardService.addComment(OWNER, 5, { text }),
+        ).rejects.toMatchObject({ status: 400 });
+      }
+      expect(InspirationComment.create).not.toHaveBeenCalled();
+    });
+
+    it("lets the author and the owner delete a comment", async () => {
+      InspirationComment.findOne.mockResolvedValue(
+        row({ id: 1, inspirationId: 5, authorId: VISITOR }),
+      );
+      await moodboardService.deleteComment(VISITOR, 5, 1);
+      await moodboardService.deleteComment(OWNER, 5, 1);
+      expect(InspirationComment.destroy).toHaveBeenCalledTimes(2);
+      expect(InspirationComment.destroy).toHaveBeenCalledWith({
+        where: { id: 1 },
+      });
+    });
+
+    it("refuses to let the visitor delete the owner's comment", async () => {
+      InspirationComment.findOne.mockResolvedValue(
+        row({ id: 1, inspirationId: 5, authorId: OWNER }),
+      );
+      await expect(
+        moodboardService.deleteComment(VISITOR, 5, 1),
+      ).rejects.toMatchObject({ status: 403 });
+      expect(InspirationComment.destroy).not.toHaveBeenCalled();
     });
   });
 });

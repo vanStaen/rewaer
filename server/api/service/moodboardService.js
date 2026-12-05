@@ -1,13 +1,18 @@
 import { User } from "../../models/User.js";
 import { Inspiration } from "../../models/Inspiration.js";
+import { InspirationComment } from "../../models/InspirationComment.js";
 import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { parseInspirationFields } from "../../lib/inspirationInput.js";
 import { HttpError } from "../../lib/httpError.js";
-import { serializeInspiration } from "../../lib/serializers.js";
+import {
+  serializeInspiration,
+  serializeInspirationComment,
+} from "../../lib/serializers.js";
 
 export const MOODBOARD_BUCKET = "moodboard";
+export const COMMENT_MAX_LENGTH = 1000;
 // Notification: someone sent you an inspiration
 export const NOTIFICATION_NEW_INSPIRATION = 18;
 
@@ -31,6 +36,45 @@ const findOwnInspiration = async (userId, id) => {
   return inspiration;
 };
 
+/**
+ * An inspiration whose comments the user may read and write: the owner of
+ * the moodboard, and the visitor who sent it.
+ */
+const findCommentableInspiration = async (userId, id) => {
+  const inspiration = await Inspiration.findOne({ where: { id } });
+  if (!inspiration) {
+    throw new HttpError(404, "Not found!");
+  }
+  if (
+    !sameId(inspiration.userId, userId) &&
+    !sameId(inspiration.uploaderId, userId)
+  ) {
+    throw new HttpError(403, "Forbidden!");
+  }
+  return inspiration;
+};
+
+const COMMENT_AUTHOR = {
+  model: User,
+  as: "author",
+  attributes: ["id", "userName", "avatar"],
+};
+
+/** Number of comments of each inspiration: { [inspirationId]: count } */
+const countComments = async (inspirationIds) => {
+  if (inspirationIds.length === 0) return {};
+  const rows = await InspirationComment.count({
+    where: { inspirationId: inspirationIds },
+    group: ["inspirationId"],
+  });
+  return Object.fromEntries(
+    (rows ?? []).map(({ inspirationId, count }) => [
+      String(inspirationId),
+      Number(count),
+    ]),
+  );
+};
+
 export const moodboardService = {
   /** The moodboard of the user: theirs and the ones visitors sent them. */
   async getMoodboard(userId) {
@@ -39,7 +83,13 @@ export const moodboardService = {
       include: [{ model: User, as: "uploader" }],
       order: [["id", "DESC"]],
     });
-    return inspirations.map(serializeInspiration);
+    const counts = await countComments(inspirations.map(({ id }) => id));
+    return inspirations.map((inspiration) =>
+      serializeInspiration({
+        ...inspiration.get({ plain: true }),
+        commentCount: counts[String(inspiration.id)] ?? 0,
+      }),
+    );
   },
 
   /**
@@ -123,6 +173,64 @@ export const moodboardService = {
     await Inspiration.destroy({ where: { id: inspiration.id } });
     await notificationService.deleteNotificationInspiration(inspiration.id);
     await deleteFileFromS3(inspiration.mediaId, MOODBOARD_BUCKET);
+    return true;
+  },
+
+  /** The comments of an inspiration, oldest first. */
+  async getComments(userId, inspirationId) {
+    const inspiration = await findCommentableInspiration(userId, inspirationId);
+    const comments = await InspirationComment.findAll({
+      where: { inspirationId: inspiration.id },
+      include: [COMMENT_AUTHOR],
+      order: [["id", "ASC"]],
+    });
+    return comments.map(serializeInspirationComment);
+  },
+
+  /** Adds a comment of the user to an inspiration. */
+  async addComment(userId, inspirationId, input = {}) {
+    const inspiration = await findCommentableInspiration(userId, inspirationId);
+    const text = typeof input.text === "string" ? input.text.trim() : "";
+    if (!text) {
+      throw new HttpError(400, "A comment needs a text!");
+    }
+    if (text.length > COMMENT_MAX_LENGTH) {
+      throw new HttpError(400, "The comment is too long!");
+    }
+    const comment = await InspirationComment.create({
+      text,
+      inspirationId: inspiration.id,
+      authorId: Number(userId),
+    });
+    const author = await User.findOne({
+      where: { id: userId },
+      attributes: ["id", "userName", "avatar"],
+    });
+    return serializeInspirationComment({
+      ...comment.get({ plain: true }),
+      author,
+    });
+  },
+
+  /**
+   * Deletes a comment: its author may, and so may the owner of the
+   * moodboard.
+   */
+  async deleteComment(userId, inspirationId, commentId) {
+    const inspiration = await findCommentableInspiration(userId, inspirationId);
+    const comment = await InspirationComment.findOne({
+      where: { id: commentId, inspirationId: inspiration.id },
+    });
+    if (!comment) {
+      throw new HttpError(404, "Not found!");
+    }
+    if (
+      !sameId(comment.authorId, userId) &&
+      !sameId(inspiration.userId, userId)
+    ) {
+      throw new HttpError(403, "Forbidden!");
+    }
+    await InspirationComment.destroy({ where: { id: comment.id } });
     return true;
   },
 };

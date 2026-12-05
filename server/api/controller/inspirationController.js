@@ -54,3 +54,41 @@ router.delete("/:id", async (req, res) => {
     sendError(res, err);
   }
 });
+
+// The comments of an inspiration: GET /inspiration/:id/comment
+router.get("/:id/comment", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(await moodboardService.getComments(req.userId, req.params.id));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Comment an inspiration: POST /inspiration/:id/comment { text }
+router.post("/:id/comment", async (req, res) => {
+  try {
+    res
+      .status(201)
+      .json(
+        await moodboardService.addComment(req.userId, req.params.id, req.body),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Delete a comment of an inspiration
+router.delete("/:id/comment/:commentId", async (req, res) => {
+  try {
+    await moodboardService.deleteComment(
+      req.userId,
+      req.params.id,
+      req.params.commentId,
+    );
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
