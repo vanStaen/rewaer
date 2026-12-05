@@ -108,7 +108,13 @@ describe("UserMoodboard", () => {
     expect(repost).not.toBeDisabled();
     fireEvent.click(repost);
     expect(repostInspiration).toHaveBeenCalledWith("1");
-    expect(await screen.findByText("moodboard.repostDone")).toBeInTheDocument();
+    const link = await screen.findByRole("link", {
+      name: "moodboard.repostDoneLink",
+    });
+    expect(link).toHaveAttribute("href", "/moodboard");
+    expect(
+      screen.queryByRole("button", { name: "moodboard.openMine" }),
+    ).toBeNull();
     expect(within(cards()[0]).getByTestId("inspiration-repost")).toBeDisabled();
   });
 
