@@ -355,6 +355,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
             </Tooltip>
           ) : (
             <ElementCardMenu
+              type={type}
               isActive={element.active}
               isFavorited={isFavorited}
               isPrivate={isPrivate}

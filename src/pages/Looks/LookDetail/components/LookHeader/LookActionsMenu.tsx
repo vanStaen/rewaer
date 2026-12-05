@@ -20,6 +20,7 @@ import { deleteLook } from "../../../lookApi";
 import { useLookUpdater } from "../../hooks/useLookUpdater";
 import { LOOKS_PATH } from "@helpers/routes";
 import { notifyError } from "@helpers/notifyError";
+import { confirmDelete } from "@helpers/confirmDelete";
 
 interface LookActionsMenuProps {
   look: Look;
@@ -120,17 +121,11 @@ export const LookActionsMenu: React.FC<LookActionsMenuProps> = ({ look }) => {
         );
         break;
       case "delete":
-        modal.confirm({
-          className: "rwConfirm",
-          icon: <DeleteOutlined />,
+        confirmDelete(modal.confirm, {
           title: t("looks.deleteConfirm"),
           content: t("looks.deleteConfirmText"),
           okText: t("main.delete"),
           cancelText: t("main.cancel"),
-          okButtonProps: { danger: true },
-          centered: true,
-          width: 400,
-          autoFocusButton: "cancel",
           onOk: handleDelete,
         });
         break;

@@ -13,7 +13,10 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { confirmDelete } from "@helpers/confirmDelete";
+
 export interface ElementCardMenuProps {
+  type: "items" | "looks";
   isActive: boolean;
   isFavorited: boolean;
   isPrivate: boolean;
@@ -31,6 +34,7 @@ export const ElementCardMenu: React.FC<ElementCardMenuProps> = ({
   onPrivateToggle,
   onArchive,
   onDelete,
+  type,
 }) => {
   const { t } = useTranslation();
   const [modal, contextHolder] = Modal.useModal();
@@ -111,7 +115,13 @@ export const ElementCardMenu: React.FC<ElementCardMenuProps> = ({
         );
         break;
       case "delete":
-        confirm(t("items.deleteConfirm"), t("main.delete"), onDelete, true);
+        confirmDelete(modal.confirm, {
+          title: t(`${type}.deleteConfirm`),
+          content: t(`${type}.deleteConfirmText`),
+          okText: t("main.delete"),
+          cancelText: t("main.cancel"),
+          onOk: onDelete,
+        });
         break;
     }
   };

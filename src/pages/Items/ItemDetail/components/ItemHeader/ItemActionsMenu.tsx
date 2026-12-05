@@ -20,6 +20,7 @@ import { deleteItem } from "../../../itemApi";
 import { useItemUpdater } from "../../hooks/useItemUpdater";
 import { ITEMS_PATH } from "@helpers/routes";
 import { notifyError } from "@helpers/notifyError";
+import { confirmDelete } from "@helpers/confirmDelete";
 
 interface ItemActionsMenuProps {
   item: Item;
@@ -120,7 +121,13 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
         );
         break;
       case "delete":
-        confirm(t("items.deleteConfirm"), t("main.delete"), handleDelete, true);
+        confirmDelete(modal.confirm, {
+          title: t("items.deleteConfirm"),
+          content: t("items.deleteConfirmText"),
+          okText: t("main.delete"),
+          cancelText: t("main.cancel"),
+          onOk: handleDelete,
+        });
         break;
     }
   };
