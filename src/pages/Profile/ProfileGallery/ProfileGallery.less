@@ -256,9 +256,18 @@
   display: inline-flex;
 }
 
-// Small screens: text only in the tabs
-@media (width <= 540px) {
-  .profileGallery__tabIcon {
-    display: none;
+// Small screens: only the icon and the count in the tabs
+@media (width <= 576px) {
+  .profileGallery__tabLabel {
+    .visually-hidden();
   }
+}
+
+.visually-hidden() {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
