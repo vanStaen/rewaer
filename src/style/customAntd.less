@@ -175,3 +175,126 @@
   background: var(--rw-accent-soft);
   color: var(--rw-accent) !important;
 }
+
+/* Notification custom: compact card matching the app surfaces */
+.ant-notification {
+  .ant-notification-notice-wrapper {
+    background: var(--rw-surface);
+    border: 1px solid var(--rw-border);
+    border-radius: 12px;
+    box-shadow:
+      0 12px 32px var(--rw-shadow),
+      0 2px 6px var(--rw-shadow);
+    overflow: hidden;
+  }
+
+  .ant-notification-notice {
+    position: relative;
+    padding: 14px 44px 14px 18px;
+    width: 360px;
+    max-width: calc(100vw - 48px);
+    background: transparent;
+    border-left: 3px solid var(--rw-accent);
+
+    &.ant-notification-notice-warning {
+      border-left-color: #d6a33a;
+    }
+
+    &.ant-notification-notice-error {
+      border-left-color: var(--rw-danger);
+    }
+
+    &.ant-notification-notice-info {
+      border-left-color: var(--rw-text-muted);
+    }
+  }
+
+  .ant-notification-notice-with-icon {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    column-gap: 12px;
+    align-items: start;
+
+    .ant-notification-notice-icon {
+      position: static;
+      grid-row: span 2;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      border-radius: 50%;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .ant-notification-notice-message,
+    .ant-notification-notice-description {
+      margin-inline-start: 0 !important;
+    }
+  }
+
+  .ant-notification-notice-message {
+    margin-bottom: 0 !important;
+    padding-top: 3px;
+    color: var(--rw-text) !important;
+    font-size: 14px !important;
+    font-weight: 500;
+    line-height: 22px !important;
+    letter-spacing: 0.3px;
+  }
+
+  .ant-notification-notice-description {
+    margin-top: 2px;
+    color: var(--rw-text-muted) !important;
+    font-size: 13px !important;
+    letter-spacing: 0.2px;
+  }
+
+  .ant-notification-notice-icon-success {
+    background: var(--rw-accent-soft);
+    color: var(--rw-accent) !important;
+  }
+
+  .ant-notification-notice-icon-warning {
+    background: rgba(214, 163, 58, 0.15);
+    color: #d6a33a !important;
+  }
+
+  .ant-notification-notice-icon-error {
+    background: var(--rw-danger-soft);
+    color: var(--rw-danger) !important;
+  }
+
+  .ant-notification-notice-icon-info {
+    background: var(--rw-surface-muted);
+    color: var(--rw-text-muted) !important;
+  }
+
+  .ant-notification-notice-close {
+    top: 50% !important;
+    inset-inline-end: 12px !important;
+    transform: translateY(-50%);
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 50% !important;
+    color: var(--rw-text-faint) !important;
+
+    &:hover {
+      background: var(--rw-surface-muted) !important;
+      color: var(--rw-text) !important;
+    }
+  }
+
+  .ant-notification-notice-progress {
+    &::-webkit-progress-value {
+      background: var(--rw-accent);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--rw-accent);
+    }
+  }
+}
