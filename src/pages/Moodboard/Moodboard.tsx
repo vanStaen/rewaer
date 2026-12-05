@@ -154,6 +154,16 @@ export const Moodboard: React.FC = observer(() => {
     setBusyId(inspiration.id);
     try {
       await deleteInspiration(inspiration.id);
+      // Deleted from the viewer: it shows the next one (or closes)
+      if (openId === String(inspiration.id)) {
+        const at = visibleInspirations.findIndex(
+          (i) => i.id === inspiration.id,
+        );
+        const neighbour =
+          visibleInspirations[at + 1] ?? visibleInspirations[at - 1];
+        if (neighbour) showInspiration(neighbour.id);
+        else closeViewer();
+      }
       setInspirations((prev) => prev.filter((i) => i.id !== inspiration.id));
       notification.success({
         message: t("moodboard.deleted"),
@@ -312,6 +322,9 @@ export const Moodboard: React.FC = observer(() => {
             }}
             onActiveChange={showInspiration}
             onCommentCountChange={setCommentCount}
+            onTogglePrivate={handleTogglePrivate}
+            onDelete={handleDelete}
+            busyId={busyId}
             onClose={closeViewer}
           />
         )}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Spin } from "antd";
 import { BulbOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -8,30 +8,26 @@ import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
 
 interface InspirationSlideProps {
   inspiration: Inspiration;
-  /** Close to the shown slide: its picture is loaded */
-  isNear: boolean;
-  /** The picture is shown (and has its size) */
-  onLoad?: () => void;
+  /** Only load the picture (the next or previous one), not show it */
+  preload?: boolean;
+  /** The picture is loaded: its width / height */
+  onRatio?: (ratio: number) => void;
 }
 
-/** The picture of an inspiration in the carousel of the viewer */
+/** The big picture of an inspiration, in the viewer */
 export const InspirationSlide: React.FC<InspirationSlideProps> = ({
   inspiration,
-  isNear,
-  onLoad,
+  preload = false,
+  onRatio,
 }) => {
   const { t } = useTranslation();
-  // Once near, the picture stays loaded
-  const [shouldLoad, setShouldLoad] = useState(isNear);
-  useEffect(() => {
-    if (isNear) setShouldLoad(true);
-  }, [isNear]);
   const [mediaUrl, isLoading] = useMediaUrl(
-    shouldLoad ? inspiration.mediaId : null,
+    inspiration.mediaId,
     MOODBOARD_BUCKET,
     "b",
   );
 
+  if (preload) return null;
   if (mediaUrl) {
     return (
       <img
@@ -39,13 +35,22 @@ export const InspirationSlide: React.FC<InspirationSlideProps> = ({
         alt={inspiration.text?.trim() || t("addInspiration.pictureAlt")}
         className="inspirationViewer__image"
         draggable={false}
-        onLoad={onLoad}
+        onLoad={(event) => {
+          const { naturalWidth, naturalHeight } = event.currentTarget;
+          if (naturalWidth && naturalHeight) {
+            onRatio?.(naturalWidth / naturalHeight);
+          }
+        }}
+        data-testid="inspiration-slide"
       />
     );
   }
   return (
-    <div className="inspirationViewer__placeholder">
-      {isLoading || !shouldLoad ? (
+    <div
+      className="inspirationViewer__placeholder"
+      data-testid="inspiration-slide"
+    >
+      {isLoading ? (
         <Spin />
       ) : (
         <BulbOutlined className="inspirationViewer__placeholderIcon" />
