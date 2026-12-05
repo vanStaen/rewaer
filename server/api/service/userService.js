@@ -2,6 +2,7 @@ import { Op } from "sequelize";
 import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
+import { Inspiration } from "../../models/Inspiration.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import jsonwebtoken from "jsonwebtoken";
 import bcrypt from "bcryptjs";
@@ -70,6 +71,7 @@ export const userService = {
         ...plain(user),
         items: [],
         looks: [],
+        inspirations: [],
         friends: [],
         followers: [],
         followed: [],
@@ -97,7 +99,16 @@ export const userService = {
       ],
     });
     await attachItemMediaIds(user?.looks);
-    return serializeProfile(user);
+    // Their moodboard: only the inspirations they made public, never the
+    // private ones (not even to friends)
+    const inspirations = await Inspiration.findAll({
+      where: { userId: owner.id, ...notPrivate },
+      attributes: ["id", "mediaId", "text", "link"],
+      order: [["id", "DESC"]],
+    });
+    return serializeProfile(
+      user ? { ...plain(user), inspirations: inspirations ?? [] } : user,
+    );
   },
 
   /** The user name and avatar of a user. */

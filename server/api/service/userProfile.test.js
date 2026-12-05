@@ -2,12 +2,16 @@ import { userService } from "./userService.js";
 import { User } from "../../models/User.js";
 import { showsPrivateToFriend } from "../../lib/privateSharing.js";
 import { moderationService } from "./moderationService.js";
+import { Inspiration } from "../../models/Inspiration.js";
 
 jest.mock("../../models/User.js", () => ({
   User: { findOne: jest.fn(), update: jest.fn() },
 }));
 jest.mock("../../models/Item.js", () => ({ Item: "Item" }));
 jest.mock("../../models/Look.js", () => ({ Look: "Look" }));
+jest.mock("../../models/Inspiration.js", () => ({
+  Inspiration: { findAll: jest.fn(() => Promise.resolve([])) },
+}));
 jest.mock("../../models/Honeypot.js", () => ({
   Honeypot: { create: jest.fn() },
 }));
@@ -104,6 +108,23 @@ describe("getProfileByName", () => {
     expect(result.looks).toEqual([{ id: "4", title: "look" }]);
   });
 
+  it("only shows the public inspirations of the moodboard", async () => {
+    Inspiration.findAll.mockResolvedValueOnce([
+      { id: 8, mediaId: "1/a", text: "nice", link: null, private: false },
+    ]);
+    showsPrivateToFriend.mockResolvedValue(true);
+    const result = await userService.getProfileByName("owner", {
+      isAuth: true,
+      userId: 2,
+    });
+    const { where } = Inspiration.findAll.mock.calls[0][0];
+    expect(where.userId).toBe(1);
+    expect(where).toHaveProperty("private");
+    expect(result.inspirations).toEqual([
+      { id: "8", mediaId: "1/a", text: "nice", link: null },
+    ]);
+  });
+
   it("keeps the format the client expects", async () => {
     const result = await userService.getProfileByName("owner", {
       isAuth: false,
@@ -125,6 +146,7 @@ it("answers not found for an unknown profile", async () => {
 });
 
 it("shows nothing but the name to a visitor blocked by the owner", async () => {
+  Inspiration.findAll.mockClear();
   User.findOne
     .mockReset()
     .mockResolvedValueOnce(owner)
@@ -140,9 +162,11 @@ it("shows nothing but the name to a visitor blocked by the owner", async () => {
     userName: "owner",
     items: [],
     looks: [],
+    inspirations: [],
     friends: [],
   });
   expect(User.findOne.mock.calls[1][0].include).toBeUndefined();
+  expect(Inspiration.findAll).not.toHaveBeenCalled();
 });
 
 describe("getUserSummary", () => {

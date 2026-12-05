@@ -105,6 +105,7 @@ describe("Profile page", () => {
     userStore.blockedUsers = [];
     userStore.friends = [];
     profileStore.profilSettings = { showLastName: true };
+    profileStore.inspirations = [];
     profileStore.looks = [
       { id: 10, title: "Summer look", mediaId: "look.jpg", likes: [1] },
     ];
@@ -292,6 +293,25 @@ describe("Profile page", () => {
     fireEvent.click(screen.getByRole("tab", { name: /profile.items/ }));
     expect(screen.getByText("Red shoes")).toBeInTheDocument();
     expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
+  });
+
+  it("shows the public inspirations in the moodboard tab", () => {
+    profileStore.inspirations = [{ id: 30, mediaId: "2/a", text: "Paris" }];
+    renderProfile();
+    fireEvent.click(screen.getByRole("tab", { name: /profile.moodboard/ }));
+    expect(screen.getByText("Paris")).toBeInTheDocument();
+    expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
+    // Visitors can not like inspirations
+    expect(screen.queryByTestId("likeDislike")).not.toBeInTheDocument();
+  });
+
+  it("shows an empty moodboard tab", () => {
+    profileStore.inspirations = [];
+    renderProfile();
+    fireEvent.click(screen.getByRole("tab", { name: /profile.moodboard/ }));
+    expect(
+      screen.getByText("profile.noPublicInspirations"),
+    ).toBeInTheDocument();
   });
 
   it("does not link looks of other users", () => {

@@ -215,6 +215,11 @@ export const serializeProfile = (row) => {
         "dislikes",
       ]),
     ),
+    // The public inspirations of their moodboard
+    inspirations: mapList(
+      user.inspirations ?? [],
+      serializeProfileElement(["mediaId", "text", "link"]),
+    ),
   };
 };
 

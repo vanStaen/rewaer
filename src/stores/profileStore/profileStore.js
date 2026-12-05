@@ -19,6 +19,7 @@ export class ProfileStore {
   followed = [];
   items = null;
   looks = null;
+  inspirations = null;
   lastActive = null;
   profilSettings = null;
   filterIsPopingUp = false;
@@ -41,6 +42,7 @@ export class ProfileStore {
       profilSettings: observable,
       items: observable,
       looks: observable,
+      inspirations: observable,
       filterIsPopingUp: observable,
       setIsLoading: action,
       setError: action,
@@ -58,6 +60,7 @@ export class ProfileStore {
       setProfilSettings: action,
       setLooks: action,
       setItems: action,
+      setInspirations: action,
       setFilterIsPopingUp: action,
       fetchProfileData: action,
     });
@@ -131,6 +134,10 @@ export class ProfileStore {
     this.looks = looks;
   };
 
+  setInspirations = (inspirations) => {
+    this.inspirations = inspirations;
+  };
+
   fetchProfileData = async (userName, loader = true) => {
     try {
       if (loader) {
@@ -165,6 +172,7 @@ export class ProfileStore {
           this.setGender(profileData.gender);
           this.setLooks(profileData.looks);
           this.setItems(profileData.items);
+          this.setInspirations(profileData.inspirations ?? []);
           this.setLastActive(profileData.lastActive);
           this.setProfilSettings(JSON.parse(profileData.profilSettings));
         }

@@ -100,6 +100,7 @@ export const Profile: React.FC = observer(() => {
                 key={profileStore.id ?? "none"}
                 looks={profileStore.looks ?? []}
                 items={profileStore.items ?? []}
+                inspirations={profileStore.inspirations ?? []}
                 isMe={isMe}
                 canLike={Boolean(authStore.hasAccess && userStore.id)}
               />

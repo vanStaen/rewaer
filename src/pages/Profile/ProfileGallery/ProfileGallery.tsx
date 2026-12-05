@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Pagination, Spin } from "antd";
-import { CameraOutlined, SkinOutlined } from "@ant-design/icons";
+import { BulbOutlined, CameraOutlined, SkinOutlined } from "@ant-design/icons";
 import { runInAction } from "mobx";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,8 @@ import { useMediaUrl } from "@hooks/useMediaUrl";
 import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
 import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButton";
 import { pageStore } from "@stores/pageStore/pageStore";
-import { getItemPath, getLookPath } from "@helpers/routes";
+import { getItemPath, getLookPath, MOODBOARD_PATH } from "@helpers/routes";
+import { MOODBOARD_BUCKET } from "@type/inspirationTypes";
 
 import "./ProfileGallery.less";
 
@@ -23,7 +24,33 @@ export interface ProfileElement {
   dislikes?: number[] | null;
 }
 
-type Tab = "looks" | "items";
+/** A public inspiration of the user's moodboard */
+export interface ProfileInspiration {
+  id: number | string;
+  mediaId?: string | null;
+  text?: string | null;
+  link?: string | null;
+}
+
+type Tab = "looks" | "items" | "moodboard";
+
+const BUCKETS: Record<Tab, string> = {
+  looks: "looks",
+  items: "items",
+  moodboard: MOODBOARD_BUCKET,
+};
+
+const TAB_ICONS: Record<Tab, React.ReactNode> = {
+  looks: <CameraOutlined />,
+  items: <SkinOutlined />,
+  moodboard: <BulbOutlined />,
+};
+
+const EMPTY_KEYS: Record<Tab, string> = {
+  looks: "profile.noPublicLooks",
+  items: "profile.noPublicItems",
+  moodboard: "profile.noPublicInspirations",
+};
 
 /** Number of looks or items shown per page */
 export const PAGE_SIZE = 12;
@@ -39,7 +66,7 @@ interface ElementPictureProps {
 const ElementPicture: React.FC<ElementPictureProps> = ({ element, bucket }) => {
   const [mediaUrl, isLoading, error] = useMediaUrl(
     element.mediaId,
-    bucket,
+    BUCKETS[bucket],
     "t",
   );
   const alt = element.title ?? "";
@@ -88,7 +115,12 @@ const ElementCard: React.FC<ElementCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const picture = <ElementPicture element={element} bucket={bucket} />;
-  const title = element.title || t("profile.untitled");
+  const isInspiration = bucket === "moodboard";
+  // Inspirations have an optional note instead of a title, and no likes
+  const title = isInspiration
+    ? (element.title ?? "")
+    : element.title || t("profile.untitled");
+  const showLikes = canLike && !isInspiration;
 
   return (
     <div
@@ -98,61 +130,90 @@ const ElementCard: React.FC<ElementCardProps> = ({
       data-testid="profileCard"
     >
       {to ? (
-        <Link to={to} className="profileGallery__cardLink" aria-label={title}>
+        <Link
+          to={to}
+          className="profileGallery__cardLink"
+          aria-label={title || t("profile.moodboard")}
+        >
           {picture}
         </Link>
       ) : (
         picture
       )}
-      <div className="profileGallery__cardBody">
-        <div className="profileGallery__cardTitle">{title}</div>
-        {canLike && (
-          <div className="profileGallery__likes">
-            <LikeDislikeButton
-              id={element.id}
-              mediaId={element.mediaId}
-              arrayLikes={element.likes}
-              arrayDislikes={element.dislikes}
-              type={bucket === "looks" ? "look" : "item"}
-              onChange={({ likes, dislikes }) =>
-                runInAction(() => {
-                  element.likes = likes;
-                  element.dislikes = dislikes;
-                })
-              }
-            />
+      {(title || showLikes) && (
+        <div className="profileGallery__cardBody">
+          <div className="profileGallery__cardTitle" title={title}>
+            {title}
           </div>
-        )}
-      </div>
+          {showLikes && (
+            <div className="profileGallery__likes">
+              <LikeDislikeButton
+                id={element.id}
+                mediaId={element.mediaId}
+                arrayLikes={element.likes}
+                arrayDislikes={element.dislikes}
+                type={bucket === "looks" ? "look" : "item"}
+                onChange={({ likes, dislikes }) =>
+                  runInAction(() => {
+                    element.likes = likes;
+                    element.dislikes = dislikes;
+                  })
+                }
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
+};
+
+/** Page a card of the gallery leads to: only on one's own profile */
+const getElementPath = (
+  tab: Tab,
+  id: number | string,
+  isMe: boolean,
+): string | null => {
+  if (!isMe) return null;
+  if (tab === "looks") return getLookPath(id);
+  if (tab === "items") return getItemPath(id);
+  return MOODBOARD_PATH;
 };
 
 interface ProfileGalleryProps {
   looks: ProfileElement[];
   items: ProfileElement[];
-  /** Own looks and items link to their page */
+  /** Public inspirations of the user's moodboard */
+  inspirations?: ProfileInspiration[];
+  /** Own looks and items link to their page, own inspirations to the moodboard */
   isMe: boolean;
   canLike: boolean;
 }
 
-/** Public looks and items of a user, one tab each */
+/** Public looks, items and moodboard inspirations of a user, one tab each */
 export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
-  ({ looks, items, isMe, canLike }) => {
+  ({ looks, items, inspirations = [], isMe, canLike }) => {
     const { t } = useTranslation();
     const [tab, setTab] = useState<Tab>("looks");
     // Each tab remembers its own page
     const [pages, setPages] = useState<Record<Tab, number>>({
       looks: 1,
       items: 1,
+      moodboard: 1,
     });
     const galleryRef = useRef<HTMLElement>(null);
 
-    const tabs: { key: Tab; icon: React.ReactNode; count: number }[] = [
-      { key: "looks", icon: <CameraOutlined />, count: looks.length },
-      { key: "items", icon: <SkinOutlined />, count: items.length },
-    ];
-    const elements = tab === "looks" ? looks : items;
+    // Inspirations are shown like looks and items, their note as title
+    const inspirationElements: ProfileElement[] = inspirations.map(
+      ({ id, mediaId, text }) => ({ id, mediaId, title: text }),
+    );
+    const elementsByTab: Record<Tab, ProfileElement[]> = {
+      looks,
+      items,
+      moodboard: inspirationElements,
+    };
+    const tabs: Tab[] = ["looks", "items", "moodboard"];
+    const elements = elementsByTab[tab];
     const pageCount = Math.max(1, Math.ceil(elements.length / PAGE_SIZE));
     const page = Math.min(pages[tab], pageCount);
     const visibleElements = elements.slice(
@@ -191,7 +252,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
       <section className="profileGallery" ref={galleryRef}>
         <div className="profileGallery__toolbar">
           <div className="profileGallery__tabs" role="tablist">
-            {tabs.map(({ key, icon, count }) => (
+            {tabs.map((key) => (
               <button
                 key={key}
                 type="button"
@@ -202,9 +263,13 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 }`.trim()}
                 onClick={() => setTab(key)}
               >
-                <span className="profileGallery__tabIcon">{icon}</span>
+                <span className="profileGallery__tabIcon">
+                  {TAB_ICONS[key]}
+                </span>
                 {t(`profile.${key}`)}
-                <span className="profileGallery__tabCount">{count}</span>
+                <span className="profileGallery__tabCount">
+                  {elementsByTab[key].length}
+                </span>
               </button>
             ))}
           </div>
@@ -213,12 +278,8 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
 
         {elements.length === 0 ? (
           <div className="profileGallery__empty">
-            {tab === "looks" ? <CameraOutlined /> : <SkinOutlined />}
-            <p>
-              {tab === "looks"
-                ? t("profile.noPublicLooks")
-                : t("profile.noPublicItems")}
-            </p>
+            {TAB_ICONS[tab]}
+            <p>{t(EMPTY_KEYS[tab])}</p>
           </div>
         ) : (
           <div className="profileGallery__grid">
@@ -227,13 +288,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 key={`${tab}-${element.id}`}
                 element={element}
                 bucket={tab}
-                to={
-                  isMe
-                    ? tab === "looks"
-                      ? getLookPath(element.id)
-                      : getItemPath(element.id)
-                    : null
-                }
+                to={getElementPath(tab, element.id, isMe)}
                 canLike={canLike}
               />
             ))}
