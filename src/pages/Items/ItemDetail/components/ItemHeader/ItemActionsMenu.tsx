@@ -20,6 +20,7 @@ import { deleteItem } from "../../../itemApi";
 import { useItemUpdater } from "../../hooks/useItemUpdater";
 import { ITEMS_PATH } from "@helpers/routes";
 import { notifyError } from "@helpers/notifyError";
+import { ConfirmActionKind, confirmAction } from "@helpers/confirmAction";
 
 interface ItemActionsMenuProps {
   item: Item;
@@ -31,20 +32,8 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
   const updateItem = useItemUpdater();
   const navigate = useNavigate();
 
-  const confirm = (
-    title: string,
-    okText: string,
-    onOk: () => Promise<unknown>,
-    danger = false,
-  ) =>
-    modal.confirm({
-      title,
-      okText,
-      cancelText: t("main.cancel"),
-      okButtonProps: { danger },
-      centered: true,
-      onOk,
-    });
+  const confirm = (action: ConfirmActionKind, onOk: () => unknown) =>
+    confirmAction(modal.confirm, { type: "items", action, t, onOk });
 
   const handleDelete = async () => {
     try {
@@ -107,20 +96,13 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
         updateItem({ private: !item.private });
         break;
       case "archive":
-        confirm(
-          t("items.archiveConfirm"),
-          t("main.archive"),
-          () => updateItem({ active: false }),
-          true,
-        );
+        confirm("archive", () => updateItem({ active: false }));
         break;
       case "restore":
-        confirm(t("items.restoreConfirm"), t("main.restore"), () =>
-          updateItem({ active: true }),
-        );
+        confirm("restore", () => updateItem({ active: true }));
         break;
       case "delete":
-        confirm(t("items.deleteConfirm"), t("main.delete"), handleDelete, true);
+        confirm("delete", handleDelete);
         break;
     }
   };

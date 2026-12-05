@@ -13,7 +13,10 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { ConfirmActionKind, confirmAction } from "@helpers/confirmAction";
+
 export interface ElementCardMenuProps {
+  type: "items" | "looks";
   isActive: boolean;
   isFavorited: boolean;
   isPrivate: boolean;
@@ -31,25 +34,13 @@ export const ElementCardMenu: React.FC<ElementCardMenuProps> = ({
   onPrivateToggle,
   onArchive,
   onDelete,
+  type,
 }) => {
   const { t } = useTranslation();
   const [modal, contextHolder] = Modal.useModal();
 
-  const confirm = (
-    title: string,
-    okText: string,
-    onOk: () => void,
-    danger = false,
-  ): void => {
-    modal.confirm({
-      title,
-      okText,
-      cancelText: t("main.cancel"),
-      okButtonProps: { danger },
-      centered: true,
-      onOk,
-    });
-  };
+  const confirm = (action: ConfirmActionKind, onOk: () => unknown) =>
+    confirmAction(modal.confirm, { type, action, t, onOk });
 
   const menuItems: MenuProps["items"] = isActive
     ? [
@@ -98,20 +89,13 @@ export const ElementCardMenu: React.FC<ElementCardMenuProps> = ({
         onPrivateToggle();
         break;
       case "archive":
-        confirm(
-          t("items.archiveConfirm"),
-          t("main.archive"),
-          () => onArchive(false),
-          true,
-        );
+        confirm("archive", () => onArchive(false));
         break;
       case "restore":
-        confirm(t("items.restoreConfirm"), t("main.restore"), () =>
-          onArchive(true),
-        );
+        confirm("restore", () => onArchive(true));
         break;
       case "delete":
-        confirm(t("items.deleteConfirm"), t("main.delete"), onDelete, true);
+        confirm("delete", onDelete);
         break;
     }
   };
