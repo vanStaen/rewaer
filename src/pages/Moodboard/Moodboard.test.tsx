@@ -365,6 +365,35 @@ describe("Moodboard", () => {
       ).toBeInTheDocument();
     });
 
+    it("shows the note as the first comment, without the empty state", async () => {
+      (fetchComments as jest.Mock).mockResolvedValue([]);
+      renderMoodboard();
+      const found = await screen.findAllByTestId("inspiration-card");
+      fireEvent.click(
+        within(found[0]).getByRole("button", { name: "moodboard.viewer.open" }),
+      );
+      await waitFor(() => expect(fetchComments).toHaveBeenCalledWith("1"));
+      await waitFor(() =>
+        expect(within(viewer()).queryByRole("progressbar")).toBeNull(),
+      );
+      expect(
+        within(viewer()).getByText("Linen shirt tucked in, rolled sleeves.", {
+          selector: "p",
+        }),
+      ).toBeInTheDocument();
+      expect(
+        within(viewer()).queryByText("moodboard.viewer.noCommentTitle"),
+      ).toBeNull();
+
+      // Without a note, the empty state invites to comment
+      fireEvent.click(
+        within(viewer()).getByRole("button", { name: "moodboard.viewer.next" }),
+      );
+      expect(
+        await within(viewer()).findByText("moodboard.viewer.noCommentTitle"),
+      ).toBeInTheDocument();
+    });
+
     it("adds a comment and counts it", async () => {
       (addComment as jest.Mock).mockResolvedValue({
         ...COMMENT,
