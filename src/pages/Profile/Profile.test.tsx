@@ -4,7 +4,13 @@ import "@testing-library/jest-dom";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { Profile } from "./Profile";
-import { addInspiration, fetchMoodboard } from "../Moodboard/moodboardApi";
+import {
+  addInspiration,
+  fetchMoodboard,
+  fetchComments,
+  fetchUserMoodboard,
+  repostInspiration,
+} from "../Moodboard/moodboardApi";
 import { postFriendRequest } from "./ProfileActions/postFriendRequest";
 import {
   deleteBlock,
@@ -33,6 +39,11 @@ jest.mock("../../components/LikeDislikeButton/LikeDislikeButton", () => ({
 jest.mock("../Moodboard/moodboardApi", () => ({
   fetchMoodboard: jest.fn(() => Promise.resolve([])),
   addInspiration: jest.fn(() => Promise.resolve({ id: "9" })),
+  fetchUserMoodboard: jest.fn(() => Promise.resolve([])),
+  repostInspiration: jest.fn(() => Promise.resolve({ id: "11" })),
+  fetchComments: jest.fn(() => Promise.resolve([])),
+  addComment: jest.fn(),
+  deleteComment: jest.fn(),
 }));
 jest.mock("../../helpers/picture/postPicture", () => ({
   postPicture: jest.fn(() => Promise.resolve({ path: "1/uuid" })),
@@ -292,6 +303,51 @@ describe("Profile page", () => {
     fireEvent.click(screen.getByRole("tab", { name: /profile.items/ }));
     expect(screen.getByText("Red shoes")).toBeInTheDocument();
     expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
+  });
+
+  it("shows the public moodboard of the user in its own tab", async () => {
+    (fetchUserMoodboard as jest.Mock).mockResolvedValue([
+      {
+        id: "5",
+        private: false,
+        source: "mine",
+        uploaderId: "2",
+        uploader: { id: "2", userName: "jdoe" },
+        mediaId: "2/a",
+        text: "Linen and denim",
+        linkedItems: [{ id: "20", title: "Red shoes" }],
+        linkedLooks: [],
+        createdAt: Date.UTC(2026, 5, 1),
+      },
+    ]);
+    renderProfile();
+    expect(fetchUserMoodboard).toHaveBeenCalledWith("jdoe");
+    const tab = screen.getByRole("tab", { name: /profile.moodboard/ });
+    await waitFor(() => expect(tab).toHaveTextContent("1"));
+    fireEvent.click(tab);
+    expect(screen.getByText("Linen and denim")).toBeInTheDocument();
+    expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
+    expect(screen.getByTestId("inspiration-item-count")).toHaveTextContent("1");
+    fireEvent.click(screen.getByTestId("inspiration-repost"));
+    expect(repostInspiration).toHaveBeenCalledWith("5");
+    await waitFor(() =>
+      expect(screen.getByTestId("inspiration-repost")).toBeDisabled(),
+    );
+    // A click on the picture opens the viewer, with the comments
+    fireEvent.click(
+      screen.getByRole("button", { name: "moodboard.viewer.open" }),
+    );
+    expect(await screen.findByTestId("inspiration-viewer")).toBeInTheDocument();
+    expect(fetchComments).toHaveBeenCalledWith("5");
+  });
+
+  it("shows an empty moodboard tab", async () => {
+    (fetchUserMoodboard as jest.Mock).mockResolvedValue([]);
+    renderProfile();
+    fireEvent.click(screen.getByRole("tab", { name: /profile.moodboard/ }));
+    expect(
+      await screen.findByText("profile.noPublicInspirations"),
+    ).toBeInTheDocument();
   });
 
   it("does not link looks of other users", () => {

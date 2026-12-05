@@ -6,6 +6,8 @@ export const ADDED_COLUMNS = {
     originalMediaId: { type: DataTypes.STRING, allowNull: true },
     items: { type: DataTypes.ARRAY(DataTypes.INTEGER), defaultValue: [] },
     looks: { type: DataTypes.ARRAY(DataTypes.INTEGER), defaultValue: [] },
+    repostOfId: { type: DataTypes.INTEGER, allowNull: true },
+    repostOfUserId: { type: DataTypes.INTEGER, allowNull: true },
   },
 };
 

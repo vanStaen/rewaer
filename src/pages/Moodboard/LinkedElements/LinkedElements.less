@@ -47,46 +47,6 @@
     font-size: 16px;
   }
 
-  // On the cards: a row of small pictures, "+N" for the others
-  &__row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  &__chip {
-    display: block;
-    border-radius: 6px;
-
-    .linkedElements__picture {
-      width: 36px;
-      height: 36px;
-      transition: border-color 0.2s;
-    }
-
-    &:hover .linkedElements__picture,
-    &:focus-visible .linkedElements__picture {
-      border-color: var(--rw-accent);
-    }
-  }
-
-  &__more {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    height: 36px;
-    padding: 0 6px;
-    border-radius: 6px;
-    background: var(--rw-surface-muted);
-    color: var(--rw-text-muted);
-    font-size: 12px;
-    font-weight: 500;
-  }
-
   // In the viewer: a titled strip of tiles, scrolled sideways
   // Its own block of the viewer panel, between the comments and the details
   &__panel {

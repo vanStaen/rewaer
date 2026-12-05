@@ -2,19 +2,24 @@ import React from "react";
 import { Popconfirm, Spin, Tooltip } from "antd";
 import {
   BulbOutlined,
+  CameraOutlined,
   DeleteOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
   LinkOutlined,
   MessageOutlined,
+  RetweetOutlined,
+  SkinOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
+import { getUserMoodboardPath } from "@helpers/routes";
+import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import { formatLookDate } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
-import { LinkedElementsList } from "../LinkedElements/LinkedElementsList";
 import {
   getInspirationLinkLabel,
   getSafeInspirationLink,
@@ -29,6 +34,10 @@ interface InspirationCardProps {
   isBusy?: boolean;
   /** Open the inspiration in the full screen viewer */
   onOpen?: (inspiration: Inspiration) => void;
+  /** On another user's moodboard: repost it on one's own moodboard */
+  onRepost?: (inspiration: Inspiration) => void;
+  /** Language the creation date is written in */
+  language?: Language;
 }
 
 export const InspirationCard: React.FC<InspirationCardProps> = ({
@@ -37,6 +46,8 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   onDelete,
   isBusy = false,
   onOpen,
+  onRepost,
+  language = "en",
 }) => {
   const { t } = useTranslation();
   const [mediaUrl, isLoading, error] = useMediaUrl(
@@ -48,6 +59,69 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   const text = inspiration.text?.trim();
   const isPrivate = inspiration.private;
   const uploaderName = inspiration.uploader.userName;
+  const repostSourceName = inspiration.repostOf?.user?.userName;
+  const commentCount = inspiration.commentCount ?? 0;
+  const itemCount = inspiration.linkedItems?.length ?? 0;
+  const lookCount = inspiration.linkedLooks?.length ?? 0;
+  const isReposted = Boolean(inspiration.reposted);
+  const createdOn = formatLookDate(inspiration.createdAt, language);
+  const hasStats =
+    commentCount > 0 || itemCount > 0 || lookCount > 0 || Boolean(onRepost);
+  const isSentByVisitor = inspiration.source === "visitors";
+  const isRepost = Boolean(inspiration.repostOf);
+
+  const renderOrigin = () => {
+    if (isSentByVisitor) {
+      return (
+        <span className="moodboard__origin">
+          <UserOutlined />
+          <span>
+            {t("moodboard.sentBy")}{" "}
+            <Link to={`/${uploaderName}`} className="moodboard__uploader">
+              {uploaderName}
+            </Link>
+          </span>
+        </span>
+      );
+    }
+    if (isRepost) {
+      return (
+        <span className="moodboard__origin" data-testid="inspiration-repost-of">
+          <RetweetOutlined />
+          {repostSourceName ? (
+            <span>
+              {t("moodboard.repostedFrom")}{" "}
+              <Link
+                to={getUserMoodboardPath(repostSourceName)}
+                className="moodboard__uploader"
+              >
+                {repostSourceName}
+              </Link>
+            </span>
+          ) : (
+            <span>{t("moodboard.repostedFromUnknown")}</span>
+          )}
+        </span>
+      );
+    }
+    return null;
+  };
+
+  const picture = mediaUrl ? (
+    <img
+      src={mediaUrl}
+      alt={text || t("addInspiration.pictureAlt")}
+      className="moodboard__image"
+      loading="lazy"
+    />
+  ) : isLoading ? (
+    <Spin />
+  ) : (
+    <BulbOutlined
+      className="moodboard__pictureIcon"
+      aria-label={error ? t("main.errorLoadingImage") : undefined}
+    />
+  );
 
   return (
     <div className="moodboard__card" data-testid="inspiration-card">
@@ -56,34 +130,21 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
           mediaUrl ? "" : " moodboard__picture--empty"
         }`}
       >
-        {mediaUrl && onOpen ? (
+        {onOpen ? (
+          // The whole picture opens the viewer, even while it loads or
+          // when it is broken
           <button
             type="button"
-            className="moodboard__open"
+            className={`moodboard__open${
+              mediaUrl ? "" : " moodboard__open--empty"
+            }`}
             onClick={() => onOpen(inspiration)}
             aria-label={t("moodboard.viewer.open")}
           >
-            <img
-              src={mediaUrl}
-              alt={text || t("addInspiration.pictureAlt")}
-              className="moodboard__image"
-              loading="lazy"
-            />
+            {picture}
           </button>
-        ) : mediaUrl ? (
-          <img
-            src={mediaUrl}
-            alt={text || t("addInspiration.pictureAlt")}
-            className="moodboard__image"
-            loading="lazy"
-          />
-        ) : isLoading ? (
-          <Spin />
         ) : (
-          <BulbOutlined
-            className="moodboard__pictureIcon"
-            aria-label={error ? t("main.errorLoadingImage") : undefined}
-          />
+          picture
         )}
         {isPrivate && (
           <Tooltip title={t("main.isPrivate")}>
@@ -144,18 +205,6 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
       </div>
       <div className="moodboard__cardBody">
         {text && <p className="moodboard__text">{text}</p>}
-        <LinkedElementsList inspiration={inspiration} />
-        {onOpen && (inspiration.commentCount ?? 0) > 0 && (
-          <button
-            type="button"
-            className="moodboard__comments"
-            onClick={() => onOpen(inspiration)}
-            data-testid="inspiration-comment-count"
-          >
-            <MessageOutlined />
-            <span>{inspiration.commentCount}</span>
-          </button>
-        )}
         {link && (
           <a
             className="moodboard__link"
@@ -168,17 +217,114 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
             <span>{getInspirationLinkLabel(link)}</span>
           </a>
         )}
-        {inspiration.source === "visitors" && (
-          <div className="moodboard__cardFooter">
-            <UserOutlined />
-            <span>
-              {t("moodboard.sentBy")}{" "}
-              <Link to={`/${uploaderName}`} className="moodboard__uploader">
-                {uploaderName}
-              </Link>
-            </span>
+        <div className="moodboard__cardFooter">
+          {hasStats && (
+            <div className="moodboard__stats">
+              {commentCount > 0 &&
+                (onOpen ? (
+                  <button
+                    type="button"
+                    className="moodboard__stat moodboard__comments"
+                    onClick={() => onOpen(inspiration)}
+                    aria-label={t("moodboard.commentsCount", {
+                      count: commentCount,
+                    })}
+                    data-testid="inspiration-comment-count"
+                  >
+                    <MessageOutlined />
+                    <span>{commentCount}</span>
+                  </button>
+                ) : (
+                  <Tooltip
+                    title={t("moodboard.commentsCount", {
+                      count: commentCount,
+                    })}
+                  >
+                    <span
+                      className="moodboard__stat"
+                      data-testid="inspiration-comment-count"
+                    >
+                      <MessageOutlined />
+                      <span>{commentCount}</span>
+                    </span>
+                  </Tooltip>
+                ))}
+              {itemCount > 0 && (
+                <Tooltip
+                  title={t("moodboard.linkedItemsCount", {
+                    count: itemCount,
+                  })}
+                >
+                  <span
+                    className="moodboard__stat"
+                    data-testid="inspiration-item-count"
+                    aria-label={t("moodboard.linkedItemsCount", {
+                      count: itemCount,
+                    })}
+                  >
+                    <SkinOutlined />
+                    <span aria-hidden="true">{itemCount}</span>
+                  </span>
+                </Tooltip>
+              )}
+              {lookCount > 0 && (
+                <Tooltip
+                  title={t("moodboard.linkedLooksCount", {
+                    count: lookCount,
+                  })}
+                >
+                  <span
+                    className="moodboard__stat"
+                    data-testid="inspiration-look-count"
+                    aria-label={t("moodboard.linkedLooksCount", {
+                      count: lookCount,
+                    })}
+                  >
+                    <CameraOutlined />
+                    <span aria-hidden="true">{lookCount}</span>
+                  </span>
+                </Tooltip>
+              )}
+              {onRepost && (
+                <Tooltip
+                  title={
+                    isReposted ? t("moodboard.reposted") : t("moodboard.repost")
+                  }
+                >
+                  <button
+                    type="button"
+                    className={`moodboard__stat moodboard__repost${
+                      isReposted ? " moodboard__repost--done" : ""
+                    }`}
+                    onClick={() => onRepost(inspiration)}
+                    disabled={isBusy || isReposted}
+                    aria-label={
+                      isReposted
+                        ? t("moodboard.reposted")
+                        : t("moodboard.repost")
+                    }
+                    aria-pressed={isReposted}
+                    data-testid="inspiration-repost"
+                  >
+                    <RetweetOutlined />
+                  </button>
+                </Tooltip>
+              )}
+            </div>
+          )}
+          <div className="moodboard__meta">
+            {renderOrigin()}
+            {createdOn && inspiration.createdAt !== undefined && (
+              <time
+                className="moodboard__date"
+                dateTime={new Date(inspiration.createdAt).toISOString()}
+                data-testid="inspiration-date"
+              >
+                {createdOn}
+              </time>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -9,6 +9,20 @@ import {
 export const fetchMoodboard = () => apiJson<Inspiration[]>("/inspiration");
 
 /**
+ * The moodboard of another user, as the user may see it: its public
+ * inspirations
+ */
+export const fetchUserMoodboard = (userName: string) =>
+  apiJson<Inspiration[]>(`/inspiration/user/${encodeURIComponent(userName)}`);
+
+/**
+ * Reposts an inspiration of another user's moodboard on the user's own,
+ * with a reference to the original
+ */
+export const repostInspiration = (id: number | string) =>
+  apiJson<Inspiration>(`/inspiration/${encodeURIComponent(id)}/repost`, "POST");
+
+/**
  * Adds an inspiration: to the user's own moodboard, or to the moodboard of
  * `input.userId` (then private at first, the user is notified).
  */

@@ -1,4 +1,9 @@
-import { MOODBOARD_PATH, getItemPath, getLookPath } from "@helpers/routes";
+import {
+  MOODBOARD_PATH,
+  getItemPath,
+  getLookPath,
+  getUserMoodboardPath,
+} from "@helpers/routes";
 
 export const NOTIFICATION_TYPE_TO_BUCKET: Record<number, string> = {
   1: "users", // New Friend request
@@ -19,6 +24,7 @@ export const NOTIFICATION_TYPE_TO_BUCKET: Record<number, string> = {
   16: "looks", // Look disliked
   17: "users", // Friend requested accepted
   18: "moodboard", // Someone sent you an inspiration
+  19: "moodboard", // Someone reposted your inspiration
 };
 
 export const getNotificationBucket = (type: number): string => {
@@ -40,6 +46,7 @@ export const NOTIFICATION_TYPE_TO_MESSAGE: Record<number, string> = {
   16: "lookDisliked",
   17: "friendAccepted",
   18: "inspirationReceived",
+  19: "inspirationReposted",
 };
 
 export const getNotificationMessageKey = (type: number): string =>
@@ -55,5 +62,7 @@ export const getNotificationLink = (
   if ([4, 6, 12, 15].includes(type)) return getItemPath(actionData);
   if ([5, 13, 16].includes(type)) return getLookPath(actionData);
   if (type === 18) return MOODBOARD_PATH;
+  // The moodboard of the user who reposted it
+  if (type === 19) return getUserMoodboardPath(title);
   return null;
 };

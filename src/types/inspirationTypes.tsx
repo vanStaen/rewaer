@@ -60,6 +60,10 @@ export interface Inspiration {
   link?: string | null;
   /** Number of comments on the inspiration */
   commentCount?: number;
+  /** A repost: the inspiration of another moodboard it was taken from */
+  repostOf?: { id: number | string; user?: UserSummary | null } | null;
+  /** On another user's moodboard: the viewer already reposted it */
+  reposted?: boolean;
   createdAt?: number;
 }
 

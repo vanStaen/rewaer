@@ -15,6 +15,7 @@ import { ProfileGallery } from "./ProfileGallery/ProfileGallery";
 import { ProfileStylist } from "./ProfileStylist/ProfileStylist";
 import { ProfileInspiration } from "./ProfileInspiration/ProfileInspiration";
 import { getRelationship, ProfilSettings } from "./helpers/profileHelpers";
+import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 
 import "./Profile.less";
 
@@ -102,6 +103,13 @@ export const Profile: React.FC = observer(() => {
                 items={profileStore.items ?? []}
                 isMe={isMe}
                 canLike={Boolean(authStore.hasAccess && userStore.id)}
+                // The moodboard is only shown to logged-in users
+                moodboardOf={
+                  authStore.hasAccess && userStore.id
+                    ? profileStore.userName
+                    : null
+                }
+                language={(userStore.language ?? "en") as Language}
               />
             </div>
             <aside className="profile__aside">

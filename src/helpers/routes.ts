@@ -15,6 +15,10 @@ export const getLookPath = (id: number | string): string =>
 /** Path of the styling inspiration page */
 export const MOODBOARD_PATH = "/moodboard";
 
+/** Path of the moodboard of another user */
+export const getUserMoodboardPath = (userName: string) =>
+  `${MOODBOARD_PATH}/${encodeURIComponent(userName)}`;
+
 /** Path of the page to add an inspiration to the moodboard */
 export const ADD_INSPIRATION_PATH = "/moodboard/add";
 

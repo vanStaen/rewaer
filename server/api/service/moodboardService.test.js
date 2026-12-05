@@ -12,13 +12,16 @@ import {
   showsPrivateToFriendById,
 } from "../../lib/privateSharing.js";
 
-jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
+jest.mock("../../models/User.js", () => ({
+  User: { findOne: jest.fn(), findAll: jest.fn() },
+}));
 jest.mock("../../models/Inspiration.js", () => ({
   Inspiration: {
     findAll: jest.fn(),
     findOne: jest.fn(),
     create: jest.fn(),
     destroy: jest.fn(),
+    count: jest.fn(),
   },
 }));
 jest.mock("../../models/InspirationComment.js", () => ({
@@ -80,6 +83,8 @@ describe("moodboardService", () => {
     Item.findAll.mockResolvedValue([]);
     Look.findAll.mockResolvedValue([]);
     showsPrivateToFriendById.mockResolvedValue(false);
+    User.findAll.mockResolvedValue([]);
+    Inspiration.count.mockResolvedValue(0);
     acceptsFromVisitor.mockResolvedValue(true);
     InspirationComment.create.mockImplementation(async (data) =>
       row({ id: 9, ...data }),
@@ -476,7 +481,12 @@ describe("moodboardService", () => {
   });
 
   describe("comments", () => {
-    const INSPIRATION = { id: 5, userId: OWNER, uploaderId: VISITOR };
+    const INSPIRATION = {
+      id: 5,
+      userId: OWNER,
+      uploaderId: VISITOR,
+      private: true,
+    };
     const STRANGER = 3;
 
     beforeEach(() => {
@@ -505,6 +515,35 @@ describe("moodboardService", () => {
           }),
         ]);
       }
+    });
+
+    it("lets any user read and comment a public inspiration", async () => {
+      Inspiration.findOne.mockResolvedValue(
+        row({ ...INSPIRATION, private: false }),
+      );
+      InspirationComment.findAll.mockResolvedValue([]);
+      await expect(moodboardService.getComments(STRANGER, 5)).resolves.toEqual(
+        [],
+      );
+      await moodboardService.addComment(STRANGER, 5, { text: "Hi" });
+      expect(InspirationComment.create).toHaveBeenCalledWith({
+        text: "Hi",
+        inspirationId: 5,
+        authorId: STRANGER,
+      });
+    });
+
+    it("refuses users blocked by or blocking the owner, even when public", async () => {
+      Inspiration.findOne.mockResolvedValue(
+        row({ ...INSPIRATION, private: false }),
+      );
+      moderationService.isBlockedBetween.mockResolvedValue(true);
+      await expect(
+        moodboardService.getComments(STRANGER, 5),
+      ).rejects.toMatchObject({ status: 403 });
+      await expect(
+        moodboardService.addComment(STRANGER, 5, { text: "Hi" }),
+      ).rejects.toMatchObject({ status: 403 });
     });
 
     it("refuses other users and unknown inspirations", async () => {
@@ -565,6 +604,132 @@ describe("moodboardService", () => {
         moodboardService.deleteComment(VISITOR, 5, 1),
       ).rejects.toMatchObject({ status: 403 });
       expect(InspirationComment.destroy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("getUserMoodboard", () => {
+    const THEM = { id: OWNER, userName: "olga", avatar: null, archived: false };
+
+    it("returns the public inspirations, with the ones already reposted", async () => {
+      User.findOne.mockResolvedValue(THEM);
+      Inspiration.findAll
+        .mockResolvedValueOnce([
+          row({ id: 2, userId: OWNER, uploaderId: OWNER, items: [4] }),
+          row({ id: 1, userId: OWNER, uploaderId: OWNER }),
+        ])
+        .mockResolvedValueOnce([row({ repostOfId: 1 })]);
+      Item.findAll.mockResolvedValue([
+        { id: 4, userId: OWNER, title: "Coat", private: true },
+      ]);
+      const result = await moodboardService.getUserMoodboard(VISITOR, "olga");
+      expect(Inspiration.findAll).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          where: expect.objectContaining({
+            userId: OWNER,
+            private: expect.anything(),
+          }),
+        }),
+      );
+      expect(result.map((i) => i.reposted)).toEqual([false, true]);
+      // Private items are hidden from those who are not allowed to see them
+      expect(result[0].linkedItems).toEqual([]);
+    });
+
+    it("refuses unknown, archived and blocked users", async () => {
+      User.findOne.mockResolvedValueOnce(null);
+      await expect(
+        moodboardService.getUserMoodboard(VISITOR, "nobody"),
+      ).rejects.toMatchObject({ status: 404 });
+      User.findOne.mockResolvedValueOnce({ ...THEM, archived: true });
+      await expect(
+        moodboardService.getUserMoodboard(VISITOR, "olga"),
+      ).rejects.toMatchObject({ status: 404 });
+      User.findOne.mockResolvedValueOnce(THEM);
+      moderationService.isBlockedBetween.mockResolvedValueOnce(true);
+      await expect(
+        moodboardService.getUserMoodboard(VISITOR, "olga"),
+      ).rejects.toMatchObject({ status: 404 });
+    });
+  });
+
+  describe("repostInspiration", () => {
+    const SOURCE = {
+      id: 5,
+      userId: OWNER,
+      uploaderId: OWNER,
+      mediaId: "1/pic",
+      text: "Nice",
+      link: "https://example.com/",
+      private: false,
+    };
+
+    it("reposts a public inspiration on the user's moodboard and notifies its owner", async () => {
+      Inspiration.findOne
+        .mockResolvedValueOnce(row(SOURCE))
+        .mockResolvedValueOnce(null);
+      User.findAll.mockResolvedValue([
+        { id: OWNER, userName: "olga", avatar: null },
+      ]);
+      const result = await moodboardService.repostInspiration(VISITOR, 5);
+      expect(Inspiration.create).toHaveBeenCalledWith({
+        mediaId: "1/pic",
+        text: "Nice",
+        link: "https://example.com/",
+        items: [],
+        looks: [],
+        private: false,
+        userId: VISITOR,
+        uploaderId: VISITOR,
+        repostOfId: 5,
+        repostOfUserId: OWNER,
+      });
+      expect(notificationService.createNotificationSingle).toHaveBeenCalledWith(
+        VISITOR,
+        OWNER,
+        "1/pic",
+        19,
+        7,
+      );
+      expect(result).toMatchObject({
+        source: "mine",
+        repostOf: { id: "5", user: { userName: "olga" } },
+      });
+    });
+
+    it("refuses private, own, blocked and already reposted inspirations", async () => {
+      Inspiration.findOne.mockResolvedValueOnce(
+        row({ ...SOURCE, private: true }),
+      );
+      await expect(
+        moodboardService.repostInspiration(VISITOR, 5),
+      ).rejects.toMatchObject({ status: 404 });
+      Inspiration.findOne.mockResolvedValueOnce(row(SOURCE));
+      await expect(
+        moodboardService.repostInspiration(OWNER, 5),
+      ).rejects.toMatchObject({ status: 400 });
+      Inspiration.findOne.mockResolvedValueOnce(row(SOURCE));
+      moderationService.isBlockedBetween.mockResolvedValueOnce(true);
+      await expect(
+        moodboardService.repostInspiration(VISITOR, 5),
+      ).rejects.toMatchObject({ status: 404 });
+      Inspiration.findOne
+        .mockResolvedValueOnce(row(SOURCE))
+        .mockResolvedValueOnce(row({ id: 8 }));
+      await expect(
+        moodboardService.repostInspiration(VISITOR, 5),
+      ).rejects.toMatchObject({ status: 409 });
+      expect(Inspiration.create).not.toHaveBeenCalled();
+    });
+
+    it("keeps the picture a repost still shows when deleting", async () => {
+      Inspiration.findOne.mockResolvedValue(
+        row({ id: 5, userId: OWNER, uploaderId: OWNER, mediaId: "1/pic" }),
+      );
+      Inspiration.count.mockResolvedValue(1);
+      await moodboardService.deleteInspiration(OWNER, 5);
+      expect(Inspiration.destroy).toHaveBeenCalledWith({ where: { id: 5 } });
+      expect(deleteFileFromS3).not.toHaveBeenCalled();
     });
   });
 });
