@@ -1,8 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CloseOutlined, LeftOutlined, RightOutlined } from "@ant-design/icons";
+import {
+  CheckOutlined,
+  CloseOutlined,
+  LeftOutlined,
+  RightOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { ImageEditBar } from "@components/ImageEditBar/ImageEditBar";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { Inspiration } from "@type/inspirationTypes";
 import { InspirationSlide } from "./InspirationSlide";
@@ -42,6 +48,8 @@ interface InspirationViewerProps {
   onDelete?: (inspiration: Inspiration) => void;
   /** Id of the inspiration being updated or deleted */
   busyId?: Inspiration["id"] | null;
+  /** Saves an edit of the picture (rotated, cropped, replaced…) */
+  onMediaChange?: (inspiration: Inspiration, mediaId: string) => Promise<void>;
   onClose: () => void;
 }
 
@@ -61,6 +69,7 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
   onTogglePrivate,
   onDelete,
   busyId = null,
+  onMediaChange,
   onClose,
 }) => {
   const { t } = useTranslation();
@@ -68,6 +77,8 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   // Width / height of the pictures: the post takes the shape of the picture
   const [ratios, setRatios] = useState<Record<string, number>>({});
+  // The tools to edit the picture are shown
+  const [isEditing, setIsEditing] = useState(false);
   const index = Math.max(
     0,
     inspirations.findIndex((i) => String(i.id) === String(activeId)),
@@ -78,7 +89,9 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
 
   const goTo = useCallback(
     (target: Inspiration | undefined) => {
-      if (target) onActiveChange(target.id);
+      if (!target) return;
+      setIsEditing(false);
+      onActiveChange(target.id);
     },
     [onActiveChange],
   );
@@ -197,12 +210,32 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
           }}
         >
           <InspirationSlide
-            key={active.id}
+            key={`${active.id}-${active.mediaId}`}
             inspiration={active}
             onRatio={(ratio) =>
               setRatios((prev) => ({ ...prev, [String(active.id)]: ratio }))
             }
           />
+          {isEditing && onMediaChange && (
+            <div
+              className="inspirationViewer__editBar"
+              data-testid="inspiration-edit-bar"
+            >
+              <ImageEditBar
+                page="moodboard"
+                selectedElement={active}
+                onMediaChange={(mediaId) => onMediaChange(active, mediaId)}
+              />
+              <button
+                type="button"
+                className="inspirationViewer__done"
+                onClick={() => setIsEditing(false)}
+              >
+                <CheckOutlined />
+                {t("moodboard.viewer.done")}
+              </button>
+            </div>
+          )}
           {previous && <InspirationSlide inspiration={previous} preload />}
           {next && <InspirationSlide inspiration={next} preload />}
         </div>
@@ -215,6 +248,7 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
           onTogglePrivate={onTogglePrivate}
           onDelete={onDelete}
           isBusy={busyId !== null && String(busyId) === String(active.id)}
+          onEditPicture={onMediaChange ? () => setIsEditing(true) : undefined}
         />
       </div>
     </div>,

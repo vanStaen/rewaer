@@ -15,10 +15,13 @@ export const fetchMoodboard = () => apiJson<Inspiration[]>("/inspiration");
 export const addInspiration = (input: InspirationInput) =>
   apiJson<Inspiration>("/inspiration", "POST", input);
 
-/** Partially updates an inspiration: only the fields given change */
+/**
+ * Partially updates an inspiration: only the fields given change. A new
+ * `mediaId` is an edit of its picture (or the original back)
+ */
 export const updateInspiration = (
   id: number | string,
-  changes: Partial<Omit<InspirationInput, "mediaId" | "userId">>,
+  changes: Partial<Omit<InspirationInput, "userId">>,
 ) =>
   apiJson<Inspiration>(
     `/inspiration/${encodeURIComponent(id)}`,

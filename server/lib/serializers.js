@@ -108,6 +108,7 @@ export const serializeInspiration = (row) => {
   return {
     ...pick(inspiration, [
       "mediaId",
+      "originalMediaId",
       "category",
       "season",
       "text",

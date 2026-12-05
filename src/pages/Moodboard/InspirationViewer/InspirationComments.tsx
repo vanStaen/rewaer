@@ -3,6 +3,7 @@ import { Button, Dropdown, Modal, Popconfirm, Spin } from "antd";
 import type { MenuProps } from "antd";
 import {
   DeleteOutlined,
+  EditOutlined,
   EllipsisOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
@@ -48,6 +49,8 @@ interface InspirationCommentsProps {
   onDelete?: (inspiration: Inspiration) => void;
   /** An update or deletion of the inspiration is running */
   isBusy?: boolean;
+  /** Show the tools to edit the picture (own moodboard only) */
+  onEditPicture?: () => void;
 }
 
 const UserName: React.FC<{ userName?: string | null; className: string }> = ({
@@ -74,6 +77,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
   onTogglePrivate,
   onDelete,
   isBusy = false,
+  onEditPicture,
 }) => {
   const { t } = useTranslation();
   const [modal, modalContext] = Modal.useModal();
@@ -178,6 +182,16 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
   };
 
   const menuItems: MenuProps["items"] = [
+    ...(onEditPicture
+      ? [
+          {
+            key: "edit",
+            icon: <EditOutlined />,
+            label: t("moodboard.viewer.editPicture"),
+            onClick: onEditPicture,
+          },
+        ]
+      : []),
     ...(isMine && onTogglePrivate
       ? [
           {
@@ -294,51 +308,6 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
       aria-label={t("moodboard.viewer.comments")}
     >
       {modalContext}
-      <header className="inspirationPanel__header">
-        {uploader && (
-          <FriendAvatar
-            friend={{
-              id: uploader.id ?? "",
-              userName: uploader.userName || "?",
-              avatar: uploader.avatar,
-            }}
-            size={36}
-          />
-        )}
-        <div className="inspirationPanel__who">
-          {uploader?.userName ? (
-            <UserName
-              userName={uploader.userName}
-              className="inspirationPanel__name"
-            />
-          ) : (
-            <span className="inspirationPanel__name">
-              {t("moodboard.uploadedByVisitor")}
-            </span>
-          )}
-          {!isMine && (
-            <span className="inspirationPanel__subtitle">
-              {t("moodboard.viewer.sentToYou")}
-            </span>
-          )}
-        </div>
-        {menuItems.length > 0 && (
-          <Dropdown
-            menu={{ items: menuItems }}
-            trigger={["click"]}
-            placement="bottomRight"
-            disabled={isBusy}
-          >
-            <button
-              type="button"
-              className="inspirationPanel__iconButton"
-              aria-label={t("moodboard.viewer.moreActions")}
-            >
-              <EllipsisOutlined />
-            </button>
-          </Dropdown>
-        )}
-      </header>
 
       <div className="inspirationPanel__scroll" ref={listRef}>
         {text && uploader && (
@@ -401,6 +370,22 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
             {isPrivate ? <EyeInvisibleOutlined /> : <EyeOutlined />}
             {isPrivate ? t("moodboard.private") : t("moodboard.viewer.public")}
           </span>
+          {menuItems.length > 0 && (
+            <Dropdown
+              menu={{ items: menuItems }}
+              trigger={["click"]}
+              placement="topRight"
+              disabled={isBusy}
+            >
+              <button
+                type="button"
+                className="inspirationPanel__iconButton inspirationPanel__iconButton--large"
+                aria-label={t("moodboard.viewer.moreActions")}
+              >
+                <EllipsisOutlined />
+              </button>
+            </Dropdown>
+          )}
         </div>
 
         <p className="inspirationPanel__count">
@@ -435,6 +420,22 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
             <LinkOutlined />
             <span>{getInspirationLinkLabel(link)}</span>
           </a>
+        )}
+
+        {!isMine && (
+          <p className="inspirationPanel__sender">
+            {uploader?.userName ? (
+              <>
+                {t("moodboard.sentBy")}{" "}
+                <UserName
+                  userName={uploader.userName}
+                  className="inspirationPanel__name"
+                />
+              </>
+            ) : (
+              t("moodboard.uploadedByVisitor")
+            )}
+          </p>
         )}
 
         {date && (

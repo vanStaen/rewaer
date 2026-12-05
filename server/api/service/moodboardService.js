@@ -148,7 +148,13 @@ export const moodboardService = {
 
   /**
    * Partially updates an inspiration of the user's moodboard: tags, text,
-   * link and private. Inspirations sent by visitors stay private.
+   * link, private, and its picture. Inspirations sent by visitors stay
+   * private.
+   *
+   * A new picture (`mediaId`) is an edit of the picture (rotated, cropped…)
+   * or a replacement, uploaded by the user, or the original picture back.
+   * The original is kept (`originalMediaId`) so it can be restored; the
+   * pictures in between are deleted.
    */
   async updateInspiration(userId, id, input = {}) {
     const inspiration = await findOwnInspiration(userId, id);
@@ -156,7 +162,23 @@ export const moodboardService = {
     if (!sameId(inspiration.uploaderId, userId)) {
       delete fields.private;
     }
+    let replacedMediaId = null;
+    if (input.mediaId !== undefined && input.mediaId !== inspiration.mediaId) {
+      const original = inspiration.originalMediaId ?? inspiration.mediaId;
+      const isRestore = input.mediaId === original;
+      if (!isRestore && !isOwnUpload(input.mediaId, userId)) {
+        throw new HttpError(400, "An inspiration needs a picture!");
+      }
+      fields.mediaId = input.mediaId;
+      fields.originalMediaId = isRestore ? null : original;
+      if (inspiration.mediaId !== original) {
+        replacedMediaId = inspiration.mediaId;
+      }
+    }
     await inspiration.update(fields);
+    if (replacedMediaId) {
+      await deleteFileFromS3(replacedMediaId, MOODBOARD_BUCKET);
+    }
     const uploader = await User.findOne({
       where: { id: inspiration.uploaderId },
       attributes: ["id", "userName", "avatar"],
@@ -173,6 +195,12 @@ export const moodboardService = {
     await Inspiration.destroy({ where: { id: inspiration.id } });
     await notificationService.deleteNotificationInspiration(inspiration.id);
     await deleteFileFromS3(inspiration.mediaId, MOODBOARD_BUCKET);
+    if (
+      inspiration.originalMediaId &&
+      inspiration.originalMediaId !== inspiration.mediaId
+    ) {
+      await deleteFileFromS3(inspiration.originalMediaId, MOODBOARD_BUCKET);
+    }
     return true;
   },
 

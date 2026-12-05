@@ -134,6 +134,78 @@
     opacity: 0.5;
   }
 
+  // The tools to edit the picture, at the bottom of it (the shared image
+  // edit bar, restyled)
+  &__editBar {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+
+    .imageEditBar__imageEditBar {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .imageEditBar__imageEditBarItem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 20px;
+      background: var(--rw-surface-overlay);
+      color: @moodboard-text;
+      font-size: 16px;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+
+      &:hover {
+        background: @moodboard-surface;
+        color: @moodboard-accent;
+      }
+
+      label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+
+  &__done {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 20px;
+    background: @moodboard-accent;
+    color: var(--rw-on-accent);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+    cursor: pointer;
+
+    &:hover {
+      background: @moodboard-accent-hover;
+    }
+  }
+
   // Top left of the screen, facing the close button
   &__position {
     position: absolute;
@@ -156,21 +228,6 @@
   border-left: @viewer-hairline;
   background: @moodboard-surface;
 
-  &__header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 12px 14px 16px;
-    border-bottom: @viewer-hairline;
-  }
-
-  &__who {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-  }
-
   &__name {
     color: @moodboard-text;
     font-weight: 600;
@@ -179,11 +236,6 @@
     a&:focus-visible {
       color: @moodboard-accent;
     }
-  }
-
-  &__subtitle {
-    color: @moodboard-text-muted;
-    font-size: 12px;
   }
 
   &__iconButton {
@@ -372,6 +424,12 @@
     }
   }
 
+  &__sender {
+    margin: 0;
+    color: @moodboard-text-muted;
+    font-size: 13px;
+  }
+
   &__date {
     color: @moodboard-text-muted;
     font-size: 12px;
@@ -466,10 +524,13 @@
 
     &__close {
       top: 10px;
-      right: 8px;
+      right: 10px;
       z-index: 3;
-      color: @moodboard-text;
-      font-size: 20px;
+      width: 36px;
+      height: 36px;
+      border-radius: 18px;
+      background: rgb(0 0 0 / 0.45);
+      font-size: 16px;
     }
 
     &__arrow,
@@ -497,15 +558,6 @@
 
   .inspirationPanel {
     display: contents;
-
-    &__header {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      order: 1;
-      padding-right: 56px;
-      background: @moodboard-surface;
-    }
 
     &__details {
       order: 3;

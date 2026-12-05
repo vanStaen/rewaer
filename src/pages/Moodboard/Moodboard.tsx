@@ -150,6 +150,17 @@ export const Moodboard: React.FC = observer(() => {
     setBusyId(null);
   };
 
+  // A new picture from the edit tools of the viewer: errors are shown by them
+  const handleMediaChange = async (
+    inspiration: Inspiration,
+    mediaId: string,
+  ) => {
+    const updated = await updateInspiration(inspiration.id, { mediaId });
+    setInspirations((prev) =>
+      prev.map((i) => (i.id === inspiration.id ? { ...i, ...updated } : i)),
+    );
+  };
+
   const handleDelete = async (inspiration: Inspiration) => {
     setBusyId(inspiration.id);
     try {
@@ -325,6 +336,7 @@ export const Moodboard: React.FC = observer(() => {
             onTogglePrivate={handleTogglePrivate}
             onDelete={handleDelete}
             busyId={busyId}
+            onMediaChange={handleMediaChange}
             onClose={closeViewer}
           />
         )}

@@ -183,7 +183,7 @@ describe("moodboardService", () => {
       await moodboardService.updateInspiration(OWNER, 3, {
         text: "Hi",
         private: true,
-        mediaId: "1/other",
+        userId: 9,
       });
       expect(inspiration.update).toHaveBeenCalledWith({
         text: "Hi",
@@ -215,6 +215,78 @@ describe("moodboardService", () => {
     });
   });
 
+  describe("updateInspiration: picture", () => {
+    it("keeps the original picture when it is edited the first time", async () => {
+      const inspiration = row({
+        id: 7,
+        userId: OWNER,
+        uploaderId: OWNER,
+        mediaId: "1/original",
+        originalMediaId: null,
+      });
+      Inspiration.findOne.mockResolvedValue(inspiration);
+      const result = await moodboardService.updateInspiration(OWNER, 7, {
+        mediaId: "1/rotated",
+      });
+      expect(inspiration.update).toHaveBeenCalledWith({
+        mediaId: "1/rotated",
+        originalMediaId: "1/original",
+      });
+      expect(deleteFileFromS3).not.toHaveBeenCalled();
+      expect(result).toMatchObject({
+        mediaId: "1/rotated",
+        originalMediaId: "1/original",
+      });
+    });
+
+    it("deletes the pictures between the original and the last edit", async () => {
+      const inspiration = row({
+        id: 7,
+        userId: OWNER,
+        uploaderId: VISITOR,
+        mediaId: "1/rotated",
+        originalMediaId: "2/original",
+      });
+      Inspiration.findOne.mockResolvedValue(inspiration);
+      await moodboardService.updateInspiration(OWNER, 7, {
+        mediaId: "1/cropped",
+      });
+      expect(inspiration.update).toHaveBeenCalledWith({
+        mediaId: "1/cropped",
+        originalMediaId: "2/original",
+      });
+      expect(deleteFileFromS3).toHaveBeenCalledWith("1/rotated", "moodboard");
+    });
+
+    it("restores the original picture", async () => {
+      const inspiration = row({
+        id: 7,
+        userId: OWNER,
+        uploaderId: VISITOR,
+        mediaId: "1/cropped",
+        originalMediaId: "2/original",
+      });
+      Inspiration.findOne.mockResolvedValue(inspiration);
+      await moodboardService.updateInspiration(OWNER, 7, {
+        mediaId: "2/original",
+      });
+      expect(inspiration.update).toHaveBeenCalledWith({
+        mediaId: "2/original",
+        originalMediaId: null,
+      });
+      expect(deleteFileFromS3).toHaveBeenCalledWith("1/cropped", "moodboard");
+    });
+
+    it("refuses a picture the user did not upload", async () => {
+      Inspiration.findOne.mockResolvedValue(
+        row({ id: 7, userId: OWNER, uploaderId: OWNER, mediaId: "1/a" }),
+      );
+      await expect(
+        moodboardService.updateInspiration(OWNER, 7, { mediaId: "2/theirs" }),
+      ).rejects.toMatchObject({ status: 400 });
+    });
+  });
+
   describe("deleteInspiration", () => {
     it("deletes the inspiration, its notification and its picture", async () => {
       Inspiration.findOne.mockResolvedValue(
@@ -228,6 +300,21 @@ describe("moodboardService", () => {
         notificationService.deleteNotificationInspiration,
       ).toHaveBeenCalledWith(3);
       expect(deleteFileFromS3).toHaveBeenCalledWith("2/abc", "moodboard");
+    });
+
+    it("deletes the original picture of an edited inspiration", async () => {
+      Inspiration.findOne.mockResolvedValue(
+        row({
+          id: 7,
+          userId: OWNER,
+          uploaderId: OWNER,
+          mediaId: "1/edited",
+          originalMediaId: "1/original",
+        }),
+      );
+      await moodboardService.deleteInspiration(OWNER, 7);
+      expect(deleteFileFromS3).toHaveBeenCalledWith("1/edited", "moodboard");
+      expect(deleteFileFromS3).toHaveBeenCalledWith("1/original", "moodboard");
     });
 
     it("refuses other users", async () => {

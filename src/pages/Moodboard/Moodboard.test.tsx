@@ -35,6 +35,18 @@ jest.mock("@stores/authStore/authStore.js", () => ({
 jest.mock("@hooks/useMediaUrl", () => ({
   useMediaUrl: (mediaId: string) => [`https://s3/${mediaId}`, false, false],
 }));
+// The shared edit tools: a button that gives a new picture
+jest.mock("@components/ImageEditBar/ImageEditBar", () => ({
+  ImageEditBar: ({
+    onMediaChange,
+  }: {
+    onMediaChange: (mediaId: string) => Promise<void>;
+  }) => (
+    <button type="button" onClick={() => onMediaChange("1/rotated")}>
+      rotate
+    </button>
+  ),
+}));
 jest.mock("./moodboardApi", () => ({
   fetchMoodboard: jest.fn(),
   updateInspiration: jest.fn(),
@@ -301,7 +313,7 @@ describe("Moodboard", () => {
       renderMoodboard("/moodboard?inspiration=2");
       await screen.findByTestId("inspiration-viewer");
       expect(
-        within(viewer()).getByText("moodboard.viewer.sentToYou"),
+        within(viewer()).getByText("moodboard.sentBy"),
       ).toBeInTheDocument();
       expect(
         within(viewer()).getByText("moodboard.private"),
@@ -360,7 +372,7 @@ describe("Moodboard", () => {
       fireEvent.keyDown(window, { key: "ArrowLeft" });
       await waitFor(() =>
         expect(
-          within(viewer()).getByText("moodboard.viewer.sentToYou"),
+          within(viewer()).getByText("moodboard.sentBy"),
         ).toBeInTheDocument(),
       );
       fireEvent.keyDown(window, { key: "Escape" });
@@ -399,8 +411,44 @@ describe("Moodboard", () => {
       await waitFor(() => expect(deleteInspiration).toHaveBeenCalledWith("1"));
       await waitFor(() => expect(cards()).toHaveLength(2));
       expect(
-        within(viewer()).getByText("moodboard.viewer.sentToYou"),
+        within(viewer()).getByText("moodboard.sentBy"),
       ).toBeInTheDocument();
+    });
+
+    it("edits the picture from the menu", async () => {
+      (updateInspiration as jest.Mock).mockResolvedValue({
+        ...INSPIRATIONS[0],
+        mediaId: "1/rotated",
+        originalMediaId: "1/a",
+      });
+      renderMoodboard("/moodboard?inspiration=1");
+      await screen.findByTestId("inspiration-viewer");
+      expect(screen.queryByTestId("inspiration-edit-bar")).toBeNull();
+      const menu = await openMenu();
+      fireEvent.click(within(menu).getByText("moodboard.viewer.editPicture"));
+      fireEvent.click(
+        within(screen.getByTestId("inspiration-edit-bar")).getByText("rotate"),
+      );
+      expect(updateInspiration).toHaveBeenCalledWith("1", {
+        mediaId: "1/rotated",
+      });
+      await waitFor(() =>
+        expect(
+          within(viewer()).getByAltText(
+            "Linen shirt tucked in, rolled sleeves.",
+          ),
+        ).toHaveAttribute("src", "https://s3/1/rotated"),
+      );
+      // The card of the moodboard shows it too
+      expect(
+        within(cards()[0]).getByAltText(
+          "Linen shirt tucked in, rolled sleeves.",
+        ),
+      ).toHaveAttribute("src", "https://s3/1/rotated");
+      fireEvent.click(
+        within(viewer()).getByRole("button", { name: /moodboard.viewer.done/ }),
+      );
+      expect(screen.queryByTestId("inspiration-edit-bar")).toBeNull();
     });
 
     it("shows the comment count on the cards", async () => {

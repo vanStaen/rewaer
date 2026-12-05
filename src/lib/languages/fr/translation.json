@@ -362,13 +362,14 @@
       "justNow": "à l'instant",
       "moreActions": "Plus d'actions",
       "post": "Publier",
-      "sentToYou": "Envoyée sur ton moodboard",
       "noCommentTitle": "Pas encore de commentaire.",
       "commentsCount_one": "commentaire",
       "commentsCount_other": "commentaires",
       "openLink": "Ouvrir le lien",
       "addedOn": "Ajoutée le {{date}}",
-      "comments": "Commentaires"
+      "comments": "Commentaires",
+      "editPicture": "Modifier la photo",
+      "done": "Terminé"
     }
   },
   "addInspiration": {

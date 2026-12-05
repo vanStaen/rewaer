@@ -23,6 +23,8 @@ export interface Inspiration {
   private: boolean;
   /** Path of the picture in the moodboard bucket */
   mediaId?: string;
+  /** The picture as first added, while the picture is edited */
+  originalMediaId?: string | null;
   // Same tags as looks: codes from lib/data/categories (lookCategory) and seasons
   category: string | null;
   season: string | null;

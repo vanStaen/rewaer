@@ -16,16 +16,24 @@ import { updateItem } from "../../pages/Items/itemApi";
 import { looksStore } from "../../pages/Looks/looksStore";
 import { itemsStore } from "../../pages/Items/itemsStore";
 
-type Page = "looks" | "items";
+type Page = "looks" | "items" | "moodboard";
 type SetLoading = (loading: boolean) => void;
+/**
+ * Saves the new picture of the element, instead of updating the look or
+ * item (e.g. an inspiration of the moodboard)
+ */
+export type MediaChange = (mediaId: string) => Promise<void>;
 
 /** Saves the new picture on the element and flags its list for a refresh. */
 const setElementMedia = async (
   page: Page,
   elementId: number | string,
   mediaId: string,
+  onMediaChange?: MediaChange,
 ): Promise<void> => {
-  if (page === "looks") {
+  if (onMediaChange) {
+    await onMediaChange(mediaId);
+  } else if (page === "looks") {
     await updateLook(elementId, { mediaId });
     looksStore.setIsOutOfDate(true);
   } else {
@@ -54,11 +62,12 @@ export const rotateHandler = async (
   selectedElement: any,
   isLoading: boolean,
   setIsLoading: SetLoading,
+  onMediaChange?: MediaChange,
 ): Promise<void> => {
   if (isLoading) return;
   await withLoading(setIsLoading, async () => {
     const mediaId = await pictureRotate(selectedElement.mediaId, page, 1);
-    await setElementMedia(page, selectedElement.id, mediaId);
+    await setElementMedia(page, selectedElement.id, mediaId, onMediaChange);
   });
 };
 
@@ -68,11 +77,12 @@ export const flipHandler = async (
   isMirror: boolean,
   isLoading: boolean,
   setIsLoading: SetLoading,
+  onMediaChange?: MediaChange,
 ): Promise<void> => {
   if (isLoading) return;
   await withLoading(setIsLoading, async () => {
     const mediaId = await pictureFlip(selectedElement.mediaId, page, isMirror);
-    await setElementMedia(page, selectedElement.id, mediaId);
+    await setElementMedia(page, selectedElement.id, mediaId, onMediaChange);
   });
 };
 
@@ -83,6 +93,7 @@ export const cropHandler = async (
   isLoading: boolean,
   setIsLoading: SetLoading,
   t: (key: string) => string,
+  onMediaChange?: MediaChange,
 ): Promise<void> => {
   if (isLoading) return;
   await withLoading(setIsLoading, async () => {
@@ -95,7 +106,7 @@ export const cropHandler = async (
         area.width,
         area.height,
       );
-      await setElementMedia(page, selectedElement.id, mediaId);
+      await setElementMedia(page, selectedElement.id, mediaId, onMediaChange);
       notification.success({
         message: t("main.success"),
         description: t("main.imageCropped"),
@@ -114,6 +125,7 @@ export const removeBackgroundHandler = async (
   isLoading: boolean,
   setIsLoading: SetLoading,
   t: (key: string) => string,
+  onMediaChange?: MediaChange,
 ): Promise<void> => {
   if (isLoading) return;
   await withLoading(setIsLoading, async () => {
@@ -122,7 +134,7 @@ export const removeBackgroundHandler = async (
         selectedElement.mediaId,
         page,
       );
-      await setElementMedia(page, selectedElement.id, mediaId);
+      await setElementMedia(page, selectedElement.id, mediaId, onMediaChange);
       notification.success({
         message: t("main.success"),
         description: t("main.backgroundRemoved"),
@@ -141,12 +153,13 @@ export const whiteBalanceHandler = async (
   isLoading: boolean,
   setIsLoading: SetLoading,
   t: (key: string) => string,
+  onMediaChange?: MediaChange,
 ): Promise<void> => {
   if (isLoading) return;
   await withLoading(setIsLoading, async () => {
     try {
       const mediaId = await pictureWhiteBalance(selectedElement.mediaId, page);
-      await setElementMedia(page, selectedElement.id, mediaId);
+      await setElementMedia(page, selectedElement.id, mediaId, onMediaChange);
       notification.success({
         message: t("main.success"),
         description: t("main.whiteBalanceAdjusted"),
@@ -164,13 +177,19 @@ export const restoreHandler = async (
   selectedElement: any,
   isLoading: boolean,
   setIsLoading: SetLoading,
+  onMediaChange?: MediaChange,
 ): Promise<void> => {
   const canRestore =
     selectedElement.originalMediaId &&
     selectedElement.originalMediaId !== selectedElement.mediaId;
   if (isLoading || !canRestore) return;
   await withLoading(setIsLoading, () =>
-    setElementMedia(page, selectedElement.id, selectedElement.originalMediaId),
+    setElementMedia(
+      page,
+      selectedElement.id,
+      selectedElement.originalMediaId,
+      onMediaChange,
+    ),
   );
 };
 
@@ -179,11 +198,12 @@ export const fileSelectHandler = async (
   page: Page,
   selectedElement: any,
   setIsLoading: SetLoading,
+  onMediaChange?: MediaChange,
 ): Promise<void> => {
   const file = event.target.files?.[0];
   if (!file) return;
   await withLoading(setIsLoading, async () => {
     const res = await postPicture(file, page);
-    await setElementMedia(page, selectedElement.id, res.path);
+    await setElementMedia(page, selectedElement.id, res.path, onMediaChange);
   });
 };
