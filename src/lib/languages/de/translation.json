@@ -474,7 +474,9 @@
     "addSize": "Größe hinzufügen",
     "selectColors": "Farben wählen",
     "selectPattern": "Muster wählen",
-    "openItem": "{{title}} öffnen"
+    "openItem": "{{title}} öffnen",
+    "extraFieldsLabel": "Zusätzlich pflegen",
+    "extraFieldsPlaceholder": "Felder hinzufügen, z. B. Link"
   },
   "createLook": {
     "tagline": "Heute ein Lieblingsoutfit. Morgen einfache Inspiration.",

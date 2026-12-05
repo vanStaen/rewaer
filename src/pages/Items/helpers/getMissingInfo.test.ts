@@ -3,6 +3,7 @@ import {
   getItemsMissingInfo,
   getMissingInfo,
   hasMissingInfo,
+  toExtraFields,
 } from "./getMissingInfo";
 
 const completeItem = {
@@ -38,6 +39,23 @@ describe("getMissingInfo", () => {
     expect(
       getMissingInfo({ ...completeItem, colors: null as unknown as string[] }),
     ).toEqual(["colors"]);
+  });
+});
+
+describe("extra fields", () => {
+  it("only checks the extra fields that are asked for", () => {
+    const item = { ...completeItem, link: null, notes: "" };
+    expect(getMissingInfo(item)).toEqual([]);
+    expect(getMissingInfo(item, ["notes", "link"])).toEqual(["link", "notes"]);
+  });
+
+  it("keeps the valid extra fields of a saved setting, in display order", () => {
+    expect(toExtraFields(["notes", "bogus", "material"])).toEqual([
+      "material",
+      "notes",
+    ]);
+    expect(toExtraFields(undefined)).toEqual([]);
+    expect(toExtraFields("link")).toEqual([]);
   });
 });
 

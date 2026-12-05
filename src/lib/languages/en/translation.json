@@ -476,7 +476,9 @@
     "addSize": "Add a size",
     "selectColors": "Select colors",
     "selectPattern": "Select a pattern",
-    "openItem": "Open {{title}}"
+    "openItem": "Open {{title}}",
+    "extraFieldsLabel": "Also maintain",
+    "extraFieldsPlaceholder": "Add fields, e.g. link"
   },
   "createLook": {
     "tagline": "A favourite outfit today. Easy inspiration for tomorrow.",

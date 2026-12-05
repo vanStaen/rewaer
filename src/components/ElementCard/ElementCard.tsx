@@ -28,7 +28,7 @@ import { LookPatchwork } from "../LookPatchwork/LookPatchwork";
 import { ElementCardMenu } from "./ElementCardMenu";
 import { ElementCardProps } from "./ElementCardTypes";
 import {
-  CORE_FIELD_LABEL_KEYS,
+  FIELD_LABEL_KEYS,
   getMissingInfo,
 } from "../../pages/Items/helpers/getMissingInfo";
 import { ITEMS_QUICK_EDIT_PATH } from "@helpers/routes";
@@ -92,9 +92,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   // Items need their core information (category, brand, size, color,
   // pattern), looks only a category
   const missingFields: string[] = isItem
-    ? getMissingInfo(element as any).map(
-        (field) => CORE_FIELD_LABEL_KEYS[field],
-      )
+    ? getMissingInfo(element as any).map((field) => FIELD_LABEL_KEYS[field])
     : (element as any).category === null
       ? ["itemDetail.category"]
       : [];

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Input, Select } from "antd";
+import { Input, Select, notification } from "antd";
 import {
   CheckCircleFilled,
   FileImageOutlined,
@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { Item, ItemInput } from "@type/itemTypes";
 import { getItemPath } from "@helpers/routes";
 import { useMediaUrl } from "@hooks/useMediaUrl";
+import { normalizeLink } from "@helpers/normalizeLink";
 import {
   Language,
   colorOptions,
@@ -20,8 +21,9 @@ import {
   toSelectOptions,
 } from "../ItemDetail/helpers/itemLabels";
 import {
-  CORE_FIELD_LABEL_KEYS,
-  CoreField,
+  ExtraField,
+  FIELD_LABEL_KEYS,
+  InfoField,
   getMissingInfo,
 } from "../helpers/getMissingInfo";
 
@@ -31,6 +33,8 @@ export interface QuickEditRowProps {
   item: Item;
   language: Language;
   gender?: number | null;
+  /** Extra fields maintained on top of the core fields */
+  extraFields?: readonly ExtraField[];
   /** Persists the changes, resolves to `true` once saved */
   onSave: (item: Item, changes: ItemInput) => Promise<boolean>;
 }
@@ -80,6 +84,8 @@ interface TextFieldProps {
   placeholder: string;
   maxLength: number;
   ariaLabel: string;
+  /** Multi-line text, only saved when leaving the field */
+  multiline?: boolean;
   onCommit: (value: string) => Promise<boolean>;
 }
 
@@ -89,6 +95,7 @@ const TextField: React.FC<TextFieldProps> = ({
   placeholder,
   maxLength,
   ariaLabel,
+  multiline = false,
   onCommit,
 }) => {
   const [draft, setDraft] = useState(value ?? "");
@@ -108,21 +115,31 @@ const TextField: React.FC<TextFieldProps> = ({
     if (!saved) setDraft(value ?? "");
   };
 
-  return (
-    <Input
-      value={draft}
-      placeholder={placeholder}
-      maxLength={maxLength}
-      aria-label={ariaLabel}
+  const commonProps = {
+    value: draft,
+    placeholder,
+    maxLength,
+    "aria-label": ariaLabel,
+    onBlur: commit,
+  };
+
+  return multiline ? (
+    <Input.TextArea
+      {...commonProps}
+      autoSize={{ minRows: 1, maxRows: 4 }}
       onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
+    />
+  ) : (
+    <Input
+      {...commonProps}
+      onChange={(e) => setDraft(e.target.value)}
       onPressEnter={(e) => (e.target as HTMLInputElement).blur()}
     />
   );
 };
 
 export const QuickEditRow: React.FC<QuickEditRowProps> = observer(
-  ({ item, language, gender, onSave }) => {
+  ({ item, language, gender, extraFields = [], onSave }) => {
     const { t } = useTranslation();
     const [status, setStatus] = useState<SaveStatus>("idle");
     const pendingSaves = useRef(0);
@@ -130,7 +147,7 @@ export const QuickEditRow: React.FC<QuickEditRowProps> = observer(
 
     useEffect(() => () => clearTimeout(savedTimeout.current), []);
 
-    const missing = getMissingInfo(item);
+    const missing = getMissingInfo(item, extraFields);
     const isComplete = missing.length === 0;
 
     const save = async (changes: ItemInput): Promise<boolean> => {
@@ -148,15 +165,84 @@ export const QuickEditRow: React.FC<QuickEditRowProps> = observer(
       return saved;
     };
 
-    const label = (field: CoreField) => t(CORE_FIELD_LABEL_KEYS[field]);
+    const label = (field: InfoField) => t(FIELD_LABEL_KEYS[field]);
 
-    const fieldClassName = (field: CoreField) =>
+    const saveLink = async (value: string): Promise<boolean> => {
+      if (!value) return save({ link: "" });
+      const link = normalizeLink(value);
+      if (!link) {
+        notification.error({
+          message: t("itemDetail.linkInvalid"),
+          placement: "bottomRight",
+        });
+        return false;
+      }
+      return save({ link });
+    };
+
+    const renderExtraField = (field: ExtraField) => {
+      switch (field) {
+        case "material":
+          return renderField(
+            field,
+            <TextField
+              value={item.material ?? null}
+              placeholder={t("itemDetail.materialPlaceholder")}
+              ariaLabel={label(field)}
+              maxLength={100}
+              onCommit={(material) => save({ material })}
+            />,
+          );
+        case "link":
+          return renderField(
+            field,
+            <TextField
+              value={item.link ?? null}
+              placeholder={t("itemDetail.linkPlaceholder")}
+              ariaLabel={label(field)}
+              maxLength={2000}
+              onCommit={saveLink}
+            />,
+          );
+        case "location":
+          return renderField(
+            field,
+            <TextField
+              value={item.location ?? null}
+              placeholder={t("itemDetail.locationPlaceholder")}
+              ariaLabel={label(field)}
+              maxLength={200}
+              onCommit={(location) => save({ location })}
+            />,
+          );
+        case "notes":
+          return renderField(
+            field,
+            <TextField
+              value={item.notes ?? null}
+              placeholder={t("itemDetail.notesPlaceholder")}
+              ariaLabel={label(field)}
+              maxLength={2000}
+              multiline
+              onCommit={(notes) => save({ notes })}
+            />,
+          );
+        default:
+          return null;
+      }
+    };
+
+    const fieldClassName = (field: InfoField) =>
       `quickEditRow__field ${
         missing.includes(field) ? "quickEditRow__field--missing" : ""
       }`.trim();
 
-    const renderField = (field: CoreField, control: React.ReactNode) => (
-      <div className={fieldClassName(field)} data-testid={`field-${field}`}>
+    const renderField = (field: InfoField, control: React.ReactNode) => (
+      <div
+        key={field}
+        className={fieldClassName(field)}
+        data-testid={`field-${field}`}
+      >
         <span className="quickEditRow__label">{label(field)}</span>
         {control}
       </div>
@@ -264,6 +350,7 @@ export const QuickEditRow: React.FC<QuickEditRowProps> = observer(
               onChange={(value?: string) => save({ pattern: value ?? "" })}
             />,
           )}
+          {extraFields.map(renderExtraField)}
         </div>
       </li>
     );

@@ -478,7 +478,9 @@
     "addSize": "Ajouter une taille",
     "selectColors": "Choisir des couleurs",
     "selectPattern": "Choisir un motif",
-    "openItem": "Ouvrir {{title}}"
+    "openItem": "Ouvrir {{title}}",
+    "extraFieldsLabel": "Compléter aussi",
+    "extraFieldsPlaceholder": "Ajouter des champs, ex. lien"
   },
   "createLook": {
     "tagline": "Une tenue préférée aujourd'hui. De l'inspiration facile pour demain.",

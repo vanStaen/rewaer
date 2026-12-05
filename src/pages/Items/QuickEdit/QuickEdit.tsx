@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { Link, useNavigate } from "react-router-dom";
-import { Spin } from "antd";
+import { Select, Spin } from "antd";
 import { CheckCircleOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -15,11 +15,15 @@ import { ItemBreadcrumb } from "../ItemDetail/components/ItemBreadcrumb/ItemBrea
 import { Language } from "../ItemDetail/helpers/itemLabels";
 import {
   CORE_FIELDS,
-  CORE_FIELD_LABEL_KEYS,
-  CoreField,
+  EXTRA_FIELDS,
+  ExtraField,
+  FIELD_LABEL_KEYS,
+  InfoField,
   getItemsMissingInfo,
   getMissingInfo,
+  toExtraFields,
 } from "../helpers/getMissingInfo";
+import { updateSettings } from "@stores/userStore/userApi";
 import { getVisibleItems } from "../helpers/getVisibleItems";
 import { notifyError } from "@helpers/notifyError";
 import { ITEMS_PATH } from "@helpers/routes";
@@ -28,11 +32,13 @@ import { QuickEditRow } from "./QuickEditRow";
 
 import "./QuickEdit.less";
 
-type Filter = "all" | CoreField;
+type Filter = "all" | InfoField;
 
 /**
  * Lists on one page the items missing core information (category, brand,
  * size, color, pattern), so it can be completed without opening each item.
+ * Users can pick extra fields to maintain as well (e.g. link), saved in their
+ * profile settings.
  */
 export const QuickEdit: React.FC = observer(() => {
   const { t } = useTranslation();
@@ -41,11 +47,19 @@ export const QuickEdit: React.FC = observer(() => {
   // Ids of the items to complete, captured once the items are loaded: items
   // stay on the page once completed, so that rows do not jump while editing
   const [itemIds, setItemIds] = useState<string[] | null>(null);
+  // Extra fields the current list was computed for
+  const [listedExtraKey, setListedExtraKey] = useState<string | null>(null);
   // Ids of the rows shown for the selected filter, captured the same way
   const [filteredIds, setFilteredIds] = useState<string[] | null>(null);
 
   const language = (userStore.language ?? "en") as Language;
   const gender: number | null = userStore.gender;
+  // Optional setting, not part of the default settings of older accounts
+  const extraFields = toExtraFields(
+    (userStore.profilSettings as Record<string, unknown> | null)
+      ?.quickEditExtraFields,
+  );
+  const extraKey = extraFields.join(",");
 
   useEffect(() => {
     pageStore.setMenuSelected("items");
@@ -68,8 +82,9 @@ export const QuickEdit: React.FC = observer(() => {
     !userStore.isLoading &&
     itemsStore.error === null;
 
+  // (Re)builds the list once loaded, and when the extra fields change
   useEffect(() => {
-    if (!isReady || itemIds !== null) return;
+    if (!isReady || (itemIds !== null && listedExtraKey === extraKey)) return;
     const sorted = getVisibleItems(itemsStore.items, {
       showPrivate: true,
       showOnlyPrivate: false,
@@ -80,9 +95,25 @@ export const QuickEdit: React.FC = observer(() => {
       getItemsMissingInfo(sorted, {
         userId: userStore.id,
         displayArchived: userStore.profilSettings?.displayArchived ?? false,
+        extraFields,
       }).map((item) => String(item.id)),
     );
-  }, [isReady, itemIds]);
+    setListedExtraKey(extraKey);
+    setFilter("all");
+    setFilteredIds(null);
+  }, [isReady, itemIds, listedExtraKey, extraKey]);
+
+  const changeExtraFields = (fields: ExtraField[]) => {
+    // Keep the display order of the fields, whatever the selection order
+    const profilSettings = {
+      ...userStore.profilSettings,
+      quickEditExtraFields: EXTRA_FIELDS.filter((field) =>
+        fields.includes(field),
+      ),
+    };
+    userStore.setProfilSettings(profilSettings);
+    updateSettings(userStore.emailSettings, profilSettings);
+  };
 
   const itemsById = new Map(
     itemsStore.items
@@ -92,12 +123,11 @@ export const QuickEdit: React.FC = observer(() => {
   const items: Item[] = (itemIds ?? [])
     .map((id) => itemsById.get(id))
     .filter((item): item is Item => !!item);
-  const doneCount = items.filter(
-    (item) => getMissingInfo(item).length === 0,
-  ).length;
+  const missingOf = (item: Item) => getMissingInfo(item, extraFields);
+  const doneCount = items.filter((item) => missingOf(item).length === 0).length;
 
-  const countMissing = (field: CoreField) =>
-    items.filter((item) => getMissingInfo(item).includes(field)).length;
+  const countMissing = (field: InfoField) =>
+    items.filter((item) => missingOf(item).includes(field)).length;
 
   const selectFilter = (next: Filter) => {
     setFilter(next);
@@ -105,7 +135,7 @@ export const QuickEdit: React.FC = observer(() => {
       next === "all"
         ? null
         : items
-            .filter((item) => getMissingInfo(item).includes(next))
+            .filter((item) => missingOf(item).includes(next))
             .map((item) => String(item.id)),
     );
   };
@@ -193,28 +223,30 @@ export const QuickEdit: React.FC = observer(() => {
           <span className="quickEdit__filtersLabel">
             {t("quickEdit.filterLabel")}
           </span>
-          {(["all", ...CORE_FIELDS] as Filter[]).map((option) => {
-            const count =
-              option === "all"
-                ? items.length - doneCount
-                : countMissing(option);
-            return (
-              <button
-                key={option}
-                type="button"
-                className={`quickEdit__chip ${
-                  filter === option ? "quickEdit__chip--active" : ""
-                }`.trim()}
-                aria-pressed={filter === option}
-                onClick={() => selectFilter(option)}
-              >
-                {option === "all"
-                  ? t("quickEdit.filterAll")
-                  : t(CORE_FIELD_LABEL_KEYS[option])}
-                <span className="quickEdit__chipCount">{count}</span>
-              </button>
-            );
-          })}
+          {(["all", ...CORE_FIELDS, ...extraFields] as Filter[]).map(
+            (option) => {
+              const count =
+                option === "all"
+                  ? items.length - doneCount
+                  : countMissing(option);
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  className={`quickEdit__chip ${
+                    filter === option ? "quickEdit__chip--active" : ""
+                  }`.trim()}
+                  aria-pressed={filter === option}
+                  onClick={() => selectFilter(option)}
+                >
+                  {option === "all"
+                    ? t("quickEdit.filterAll")
+                    : t(FIELD_LABEL_KEYS[option])}
+                  <span className="quickEdit__chipCount">{count}</span>
+                </button>
+              );
+            },
+          )}
         </div>
 
         {shownItems.length === 0 ? (
@@ -229,6 +261,7 @@ export const QuickEdit: React.FC = observer(() => {
                 item={item}
                 language={language}
                 gender={gender}
+                extraFields={extraFields}
                 onSave={saveChanges}
               />
             ))}
@@ -246,8 +279,33 @@ export const QuickEdit: React.FC = observer(() => {
           onBack={() => navigate(ITEMS_PATH)}
         />
         <header className="quickEdit__header">
-          <h1 className="quickEdit__title">{t("quickEdit.title")}</h1>
-          <p className="quickEdit__description">{t("quickEdit.description")}</p>
+          <div className="quickEdit__heading">
+            <h1 className="quickEdit__title">{t("quickEdit.title")}</h1>
+            <p className="quickEdit__description">
+              {t("quickEdit.description")}
+            </p>
+          </div>
+          <div className="quickEdit__extraFields">
+            <label
+              className="quickEdit__extraFieldsLabel"
+              htmlFor="quickEdit-extraFields"
+            >
+              {t("quickEdit.extraFieldsLabel")}
+            </label>
+            <Select
+              id="quickEdit-extraFields"
+              aria-label={t("quickEdit.extraFieldsLabel")}
+              mode="multiple"
+              allowClear
+              value={extraFields}
+              placeholder={t("quickEdit.extraFieldsPlaceholder")}
+              options={EXTRA_FIELDS.map((field) => ({
+                value: field,
+                label: t(FIELD_LABEL_KEYS[field]),
+              }))}
+              onChange={changeExtraFields}
+            />
+          </div>
         </header>
         {renderContent()}
       </div>

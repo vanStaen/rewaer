@@ -12,6 +12,19 @@ import { observable, runInAction } from "mobx";
 import { QuickEdit } from "./QuickEdit";
 import { Item } from "@type/itemTypes";
 
+const mockUserStore = observable({
+  id: 1,
+  language: "en",
+  gender: null,
+  isLoading: false,
+  profilSettings: { displayArchived: false } as Record<string, unknown>,
+  emailSettings: {},
+  setProfilSettings(settings: Record<string, unknown>) {
+    this.profilSettings = settings;
+  },
+});
+const mockUpdateSettings = jest.fn();
+
 const baseItem = {
   title: "Item",
   category: "W1",
@@ -19,6 +32,7 @@ const baseItem = {
   size: "M",
   colors: ["C1"],
   pattern: "P1",
+  link: "https://shop.com/a",
   active: true,
   favorite: false,
   private: false,
@@ -33,6 +47,7 @@ const baseItem = {
 const makeItems = (): Item[] =>
   [
     { ...baseItem, id: 1, title: "Complete" },
+    { ...baseItem, id: 6, title: "NoLink", link: null },
     {
       ...baseItem,
       id: 2,
@@ -99,14 +114,17 @@ jest.mock("@stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
 }));
 jest.mock("@stores/userStore/userStore.js", () => ({
-  userStore: {
-    id: 1,
-    language: "en",
-    gender: null,
-    isLoading: false,
-    profilSettings: { displayArchived: false },
+  get userStore() {
+    return mockUserStore;
   },
 }));
+jest.mock("@stores/userStore/userApi", () => ({
+  updateSettings: (...args: unknown[]) => mockUpdateSettings(...args),
+}));
+jest.mock("antd", () => {
+  const antd = jest.requireActual("antd");
+  return { ...antd, notification: { error: jest.fn(), success: jest.fn() } };
+});
 jest.mock("@stores/pageStore/pageStore.js", () => ({
   pageStore: { setMenuSelected: jest.fn() },
 }));
@@ -127,6 +145,7 @@ describe("QuickEdit", () => {
     jest.clearAllMocks();
     runInAction(() => {
       mockItemsStore.items = makeItems();
+      mockUserStore.profilSettings = { displayArchived: false };
     });
   });
 
@@ -193,5 +212,63 @@ describe("QuickEdit", () => {
     });
     renderPage();
     expect(await screen.findByTestId("quick-edit-empty")).toBeInTheDocument();
+  });
+
+  it("does not list items only missing an extra field by default", async () => {
+    renderPage();
+    await screen.findByTestId("quick-edit-row-2");
+    expect(screen.queryByTestId("quick-edit-row-6")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("itemDetail.link")).not.toBeInTheDocument();
+  });
+
+  it("lists and edits the extra fields selected in the settings", async () => {
+    runInAction(() => {
+      mockUserStore.profilSettings = {
+        displayArchived: false,
+        quickEditExtraFields: ["link", "unknown"],
+      };
+    });
+    renderPage();
+    const row = await screen.findByTestId("quick-edit-row-6");
+    expect(within(row).getByTestId("field-link").className).toContain(
+      "quickEditRow__field--missing",
+    );
+    const input = within(row).getByLabelText("itemDetail.link");
+    fireEvent.change(input, { target: { value: "shop.com/shoes" } });
+    fireEvent.blur(input);
+    await waitFor(() =>
+      expect(mockUpdateItem).toHaveBeenCalledWith(6, {
+        link: "https://shop.com/shoes",
+      }),
+    );
+  });
+
+  it("does not save an invalid link", async () => {
+    runInAction(() => {
+      mockUserStore.profilSettings = { quickEditExtraFields: ["link"] };
+    });
+    renderPage();
+    const row = await screen.findByTestId("quick-edit-row-6");
+    const input = within(row).getByLabelText("itemDetail.link");
+    fireEvent.change(input, { target: { value: "javascript:alert(1)" } });
+    fireEvent.blur(input);
+    await waitFor(() => expect(input).toHaveValue(""));
+    expect(mockUpdateItem).not.toHaveBeenCalled();
+  });
+
+  it("saves the extra fields picked in the header and updates the list", async () => {
+    renderPage();
+    await screen.findByTestId("quick-edit-row-2");
+    const picker = screen.getByRole("combobox", {
+      name: "quickEdit.extraFieldsLabel",
+    });
+    fireEvent.mouseDown(picker);
+    fireEvent.click(await screen.findByTitle("itemDetail.link"));
+
+    expect(mockUpdateSettings).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({ quickEditExtraFields: ["link"] }),
+    );
+    expect(await screen.findByTestId("quick-edit-row-6")).toBeInTheDocument();
   });
 });
