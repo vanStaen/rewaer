@@ -1,16 +1,58 @@
 .notFound {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 16px;
-  min-height: 60vh;
+  width: 100%;
+  // Fill the space between the menu and the footer, so the content sits in
+  // its middle. Visitors get no menu or footer: fall back to 0
+  min-height: calc(100vh - var(--menuHeight, 0px) - var(--footerHeight, 0px));
   padding: 48px 24px;
   text-align: center;
 
+  &__illustration {
+    width: 200px;
+    height: auto;
+    margin-bottom: 8px;
+    overflow: visible;
+  }
+
+  &__shadow {
+    fill: var(--rw-accent-soft);
+  }
+
+  &__rail {
+    stroke: var(--rw-border-strong);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  &__shirt {
+    fill: none;
+    stroke: var(--rw-highlight);
+    stroke-width: 3;
+    stroke-dasharray: 7 6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  &__hanger {
+    fill: none;
+    stroke: var(--rw-accent);
+    stroke-width: 4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    // Swing from the hook, where it rests on the rail
+    transform-origin: 100px 18px;
+    animation: notFound-sway 4s ease-in-out infinite;
+  }
+
   &__code {
     color: #b6c8bf;
-    font-size: 96px;
+    // Scales down on narrow screens
+    font-size: clamp(96px, 22vw, 180px);
     font-weight: 600;
     line-height: 1;
   }
@@ -19,5 +61,22 @@
     max-width: 420px;
     color: var(--rw-text-muted);
     font-size: 16px;
+  }
+}
+
+@keyframes notFound-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notFound__hanger {
+    animation: none;
   }
 }

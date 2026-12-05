@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { observable, runInAction } from "mobx";
 
@@ -113,14 +113,12 @@ describe("Looks routing", () => {
     expect(screen.getByTestId("look-list")).toBeInTheDocument();
   });
 
-  it("shows a not found state for an unknown look, with a way back", () => {
+  it("shows a not found state for an unknown look", () => {
     renderAt("/look/999");
     expect(screen.getByTestId("not-found")).toHaveTextContent(
       "looks.lookNotFound",
     );
     expect(screen.getByTestId("location")).toHaveTextContent("/look/999");
-    fireEvent.click(screen.getByText("looks.allLooks"));
-    expect(screen.getByTestId("location")).toHaveTextContent(/^\/looks$/);
   });
 
   it("waits for the looks to be loaded before selecting", () => {

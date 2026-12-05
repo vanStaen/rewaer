@@ -14,7 +14,7 @@ import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
 import { useRoutedElement } from "@hooks/useRoutedElement";
-import { LOOKS_PATH, LOOKS_QUICK_EDIT_PATH } from "@helpers/routes";
+import { LOOKS_QUICK_EDIT_PATH } from "@helpers/routes";
 import { NotFound } from "@pages/NotFound/NotFound";
 import { getVisibleLooks } from "./helpers/getVisibleLooks";
 import { getLooksMissingInfo } from "./helpers/getLookMissingInfo";
@@ -85,11 +85,7 @@ export const Looks: React.FC = observer(() => {
       ) : looksStore.selectedLook ? (
         <LookDetail />
       ) : id ? (
-        <NotFound
-          message={t("looks.lookNotFound")}
-          backTo={LOOKS_PATH}
-          backLabel={t("looks.allLooks")}
-        />
+        <NotFound message={t("looks.lookNotFound")} />
       ) : (
         <>
           <Banner

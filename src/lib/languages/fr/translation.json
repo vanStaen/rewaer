@@ -794,8 +794,7 @@
     }
   },
   "notFound": {
-    "text": "Cette page n'existe pas.",
-    "backHome": "Retour à l'accueil"
+    "text": "Cette page n'existe pas."
   },
   "inbox": {
     "title": "Messages",

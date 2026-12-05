@@ -15,7 +15,7 @@ import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
 import { getVisibleItems } from "./helpers/getVisibleItems";
 import { getItemsMissingInfo } from "./helpers/getMissingInfo";
-import { ITEMS_PATH, ITEMS_QUICK_EDIT_PATH } from "@helpers/routes";
+import { ITEMS_QUICK_EDIT_PATH } from "@helpers/routes";
 import { useRoutedElement } from "@hooks/useRoutedElement";
 import { NotFound } from "@pages/NotFound/NotFound";
 
@@ -86,11 +86,7 @@ export const Items: React.FC = observer(() => {
       ) : itemsStore.selectedItem ? (
         <ItemDetail />
       ) : id ? (
-        <NotFound
-          message={t("items.itemNotFound")}
-          backTo={ITEMS_PATH}
-          backLabel={t("items.allItems")}
-        />
+        <NotFound message={t("items.itemNotFound")} />
       ) : (
         <>
           <Banner

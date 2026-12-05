@@ -792,8 +792,7 @@
     }
   },
   "notFound": {
-    "text": "This page doesn't exist.",
-    "backHome": "Back to home"
+    "text": "This page doesn't exist."
   },
   "inbox": {
     "title": "Messages",

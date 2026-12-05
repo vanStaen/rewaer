@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { observable, runInAction } from "mobx";
 
@@ -119,14 +119,12 @@ describe("Items routing", () => {
     expect(screen.getByTestId("item-list")).toBeInTheDocument();
   });
 
-  it("shows a not found state for an unknown item, with a way back", () => {
+  it("shows a not found state for an unknown item", () => {
     renderAt("/item/999");
     expect(screen.getByTestId("not-found")).toHaveTextContent(
       "items.itemNotFound",
     );
     expect(screen.getByTestId("location")).toHaveTextContent("/item/999");
-    fireEvent.click(screen.getByText("items.allItems"));
-    expect(screen.getByTestId("location")).toHaveTextContent(/^\/items$/);
   });
 
   it("waits for the items to be loaded before selecting", () => {
