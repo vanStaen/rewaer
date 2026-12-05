@@ -360,15 +360,16 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 6px 16px 14px;
+    padding: 8px 16px 14px;
     border-top: @viewer-hairline;
   }
 
+  // "3 comments", then the visibility and the menu on the right
   &__actions {
     display: flex;
     align-items: center;
-    gap: 4px;
-    margin-left: -8px;
+    gap: 8px;
+    margin-right: -8px;
   }
 
   &__visibility {
@@ -381,6 +382,7 @@
   }
 
   &__count {
+    flex: 1;
     margin: 0;
     color: @moodboard-text;
     font-size: 14px;

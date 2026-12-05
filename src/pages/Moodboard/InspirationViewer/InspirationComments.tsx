@@ -8,7 +8,6 @@ import {
   EyeInvisibleOutlined,
   EyeOutlined,
   LinkOutlined,
-  MessageOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -344,25 +343,12 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
         data-testid="inspiration-caption"
       >
         <div className="inspirationPanel__actions">
-          <button
-            type="button"
-            className="inspirationPanel__iconButton inspirationPanel__iconButton--large"
-            onClick={() => inputRef.current?.focus()}
-            aria-label={t("moodboard.viewer.addComment")}
-          >
-            <MessageOutlined />
-          </button>
-          {link && (
-            <a
-              className="inspirationPanel__iconButton inspirationPanel__iconButton--large"
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              aria-label={t("moodboard.viewer.openLink")}
-            >
-              <LinkOutlined />
-            </a>
-          )}
+          <p className="inspirationPanel__count">
+            <span data-testid="inspiration-viewer-comment-count">
+              {commentCount}
+            </span>{" "}
+            {t("moodboard.viewer.commentsCount", { count: commentCount })}
+          </p>
           <span
             className="inspirationPanel__visibility"
             title={isPrivate ? t("main.isPrivate") : undefined}
@@ -387,13 +373,6 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
             </Dropdown>
           )}
         </div>
-
-        <p className="inspirationPanel__count">
-          <span data-testid="inspiration-viewer-comment-count">
-            {commentCount}
-          </span>{" "}
-          {t("moodboard.viewer.commentsCount", { count: commentCount })}
-        </p>
 
         {tags.length > 0 && (
           <div className="inspirationPanel__tags">
