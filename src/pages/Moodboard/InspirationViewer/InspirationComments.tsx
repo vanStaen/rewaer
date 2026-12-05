@@ -302,9 +302,14 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
                 {canDeleteComment(comment) && (
                   <Popconfirm
                     title={t("moodboard.viewer.deleteCommentConfirm")}
+                    description={t("moodboard.viewer.deleteCommentConfirmText")}
+                    icon={<DeleteOutlined />}
+                    overlayClassName="rwPopconfirm"
+                    placement="top"
                     okText={t("moodboard.delete")}
                     cancelText={t("main.cancel")}
                     okButtonProps={{ danger: true }}
+                    cancelButtonProps={{ autoFocus: true }}
                     onConfirm={() => handleDeleteComment(comment)}
                   >
                     <button

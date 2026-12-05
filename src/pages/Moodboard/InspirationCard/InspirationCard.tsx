@@ -185,9 +185,14 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
             {onDelete && (
               <Popconfirm
                 title={t("moodboard.deleteConfirm")}
+                description={t("moodboard.deleteConfirmText")}
+                icon={<DeleteOutlined />}
+                overlayClassName="rwPopconfirm"
+                placement="top"
                 okText={t("moodboard.delete")}
                 cancelText={t("main.cancel")}
                 okButtonProps={{ danger: true }}
+                cancelButtonProps={{ autoFocus: true }}
                 onConfirm={() => onDelete(inspiration)}
               >
                 <button

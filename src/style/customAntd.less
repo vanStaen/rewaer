@@ -298,3 +298,78 @@
     }
   }
 }
+
+/* Popconfirm custom: compact card matching .rwConfirm (see InspirationCard) */
+.rwPopconfirm {
+  --antd-arrow-background-color: var(--rw-surface);
+
+  .ant-popover-inner {
+    width: 280px;
+    max-width: calc(100vw - 32px);
+    padding: 16px !important;
+    background: var(--rw-surface);
+    border: 1px solid var(--rw-border);
+    border-radius: 14px !important;
+    box-shadow:
+      0 12px 32px var(--rw-shadow),
+      0 2px 6px var(--rw-shadow) !important;
+  }
+
+  .ant-popconfirm-message {
+    gap: 12px;
+    margin-bottom: 16px !important;
+  }
+
+  .ant-popconfirm-message-icon {
+    flex-shrink: 0;
+
+    .anticon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      margin: 0 !important;
+      border-radius: 50%;
+      background: var(--rw-danger-soft);
+      color: var(--rw-danger) !important;
+      font-size: 16px !important;
+    }
+  }
+
+  .ant-popconfirm-message-text {
+    padding-top: 1px;
+  }
+
+  .ant-popconfirm-title {
+    color: var(--rw-text) !important;
+    font-size: 15px;
+    font-weight: 600 !important;
+    line-height: 1.35;
+  }
+
+  .ant-popconfirm-description {
+    margin-top: 4px !important;
+    color: var(--rw-text-muted) !important;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .ant-popconfirm-buttons {
+    display: flex;
+    gap: 8px;
+
+    .ant-btn {
+      flex: 1;
+      height: 34px;
+      margin: 0 !important;
+      border-radius: 9px;
+      font-weight: 500;
+
+      &:focus-visible {
+        outline: 2px solid var(--rw-highlight) !important;
+        outline-offset: 2px;
+      }
+    }
+  }
+}
