@@ -1,13 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Select } from "antd";
-import { CheckCircleFilled, LoadingOutlined } from "@ant-design/icons";
+import { Select, notification } from "antd";
+import {
+  CheckCircleFilled,
+  LoadingOutlined,
+  UploadOutlined,
+} from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
 import { Look, LookInput } from "@type/lookTypes";
 import { getLookPath } from "@helpers/routes";
 import { useMediaUrl } from "@hooks/useMediaUrl";
+import { notifyError } from "@helpers/notifyError";
+import { postPicture } from "@helpers/picture/postPicture";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import {
   lookCategoryOptions,
@@ -28,16 +34,29 @@ export interface LookQuickEditRowProps {
   onSave: (look: Look, changes: LookInput) => Promise<boolean>;
 }
 
+interface LookQuickEditThumbnailProps {
+  look: Look;
+  /** Saves the uploaded photo on the look, resolves to `true` once saved */
+  onPictureChange: (mediaId: string) => Promise<boolean>;
+}
+
 /**
  * Thumbnail of the look, only loaded once the row gets close to the viewport:
  * its photo, or the first of its items for looks created without photo.
+ * When the photo of the look cannot be loaded, it offers to upload a new one
+ * right away.
  */
-const LookQuickEditThumbnail: React.FC<{ look: Look }> = ({ look }) => {
+const LookQuickEditThumbnail: React.FC<LookQuickEditThumbnailProps> = ({
+  look,
+  onPictureChange,
+}) => {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const hasPhoto = !!look.mediaId;
   const mediaId = hasPhoto ? look.mediaId : (look.itemMediaIds?.[0] ?? null);
-  const [url] = useMediaUrl(
+  const [url, isLoading, error] = useMediaUrl(
     isVisible ? mediaId : null,
     hasPhoto ? "looks" : "items",
     "t",
@@ -61,6 +80,63 @@ const LookQuickEditThumbnail: React.FC<{ look: Look }> = ({ look }) => {
     observer.observe(current);
     return () => observer.disconnect();
   }, []);
+
+  const uploadPicture = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Allows picking the same file again after a failed upload
+    event.target.value = "";
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const response = await postPicture(file, "looks");
+      if (!response?.path) {
+        throw new Error(response?.error ?? t("main.uploadFail"));
+      }
+      if (await onPictureChange(response.path)) {
+        notification.success({
+          message: t("quickEdit.pictureUpdated"),
+          placement: "bottomRight",
+        });
+      }
+    } catch (e) {
+      console.error(e);
+      notifyError(e, t("main.uploadFail"));
+    }
+    setIsUploading(false);
+  };
+
+  // Only the photo of the look can be replaced here: the pictures of the items
+  // are replaced on the quick edit page of the items
+  const hasPictureError =
+    hasPhoto && isVisible && !isLoading && !url && !!error;
+
+  if (hasPictureError || isUploading) {
+    return (
+      <div ref={ref} className="quickEditRow__thumb quickEditRow__thumb--error">
+        {isUploading ? (
+          <LoadingOutlined aria-label={t("main.uploading")} />
+        ) : (
+          <label
+            className="quickEditRow__reupload"
+            title={t("quickEdit.pictureNotFound")}
+          >
+            <input
+              type="file"
+              accept="image/*"
+              className="quickEditRow__fileInput"
+              aria-label={t("quickEdit.reuploadPicture", { title: look.title })}
+              data-testid="quick-edit-reupload"
+              onChange={uploadPicture}
+            />
+            <UploadOutlined className="quickEditRow__reuploadIcon" />
+            <span className="quickEditRow__reuploadText">
+              {t("quickEdit.reupload")}
+            </span>
+          </label>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div ref={ref} className="quickEditRow__thumb">
@@ -125,7 +201,10 @@ export const LookQuickEditRow: React.FC<LookQuickEditRowProps> = observer(
         data-testid={`quick-edit-row-${look.id}`}
       >
         <div className="quickEditRow__item">
-          <LookQuickEditThumbnail look={look} />
+          <LookQuickEditThumbnail
+            look={look}
+            onPictureChange={(mediaId) => save({ mediaId })}
+          />
           <div className="quickEditRow__summary">
             <Link
               to={getLookPath(look.id)}

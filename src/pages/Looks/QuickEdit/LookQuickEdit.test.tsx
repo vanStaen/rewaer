@@ -42,6 +42,7 @@ const makeLooks = (): Look[] =>
       id: 2,
       title: "NoCategory",
       category: null,
+      mediaId: "broken",
       createdAt: "2024-03-01T00:00:00.000Z",
     },
     {
@@ -50,7 +51,7 @@ const makeLooks = (): Look[] =>
       title: "NoSeason",
       season: null,
       mediaId: null,
-      itemMediaIds: ["item-ok"],
+      itemMediaIds: ["broken-item"],
       createdAt: "2024-02-01T00:00:00.000Z",
     },
     {
@@ -108,15 +109,33 @@ jest.mock("@stores/pageStore/pageStore.js", () => ({
 }));
 const mockUseMediaUrl = jest.fn(
   (mediaId: string | null, _bucket: string, _size: string) => [
-    mediaId ? `https://cdn/${mediaId}.jpg` : null,
+    mediaId && !mediaId.startsWith("broken")
+      ? `https://cdn/${mediaId}.jpg`
+      : null,
     false,
-    false,
+    !!mediaId?.startsWith("broken"),
   ],
 );
 jest.mock("@hooks/useMediaUrl", () => ({
   useMediaUrl: (mediaId: string | null, bucket: string, size: string) =>
     mockUseMediaUrl(mediaId, bucket, size),
 }));
+const mockPostPicture = jest.fn();
+jest.mock("@helpers/picture/postPicture", () => ({
+  postPicture: (...args: unknown[]) => mockPostPicture(...args),
+}));
+const mockFindBrokenPictures = jest.fn(
+  (_looks: Look[], _options?: unknown): Promise<string[]> =>
+    Promise.resolve([]),
+);
+jest.mock("@pages/Items/helpers/findBrokenPictures", () => ({
+  findBrokenPictures: (looks: Look[], options?: unknown) =>
+    mockFindBrokenPictures(looks, options),
+}));
+jest.mock("antd", () => {
+  const antd = jest.requireActual("antd");
+  return { ...antd, notification: { error: jest.fn(), success: jest.fn() } };
+});
 jest.mock("@helpers/notifyError", () => ({
   notifyError: (error: unknown) => mockNotifyError(error),
 }));
@@ -171,9 +190,9 @@ describe("LookQuickEdit", () => {
     await screen.findByTestId("quick-edit-row-3");
     // The thumbnails are lazy loaded
     await waitFor(() =>
-      expect(mockUseMediaUrl).toHaveBeenCalledWith("ok", "looks", "t"),
+      expect(mockUseMediaUrl).toHaveBeenCalledWith("broken", "looks", "t"),
     );
-    expect(mockUseMediaUrl).toHaveBeenCalledWith("item-ok", "items", "t");
+    expect(mockUseMediaUrl).toHaveBeenCalledWith("broken-item", "items", "t");
   });
 
   it("saves a season and keeps the completed look listed", async () => {
@@ -217,5 +236,74 @@ describe("LookQuickEdit", () => {
     });
     renderPage();
     expect(await screen.findByTestId("quick-edit-empty")).toBeInTheDocument();
+  });
+
+  it("offers to replace a photo of a look that cannot be loaded", async () => {
+    mockPostPicture.mockResolvedValueOnce({ path: "new-photo" });
+    renderPage();
+    const brokenRow = await screen.findByTestId("quick-edit-row-2");
+    const input = await within(brokenRow).findByTestId("quick-edit-reupload");
+    // The pictures of the items are not replaced here
+    expect(
+      within(screen.getByTestId("quick-edit-row-3")).queryByTestId(
+        "quick-edit-reupload",
+      ),
+    ).not.toBeInTheDocument();
+
+    const file = new File(["img"], "look.png", { type: "image/png" });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() =>
+      expect(mockUpdateLook).toHaveBeenCalledWith(2, { mediaId: "new-photo" }),
+    );
+    expect(mockPostPicture).toHaveBeenCalledWith(file, "looks");
+    expect(mockLooksStore.looks.find((look) => look.id === 2)?.mediaId).toBe(
+      "new-photo",
+    );
+  });
+
+  it("keeps the photo when the upload fails", async () => {
+    mockPostPicture.mockResolvedValueOnce({ error: "too big" });
+    renderPage();
+    const row = await screen.findByTestId("quick-edit-row-2");
+    const input = await within(row).findByTestId("quick-edit-reupload");
+    fireEvent.change(input, {
+      target: { files: [new File(["img"], "a.png", { type: "image/png" })] },
+    });
+
+    await waitFor(() => expect(mockNotifyError).toHaveBeenCalled());
+    expect(mockUpdateLook).not.toHaveBeenCalled();
+  });
+
+  it("lists the looks with a broken photo, complete ones included", async () => {
+    let resolveCheck: (ids: string[]) => void = () => undefined;
+    mockFindBrokenPictures.mockImplementationOnce(
+      () => new Promise((resolve) => (resolveCheck = resolve)),
+    );
+    renderPage();
+    await screen.findByTestId("quick-edit-row-2");
+    fireEvent.click(screen.getByTestId("quick-edit-broken-filter"));
+    expect(screen.getByTestId("quick-edit-checking")).toBeInTheDocument();
+
+    // Only the own looks with a photo are checked, in the looks bucket
+    const [checkedLooks, options] = mockFindBrokenPictures.mock.calls[0];
+    expect(checkedLooks.map((look) => look.id)).toEqual([2, 1]);
+    expect(options).toEqual(expect.objectContaining({ bucket: "looks" }));
+
+    resolveCheck(["1"]);
+    expect(await screen.findByTestId("quick-edit-row-1")).toBeInTheDocument();
+    expect(screen.queryByTestId("quick-edit-row-2")).not.toBeInTheDocument();
+  });
+
+  it("offers the broken photo check once every look is complete", async () => {
+    runInAction(() => {
+      mockLooksStore.looks = [makeLooks()[0]];
+    });
+    mockFindBrokenPictures.mockResolvedValueOnce([]);
+    renderPage();
+    fireEvent.click(await screen.findByTestId("quick-edit-broken-filter"));
+    expect(
+      await screen.findByText("quickEdit.noBrokenPicture"),
+    ).toBeInTheDocument();
   });
 });

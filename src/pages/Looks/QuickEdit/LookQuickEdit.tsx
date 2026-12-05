@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Spin } from "antd";
-import { CheckCircleOutlined } from "@ant-design/icons";
+import { CheckCircleOutlined, LoadingOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { looksStore } from "../looksStore";
@@ -21,6 +21,7 @@ import {
   getLookMissingInfo,
   getLooksMissingInfo,
 } from "../helpers/getLookMissingInfo";
+import { findBrokenPictures } from "@pages/Items/helpers/findBrokenPictures";
 import { notifyError } from "@helpers/notifyError";
 import { LOOKS_PATH } from "@helpers/routes";
 import { Look, LookInput } from "@type/lookTypes";
@@ -29,11 +30,12 @@ import { LookQuickEditRow } from "./LookQuickEditRow";
 // Same layout as the quick edit page of the items
 import "@pages/Items/QuickEdit/QuickEdit.less";
 
-type Filter = "all" | LookField;
+type Filter = "all" | LookField | "brokenPicture";
 
 /**
  * Lists on one page the looks missing information (category, season), so it
- * can be completed without opening each look.
+ * can be completed without opening each look. Looks whose photo cannot be
+ * loaded can be listed as well, to upload a new photo.
  */
 export const LookQuickEdit: React.FC = observer(() => {
   const { t } = useTranslation();
@@ -44,12 +46,24 @@ export const LookQuickEdit: React.FC = observer(() => {
   const [lookIds, setLookIds] = useState<string[] | null>(null);
   // Ids of the rows shown for the selected filter, captured the same way
   const [filteredIds, setFilteredIds] = useState<string[] | null>(null);
+  // Looks whose photo cannot be loaded, checked on demand
+  const [brokenIds, setBrokenIds] = useState<string[] | null>(null);
+  const [brokenCheck, setBrokenCheck] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const isUnmounted = useRef(false);
 
   const language = (userStore.language ?? "en") as Language;
 
   useEffect(() => {
     pageStore.setMenuSelected("looks");
     looksStore.setSelectedLook(null);
+    // Reset as well: in StrictMode, effects are cleaned up and run again
+    isUnmounted.current = false;
+    return () => {
+      isUnmounted.current = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -99,8 +113,40 @@ export const LookQuickEdit: React.FC = observer(() => {
   const countMissing = (field: LookField) =>
     looks.filter((look) => getLookMissingInfo(look).includes(field)).length;
 
+  /**
+   * Checks the photos of all the looks of the user, not only listed ones.
+   * Looks without photo show their items, whose pictures are checked on the
+   * quick edit page of the items.
+   */
+  const checkPictures = async () => {
+    const ownLooks = getVisibleLooks(looksStore.looks, {
+      showPrivate: true,
+      showOnlyPrivate: false,
+      displayArchived: userStore.profilSettings?.displayArchived ?? false,
+      sortOrder: "newest",
+    }).filter(
+      (look) =>
+        !!look.mediaId && String(look.user?.id) === String(userStore.id),
+    );
+    setBrokenCheck({ done: 0, total: ownLooks.length });
+    const ids = await findBrokenPictures(ownLooks, {
+      bucket: "looks",
+      onProgress: (done, total) => setBrokenCheck({ done, total }),
+      isCancelled: () => isUnmounted.current,
+    });
+    if (isUnmounted.current) return;
+    setBrokenIds(ids);
+    setBrokenCheck(null);
+  };
+
   const selectFilter = (next: Filter) => {
     setFilter(next);
+    if (next === "brokenPicture") {
+      setFilteredIds(null);
+      // Checked again each time, to also catch newly fixed photos
+      if (!brokenCheck) checkPictures();
+      return;
+    }
     setFilteredIds(
       next === "all"
         ? null
@@ -111,9 +157,13 @@ export const LookQuickEdit: React.FC = observer(() => {
   };
 
   const shownLooks =
-    filteredIds === null
-      ? looks
-      : looks.filter((look) => filteredIds.includes(String(look.id)));
+    filter === "brokenPicture"
+      ? (brokenIds ?? [])
+          .map((id) => looksById.get(id))
+          .filter((look): look is Look => !!look)
+      : filteredIds === null
+        ? looks
+        : looks.filter((look) => filteredIds.includes(String(look.id)));
 
   const saveChanges = async (
     look: Look,
@@ -171,6 +221,10 @@ export const LookQuickEdit: React.FC = observer(() => {
     </div>
   );
 
+  const brokenChipCount = brokenCheck
+    ? `${brokenCheck.done}/${brokenCheck.total}`
+    : brokenIds?.length;
+
   const renderFilters = () => (
     <div
       className="quickEdit__filters"
@@ -200,8 +254,60 @@ export const LookQuickEdit: React.FC = observer(() => {
           </button>
         );
       })}
+      <button
+        type="button"
+        className={`quickEdit__chip quickEdit__chip--broken ${
+          filter === "brokenPicture" ? "quickEdit__chip--active" : ""
+        }`.trim()}
+        aria-pressed={filter === "brokenPicture"}
+        data-testid="quick-edit-broken-filter"
+        onClick={() => selectFilter("brokenPicture")}
+      >
+        {t("quickEdit.filterBrokenPicture")}
+        {brokenChipCount !== undefined && (
+          <span className="quickEdit__chipCount">{brokenChipCount}</span>
+        )}
+      </button>
     </div>
   );
+
+  const renderList = () => {
+    if (filter === "brokenPicture" && brokenCheck) {
+      return (
+        <div className="quickEdit__noMatch" data-testid="quick-edit-checking">
+          <LoadingOutlined />{" "}
+          {t("quickEdit.checkingPictures", {
+            done: brokenCheck.done,
+            total: brokenCheck.total,
+          })}
+        </div>
+      );
+    }
+    if (filter === "all" && looks.length === 0) return renderAllDone();
+    if (shownLooks.length === 0) {
+      return (
+        <div className="quickEdit__noMatch">
+          {t(
+            filter === "brokenPicture"
+              ? "quickEdit.noBrokenPicture"
+              : "lookQuickEdit.noLookForFilter",
+          )}
+        </div>
+      );
+    }
+    return (
+      <ul className="quickEdit__list">
+        {shownLooks.map((look) => (
+          <LookQuickEditRow
+            key={look.id}
+            look={look}
+            language={language}
+            onSave={saveChanges}
+          />
+        ))}
+      </ul>
+    );
+  };
 
   const renderContent = () => {
     if (looksStore.error !== null) {
@@ -216,27 +322,13 @@ export const LookQuickEdit: React.FC = observer(() => {
         </div>
       );
     }
-    if (looks.length === 0) return renderAllDone();
+    // The filters stay available once every look is complete, to check the
+    // photos
     return (
       <>
-        {renderProgress()}
+        {looks.length > 0 && renderProgress()}
         {renderFilters()}
-        {shownLooks.length === 0 ? (
-          <div className="quickEdit__noMatch">
-            {t("lookQuickEdit.noLookForFilter")}
-          </div>
-        ) : (
-          <ul className="quickEdit__list">
-            {shownLooks.map((look) => (
-              <LookQuickEditRow
-                key={look.id}
-                look={look}
-                language={language}
-                onSave={saveChanges}
-              />
-            ))}
-          </ul>
-        )}
+        {renderList()}
       </>
     );
   };

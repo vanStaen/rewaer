@@ -1,5 +1,4 @@
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
-import { Item } from "@type/itemTypes";
 
 const LOAD_TIMEOUT_MS = 15000;
 const CONCURRENCY = 6;
@@ -7,10 +6,11 @@ const CONCURRENCY = 6;
 /** Whether the thumbnail of the picture can be fetched and displayed */
 export const loadsPicture = async (
   mediaId: string | null | undefined,
+  bucket: string = "items",
 ): Promise<boolean> => {
   if (!mediaId) return false;
   try {
-    const url = await getPictureUrl(mediaId, "items", "t");
+    const url = await getPictureUrl(mediaId, bucket, "t");
     if (!url) return false;
     return await new Promise<boolean>((resolve) => {
       const img = new window.Image();
@@ -37,19 +37,28 @@ interface FindBrokenPicturesOptions {
   isCancelled?: () => boolean;
   check?: (mediaId: string | null | undefined) => Promise<boolean>;
   concurrency?: number;
+  /** Bucket of the pictures, "items" by default */
+  bucket?: string;
+}
+
+/** Anything with a picture: an item, a look... */
+interface WithPicture {
+  id: number | string;
+  mediaId: string | null | undefined;
 }
 
 /**
- * Checks the pictures of the items, a few at a time, and resolves to the ids
- * of the items whose picture is missing or cannot be loaded, in the order of
- * the given items.
+ * Checks the pictures of the items (or looks), a few at a time, and resolves
+ * to the ids of the ones whose picture is missing or cannot be loaded, in the
+ * order of the given items.
  */
 export const findBrokenPictures = async (
-  items: Item[],
+  items: WithPicture[],
   {
     onProgress,
     isCancelled = () => false,
-    check = loadsPicture,
+    bucket = "items",
+    check = (mediaId) => loadsPicture(mediaId, bucket),
     concurrency = CONCURRENCY,
   }: FindBrokenPicturesOptions = {},
 ): Promise<string[]> => {
