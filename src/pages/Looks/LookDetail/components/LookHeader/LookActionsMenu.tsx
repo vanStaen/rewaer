@@ -120,7 +120,19 @@ export const LookActionsMenu: React.FC<LookActionsMenuProps> = ({ look }) => {
         );
         break;
       case "delete":
-        confirm(t("looks.deleteConfirm"), t("main.delete"), handleDelete, true);
+        modal.confirm({
+          className: "rwConfirm",
+          icon: <DeleteOutlined />,
+          title: t("looks.deleteConfirm"),
+          content: t("looks.deleteConfirmText"),
+          okText: t("main.delete"),
+          cancelText: t("main.cancel"),
+          okButtonProps: { danger: true },
+          centered: true,
+          width: 400,
+          autoFocusButton: "cancel",
+          onOk: handleDelete,
+        });
         break;
     }
   };
