@@ -75,10 +75,15 @@ export const DevTab: React.FC<DevTabProps> = ({
               disabled={saving}
               onChange={handleChange}
               aria-label="User"
-              options={data.users.map((user) => ({
-                value: user.id,
-                label: devUserLabel(user),
-              }))}
+              options={data.users
+                // Archived users are hidden (unless being one already)
+                .filter(
+                  (user) => !user.archived || user.id === data.currentUserId,
+                )
+                .map((user) => ({
+                  value: user.id,
+                  label: devUserLabel(user),
+                }))}
             />
           </label>
         )}

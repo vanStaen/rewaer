@@ -22,6 +22,13 @@ const users = [
     userName: "newbie",
     firstName: "New",
     lastName: null,
+    archived: false,
+  },
+  {
+    id: 3,
+    userName: "gone",
+    firstName: "Gone",
+    lastName: null,
     archived: true,
   },
 ];
@@ -34,7 +41,8 @@ describe("DevTab", () => {
 
   it("labels a user with their name and id", () => {
     expect(devUserLabel(users[0])).toBe("Ad Min (@admin) · id 1");
-    expect(devUserLabel(users[1])).toBe("New (@newbie) · id 2 · archived");
+    expect(devUserLabel(users[1])).toBe("New (@newbie) · id 2");
+    expect(devUserLabel(users[2])).toBe("Gone (@gone) · id 3 · archived");
   });
 
   it("changes the user, then calls back", async () => {
@@ -46,9 +54,25 @@ describe("DevTab", () => {
       await screen.findByText("Ad Min (@admin) · id 1"),
     ).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByRole("combobox"));
-    fireEvent.click(await screen.findByText("New (@newbie) · id 2 · archived"));
+    fireEvent.click(await screen.findByText("New (@newbie) · id 2"));
     await waitFor(() => expect(mockSet).toHaveBeenCalledWith(2));
     await waitFor(() => expect(onUserChanged).toHaveBeenCalled());
+  });
+
+  it("hides the archived users, unless being one", async () => {
+    mockFetch.mockResolvedValue({ currentUserId: 1, users });
+    const { unmount } = render(<DevTab onUserChanged={jest.fn()} />);
+    await screen.findByText("Ad Min (@admin) · id 1");
+    fireEvent.mouseDown(screen.getByRole("combobox"));
+    await screen.findByText("New (@newbie) · id 2");
+    expect(screen.queryByText(/@gone/)).not.toBeInTheDocument();
+    unmount();
+
+    mockFetch.mockResolvedValue({ currentUserId: 3, users });
+    render(<DevTab onUserChanged={jest.fn()} />);
+    expect(
+      await screen.findByText("Gone (@gone) · id 3 · archived"),
+    ).toBeInTheDocument();
   });
 
   it("explains when the dev backend is not running", async () => {
