@@ -907,7 +907,9 @@
     "untitled": "Untitled",
     "untitledItem": "Untitled item",
     "untitledLook": "Untitled look",
-    "linkedTo": "Linked items and looks",
-    "edit": "Linked items & looks"
+    "linkedTo": "Linked items & looks",
+    "edit": "Link item/look",
+    "item": "Item",
+    "look": "Look"
   }
 }

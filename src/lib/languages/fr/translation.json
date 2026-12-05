@@ -909,7 +909,9 @@
     "untitled": "Sans titre",
     "untitledItem": "Pièce sans titre",
     "untitledLook": "Look sans titre",
-    "linkedTo": "Pièces et looks liés",
-    "edit": "Pièces & looks liés"
+    "linkedTo": "Pièces & looks liés",
+    "edit": "Lier pièce/look",
+    "item": "Pièce",
+    "look": "Look"
   }
 }

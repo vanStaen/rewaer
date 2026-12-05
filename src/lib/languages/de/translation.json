@@ -905,7 +905,9 @@
     "untitled": "Ohne Titel",
     "untitledItem": "Teil ohne Titel",
     "untitledLook": "Look ohne Titel",
-    "linkedTo": "Verknüpfte Teile und Looks",
-    "edit": "Verknüpfte Teile & Looks"
+    "linkedTo": "Verknüpfte Teile & Looks",
+    "edit": "Teil/Look verknüpfen",
+    "item": "Teil",
+    "look": "Look"
   }
 }
