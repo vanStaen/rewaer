@@ -139,6 +139,18 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
         <CloseOutlined />
       </button>
 
+      {inspirations.length > 1 && (
+        <span
+          className="inspirationViewer__position"
+          data-testid="inspiration-viewer-position"
+        >
+          {t("moodboard.viewer.position", {
+            current: index + 1,
+            total: inspirations.length,
+          })}
+        </span>
+      )}
+
       {previous && (
         <button
           type="button"
@@ -193,17 +205,6 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
           />
           {previous && <InspirationSlide inspiration={previous} preload />}
           {next && <InspirationSlide inspiration={next} preload />}
-          {inspirations.length > 1 && (
-            <span
-              className="inspirationViewer__position"
-              data-testid="inspiration-viewer-position"
-            >
-              {t("moodboard.viewer.position", {
-                current: index + 1,
-                total: inspirations.length,
-              })}
-            </span>
-          )}
         </div>
         <InspirationComments
           key={active.id}

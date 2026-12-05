@@ -134,17 +134,16 @@
     opacity: 0.5;
   }
 
+  // Top left of the screen, facing the close button
   &__position {
     position: absolute;
-    bottom: 14px;
-    left: 50%;
-    padding: 3px 10px;
-    border-radius: 12px;
-    background: rgb(0 0 0 / 0.5);
+    top: 22px;
+    left: 28px;
     color: @viewer-on-backdrop;
-    font-size: 12px;
+    font-size: 15px;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
-    transform: translateX(-50%);
+    letter-spacing: 0.04em;
   }
 }
 
@@ -473,7 +472,8 @@
       font-size: 20px;
     }
 
-    &__arrow {
+    &__arrow,
+    &__position {
       display: none;
     }
 

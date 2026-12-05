@@ -21,11 +21,20 @@ export const InspirationSlide: React.FC<InspirationSlideProps> = ({
   onRatio,
 }) => {
   const { t } = useTranslation();
-  const [mediaUrl, isLoading] = useMediaUrl(
+  // The medium picture (already loaded by the moodboard) is shown at once,
+  // then the original, sharp in full screen, once it is loaded
+  const [mediumUrl, isMediumLoading] = useMediaUrl(
+    preload ? null : inspiration.mediaId,
+    MOODBOARD_BUCKET,
+    "m",
+  );
+  const [originalUrl, isOriginalLoading] = useMediaUrl(
     inspiration.mediaId,
     MOODBOARD_BUCKET,
-    "b",
+    "o",
   );
+  const mediaUrl = originalUrl ?? mediumUrl;
+  const isLoading = isMediumLoading || isOriginalLoading;
 
   if (preload) return null;
   if (mediaUrl) {
