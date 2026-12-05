@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { Button, Segmented, Select, Spin, notification } from "antd";
 import { EyeOutlined, PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
@@ -24,6 +24,7 @@ import {
   useOwnLinkables,
 } from "./LinkedElements/useLinkables";
 import { InspirationViewer } from "./InspirationViewer/InspirationViewer";
+import { useViewerParam } from "./InspirationViewer/useViewerParam";
 import {
   deleteInspiration,
   fetchMoodboard,
@@ -46,57 +47,18 @@ export const Moodboard: React.FC = observer(() => {
   const [busyId, setBusyId] = useState<Inspiration["id"] | null>(null);
   const [source, setSource] = useState<SourceFilter>("all");
   const [visibility, setVisibility] = useState<VisibilityFilter>("all");
-  const [searchParams, setSearchParams] = useSearchParams();
   // Inspiration open in the full screen viewer, in the URL (shareable, and
   // the back button closes it)
-  const openId = searchParams.get("inspiration");
+  const {
+    openId,
+    open: openInspiration,
+    show: showInspiration,
+    close: closeViewer,
+  } = useViewerParam();
   // Inspiration whose linked items and looks are being changed
   const [linking, setLinking] = useState<Inspiration | null>(null);
   const linkables = useOwnLinkables();
   const getItemSubtitle = useItemSubtitle(userStore.gender);
-
-  // The viewer was opened from this page (not from a link): closing it
-  // goes back in the history, so the back button does not open it again
-  const openedHere = useRef(false);
-  useEffect(() => {
-    if (!openId) openedHere.current = false;
-  }, [openId]);
-  const openInspiration = (inspiration: Inspiration) => {
-    const params = new URLSearchParams(searchParams);
-    params.set("inspiration", String(inspiration.id));
-    openedHere.current = true;
-    setSearchParams(params);
-  };
-
-  const showInspiration = useCallback(
-    (id: Inspiration["id"]) => {
-      setSearchParams(
-        (prev) => {
-          const params = new URLSearchParams(prev);
-          params.set("inspiration", String(id));
-          return params;
-        },
-        { replace: true },
-      );
-    },
-    [setSearchParams],
-  );
-
-  const closeViewer = useCallback(() => {
-    if (openedHere.current) {
-      openedHere.current = false;
-      navigate(-1);
-      return;
-    }
-    setSearchParams(
-      (prev) => {
-        const params = new URLSearchParams(prev);
-        params.delete("inspiration");
-        return params;
-      },
-      { replace: true },
-    );
-  }, [navigate, setSearchParams]);
 
   const setCommentCount = useCallback(
     (id: Inspiration["id"], commentCount: number) => {

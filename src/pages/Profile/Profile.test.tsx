@@ -7,6 +7,7 @@ import { Profile } from "./Profile";
 import {
   addInspiration,
   fetchMoodboard,
+  fetchComments,
   fetchUserMoodboard,
   repostInspiration,
 } from "../Moodboard/moodboardApi";
@@ -40,6 +41,9 @@ jest.mock("../Moodboard/moodboardApi", () => ({
   addInspiration: jest.fn(() => Promise.resolve({ id: "9" })),
   fetchUserMoodboard: jest.fn(() => Promise.resolve([])),
   repostInspiration: jest.fn(() => Promise.resolve({ id: "11" })),
+  fetchComments: jest.fn(() => Promise.resolve([])),
+  addComment: jest.fn(),
+  deleteComment: jest.fn(),
 }));
 jest.mock("../../helpers/picture/postPicture", () => ({
   postPicture: jest.fn(() => Promise.resolve({ path: "1/uuid" })),
@@ -329,6 +333,12 @@ describe("Profile page", () => {
     await waitFor(() =>
       expect(screen.getByTestId("inspiration-repost")).toBeDisabled(),
     );
+    // A click on the picture opens the viewer, with the comments
+    fireEvent.click(
+      screen.getByRole("button", { name: "moodboard.viewer.open" }),
+    );
+    expect(await screen.findByTestId("inspiration-viewer")).toBeInTheDocument();
+    expect(fetchComments).toHaveBeenCalledWith("5");
   });
 
   it("shows an empty moodboard tab", async () => {

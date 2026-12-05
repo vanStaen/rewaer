@@ -61,5 +61,27 @@ export const useUserMoodboard = (userName: string, enabled = true) => {
     setBusyId(null);
   };
 
-  return { inspirations, isLoading, error, load, busyId, repost };
+  /** The viewer loaded, added or deleted comments of an inspiration */
+  const setCommentCount = useCallback(
+    (id: Inspiration["id"], commentCount: number) => {
+      setInspirations((prev) =>
+        prev.map((i) =>
+          i.id === id && i.commentCount !== commentCount
+            ? { ...i, commentCount }
+            : i,
+        ),
+      );
+    },
+    [],
+  );
+
+  return {
+    inspirations,
+    isLoading,
+    error,
+    load,
+    busyId,
+    repost,
+    setCommentCount,
+  };
 };

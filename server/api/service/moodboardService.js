@@ -49,7 +49,8 @@ const findOwnInspiration = async (userId, id) => {
 
 /**
  * An inspiration whose comments the user may read and write: the owner of
- * the moodboard, and the visitor who sent it.
+ * the moodboard and the visitor who sent it; and, once it is public, any
+ * user, unless they and the owner blocked one another.
  */
 const findCommentableInspiration = async (userId, id) => {
   const inspiration = await Inspiration.findOne({ where: { id } });
@@ -57,8 +58,14 @@ const findCommentableInspiration = async (userId, id) => {
     throw new HttpError(404, "Not found!");
   }
   if (
-    !sameId(inspiration.userId, userId) &&
-    !sameId(inspiration.uploaderId, userId)
+    sameId(inspiration.userId, userId) ||
+    sameId(inspiration.uploaderId, userId)
+  ) {
+    return inspiration;
+  }
+  if (
+    inspiration.private ||
+    (await moderationService.isBlockedBetween(inspiration.userId, userId))
   ) {
     throw new HttpError(403, "Forbidden!");
   }

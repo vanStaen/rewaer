@@ -12,7 +12,9 @@ import { ErrorState } from "@components/ErrorState/ErrorState";
 import { MOODBOARD_PATH } from "@helpers/routes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { InspirationCard } from "../InspirationCard/InspirationCard";
+import { useViewerParam } from "../InspirationViewer/useViewerParam";
 import { useUserMoodboard } from "./useUserMoodboard";
+import { PublicInspirationViewer } from "./PublicInspirationViewer";
 
 import "../Moodboard.less";
 
@@ -26,8 +28,16 @@ export const UserMoodboard: React.FC = observer(() => {
   const { userName = "" } = useParams<{ userName: string }>();
   const language = (userStore.language ?? "en") as Language;
   const isMe = Boolean(userStore.userName) && userStore.userName === userName;
-  const { inspirations, isLoading, error, load, busyId, repost } =
-    useUserMoodboard(userName, !isMe);
+  const {
+    inspirations,
+    isLoading,
+    error,
+    load,
+    busyId,
+    repost,
+    setCommentCount,
+  } = useUserMoodboard(userName, !isMe);
+  const viewer = useViewerParam();
 
   useEffect(() => {
     pageStore.setMenuSelected("moodboard");
@@ -68,6 +78,7 @@ export const UserMoodboard: React.FC = observer(() => {
             inspiration={inspiration}
             isBusy={busyId === inspiration.id}
             onRepost={repost}
+            onOpen={viewer.open}
             language={language}
           />
         ))}
@@ -113,6 +124,12 @@ export const UserMoodboard: React.FC = observer(() => {
         </div>
         {renderContent()}
       </div>
+      <PublicInspirationViewer
+        inspirations={inspirations}
+        isLoading={isLoading}
+        viewer={viewer}
+        onCommentCountChange={setCommentCount}
+      />
     </div>
   );
 });

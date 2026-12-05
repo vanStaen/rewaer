@@ -481,7 +481,12 @@ describe("moodboardService", () => {
   });
 
   describe("comments", () => {
-    const INSPIRATION = { id: 5, userId: OWNER, uploaderId: VISITOR };
+    const INSPIRATION = {
+      id: 5,
+      userId: OWNER,
+      uploaderId: VISITOR,
+      private: true,
+    };
     const STRANGER = 3;
 
     beforeEach(() => {
@@ -510,6 +515,35 @@ describe("moodboardService", () => {
           }),
         ]);
       }
+    });
+
+    it("lets any user read and comment a public inspiration", async () => {
+      Inspiration.findOne.mockResolvedValue(
+        row({ ...INSPIRATION, private: false }),
+      );
+      InspirationComment.findAll.mockResolvedValue([]);
+      await expect(moodboardService.getComments(STRANGER, 5)).resolves.toEqual(
+        [],
+      );
+      await moodboardService.addComment(STRANGER, 5, { text: "Hi" });
+      expect(InspirationComment.create).toHaveBeenCalledWith({
+        text: "Hi",
+        inspirationId: 5,
+        authorId: STRANGER,
+      });
+    });
+
+    it("refuses users blocked by or blocking the owner, even when public", async () => {
+      Inspiration.findOne.mockResolvedValue(
+        row({ ...INSPIRATION, private: false }),
+      );
+      moderationService.isBlockedBetween.mockResolvedValue(true);
+      await expect(
+        moodboardService.getComments(STRANGER, 5),
+      ).rejects.toMatchObject({ status: 403 });
+      await expect(
+        moodboardService.addComment(STRANGER, 5, { text: "Hi" }),
+      ).rejects.toMatchObject({ status: 403 });
     });
 
     it("refuses other users and unknown inspirations", async () => {

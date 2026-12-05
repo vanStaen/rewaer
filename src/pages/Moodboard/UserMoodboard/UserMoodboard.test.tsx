@@ -3,7 +3,11 @@ import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { UserMoodboard } from "./UserMoodboard";
-import { fetchUserMoodboard, repostInspiration } from "../moodboardApi";
+import {
+  fetchComments,
+  fetchUserMoodboard,
+  repostInspiration,
+} from "../moodboardApi";
 import { Inspiration } from "@type/inspirationTypes";
 
 jest.mock("react-i18next", () => ({
@@ -24,11 +28,15 @@ jest.mock("@hooks/useMediaUrl", () => ({
 jest.mock("../moodboardApi", () => ({
   fetchUserMoodboard: jest.fn(),
   repostInspiration: jest.fn(),
+  fetchComments: jest.fn(),
+  addComment: jest.fn(),
+  deleteComment: jest.fn(),
 }));
 
 const INSPIRATIONS: Inspiration[] = [
   {
     id: "1",
+    userId: "2",
     private: false,
     source: "mine",
     uploaderId: "2",
@@ -43,6 +51,7 @@ const INSPIRATIONS: Inspiration[] = [
   },
   {
     id: "2",
+    userId: "2",
     private: false,
     source: "mine",
     uploaderId: "2",
@@ -113,5 +122,56 @@ describe("UserMoodboard", () => {
     renderPage("/moodboard/me");
     expect(await screen.findByText("my moodboard")).toBeInTheDocument();
     expect(fetchUserMoodboard).not.toHaveBeenCalled();
+  });
+
+  it("opens an inspiration in the viewer, with its comments", async () => {
+    (fetchComments as jest.Mock).mockResolvedValue([
+      {
+        id: "c1",
+        inspirationId: "1",
+        authorId: "1",
+        author: { id: "1", userName: "me" },
+        text: "Mine",
+      },
+      {
+        id: "c2",
+        inspirationId: "1",
+        authorId: "3",
+        author: { id: "3", userName: "zoe" },
+        text: "Not mine",
+      },
+    ]);
+    renderPage();
+    await screen.findAllByTestId("inspiration-card");
+    fireEvent.click(
+      within(cards()[0]).getByRole("button", {
+        name: "moodboard.viewer.open",
+      }),
+    );
+    const viewer = await screen.findByTestId("inspiration-viewer");
+    expect(fetchComments).toHaveBeenCalledWith("1");
+    const comments = await within(viewer).findAllByRole("listitem");
+    // One may only delete one's own comments on someone else's moodboard
+    expect(
+      within(comments[0]).getByText("moodboard.viewer.deleteComment"),
+    ).toBeInTheDocument();
+    expect(
+      within(comments[1]).queryByText("moodboard.viewer.deleteComment"),
+    ).toBeNull();
+    // No owner's tools
+    expect(
+      within(viewer).queryByRole("button", {
+        name: "moodboard.viewer.moreActions",
+      }),
+    ).toBeNull();
+  });
+
+  it("shows where a repost comes from in the viewer", async () => {
+    (fetchComments as jest.Mock).mockResolvedValue([]);
+    renderPage("/moodboard/olga?inspiration=2");
+    const viewer = await screen.findByTestId("inspiration-viewer");
+    expect(
+      within(viewer).getByTestId("inspiration-viewer-repost-of"),
+    ).toHaveTextContent("zoe");
   });
 });

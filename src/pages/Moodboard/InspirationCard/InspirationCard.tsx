@@ -107,6 +107,22 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
     return null;
   };
 
+  const picture = mediaUrl ? (
+    <img
+      src={mediaUrl}
+      alt={text || t("addInspiration.pictureAlt")}
+      className="moodboard__image"
+      loading="lazy"
+    />
+  ) : isLoading ? (
+    <Spin />
+  ) : (
+    <BulbOutlined
+      className="moodboard__pictureIcon"
+      aria-label={error ? t("main.errorLoadingImage") : undefined}
+    />
+  );
+
   return (
     <div className="moodboard__card" data-testid="inspiration-card">
       <div
@@ -114,34 +130,21 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
           mediaUrl ? "" : " moodboard__picture--empty"
         }`}
       >
-        {mediaUrl && onOpen ? (
+        {onOpen ? (
+          // The whole picture opens the viewer, even while it loads or
+          // when it is broken
           <button
             type="button"
-            className="moodboard__open"
+            className={`moodboard__open${
+              mediaUrl ? "" : " moodboard__open--empty"
+            }`}
             onClick={() => onOpen(inspiration)}
             aria-label={t("moodboard.viewer.open")}
           >
-            <img
-              src={mediaUrl}
-              alt={text || t("addInspiration.pictureAlt")}
-              className="moodboard__image"
-              loading="lazy"
-            />
+            {picture}
           </button>
-        ) : mediaUrl ? (
-          <img
-            src={mediaUrl}
-            alt={text || t("addInspiration.pictureAlt")}
-            className="moodboard__image"
-            loading="lazy"
-          />
-        ) : isLoading ? (
-          <Spin />
         ) : (
-          <BulbOutlined
-            className="moodboard__pictureIcon"
-            aria-label={error ? t("main.errorLoadingImage") : undefined}
-          />
+          picture
         )}
         {isPrivate && (
           <Tooltip title={t("main.isPrivate")}>

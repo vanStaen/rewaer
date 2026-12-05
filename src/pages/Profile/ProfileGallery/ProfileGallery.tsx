@@ -16,6 +16,8 @@ import { getItemPath, getLookPath } from "@helpers/routes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { InspirationCard } from "@pages/Moodboard/InspirationCard/InspirationCard";
 import { useUserMoodboard } from "@pages/Moodboard/UserMoodboard/useUserMoodboard";
+import { PublicInspirationViewer } from "@pages/Moodboard/UserMoodboard/PublicInspirationViewer";
+import { useViewerParam } from "@pages/Moodboard/InspirationViewer/useViewerParam";
 
 import "@pages/Moodboard/Moodboard.less";
 import "./ProfileGallery.less";
@@ -155,7 +157,11 @@ interface ProfileGalleryProps {
 export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
   ({ looks, items, isMe, canLike, moodboardOf, language = "en" }) => {
     const { t } = useTranslation();
-    const [tab, setTab] = useState<Tab>("looks");
+    const viewer = useViewerParam();
+    // A link to an inspiration (?inspiration=<id>) opens the moodboard tab
+    const [tab, setTab] = useState<Tab>(
+      moodboardOf && viewer.openId ? "moodboard" : "looks",
+    );
     // Each tab remembers its own page
     const [pages, setPages] = useState<Record<Tab, number>>({
       looks: 1,
@@ -272,6 +278,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                   isBusy={moodboard.busyId === inspiration.id}
                   // One can't repost one's own inspirations
                   onRepost={isMe ? undefined : moodboard.repost}
+                  onOpen={viewer.open}
                 />
               ))}
             </div>
@@ -306,6 +313,14 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
         )}
         {pagination && (
           <div className="profileGallery__footer">{pagination}</div>
+        )}
+        {moodboardOf && (
+          <PublicInspirationViewer
+            inspirations={moodboard.inspirations}
+            isLoading={moodboard.isLoading}
+            viewer={viewer}
+            onCommentCountChange={moodboard.setCommentCount}
+          />
         )}
       </section>
     );

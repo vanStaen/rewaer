@@ -17,6 +17,7 @@ import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { formatLookDate } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { notifyError } from "@helpers/notifyError";
+import { getUserMoodboardPath } from "@helpers/routes";
 import {
   COMMENT_MAX_LENGTH,
   Inspiration,
@@ -39,7 +40,10 @@ export interface ViewerUser {
 interface InspirationCommentsProps {
   inspiration: Inspiration;
   language: Language;
-  /** The logged-in user, author of the new comments */
+  /**
+   * The logged-in user, author of the new comments. They may delete their
+   * own comments, and any comment of their own moodboard.
+   */
   me: ViewerUser;
   /** The number of comments changed (loaded, added or deleted) */
   onCountChange: (inspirationId: Inspiration["id"], count: number) => void;
@@ -98,14 +102,20 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
   const currentId = useRef(inspirationId);
   currentId.current = inspirationId;
 
-  const isMine = inspiration.source === "mine";
-  const uploader: ViewerUser = isMine
-    ? me
-    : {
-        id: inspiration.uploader.id,
-        userName: inspiration.uploader.userName,
-        avatar: inspiration.uploader.avatar,
-      };
+  const isSentByVisitor = inspiration.source === "visitors";
+  // The owner of the moodboard may delete any comment, the others their own
+  const isOwner =
+    me.id !== null &&
+    inspiration.userId !== undefined &&
+    String(inspiration.userId) === String(me.id);
+  const canDeleteComment = (comment: InspirationComment) =>
+    isOwner || (me.id !== null && String(comment.authorId) === String(me.id));
+  const uploader: ViewerUser = {
+    id: inspiration.uploader.id,
+    userName: inspiration.uploader.userName,
+    avatar: inspiration.uploader.avatar,
+  };
+  const repostSourceName = inspiration.repostOf?.user?.userName;
   const isPrivate = inspiration.private;
   const text = inspiration.text?.trim();
   const link = getSafeInspirationLink(inspiration.link);
@@ -289,22 +299,23 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
               </p>
               <div className="inspirationPanel__entryMeta">
                 {comment.createdAt && <span>{timeAgo(comment.createdAt)}</span>}
-                {/* The Moodboard page is the owner's: they may delete any comment */}
-                <Popconfirm
-                  title={t("moodboard.viewer.deleteCommentConfirm")}
-                  okText={t("moodboard.delete")}
-                  cancelText={t("main.cancel")}
-                  okButtonProps={{ danger: true }}
-                  onConfirm={() => handleDeleteComment(comment)}
-                >
-                  <button
-                    type="button"
-                    className="inspirationPanel__metaButton"
-                    disabled={deletingId === comment.id}
+                {canDeleteComment(comment) && (
+                  <Popconfirm
+                    title={t("moodboard.viewer.deleteCommentConfirm")}
+                    okText={t("moodboard.delete")}
+                    cancelText={t("main.cancel")}
+                    okButtonProps={{ danger: true }}
+                    onConfirm={() => handleDeleteComment(comment)}
                   >
-                    {t("moodboard.viewer.deleteComment")}
-                  </button>
-                </Popconfirm>
+                    <button
+                      type="button"
+                      className="inspirationPanel__metaButton"
+                      disabled={deletingId === comment.id}
+                    >
+                      {t("moodboard.viewer.deleteComment")}
+                    </button>
+                  </Popconfirm>
+                )}
               </div>
             </div>
           </li>
@@ -402,7 +413,22 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
           </a>
         )}
 
-        {!isMine && (
+        {repostSourceName && (
+          <p
+            className="inspirationPanel__sender"
+            data-testid="inspiration-viewer-repost-of"
+          >
+            {t("moodboard.repostedFrom")}{" "}
+            <Link
+              to={getUserMoodboardPath(repostSourceName)}
+              className="inspirationPanel__name"
+            >
+              {repostSourceName}
+            </Link>
+          </p>
+        )}
+
+        {isSentByVisitor && (
           <p className="inspirationPanel__sender">
             {t("moodboard.sentBy")}{" "}
             <UserName
