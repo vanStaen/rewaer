@@ -1,0 +1,88 @@
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+
+import { UserItems, UserLooks } from "./UserWardrobe";
+import { fetchUserWardrobe } from "./userWardrobeApi";
+
+jest.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+jest.mock("@stores/pageStore/pageStore.js", () => ({
+  pageStore: { setMenuSelected: jest.fn() },
+}));
+jest.mock("@stores/userStore/userStore.js", () => ({
+  userStore: { language: "en", id: "1", userName: "me", avatar: null },
+}));
+jest.mock("@stores/authStore/authStore.js", () => ({
+  authStore: { hasAccess: true, isCheckingAccess: false },
+}));
+jest.mock("@hooks/useMediaUrl", () => ({
+  useMediaUrl: (mediaId: string) => [`https://s3/${mediaId}`, false, false],
+}));
+jest.mock("@components/LikeDislikeButton/LikeDislikeButton", () => ({
+  LikeDislikeButton: () => null,
+}));
+jest.mock("./userWardrobeApi", () => ({
+  fetchUserWardrobe: jest.fn(),
+}));
+
+const renderPage = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="items/" element={<div>my items</div>} />
+        <Route path="looks/" element={<div>my looks</div>} />
+        <Route path="items/:userName" element={<UserItems />} />
+        <Route path="looks/:userName" element={<UserLooks />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+describe("UserWardrobe", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (fetchUserWardrobe as jest.Mock).mockResolvedValue([
+      { id: "1", title: "Shirt", mediaId: "2/a" },
+      { id: "2", title: "Chinos", mediaId: "2/b" },
+    ]);
+  });
+
+  it.each([
+    ["items", "/items/olga", "userWardrobe.userItems"],
+    ["looks", "/looks/olga", "userWardrobe.userLooks"],
+  ])("shows the public %s of the user", async (kind, path, title) => {
+    renderPage(path);
+    expect(await screen.findAllByTestId("profileCard")).toHaveLength(2);
+    expect(fetchUserWardrobe).toHaveBeenCalledWith(kind, "olga");
+    expect(screen.getByText(title)).toBeInTheDocument();
+    expect(screen.getByText("Shirt")).toBeInTheDocument();
+  });
+
+  it("says when the user has nothing public", async () => {
+    (fetchUserWardrobe as jest.Mock).mockResolvedValue([]);
+    renderPage("/looks/olga");
+    expect(
+      await screen.findByText("userWardrobe.noPublicLooks"),
+    ).toBeInTheDocument();
+  });
+
+  it("can't be seen when one of the two blocked the other", async () => {
+    (fetchUserWardrobe as jest.Mock).mockRejectedValue(
+      Object.assign(new Error("Not found!"), { status: 404 }),
+    );
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    renderPage("/items/olga");
+    expect(await screen.findByRole("button")).toBeInTheDocument();
+    expect(screen.queryByTestId("profileCard")).toBeNull();
+  });
+
+  it.each([
+    ["/items/me", "my items"],
+    ["/looks/me", "my looks"],
+  ])("sends %s to one's own page", async (path, page) => {
+    renderPage(path);
+    expect(await screen.findByText(page)).toBeInTheDocument();
+    expect(fetchUserWardrobe).not.toHaveBeenCalled();
+  });
+});

@@ -935,5 +935,19 @@
     "edit": "Teil/Look verknüpfen",
     "item": "Teil",
     "look": "Look"
+  },
+  "userWardrobe": {
+    "userItems": "Teile von {{name}}",
+    "userLooks": "Looks von {{name}}",
+    "itemsTagline": "Die öffentliche Garderobe.",
+    "looksTagline": "Die öffentlichen Looks.",
+    "noPublicItems": "{{name}} hat noch kein öffentliches Teil.",
+    "noPublicLooks": "{{name}} hat noch keinen öffentlichen Look.",
+    "itemsCount_one": "{{count}} Teil",
+    "itemsCount_other": "{{count}} Teile",
+    "looksCount_one": "{{count}} Look",
+    "looksCount_other": "{{count}} Looks",
+    "openMyItems": "Meine Teile",
+    "openMyLooks": "Meine Looks"
   }
 }

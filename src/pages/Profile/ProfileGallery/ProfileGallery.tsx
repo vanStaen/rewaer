@@ -33,7 +33,7 @@ export interface ProfileElement {
 
 type Tab = "looks" | "items" | "moodboard";
 /** The tabs of looks and items: also the S3 buckets of their pictures */
-type ElementTab = Exclude<Tab, "moodboard">;
+export type ElementTab = Exclude<Tab, "moodboard">;
 
 /** Number of looks or items shown per page */
 export const PAGE_SIZE = 12;
@@ -90,7 +90,7 @@ interface ElementCardProps {
   canLike: boolean;
 }
 
-const ElementCard: React.FC<ElementCardProps> = ({
+export const ElementCard: React.FC<ElementCardProps> = ({
   element,
   bucket,
   to,
