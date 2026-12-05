@@ -121,9 +121,11 @@
     font-size: 14px;
   }
 
+  // Same vertical spacing between every field and row of fields
   &__field + &__field,
   &__field + &__fieldRow,
-  &__fieldRow + &__field {
+  &__fieldRow + &__field,
+  &__fieldRow + &__fieldRow {
     margin-top: 22px;
   }
 
@@ -170,11 +172,16 @@
     font-size: 14px;
   }
 
-  &__select.ant-select {
+  // Single and multiple selects share the height of the inputs
+  // (doubled class to win over antd's own size rules)
+  &__select.ant-select.ant-select {
     width: 100%;
+    height: auto;
     min-height: 48px;
 
     .ant-select-selector {
+      align-items: center;
+      min-height: 48px;
       border-radius: 6px;
     }
   }

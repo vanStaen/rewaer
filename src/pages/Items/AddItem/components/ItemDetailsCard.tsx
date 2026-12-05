@@ -126,6 +126,8 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
             id="add-item-colors"
             size="large"
             mode="multiple"
+            // Stays on one line, like the other fields: extra colors show as "+N"
+            maxTagCount="responsive"
             allowClear
             optionFilterProp="label"
             value={details.colors}
