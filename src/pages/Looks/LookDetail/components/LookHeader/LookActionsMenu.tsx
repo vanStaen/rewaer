@@ -20,7 +20,7 @@ import { deleteLook } from "../../../lookApi";
 import { useLookUpdater } from "../../hooks/useLookUpdater";
 import { LOOKS_PATH } from "@helpers/routes";
 import { notifyError } from "@helpers/notifyError";
-import { confirmDelete } from "@helpers/confirmDelete";
+import { ConfirmActionKind, confirmAction } from "@helpers/confirmAction";
 
 interface LookActionsMenuProps {
   look: Look;
@@ -32,20 +32,8 @@ export const LookActionsMenu: React.FC<LookActionsMenuProps> = ({ look }) => {
   const updateLook = useLookUpdater();
   const navigate = useNavigate();
 
-  const confirm = (
-    title: string,
-    okText: string,
-    onOk: () => Promise<unknown>,
-    danger = false,
-  ) =>
-    modal.confirm({
-      title,
-      okText,
-      cancelText: t("main.cancel"),
-      okButtonProps: { danger },
-      centered: true,
-      onOk,
-    });
+  const confirm = (action: ConfirmActionKind, onOk: () => unknown) =>
+    confirmAction(modal.confirm, { type: "looks", action, t, onOk });
 
   const handleDelete = async () => {
     try {
@@ -108,26 +96,13 @@ export const LookActionsMenu: React.FC<LookActionsMenuProps> = ({ look }) => {
         updateLook({ private: !look.private });
         break;
       case "archive":
-        confirm(
-          t("looks.archiveConfirm"),
-          t("main.archive"),
-          () => updateLook({ active: false }),
-          true,
-        );
+        confirm("archive", () => updateLook({ active: false }));
         break;
       case "restore":
-        confirm(t("looks.restoreConfirm"), t("main.restore"), () =>
-          updateLook({ active: true }),
-        );
+        confirm("restore", () => updateLook({ active: true }));
         break;
       case "delete":
-        confirmDelete(modal.confirm, {
-          title: t("looks.deleteConfirm"),
-          content: t("looks.deleteConfirmText"),
-          okText: t("main.delete"),
-          cancelText: t("main.cancel"),
-          onOk: handleDelete,
-        });
+        confirm("delete", handleDelete);
         break;
     }
   };

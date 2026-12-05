@@ -109,7 +109,7 @@
   }
 }
 
-/* Destructive confirmation dialog (Modal.confirm with className="rwConfirm") */
+/* Confirmation dialog for delete / archive / restore (helpers/confirmAction) */
 .rwConfirm {
   .ant-modal-content {
     padding: 28px 28px 24px !important;
@@ -168,4 +168,10 @@
       }
     }
   }
+}
+
+/* Non-destructive variant (restore): green icon, green confirm button */
+.rwConfirm--neutral .ant-modal-confirm-body > .anticon {
+  background: var(--rw-accent-soft);
+  color: var(--rw-accent) !important;
 }
