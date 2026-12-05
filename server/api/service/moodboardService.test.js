@@ -7,7 +7,10 @@ import { moderationService } from "./moderationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
-import { showsPrivateToFriendById } from "../../lib/privateSharing.js";
+import {
+  acceptsFromVisitor,
+  showsPrivateToFriendById,
+} from "../../lib/privateSharing.js";
 
 jest.mock("../../models/User.js", () => ({
   User: { findOne: jest.fn(), findAll: jest.fn() },
@@ -53,6 +56,8 @@ jest.mock("../../lib/attachItemMediaIds.js", () => ({
 }));
 jest.mock("../../lib/privateSharing.js", () => ({
   showsPrivateToFriendById: jest.fn(),
+  acceptsFromVisitor: jest.fn(),
+  INSPIRATIONS_FROM_FRIENDS_ONLY: "inspirationsFromFriendsOnly",
 }));
 
 const OWNER = 1;
@@ -80,6 +85,7 @@ describe("moodboardService", () => {
     showsPrivateToFriendById.mockResolvedValue(false);
     User.findAll.mockResolvedValue([]);
     Inspiration.count.mockResolvedValue(0);
+    acceptsFromVisitor.mockResolvedValue(true);
     InspirationComment.create.mockImplementation(async (data) =>
       row({ id: 9, ...data }),
     );
@@ -194,6 +200,29 @@ describe("moodboardService", () => {
         }),
       ).rejects.toMatchObject({ status: 400 });
       expect(Inspiration.create).not.toHaveBeenCalled();
+    });
+
+    it("refuses to send to a user who only accepts inspirations from friends", async () => {
+      const owner = { id: OWNER, archived: false, profilSettings: "{}" };
+      User.findOne.mockResolvedValueOnce(owner);
+      acceptsFromVisitor.mockResolvedValueOnce(false);
+      await expect(
+        moodboardService.addInspiration(VISITOR, {
+          userId: OWNER,
+          mediaId: "2/abc",
+        }),
+      ).rejects.toMatchObject({ status: 403 });
+      expect(acceptsFromVisitor).toHaveBeenCalledWith(
+        owner,
+        VISITOR,
+        "inspirationsFromFriendsOnly",
+      );
+      expect(Inspiration.create).not.toHaveBeenCalled();
+    });
+
+    it("does not check the setting on one's own moodboard", async () => {
+      await moodboardService.addInspiration(OWNER, { mediaId: "1/abc" });
+      expect(acceptsFromVisitor).not.toHaveBeenCalled();
     });
   });
 

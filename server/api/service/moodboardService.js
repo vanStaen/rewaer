@@ -9,7 +9,11 @@ import { moderationService } from "./moderationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { parseInspirationFields } from "../../lib/inspirationInput.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
-import { showsPrivateToFriendById } from "../../lib/privateSharing.js";
+import {
+  acceptsFromVisitor,
+  INSPIRATIONS_FROM_FRIENDS_ONLY,
+  showsPrivateToFriendById,
+} from "../../lib/privateSharing.js";
 import { HttpError } from "../../lib/httpError.js";
 import {
   serializeInspiration,
@@ -247,8 +251,8 @@ export const moodboardService = {
   },
 
   /**
-   * The moodboard of another user (`userName`), as `viewerId` may see it:
-   * its public inspirations only, linked to the public items and looks of
+   * The moodboard of a user (`userName`), as others see it on their
+   * profile: its public inspirations only, linked to the public items and looks of
    * the user (and the private ones too for their friends, if the user
    * allows it). `reposted` tells whether the viewer already reposted each
    * one on their own moodboard.
@@ -269,9 +273,7 @@ export const moodboardService = {
     }
     const isOwner = sameId(owner.id, viewerId);
     const inspirations = await Inspiration.findAll({
-      where: isOwner
-        ? { userId: owner.id }
-        : { userId: owner.id, ...notPrivate },
+      where: { userId: owner.id, ...notPrivate },
       include: [{ model: User, as: "uploader" }],
       order: [["id", "DESC"]],
     });
@@ -287,8 +289,9 @@ export const moodboardService = {
     const repostedIds = new Set(
       (reposts ?? []).map(({ repostOfId }) => String(repostOfId)),
     );
+    // The owner sees their moodboard as others see it
     const hidePrivate =
-      !isOwner && !(await showsPrivateToFriendById(owner.id, viewerId));
+      isOwner || !(await showsPrivateToFriendById(owner.id, viewerId));
     const withLinks = await attachLinkedElements(
       inspirations.map((inspiration) => ({
         ...plain(inspiration),
@@ -353,7 +356,9 @@ export const moodboardService = {
    * Adds an inspiration to the moodboard of `input.userId` (the uploader's
    * own moodboard when missing). The picture must have been uploaded by the
    * uploader to the moodboard bucket. It may be linked to items and looks
-   * of the owner of the moodboard (`input.items`, `input.looks`). Inspirations sent to someone else are
+   * of the owner of the moodboard (`input.items`, `input.looks`). The owner
+   * may only accept inspirations from their friends (profile setting
+   * `inspirationsFromFriendsOnly`). Inspirations sent to someone else are
    * private at first (the owner may make them public), and that user is
    * notified.
    */
@@ -369,13 +374,23 @@ export const moodboardService = {
     if (isVisitor) {
       const owner = await User.findOne({
         where: { id: ownerId },
-        attributes: ["id", "archived"],
+        attributes: ["id", "archived", "profilSettings"],
       });
       if (!owner || owner.archived) {
         throw new HttpError(404, "Not found!");
       }
       if (await moderationService.isBlockedBetween(ownerId, uploaderId)) {
         throw new HttpError(403, "Forbidden!");
+      }
+      // The owner may only accept inspirations from their friends
+      if (
+        !(await acceptsFromVisitor(
+          owner,
+          uploaderId,
+          INSPIRATIONS_FROM_FRIENDS_ONLY,
+        ))
+      ) {
+        throw new HttpError(403, "Only friends can send inspirations!");
       }
     }
     const fields = parseInspirationFields(input);

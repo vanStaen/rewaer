@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { observer } from "mobx-react";
-import { Button, Spin, notification } from "antd";
+import { Button, Spin } from "antd";
 import { BulbOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
@@ -10,11 +10,9 @@ import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { MOODBOARD_PATH } from "@helpers/routes";
-import { notifyError } from "@helpers/notifyError";
-import { Inspiration } from "@type/inspirationTypes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { InspirationCard } from "../InspirationCard/InspirationCard";
-import { fetchUserMoodboard, repostInspiration } from "../moodboardApi";
+import { useUserMoodboard } from "./useUserMoodboard";
 
 import "../Moodboard.less";
 
@@ -27,59 +25,19 @@ export const UserMoodboard: React.FC = observer(() => {
   const navigate = useNavigate();
   const { userName = "" } = useParams<{ userName: string }>();
   const language = (userStore.language ?? "en") as Language;
-  const [inspirations, setInspirations] = useState<Inspiration[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<unknown>(null);
-  // Inspiration being reposted
-  const [busyId, setBusyId] = useState<Inspiration["id"] | null>(null);
   const isMe = Boolean(userStore.userName) && userStore.userName === userName;
-
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      setInspirations(await fetchUserMoodboard(userName));
-    } catch (err) {
-      console.error(err);
-      setError(err);
-    }
-    setIsLoading(false);
-  }, [userName]);
+  const { inspirations, isLoading, error, load, busyId, repost } =
+    useUserMoodboard(userName, !isMe);
 
   useEffect(() => {
     pageStore.setMenuSelected("moodboard");
-    if (!isMe) load();
-  }, [load, isMe]);
+  }, []);
 
   useEffect(() => {
     if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
       window.location.href = "../";
     }
   }, [authStore.hasAccess]);
-
-  const handleRepost = async (inspiration: Inspiration) => {
-    setBusyId(inspiration.id);
-    try {
-      await repostInspiration(inspiration.id);
-      setInspirations((prev) =>
-        prev.map((i) =>
-          i.id === inspiration.id ? { ...i, reposted: true } : i,
-        ),
-      );
-      notification.success({
-        message: t("moodboard.repostDone"),
-        placement: "bottomRight",
-        btn: (
-          <Button size="small" onClick={() => navigate(MOODBOARD_PATH)}>
-            {t("moodboard.openMine")}
-          </Button>
-        ),
-      });
-    } catch (err) {
-      notifyError(err, t("moodboard.repostFailed"));
-    }
-    setBusyId(null);
-  };
 
   // One's own moodboard is the moodboard page
   if (isMe) return <Navigate to={MOODBOARD_PATH} replace />;
@@ -109,7 +67,7 @@ export const UserMoodboard: React.FC = observer(() => {
             key={inspiration.id}
             inspiration={inspiration}
             isBusy={busyId === inspiration.id}
-            onRepost={handleRepost}
+            onRepost={repost}
             language={language}
           />
         ))}

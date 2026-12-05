@@ -13,7 +13,7 @@ import { observer } from "mobx-react";
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { notifyError } from "@helpers/notifyError";
 import { useMediaUrl } from "@hooks/useMediaUrl";
-import { MOODBOARD_PATH, getUserMoodboardPath } from "@helpers/routes";
+import { MOODBOARD_PATH } from "@helpers/routes";
 import { profileStore } from "@stores/profileStore/profileStore";
 import {
   Inspiration,
@@ -34,10 +34,13 @@ interface ProfileInspirationProps {
   name: string;
   /** Id of the visited user, the inspiration is sent to them */
   userId?: number | string | null;
-  /** User name of the visited user: their moodboard is linked */
-  userName?: string | null;
   /** On one's own profile, show the inspirations sent by visitors instead */
   isMe?: boolean;
+  /**
+   * The visited user only accepts inspirations from friends, and the visitor
+   * isn't one
+   */
+  friendsOnly?: boolean;
 }
 
 // Latest inspirations sent by visitors shown on one's own profile
@@ -58,7 +61,7 @@ const ReceivedThumb: React.FC<{ inspiration: Inspiration }> = ({
     <Link
       to={MOODBOARD_PATH}
       className="profileInspiration__thumb"
-      title={inspiration.uploader?.userName}
+      title={inspiration.uploader.userName}
       data-testid="received-inspiration"
     >
       {url ? (
@@ -275,12 +278,24 @@ const SendInspiration: React.FC<{
 export const ProfileInspiration: React.FC<ProfileInspirationProps> = ({
   name,
   userId,
-  userName,
   isMe = false,
+  friendsOnly = false,
 }) => {
   const { t } = useTranslation();
 
   if (!isMe && !userId) return null;
+
+  const renderContent = () => {
+    if (isMe) return <ReceivedInspirations />;
+    if (friendsOnly) {
+      return (
+        <p className="profileInspiration__empty">
+          {t("profile.inspirationsFriendsOnly", { name })}
+        </p>
+      );
+    }
+    return <SendInspiration name={name} userId={userId as number | string} />;
+  };
 
   return (
     <DetailCard
@@ -302,22 +317,7 @@ export const ProfileInspiration: React.FC<ProfileInspirationProps> = ({
           ? t("profile.inspiredForYouDescription")
           : t("profile.inspireThemDescription", { name })}
       </p>
-      {isMe ? (
-        <ReceivedInspirations />
-      ) : (
-        <>
-          <SendInspiration name={name} userId={userId as number | string} />
-          {userName && (
-            <Link
-              to={getUserMoodboardPath(userName)}
-              className="profileInspiration__seeAll profileInspiration__theirMoodboard"
-              data-testid="profile-their-moodboard"
-            >
-              {t("profile.seeTheirMoodboard", { name })}
-            </Link>
-          )}
-        </>
-      )}
+      {renderContent()}
     </DetailCard>
   );
 };

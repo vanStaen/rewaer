@@ -31,6 +31,8 @@ const INSPIRATIONS: Inspiration[] = [
     id: "1",
     private: false,
     source: "mine",
+    uploaderId: "2",
+    uploader: { id: "2", userName: "olga" },
     mediaId: "2/a",
     linkedItems: [
       { id: "4", title: "Shirt" },
@@ -43,6 +45,8 @@ const INSPIRATIONS: Inspiration[] = [
     id: "2",
     private: false,
     source: "mine",
+    uploaderId: "2",
+    uploader: { id: "2", userName: "olga" },
     mediaId: "2/b",
     reposted: true,
     repostOf: { id: "9", user: { id: "3", userName: "zoe" } },

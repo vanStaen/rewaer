@@ -58,7 +58,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   const link = getSafeInspirationLink(inspiration.link);
   const text = inspiration.text?.trim();
   const isPrivate = inspiration.private;
-  const uploaderName = inspiration.uploader?.userName;
+  const uploaderName = inspiration.uploader.userName;
   const repostSourceName = inspiration.repostOf?.user?.userName;
   const commentCount = inspiration.commentCount ?? 0;
   const itemCount = inspiration.linkedItems?.length ?? 0;
@@ -75,16 +75,12 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
       return (
         <span className="moodboard__origin">
           <UserOutlined />
-          {uploaderName ? (
-            <span>
-              {t("moodboard.sentBy")}{" "}
-              <Link to={`/${uploaderName}`} className="moodboard__uploader">
-                {uploaderName}
-              </Link>
-            </span>
-          ) : (
-            <span>{t("moodboard.uploadedByVisitor")}</span>
-          )}
+          <span>
+            {t("moodboard.sentBy")}{" "}
+            <Link to={`/${uploaderName}`} className="moodboard__uploader">
+              {uploaderName}
+            </Link>
+          </span>
         </span>
       );
     }

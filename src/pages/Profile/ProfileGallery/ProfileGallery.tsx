@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Pagination, Spin } from "antd";
-import { CameraOutlined, SkinOutlined } from "@ant-design/icons";
+import { BulbOutlined, CameraOutlined, SkinOutlined } from "@ant-design/icons";
 import { runInAction } from "mobx";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
@@ -10,8 +10,14 @@ import { useMediaUrl } from "@hooks/useMediaUrl";
 import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
 import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButton";
 import { pageStore } from "@stores/pageStore/pageStore";
+import { ErrorState } from "@components/ErrorState/ErrorState";
+import { Inspiration } from "@type/inspirationTypes";
 import { getItemPath, getLookPath } from "@helpers/routes";
+import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import { InspirationCard } from "@pages/Moodboard/InspirationCard/InspirationCard";
+import { useUserMoodboard } from "@pages/Moodboard/UserMoodboard/useUserMoodboard";
 
+import "@pages/Moodboard/Moodboard.less";
 import "./ProfileGallery.less";
 
 export interface ProfileElement {
@@ -23,7 +29,9 @@ export interface ProfileElement {
   dislikes?: number[] | null;
 }
 
-type Tab = "looks" | "items";
+type Tab = "looks" | "items" | "moodboard";
+/** The tabs of looks and items: also the S3 buckets of their pictures */
+type ElementTab = Exclude<Tab, "moodboard">;
 
 /** Number of looks or items shown per page */
 export const PAGE_SIZE = 12;
@@ -33,7 +41,7 @@ const SIMPLE_PAGINATION_MAX_WIDTH = 576;
 
 interface ElementPictureProps {
   element: ProfileElement;
-  bucket: Tab;
+  bucket: ElementTab;
 }
 
 const ElementPicture: React.FC<ElementPictureProps> = ({ element, bucket }) => {
@@ -73,7 +81,7 @@ const ElementPicture: React.FC<ElementPictureProps> = ({ element, bucket }) => {
 
 interface ElementCardProps {
   element: ProfileElement;
-  bucket: Tab;
+  bucket: ElementTab;
   /** Page the card leads to. Without link, the card is not clickable. */
   to: string | null;
   /** Logged-in users can like and dislike the look or item */
@@ -134,25 +142,46 @@ interface ProfileGalleryProps {
   /** Own looks and items link to their page */
   isMe: boolean;
   canLike: boolean;
+  /**
+   * User name of the user: their public moodboard is shown in its own tab
+   * (logged-in users only)
+   */
+  moodboardOf?: string | null;
+  /** Language the dates of the inspirations are written in */
+  language?: Language;
 }
 
-/** Public looks and items of a user, one tab each */
+/** Public looks, items and moodboard of a user, one tab each */
 export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
-  ({ looks, items, isMe, canLike }) => {
+  ({ looks, items, isMe, canLike, moodboardOf, language = "en" }) => {
     const { t } = useTranslation();
     const [tab, setTab] = useState<Tab>("looks");
     // Each tab remembers its own page
     const [pages, setPages] = useState<Record<Tab, number>>({
       looks: 1,
       items: 1,
+      moodboard: 1,
     });
+    const moodboard = useUserMoodboard(moodboardOf ?? "", Boolean(moodboardOf));
     const galleryRef = useRef<HTMLElement>(null);
 
     const tabs: { key: Tab; icon: React.ReactNode; count: number }[] = [
       { key: "looks", icon: <CameraOutlined />, count: looks.length },
       { key: "items", icon: <SkinOutlined />, count: items.length },
     ];
-    const elements = tab === "looks" ? looks : items;
+    if (moodboardOf) {
+      tabs.push({
+        key: "moodboard",
+        icon: <BulbOutlined />,
+        count: moodboard.inspirations.length,
+      });
+    }
+    const elements: { id: number | string }[] =
+      tab === "looks"
+        ? looks
+        : tab === "items"
+          ? items
+          : moodboard.inspirations;
     const pageCount = Math.max(1, Math.ceil(elements.length / PAGE_SIZE));
     const page = Math.min(pages[tab], pageCount);
     const visibleElements = elements.slice(
@@ -201,17 +230,53 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                   tab === key ? "profileGallery__tab--active" : ""
                 }`.trim()}
                 onClick={() => setTab(key)}
+                data-testid={`profile-tab-${key}`}
               >
                 <span className="profileGallery__tabIcon">{icon}</span>
                 {t(`profile.${key}`)}
-                <span className="profileGallery__tabCount">{count}</span>
+                {!(key === "moodboard" && moodboard.isLoading) && (
+                  <span className="profileGallery__tabCount">{count}</span>
+                )}
               </button>
             ))}
           </div>
           {pagination}
         </div>
 
-        {elements.length === 0 ? (
+        {tab === "moodboard" ? (
+          moodboard.isLoading ? (
+            <div className="profileGallery__empty">
+              <Spin />
+            </div>
+          ) : moodboard.error ? (
+            <ErrorState
+              error={moodboard.error}
+              onRetry={moodboard.load}
+              fullPage={false}
+            />
+          ) : elements.length === 0 ? (
+            <div className="profileGallery__empty">
+              <BulbOutlined />
+              <p>{t("profile.noPublicInspirations")}</p>
+            </div>
+          ) : (
+            <div
+              className="moodboard__grid profileGallery__moodboard"
+              data-testid="profile-moodboard"
+            >
+              {(visibleElements as Inspiration[]).map((inspiration) => (
+                <InspirationCard
+                  key={`moodboard-${inspiration.id}`}
+                  inspiration={inspiration}
+                  language={language}
+                  isBusy={moodboard.busyId === inspiration.id}
+                  // One can't repost one's own inspirations
+                  onRepost={isMe ? undefined : moodboard.repost}
+                />
+              ))}
+            </div>
+          )
+        ) : elements.length === 0 ? (
           <div className="profileGallery__empty">
             {tab === "looks" ? <CameraOutlined /> : <SkinOutlined />}
             <p>
@@ -222,7 +287,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
           </div>
         ) : (
           <div className="profileGallery__grid">
-            {visibleElements.map((element) => (
+            {(visibleElements as ProfileElement[]).map((element) => (
               <ElementCard
                 key={`${tab}-${element.id}`}
                 element={element}

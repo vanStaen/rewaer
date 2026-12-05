@@ -15,6 +15,7 @@ import { ProfileGallery } from "./ProfileGallery/ProfileGallery";
 import { ProfileStylist } from "./ProfileStylist/ProfileStylist";
 import { ProfileInspiration } from "./ProfileInspiration/ProfileInspiration";
 import { getRelationship, ProfilSettings } from "./helpers/profileHelpers";
+import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 
 import "./Profile.less";
 
@@ -39,10 +40,14 @@ export const Profile: React.FC = observer(() => {
 
   const isMe = userStore.id !== null && userStore.id === profileStore.id;
   const settings = (profileStore.profilSettings ?? {}) as ProfilSettings;
+  const isFriend = getRelationship(profileStore.id, userStore).isFriend;
   const isHidden =
-    !isMe &&
-    Boolean(settings.hideProfilToStrangers) &&
-    !getRelationship(profileStore.id, userStore).isFriend;
+    !isMe && Boolean(settings.hideProfilToStrangers) && !isFriend;
+  // The user may only accept inspirations and looks from their friends
+  const inspirationsFriendsOnly =
+    !isMe && Boolean(settings.inspirationsFromFriendsOnly) && !isFriend;
+  const looksFriendsOnly =
+    !isMe && Boolean(settings.looksFromFriendsOnly) && !isFriend;
 
   const isBlocked =
     !isMe &&
@@ -98,12 +103,20 @@ export const Profile: React.FC = observer(() => {
                 items={profileStore.items ?? []}
                 isMe={isMe}
                 canLike={Boolean(authStore.hasAccess && userStore.id)}
+                // The moodboard is only shown to logged-in users
+                moodboardOf={
+                  authStore.hasAccess && userStore.id
+                    ? profileStore.userName
+                    : null
+                }
+                language={(userStore.language ?? "en") as Language}
               />
             </div>
             <aside className="profile__aside">
               <ProfileStylist
                 name={profileStore.firstName ?? profileStore.userName ?? ""}
                 isMe={isMe}
+                friendsOnly={looksFriendsOnly}
               />
               {(isMe || authStore.hasAccess) && (
                 <ProfileInspiration
@@ -111,8 +124,8 @@ export const Profile: React.FC = observer(() => {
                   key={profileStore.id ?? "none"}
                   name={profileStore.firstName ?? profileStore.userName ?? ""}
                   userId={profileStore.id}
-                  userName={profileStore.userName}
                   isMe={isMe}
+                  friendsOnly={inspirationsFriendsOnly}
                 />
               )}
             </aside>

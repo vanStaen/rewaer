@@ -12,6 +12,8 @@ interface ProfileStylistProps {
   name: string;
   /** On one's own profile, show the looks suggested by visitors instead */
   isMe?: boolean;
+  /** The visited user only accepts looks from friends, and the visitor isn't one */
+  friendsOnly?: boolean;
 }
 
 /**
@@ -22,6 +24,7 @@ interface ProfileStylistProps {
 export const ProfileStylist: React.FC<ProfileStylistProps> = ({
   name,
   isMe = false,
+  friendsOnly = false,
 }) => {
   const { t } = useTranslation();
 
@@ -48,6 +51,10 @@ export const ProfileStylist: React.FC<ProfileStylistProps> = ({
       </div>
       {isMe ? (
         <p className="profileStylist__empty">{t("profile.noSuggestedLooks")}</p>
+      ) : friendsOnly ? (
+        <p className="profileStylist__empty">
+          {t("profile.looksFriendsOnly", { name })}
+        </p>
       ) : (
         <Button type="primary" block disabled>
           {t("profile.createLookFor", { name })}

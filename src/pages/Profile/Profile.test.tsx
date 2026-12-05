@@ -4,7 +4,12 @@ import "@testing-library/jest-dom";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { Profile } from "./Profile";
-import { addInspiration, fetchMoodboard } from "../Moodboard/moodboardApi";
+import {
+  addInspiration,
+  fetchMoodboard,
+  fetchUserMoodboard,
+  repostInspiration,
+} from "../Moodboard/moodboardApi";
 import { postFriendRequest } from "./ProfileActions/postFriendRequest";
 import {
   deleteBlock,
@@ -33,6 +38,8 @@ jest.mock("../../components/LikeDislikeButton/LikeDislikeButton", () => ({
 jest.mock("../Moodboard/moodboardApi", () => ({
   fetchMoodboard: jest.fn(() => Promise.resolve([])),
   addInspiration: jest.fn(() => Promise.resolve({ id: "9" })),
+  fetchUserMoodboard: jest.fn(() => Promise.resolve([])),
+  repostInspiration: jest.fn(() => Promise.resolve({ id: "11" })),
 }));
 jest.mock("../../helpers/picture/postPicture", () => ({
   postPicture: jest.fn(() => Promise.resolve({ path: "1/uuid" })),
@@ -103,6 +110,7 @@ describe("Profile page", () => {
     jest.clearAllMocks();
     profileStore.id = 2;
     userStore.blockedUsers = [];
+    userStore.friends = [];
     profileStore.profilSettings = { showLastName: true };
     profileStore.looks = [
       { id: 10, title: "Summer look", mediaId: "look.jpg", likes: [1] },
@@ -208,10 +216,72 @@ describe("Profile page", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("only lets friends send inspirations and create looks when the user chose so", () => {
+    profileStore.profilSettings = {
+      inspirationsFromFriendsOnly: true,
+      looksFromFriendsOnly: true,
+    };
+    renderProfile();
+    expect(
+      screen.getByText("profile.inspirationsFriendsOnly"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("profile.looksFriendsOnly")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "profile.sendInspiration" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "profile.createLookFor" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lets friends send inspirations and create looks when the user chose friends only", () => {
+    profileStore.profilSettings = {
+      inspirationsFromFriendsOnly: true,
+      looksFromFriendsOnly: true,
+    };
+    userStore.friends = [{ id: 2, userName: "jdoe", avatar: null }];
+    renderProfile();
+    expect(
+      screen.queryByText("profile.inspirationsFriendsOnly"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("profile.looksFriendsOnly"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "profile.sendInspiration" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "profile.createLookFor" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps each setting separate", () => {
+    profileStore.profilSettings = { looksFromFriendsOnly: true };
+    renderProfile();
+    expect(screen.getByText("profile.looksFriendsOnly")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "profile.sendInspiration" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows the latest inspirations visitors sent on one's own profile", async () => {
     (fetchMoodboard as jest.Mock).mockResolvedValueOnce([
-      { id: "1", source: "mine", private: false, mediaId: "1/a" },
-      { id: "2", source: "visitors", private: true, mediaId: "3/b" },
+      {
+        id: "1",
+        source: "mine",
+        private: false,
+        mediaId: "1/a",
+        uploaderId: "1",
+        uploader: { id: "1", userName: "me" },
+      },
+      {
+        id: "2",
+        source: "visitors",
+        private: true,
+        mediaId: "3/b",
+        uploaderId: "3",
+        uploader: { id: "3", userName: "vic" },
+      },
     ]);
     profileStore.id = 1;
     renderProfile("/me");
@@ -229,6 +299,45 @@ describe("Profile page", () => {
     fireEvent.click(screen.getByRole("tab", { name: /profile.items/ }));
     expect(screen.getByText("Red shoes")).toBeInTheDocument();
     expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
+  });
+
+  it("shows the public moodboard of the user in its own tab", async () => {
+    (fetchUserMoodboard as jest.Mock).mockResolvedValue([
+      {
+        id: "5",
+        private: false,
+        source: "mine",
+        uploaderId: "2",
+        uploader: { id: "2", userName: "jdoe" },
+        mediaId: "2/a",
+        text: "Linen and denim",
+        linkedItems: [{ id: "20", title: "Red shoes" }],
+        linkedLooks: [],
+        createdAt: Date.UTC(2026, 5, 1),
+      },
+    ]);
+    renderProfile();
+    expect(fetchUserMoodboard).toHaveBeenCalledWith("jdoe");
+    const tab = screen.getByRole("tab", { name: /profile.moodboard/ });
+    await waitFor(() => expect(tab).toHaveTextContent("1"));
+    fireEvent.click(tab);
+    expect(screen.getByText("Linen and denim")).toBeInTheDocument();
+    expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
+    expect(screen.getByTestId("inspiration-item-count")).toHaveTextContent("1");
+    fireEvent.click(screen.getByTestId("inspiration-repost"));
+    expect(repostInspiration).toHaveBeenCalledWith("5");
+    await waitFor(() =>
+      expect(screen.getByTestId("inspiration-repost")).toBeDisabled(),
+    );
+  });
+
+  it("shows an empty moodboard tab", async () => {
+    (fetchUserMoodboard as jest.Mock).mockResolvedValue([]);
+    renderProfile();
+    fireEvent.click(screen.getByRole("tab", { name: /profile.moodboard/ }));
+    expect(
+      await screen.findByText("profile.noPublicInspirations"),
+    ).toBeInTheDocument();
   });
 
   it("does not link looks of other users", () => {

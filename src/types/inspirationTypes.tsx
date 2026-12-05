@@ -38,8 +38,9 @@ export interface Inspiration {
   /** Owner of the moodboard */
   userId?: number | string;
   /** User who added it: the owner ("mine") or a visitor ("visitors") */
-  uploaderId?: number | string;
-  uploader?: UserSummary | null;
+  uploaderId: number | string;
+  /** Always sent: only users with an account can add an inspiration */
+  uploader: UserSummary;
   source: InspirationSource;
   // Private inspirations are only shown to the owner of the moodboard.
   // Inspirations sent by visitors start private; the owner can make them

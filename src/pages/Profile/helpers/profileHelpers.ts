@@ -15,6 +15,10 @@ export interface ProfilSettings {
   showLastSeenOnline?: boolean;
   hideProfilToStrangers?: boolean;
   showLastName?: boolean;
+  /** Only friends may send the user inspirations */
+  inspirationsFromFriendsOnly?: boolean;
+  /** Only friends may create looks for the user */
+  looksFromFriendsOnly?: boolean;
 }
 
 export interface Relationship {

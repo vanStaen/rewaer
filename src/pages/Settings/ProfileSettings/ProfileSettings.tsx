@@ -2,12 +2,14 @@ import React from "react";
 import { Switch } from "antd";
 import { observer } from "mobx-react";
 import {
+  BulbOutlined,
   ClockCircleOutlined,
   EyeInvisibleOutlined,
   IdcardOutlined,
   SearchOutlined,
   SkinOutlined,
   TeamOutlined,
+  UsergroupAddOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -51,6 +53,16 @@ const PRIVACY_SETTINGS: {
     label: "profile.showPrivateToFriends",
     icon: <TeamOutlined />,
   },
+  {
+    key: "inspirationsFromFriendsOnly",
+    label: "profile.inspirationsFromFriendsOnly",
+    icon: <BulbOutlined />,
+  },
+  {
+    key: "looksFromFriendsOnly",
+    label: "profile.looksFromFriendsOnly",
+    icon: <UsergroupAddOutlined />,
+  },
 ];
 
 export const ProfileSettings: React.FC = observer(() => {
@@ -65,7 +77,7 @@ export const ProfileSettings: React.FC = observer(() => {
         <SettingRow key={key} icon={icon} label={t(label)}>
           <Switch
             aria-label={t(label)}
-            checked={userStore.profilSettings[key]}
+            checked={Boolean(userStore.profilSettings[key])}
             onChange={(checked) => setProfilSetting(key, checked)}
           />
         </SettingRow>
