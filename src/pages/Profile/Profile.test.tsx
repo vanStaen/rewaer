@@ -105,6 +105,18 @@ const renderProfile = (path = "/jdoe") =>
       <Routes>
         <Route path="/profile" element={<Profile />} />
         <Route path="/:username" element={<Profile />} />
+        <Route
+          path="/looks/:userName"
+          element={<div data-testid="full-page">looks page</div>}
+        />
+        <Route
+          path="/items/:userName"
+          element={<div data-testid="full-page">items page</div>}
+        />
+        <Route
+          path="/moodboard/:userName"
+          element={<div data-testid="full-page">moodboard page</div>}
+        />
       </Routes>
     </MemoryRouter>,
   );
@@ -328,6 +340,18 @@ describe("Profile page", () => {
       "/moodboard",
     );
   });
+
+  it.each(["looks", "items", "moodboard"])(
+    "opens the %s of the user on their full page",
+    async (tab) => {
+      renderProfile();
+      fireEvent.click(screen.getByTestId(`profile-tab-${tab}`));
+      fireEvent.click(screen.getByTestId("profile-full-page"));
+      expect(await screen.findByTestId("full-page")).toHaveTextContent(
+        `${tab} page`,
+      );
+    },
+  );
 
   it("switches to the items tab", () => {
     renderProfile();

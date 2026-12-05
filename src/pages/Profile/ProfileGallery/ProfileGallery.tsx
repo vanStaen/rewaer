@@ -1,7 +1,12 @@
 import React, { useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { Pagination, Spin } from "antd";
-import { BulbOutlined, CameraOutlined, SkinOutlined } from "@ant-design/icons";
+import { Link, useNavigate } from "react-router-dom";
+import { Button, Pagination, Spin, Tooltip } from "antd";
+import {
+  BulbOutlined,
+  CameraOutlined,
+  FullscreenOutlined,
+  SkinOutlined,
+} from "@ant-design/icons";
 import { runInAction } from "mobx";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
@@ -12,7 +17,13 @@ import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButt
 import { pageStore } from "@stores/pageStore/pageStore";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { Inspiration } from "@type/inspirationTypes";
-import { getItemPath, getLookPath } from "@helpers/routes";
+import {
+  getItemPath,
+  getLookPath,
+  getUserItemsPath,
+  getUserLooksPath,
+  getUserMoodboardPath,
+} from "@helpers/routes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { InspirationCard } from "@pages/Moodboard/InspirationCard/InspirationCard";
 import { useUserMoodboard } from "@pages/Moodboard/UserMoodboard/useUserMoodboard";
@@ -151,9 +162,20 @@ interface ProfileGalleryProps {
   moodboardOf?: string | null;
   /** Language the dates of the inspirations are written in */
   language?: Language;
+  /**
+   * User name of the user: a button opens the current tab on its own full
+   * page (/looks/:userName, /items/:userName or /moodboard/:userName)
+   */
+  fullPageOf?: string | null;
   /** Extra control shown at the right end of the toolbar */
   toolbarExtra?: React.ReactNode;
 }
+
+const FULL_PAGE_PATH: Record<Tab, (userName: string) => string> = {
+  looks: getUserLooksPath,
+  items: getUserItemsPath,
+  moodboard: getUserMoodboardPath,
+};
 
 /** Public looks, items and moodboard of a user, one tab each */
 export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
@@ -164,9 +186,11 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
     canLike,
     moodboardOf,
     language = "en",
+    fullPageOf,
     toolbarExtra,
   }) => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const viewer = useViewerParam();
     // A link to an inspiration (?inspiration=<id>) opens the moodboard tab
     const [tab, setTab] = useState<Tab>(
@@ -256,9 +280,21 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
               </button>
             ))}
           </div>
-          {(pagination || toolbarExtra) && (
+          {(pagination || fullPageOf || toolbarExtra) && (
             <div className="profileGallery__toolbarEnd">
               {pagination}
+              {fullPageOf && (
+                <Tooltip title={t(`profile.openFullPage.${tab}`)}>
+                  <Button
+                    className="profileGallery__fullPage"
+                    type="text"
+                    icon={<FullscreenOutlined />}
+                    onClick={() => navigate(FULL_PAGE_PATH[tab](fullPageOf))}
+                    aria-label={t(`profile.openFullPage.${tab}`)}
+                    data-testid="profile-full-page"
+                  />
+                </Tooltip>
+              )}
               {toolbarExtra}
             </div>
           )}

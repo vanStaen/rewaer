@@ -145,6 +145,12 @@ export const Profile: React.FC = observer(() => {
                     : null
                 }
                 language={(userStore.language ?? "en") as Language}
+                // The full pages of another user need to be logged in
+                fullPageOf={
+                  authStore.hasAccess && userStore.id
+                    ? profileStore.userName
+                    : null
+                }
                 toolbarExtra={
                   <Tooltip
                     title={
