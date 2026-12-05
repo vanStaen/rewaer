@@ -120,6 +120,16 @@ describe("getProfileByName", () => {
   });
 });
 
+it("sends the looks and items newest first", async () => {
+  jest.clearAllMocks();
+  User.findOne.mockResolvedValueOnce(owner).mockResolvedValueOnce(profile);
+  await userService.getProfileByName("owner");
+  expect(User.findOne.mock.calls[1][0].order).toEqual([
+    ["Look", "id", "DESC"],
+    ["Item", "id", "DESC"],
+  ]);
+});
+
 describe("getProfileByName: inspirations", () => {
   beforeEach(() => {
     jest.clearAllMocks();
