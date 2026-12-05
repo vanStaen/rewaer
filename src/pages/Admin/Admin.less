@@ -1144,3 +1144,45 @@
     }
   }
 }
+
+// Dev tab (development only): choose the user to be
+.devtab {
+  &__card {
+    max-width: 560px;
+    padding: 20px;
+    border: 1px solid @items-border;
+    border-radius: @items-radius;
+    background: @items-surface;
+  }
+
+  &__title {
+    margin: 0;
+    color: @items-text;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  &__description {
+    margin: 6px 0 16px;
+    color: @items-text-muted;
+  }
+
+  &__error {
+    margin-bottom: 16px;
+  }
+
+  &__field {
+    display: block;
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: 6px;
+    color: @items-text-muted;
+    font-size: 12px;
+  }
+
+  &__select {
+    width: 100%;
+  }
+}

@@ -6,6 +6,8 @@ import { Admin } from "./Admin";
 import { fetchAdminStats } from "./fetchAdminStats";
 import { archiveUser } from "./archiveUser";
 import { deleteUser } from "./deleteUser";
+import { isDevMode } from "./helpers/isDevMode";
+import { fetchDevUsers } from "./devUsers";
 import { computeAdminStats } from "../../../server/lib/adminStats.js";
 
 jest.mock("./fetchAdminStats");
@@ -17,6 +19,8 @@ jest.mock("./reports", () => ({
 }));
 jest.mock("./archiveUser");
 jest.mock("./deleteUser");
+jest.mock("./helpers/isDevMode", () => ({ isDevMode: jest.fn(() => false) }));
+jest.mock("./devUsers");
 jest.mock("../../stores/authStore/authStore", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
 }));
@@ -33,6 +37,8 @@ const mockFetch = fetchAdminStats as jest.MockedFunction<
 >;
 const mockArchive = archiveUser as jest.MockedFunction<typeof archiveUser>;
 const mockDelete = deleteUser as jest.MockedFunction<typeof deleteUser>;
+const mockDevMode = isDevMode as jest.MockedFunction<typeof isDevMode>;
+const mockDevUsers = fetchDevUsers as jest.MockedFunction<typeof fetchDevUsers>;
 
 const NOW = new Date("2024-06-15T12:00:00Z");
 const input = {
@@ -120,6 +126,19 @@ describe("Admin page", () => {
     mockFetch.mockReset();
     mockArchive.mockReset();
     mockDelete.mockReset();
+    mockDevMode.mockReturnValue(false);
+    mockDevUsers.mockResolvedValue({
+      currentUserId: 1,
+      users: [
+        {
+          id: 1,
+          userName: "admin",
+          firstName: "Ad",
+          lastName: "Min",
+          archived: false,
+        },
+      ],
+    });
     userStore.id = 1;
   });
 
@@ -324,5 +343,33 @@ describe("Admin page", () => {
         screen.getByText("The statistics could not be loaded"),
       ).toBeInTheDocument(),
     );
+  });
+
+  it("has no Dev tab outside development", async () => {
+    mockFetch.mockResolvedValue(stats as never);
+    renderPage();
+    await screen.findByRole("tab", { name: "Overview" });
+    expect(screen.queryByRole("tab", { name: "Dev" })).not.toBeInTheDocument();
+  });
+
+  it("has a Dev tab in development", async () => {
+    mockDevMode.mockReturnValue(true);
+    mockFetch.mockResolvedValue(stats as never);
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Dev" }));
+    expect(await screen.findByText("Be another user")).toBeInTheDocument();
+    expect(screen.getByText("Ad Min (@admin) · id 1")).toBeInTheDocument();
+  });
+
+  it("shows only the Dev tab to another user in development", async () => {
+    mockDevMode.mockReturnValue(true);
+    userStore.id = 2;
+    renderPage();
+    expect(await screen.findByText("Be another user")).toBeInTheDocument();
+    expect(screen.queryByText("Home page")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("tab", { name: "Overview" }),
+    ).not.toBeInTheDocument();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 });
