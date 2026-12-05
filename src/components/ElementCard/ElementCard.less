@@ -150,7 +150,6 @@
     height: 26px;
     border-radius: 50%;
     background: #c94f4f;
-    color: #fff;
     font-size: 14px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     transition:
@@ -158,11 +157,22 @@
       background-color 0.15s;
   }
 
+  // The exclamation mark stays white in every state: the global link styles
+  // (#root .App a, a:visited, a:hover) are more specific than this rule and
+  // would turn it green, hence the !important.
+  &__missingInfo,
+  &__missingInfo:link,
+  &__missingInfo:visited,
+  &__missingInfo:hover,
+  &__missingInfo:focus-visible,
+  &__missingInfo:active {
+    color: #fff !important;
+  }
+
   a&__missingInfo {
     &:hover,
     &:focus-visible {
       background: #ad3a34;
-      color: #fff;
       transform: scale(1.1);
     }
   }
