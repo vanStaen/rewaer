@@ -98,6 +98,46 @@ export const serializeItem = serializeElement(ITEM_FIELDS);
 /** A look, with the public card of its owner when it was loaded. */
 export const serializeLook = serializeElement(LOOK_FIELDS);
 
+/**
+ * An item on the public page of its owner (/items/:userName): what anyone
+ * may know of it, nothing of the owner's notes, location or sharing.
+ */
+export const serializePublicItem = (row) => {
+  const item = plain(row);
+  if (!item) return item;
+  return {
+    ...pick(item, [
+      "title",
+      "mediaId",
+      "category",
+      "colors",
+      "pattern",
+      "brand",
+      "likes",
+      "dislikes",
+    ]),
+    id: toId(item.id),
+  };
+};
+
+/** A look on the public page of its owner (/looks/:userName) */
+export const serializePublicLook = (row) => {
+  const look = plain(row);
+  if (!look) return look;
+  return {
+    ...pick(look, [
+      "title",
+      "mediaId",
+      "itemMediaIds",
+      "category",
+      "season",
+      "likes",
+      "dislikes",
+    ]),
+    id: toId(look.id),
+  };
+};
+
 /** An item an inspiration is linked to: what its card shows */
 const serializeLinkedItem = (row) => {
   const item = plain(row);

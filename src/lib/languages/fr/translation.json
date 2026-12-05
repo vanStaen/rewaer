@@ -935,5 +935,19 @@
     "edit": "Lier pièce/look",
     "item": "Pièce",
     "look": "Look"
+  },
+  "userWardrobe": {
+    "userItems": "Pièces de {{name}}",
+    "userLooks": "Looks de {{name}}",
+    "itemsTagline": "Sa garde-robe publique.",
+    "looksTagline": "Ses looks publics.",
+    "noPublicItems": "{{name}} n'a pas encore de pièce publique.",
+    "noPublicLooks": "{{name}} n'a pas encore de look public.",
+    "itemsCount_one": "{{count}} pièce",
+    "itemsCount_other": "{{count}} pièces",
+    "looksCount_one": "{{count}} look",
+    "looksCount_other": "{{count}} looks",
+    "openMyItems": "Mes pièces",
+    "openMyLooks": "Mes looks"
   }
 }

@@ -12,6 +12,7 @@ import { LookQuickEdit } from "./pages/Looks/QuickEdit/LookQuickEdit";
 import { Moodboard } from "./pages/Moodboard/Moodboard";
 import { AddInspiration } from "./pages/Moodboard/AddInspiration/AddInspiration";
 import { UserMoodboard } from "./pages/Moodboard/UserMoodboard/UserMoodboard";
+import { UserItems, UserLooks } from "./pages/UserWardrobe/UserWardrobe";
 import { AddItem } from "./pages/Items/AddItem/AddItem";
 import { NotFound } from "./pages/NotFound/NotFound";
 import { Info } from "./pages/Info/Info";
@@ -150,10 +151,12 @@ const App: React.FC = observer(() => {
             <Route path="looks/" element={<Looks />} />
             <Route path="looks/create" element={<CreateLook />} />
             <Route path="looks/quickedits" element={<LookQuickEdit />} />
+            <Route path="looks/:userName" element={<UserLooks />} />
             <Route path="look/:id" element={<Looks />} />
             <Route path="items/" element={<Items />} />
             <Route path="items/quickedits" element={<QuickEdit />} />
             <Route path="items/add" element={<AddItem />} />
+            <Route path="items/:userName" element={<UserItems />} />
             <Route path="item/:id" element={<Items />} />
             <Route path="moodboard/" element={<Moodboard />} />
             <Route path="moodboard/add" element={<AddInspiration />} />

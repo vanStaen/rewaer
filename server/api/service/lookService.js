@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { User } from "../../models/User.js";
 import { Look } from "../../models/Look.js";
 import { notificationService } from "./notificationService.js";
@@ -5,7 +6,8 @@ import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { findOwnElement, reactToElement } from "../../lib/elementAccess.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { HttpError } from "../../lib/httpError.js";
-import { serializeLook } from "../../lib/serializers.js";
+import { serializeLook, serializePublicLook } from "../../lib/serializers.js";
+import { findVisibleUser } from "../../lib/visibleUser.js";
 
 const UPDATABLE_FIELDS = [
   "title",
@@ -41,6 +43,25 @@ export const lookService = {
     });
     await attachItemMediaIds(looks);
     return looks.map(serializeLook);
+  },
+
+  /**
+   * The public looks of a user (`userName`), as others see them on
+   * /looks/:userName: active ones, newest first. Not found if one of the two
+   * users blocked the other.
+   */
+  async getUserLooks(viewerId, userName) {
+    const owner = await findVisibleUser(viewerId, userName);
+    const looks = await Look.findAll({
+      where: {
+        userId: owner.id,
+        active: true,
+        private: { [Op.or]: [false, null] },
+      },
+      order: [["id", "DESC"]],
+    });
+    await attachItemMediaIds(looks);
+    return looks.map(serializePublicLook);
   },
 
   async addLook(userId, lookInput = {}) {

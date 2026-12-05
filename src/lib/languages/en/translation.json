@@ -933,5 +933,19 @@
     "edit": "Link item/look",
     "item": "Item",
     "look": "Look"
+  },
+  "userWardrobe": {
+    "userItems": "{{name}}'s items",
+    "userLooks": "{{name}}'s looks",
+    "itemsTagline": "Their public wardrobe.",
+    "looksTagline": "Their public looks.",
+    "noPublicItems": "{{name}} has no public item yet.",
+    "noPublicLooks": "{{name}} has no public look yet.",
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_other": "{{count}} items",
+    "looksCount_one": "{{count}} look",
+    "looksCount_other": "{{count}} looks",
+    "openMyItems": "My items",
+    "openMyLooks": "My looks"
   }
 }

@@ -16,6 +16,18 @@ router.get("/", async (req, res) => {
   }
 });
 
+// The public looks of another user, as the user may see them:
+// GET /look/user/:userName
+router.get("/user/:userName", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(await lookService.getUserLooks(req.userId, req.params.userName));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // Create a look
 router.post("/", async (req, res) => {
   try {

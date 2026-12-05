@@ -4,6 +4,14 @@ export const ITEMS_PATH = "/items";
 /** Path of the look list page */
 export const LOOKS_PATH = "/looks";
 
+/** Path of the public items of another user: /items/:userName */
+export const getUserItemsPath = (userName: string): string =>
+  `${ITEMS_PATH}/${encodeURIComponent(userName)}`;
+
+/** Path of the public looks of another user: /looks/:userName */
+export const getUserLooksPath = (userName: string): string =>
+  `${LOOKS_PATH}/${encodeURIComponent(userName)}`;
+
 /** Path of the detail page of an item: /item/:id */
 export const getItemPath = (id: number | string): string =>
   `/item/${encodeURIComponent(String(id))}`;

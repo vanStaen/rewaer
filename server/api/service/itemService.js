@@ -4,7 +4,8 @@ import { Item } from "../../models/Item.js";
 import { notificationService } from "./notificationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { findOwnElement, reactToElement } from "../../lib/elementAccess.js";
-import { serializeItem } from "../../lib/serializers.js";
+import { serializeItem, serializePublicItem } from "../../lib/serializers.js";
+import { findVisibleUser } from "../../lib/visibleUser.js";
 
 const UPDATABLE_FIELDS = [
   "title",
@@ -49,6 +50,25 @@ export const itemService = {
       }
       return serializeItem(item);
     });
+  },
+
+  /**
+   * The public items of a user (`userName`), as others see them on
+   * /items/:userName: active ones still in the wardrobe, newest first. Not
+   * found if one of the two users blocked the other.
+   */
+  async getUserItems(viewerId, userName) {
+    const owner = await findVisibleUser(viewerId, userName);
+    const items = await Item.findAll({
+      where: {
+        userId: owner.id,
+        active: true,
+        status: "S0",
+        private: { [Op.or]: [false, null] },
+      },
+      order: [["id", "DESC"]],
+    });
+    return items.map(serializePublicItem);
   },
 
   async addItem(userId, itemInput = {}) {

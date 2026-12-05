@@ -15,6 +15,7 @@ import {
   showsPrivateToFriendById,
 } from "../../lib/privateSharing.js";
 import { HttpError } from "../../lib/httpError.js";
+import { findVisibleUser } from "../../lib/visibleUser.js";
 import {
   serializeInspiration,
   serializeInspirationComment,
@@ -265,19 +266,7 @@ export const moodboardService = {
    * one on their own moodboard.
    */
   async getUserMoodboard(viewerId, userName) {
-    const owner = await User.findOne({
-      where: { userName: String(userName ?? "") },
-      attributes: ["id", "userName", "avatar", "archived"],
-    });
-    if (!owner || owner.archived) {
-      throw new HttpError(404, "Not found!");
-    }
-    if (
-      !sameId(owner.id, viewerId) &&
-      (await moderationService.isBlockedBetween(owner.id, viewerId))
-    ) {
-      throw new HttpError(404, "Not found!");
-    }
+    const owner = await findVisibleUser(viewerId, userName);
     const isOwner = sameId(owner.id, viewerId);
     const inspirations = await Inspiration.findAll({
       where: { userId: owner.id, ...notPrivate },

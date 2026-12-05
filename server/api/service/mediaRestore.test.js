@@ -4,6 +4,9 @@ import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 
+jest.mock("./moderationService.js", () => ({
+  moderationService: { isBlockedBetween: jest.fn() },
+}));
 jest.mock("../../models/User.js", () => ({ User: {} }));
 jest.mock("../../models/Usersfriend.js", () => ({ Usersfriend: {} }));
 jest.mock("../../models/Item.js", () => ({
