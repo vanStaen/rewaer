@@ -237,9 +237,12 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 }`.trim()}
                 onClick={() => setTab(key)}
                 data-testid={`profile-tab-${key}`}
+                title={t(`profile.${key}`)}
               >
                 <span className="profileGallery__tabIcon">{icon}</span>
-                {t(`profile.${key}`)}
+                <span className="profileGallery__tabLabel">
+                  {t(`profile.${key}`)}
+                </span>
                 {!(key === "moodboard" && moodboard.isLoading) && (
                   <span className="profileGallery__tabCount">{count}</span>
                 )}
