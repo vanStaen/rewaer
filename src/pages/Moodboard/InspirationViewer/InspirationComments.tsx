@@ -351,7 +351,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
       </div>
 
       {/* Only when the inspiration is linked to items or looks */}
-      <LinkedElementsList inspiration={inspiration} variant="panel" />
+      <LinkedElementsList inspiration={inspiration} />
 
       <section
         className="inspirationPanel__details"

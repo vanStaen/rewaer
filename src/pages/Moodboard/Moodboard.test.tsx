@@ -188,16 +188,15 @@ describe("Moodboard", () => {
     ).toHaveAttribute("href", "/vic");
   });
 
-  it("shows the linked items and looks, the text and the link", async () => {
+  it("counts the linked items and looks, shows the text and the link", async () => {
     renderMoodboard();
     const [card] = await screen.findAllByTestId("inspiration-card");
     expect(
-      within(card).getByRole("link", { name: "Linen shirt" }),
-    ).toHaveAttribute("href", "/item/4");
-    expect(within(card).getByRole("link", { name: "Summer" })).toHaveAttribute(
-      "href",
-      "/look/8",
-    );
+      within(card).getByTestId("inspiration-item-count"),
+    ).toHaveTextContent("1");
+    expect(
+      within(card).getByTestId("inspiration-look-count"),
+    ).toHaveTextContent("1");
     expect(
       within(card).getByText("Linen shirt tucked in, rolled sleeves."),
     ).toBeInTheDocument();
@@ -520,8 +519,15 @@ describe("Moodboard", () => {
         looks: [],
       });
       expect(
-        await within(cards()[0]).findByRole("link", { name: "Chinos" }),
+        await within(viewer()).findByRole("link", { name: "Chinos" }),
       ).toHaveAttribute("href", "/item/5");
+      // The card only counts them
+      expect(
+        within(cards()[0]).getByTestId("inspiration-item-count"),
+      ).toHaveTextContent("2");
+      expect(
+        within(cards()[0]).queryByTestId("inspiration-look-count"),
+      ).toBeNull();
     });
 
     it("shows the comment count on the cards", async () => {
@@ -549,6 +555,10 @@ describe("Moodboard", () => {
       ).toBeNull();
       expect(
         within(cards()[1]).queryByTestId("inspiration-look-count"),
+      ).toBeNull();
+      // No thumbnails on the cards, only the counts
+      expect(
+        within(cards()[0]).queryByTestId("inspiration-linked-elements"),
       ).toBeNull();
       // No repost on one's own moodboard
       expect(screen.queryByTestId("inspiration-repost")).toBeNull();

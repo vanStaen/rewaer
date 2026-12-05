@@ -18,7 +18,6 @@ import { Link } from "react-router-dom";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { getUserMoodboardPath } from "@helpers/routes";
 import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
-import { LinkedElementsList } from "../LinkedElements/LinkedElementsList";
 import {
   getInspirationLinkLabel,
   getSafeInspirationLink,
@@ -201,7 +200,6 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
       </div>
       <div className="moodboard__cardBody">
         {text && <p className="moodboard__text">{text}</p>}
-        <LinkedElementsList inspiration={inspiration} />
         {link && (
           <a
             className="moodboard__link"
