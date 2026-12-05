@@ -138,6 +138,14 @@ jest.mock("@hooks/useMediaUrl", () => ({
   useMediaUrl: (mediaId: string | null) => mockUseMediaUrl(mediaId),
 }));
 const mockPostPicture = jest.fn();
+const mockFindBrokenPictures = jest.fn(
+  (_items: Item[], _options?: unknown): Promise<string[]> =>
+    Promise.resolve([]),
+);
+jest.mock("../helpers/findBrokenPictures", () => ({
+  findBrokenPictures: (items: Item[], options?: unknown) =>
+    mockFindBrokenPictures(items, options),
+}));
 jest.mock("@helpers/picture/postPicture", () => ({
   postPicture: (...args: unknown[]) => mockPostPicture(...args),
 }));
@@ -355,5 +363,60 @@ describe("QuickEdit", () => {
     expect(within(row).getByTestId("field-notes")).toHaveStyle({
       gridColumn: "1 / -1",
     });
+  });
+
+  it("lists all the items of the user with a broken picture", async () => {
+    mockFindBrokenPictures.mockResolvedValueOnce(["1"]);
+    renderPage();
+    await screen.findByTestId("quick-edit-row-2");
+    fireEvent.click(screen.getByTestId("quick-edit-broken-filter"));
+
+    // The complete item 1 is listed too, its picture being broken
+    expect(await screen.findByTestId("quick-edit-row-1")).toBeInTheDocument();
+    expect(screen.queryByTestId("quick-edit-row-2")).not.toBeInTheDocument();
+    // Only the own items, active ones as archived items are hidden
+    const checkedIds = mockFindBrokenPictures.mock.calls[0][0].map(
+      (item) => item.id,
+    );
+    expect(checkedIds.sort()).toEqual([1, 2, 3, 6]);
+    expect(screen.getByTestId("quick-edit-broken-filter")).toHaveTextContent(
+      "1",
+    );
+  });
+
+  it("shows when no picture is broken", async () => {
+    renderPage();
+    await screen.findByTestId("quick-edit-row-2");
+    fireEvent.click(screen.getByTestId("quick-edit-broken-filter"));
+    expect(
+      await screen.findByText("quickEdit.noBrokenPicture"),
+    ).toBeInTheDocument();
+  });
+
+  it("finishes checking the pictures in StrictMode", async () => {
+    // StrictMode runs the effects twice, cleanup included
+    mockFindBrokenPictures.mockResolvedValueOnce(["1"]);
+    render(
+      <React.StrictMode>
+        <MemoryRouter initialEntries={["/items/quickedits"]}>
+          <QuickEdit />
+        </MemoryRouter>
+      </React.StrictMode>,
+    );
+    await screen.findByTestId("quick-edit-row-2");
+    fireEvent.click(screen.getByTestId("quick-edit-broken-filter"));
+    expect(await screen.findByTestId("quick-edit-row-1")).toBeInTheDocument();
+    expect(screen.queryByTestId("quick-edit-checking")).not.toBeInTheDocument();
+  });
+
+  it("can check the pictures when no information is missing", async () => {
+    runInAction(() => {
+      mockItemsStore.items = [makeItems()[0]];
+    });
+    mockFindBrokenPictures.mockResolvedValueOnce(["1"]);
+    renderPage();
+    await screen.findByTestId("quick-edit-empty");
+    fireEvent.click(screen.getByTestId("quick-edit-broken-filter"));
+    expect(await screen.findByTestId("quick-edit-row-1")).toBeInTheDocument();
   });
 });

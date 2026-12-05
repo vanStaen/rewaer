@@ -40,13 +40,27 @@
   }
 
   // The whole text is clickable, the hover color comes from the container
+  // Only the link part of the text is clickable. It stays white in every
+  // state: the global link styles (#root .App a, a:visited, a:hover) are more
+  // specific than this rule, hence the !important.
   .banner__link {
-    color: inherit;
+    border-radius: 2px;
+    font-weight: 600;
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+
+    &,
+    &:link,
+    &:visited,
+    &:hover,
+    &:focus-visible,
+    &:active {
+      color: #fff !important;
+    }
 
     &:hover,
     &:focus-visible {
-      color: inherit;
-      text-decoration: underline;
+      text-decoration-thickness: 2px !important;
     }
   }
 

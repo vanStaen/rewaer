@@ -486,7 +486,10 @@
     "reupload": "Renvoyer",
     "reuploadPicture": "Renvoyer la photo de {{title}}",
     "pictureNotFound": "Photo introuvable",
-    "pictureUpdated": "Photo mise à jour"
+    "pictureUpdated": "Photo mise à jour",
+    "filterBrokenPicture": "Photo cassée",
+    "checkingPictures": "Vérification des photos… {{done}}/{{total}}",
+    "noBrokenPicture": "Toutes les photos se chargent correctement."
   },
   "createLook": {
     "tagline": "Une tenue préférée aujourd'hui. De l'inspiration facile pour demain.",

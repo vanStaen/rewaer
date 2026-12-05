@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Select, Spin } from "antd";
-import { CheckCircleOutlined } from "@ant-design/icons";
+import { CheckCircleOutlined, LoadingOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "../itemsStore";
@@ -25,6 +25,7 @@ import {
 } from "../helpers/getMissingInfo";
 import { updateSettings } from "@stores/userStore/userApi";
 import { getVisibleItems } from "../helpers/getVisibleItems";
+import { findBrokenPictures } from "../helpers/findBrokenPictures";
 import { notifyError } from "@helpers/notifyError";
 import { ITEMS_PATH } from "@helpers/routes";
 import { Item, ItemInput } from "@type/itemTypes";
@@ -32,7 +33,7 @@ import { QuickEditRow } from "./QuickEditRow";
 
 import "./QuickEdit.less";
 
-type Filter = "all" | InfoField;
+type Filter = "all" | InfoField | "brokenPicture";
 
 /**
  * Lists on one page the items missing core information (category, brand,
@@ -51,6 +52,13 @@ export const QuickEdit: React.FC = observer(() => {
   const [listedExtraKey, setListedExtraKey] = useState<string | null>(null);
   // Ids of the rows shown for the selected filter, captured the same way
   const [filteredIds, setFilteredIds] = useState<string[] | null>(null);
+  // Items whose picture cannot be loaded, checked on demand
+  const [brokenIds, setBrokenIds] = useState<string[] | null>(null);
+  const [brokenCheck, setBrokenCheck] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const isUnmounted = useRef(false);
 
   const language = (userStore.language ?? "en") as Language;
   const gender: number | null = userStore.gender;
@@ -64,6 +72,11 @@ export const QuickEdit: React.FC = observer(() => {
   useEffect(() => {
     pageStore.setMenuSelected("items");
     itemsStore.setSelectedItem(null);
+    // Reset as well: in StrictMode, effects are cleaned up and run again
+    isUnmounted.current = false;
+    return () => {
+      isUnmounted.current = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -136,8 +149,35 @@ export const QuickEdit: React.FC = observer(() => {
   const countMissing = (field: InfoField) =>
     items.filter((item) => missingOf(item).includes(field)).length;
 
+  const displayArchived: boolean =
+    userStore.profilSettings?.displayArchived ?? false;
+
+  /** Checks the pictures of all the items of the user, not only listed ones */
+  const checkPictures = async () => {
+    const ownItems = getVisibleItems(itemsStore.items, {
+      showPrivate: true,
+      showOnlyPrivate: false,
+      displayArchived,
+      sortOrder: "newest",
+    }).filter((item) => String(item.user?.id) === String(userStore.id));
+    setBrokenCheck({ done: 0, total: ownItems.length });
+    const ids = await findBrokenPictures(ownItems, {
+      onProgress: (done, total) => setBrokenCheck({ done, total }),
+      isCancelled: () => isUnmounted.current,
+    });
+    if (isUnmounted.current) return;
+    setBrokenIds(ids);
+    setBrokenCheck(null);
+  };
+
   const selectFilter = (next: Filter) => {
     setFilter(next);
+    if (next === "brokenPicture") {
+      setFilteredIds(null);
+      // Checked again each time, to also catch newly fixed pictures
+      if (!brokenCheck) checkPictures();
+      return;
+    }
     setFilteredIds(
       next === "all"
         ? null
@@ -148,9 +188,13 @@ export const QuickEdit: React.FC = observer(() => {
   };
 
   const shownItems =
-    filteredIds === null
-      ? items
-      : items.filter((item) => filteredIds.includes(String(item.id)));
+    filter === "brokenPicture"
+      ? (brokenIds ?? [])
+          .map((id) => itemsById.get(id))
+          .filter((item): item is Item => !!item)
+      : filteredIds === null
+        ? items
+        : items.filter((item) => filteredIds.includes(String(item.id)));
 
   const saveChanges = async (
     item: Item,
@@ -187,96 +231,140 @@ export const QuickEdit: React.FC = observer(() => {
         </div>
       );
     }
-    if (items.length === 0) {
-      return (
-        <div className="quickEdit__empty" data-testid="quick-edit-empty">
-          <CheckCircleOutlined className="quickEdit__emptyIcon" />
-          <p className="quickEdit__emptyTitle">{t("quickEdit.allDone")}</p>
-          <p>{t("quickEdit.allDoneHint")}</p>
-          <Link to={ITEMS_PATH} className="quickEdit__emptyLink">
-            {t("quickEdit.backToItems")}
-          </Link>
-        </div>
-      );
-    }
-    return (
-      <>
-        <div className="quickEdit__progress">
-          <div className="quickEdit__progressLabel">
-            {t("quickEdit.progress", {
-              done: doneCount,
-              count: items.length,
+    const renderList = () => {
+      if (filter === "brokenPicture" && brokenCheck) {
+        return (
+          <div className="quickEdit__noMatch" data-testid="quick-edit-checking">
+            <LoadingOutlined />{" "}
+            {t("quickEdit.checkingPictures", {
+              done: brokenCheck.done,
+              total: brokenCheck.total,
             })}
           </div>
-          <div
-            className="quickEdit__progressBar"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={items.length}
-            aria-valuenow={doneCount}
-          >
-            <div
-              className="quickEdit__progressFill"
-              style={{ width: `${(doneCount / items.length) * 100}%` }}
-            />
-          </div>
-        </div>
-
-        <div
-          className="quickEdit__filters"
-          role="group"
-          aria-label={t("quickEdit.filterLabel")}
-        >
-          <span className="quickEdit__filtersLabel">
-            {t("quickEdit.filterLabel")}
-          </span>
-          {(["all", ...CORE_FIELDS, ...extraFields] as Filter[]).map(
-            (option) => {
-              const count =
-                option === "all"
-                  ? items.length - doneCount
-                  : countMissing(option);
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  className={`quickEdit__chip ${
-                    filter === option ? "quickEdit__chip--active" : ""
-                  }`.trim()}
-                  aria-pressed={filter === option}
-                  onClick={() => selectFilter(option)}
-                >
-                  {option === "all"
-                    ? t("quickEdit.filterAll")
-                    : t(FIELD_LABEL_KEYS[option])}
-                  <span className="quickEdit__chipCount">{count}</span>
-                </button>
-              );
-            },
-          )}
-        </div>
-
-        {shownItems.length === 0 ? (
+        );
+      }
+      if (filter === "all" && items.length === 0) {
+        return renderAllDone();
+      }
+      if (shownItems.length === 0) {
+        return (
           <div className="quickEdit__noMatch">
-            {t("quickEdit.noItemForFilter")}
+            {t(
+              filter === "brokenPicture"
+                ? "quickEdit.noBrokenPicture"
+                : "quickEdit.noItemForFilter",
+            )}
           </div>
-        ) : (
-          <ul className="quickEdit__list">
-            {shownItems.map((item) => (
-              <QuickEditRow
-                key={item.id}
-                item={item}
-                language={language}
-                gender={gender}
-                extraFields={extraFields}
-                onSave={saveChanges}
-              />
-            ))}
-          </ul>
-        )}
+        );
+      }
+      return (
+        <ul className="quickEdit__list">
+          {shownItems.map((item) => (
+            <QuickEditRow
+              key={item.id}
+              item={item}
+              language={language}
+              gender={gender}
+              extraFields={extraFields}
+              onSave={saveChanges}
+            />
+          ))}
+        </ul>
+      );
+    };
+
+    const brokenChipCount = brokenCheck
+      ? `${brokenCheck.done}/${brokenCheck.total}`
+      : brokenIds?.length;
+
+    return (
+      <>
+        {items.length > 0 && renderProgress()}
+        {renderFilters(brokenChipCount)}
+        {renderList()}
       </>
     );
   };
+
+  const renderAllDone = () => (
+    <div className="quickEdit__empty" data-testid="quick-edit-empty">
+      <CheckCircleOutlined className="quickEdit__emptyIcon" />
+      <p className="quickEdit__emptyTitle">{t("quickEdit.allDone")}</p>
+      <p>{t("quickEdit.allDoneHint")}</p>
+      <Link to={ITEMS_PATH} className="quickEdit__emptyLink">
+        {t("quickEdit.backToItems")}
+      </Link>
+    </div>
+  );
+
+  const renderProgress = () => (
+    <div className="quickEdit__progress">
+      <div className="quickEdit__progressLabel">
+        {t("quickEdit.progress", {
+          done: doneCount,
+          count: items.length,
+        })}
+      </div>
+      <div
+        className="quickEdit__progressBar"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={items.length}
+        aria-valuenow={doneCount}
+      >
+        <div
+          className="quickEdit__progressFill"
+          style={{ width: `${(doneCount / items.length) * 100}%` }}
+        />
+      </div>
+    </div>
+  );
+
+  const renderFilters = (brokenChipCount: string | number | undefined) => (
+    <div
+      className="quickEdit__filters"
+      role="group"
+      aria-label={t("quickEdit.filterLabel")}
+    >
+      <span className="quickEdit__filtersLabel">
+        {t("quickEdit.filterLabel")}
+      </span>
+      {(["all", ...CORE_FIELDS, ...extraFields] as const).map((option) => {
+        const count =
+          option === "all" ? items.length - doneCount : countMissing(option);
+        return (
+          <button
+            key={option}
+            type="button"
+            className={`quickEdit__chip ${
+              filter === option ? "quickEdit__chip--active" : ""
+            }`.trim()}
+            aria-pressed={filter === option}
+            onClick={() => selectFilter(option)}
+          >
+            {option === "all"
+              ? t("quickEdit.filterAll")
+              : t(FIELD_LABEL_KEYS[option])}
+            <span className="quickEdit__chipCount">{count}</span>
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        className={`quickEdit__chip quickEdit__chip--broken ${
+          filter === "brokenPicture" ? "quickEdit__chip--active" : ""
+        }`.trim()}
+        aria-pressed={filter === "brokenPicture"}
+        data-testid="quick-edit-broken-filter"
+        onClick={() => selectFilter("brokenPicture")}
+      >
+        {t("quickEdit.filterBrokenPicture")}
+        {brokenChipCount !== undefined && (
+          <span className="quickEdit__chipCount">{brokenChipCount}</span>
+        )}
+      </button>
+    </div>
+  );
 
   return (
     <div className="items__main">

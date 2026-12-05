@@ -482,7 +482,10 @@
     "reupload": "Neu hochladen",
     "reuploadPicture": "Bild von {{title}} neu hochladen",
     "pictureNotFound": "Bild nicht gefunden",
-    "pictureUpdated": "Bild aktualisiert"
+    "pictureUpdated": "Bild aktualisiert",
+    "filterBrokenPicture": "Defektes Bild",
+    "checkingPictures": "Bilder werden geprüft… {{done}}/{{total}}",
+    "noBrokenPicture": "Alle Bilder werden korrekt geladen."
   },
   "createLook": {
     "tagline": "Heute ein Lieblingsoutfit. Morgen einfache Inspiration.",

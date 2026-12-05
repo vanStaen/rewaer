@@ -484,7 +484,10 @@
     "reupload": "Re-upload",
     "reuploadPicture": "Re-upload the picture of {{title}}",
     "pictureNotFound": "Picture not found",
-    "pictureUpdated": "Picture updated"
+    "pictureUpdated": "Picture updated",
+    "filterBrokenPicture": "Broken picture",
+    "checkingPictures": "Checking the pictures… {{done}}/{{total}}",
+    "noBrokenPicture": "All pictures load fine."
   },
   "createLook": {
     "tagline": "A favourite outfit today. Easy inspiration for tomorrow.",
