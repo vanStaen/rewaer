@@ -64,7 +64,6 @@ const pickCategory = async () => {
 };
 
 const submit = () => screen.getByTestId("add-item-submit");
-const submitAnother = () => screen.getByTestId("add-item-submit-another");
 
 const fillRequired = async () => {
   await choosePicture();
@@ -157,20 +156,6 @@ describe("AddItem", () => {
     });
     expect(itemsStore.setIsOutOfDate).toHaveBeenCalledWith(true);
     // The picture belongs to the item now
-    expect(deletePicture).not.toHaveBeenCalled();
-  });
-
-  it("starts over after adding with 'add another'", async () => {
-    renderPage();
-    await fillRequired();
-    fireEvent.click(submitAnother());
-    await waitFor(() =>
-      expect(screen.getByTestId("add-item-dropzone")).toBeInTheDocument(),
-    );
-    expect(createItem).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText(/itemDetail\.title/)).toHaveValue("");
-    expect(screen.getByText("addItem.needEverything")).toBeInTheDocument();
-    // The saved picture is kept
     expect(deletePicture).not.toHaveBeenCalled();
   });
 

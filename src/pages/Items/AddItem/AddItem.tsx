@@ -42,8 +42,6 @@ export const AddItem: React.FC = observer(() => {
   const picture = usePendingPicture(ITEMS_BUCKET);
   const [details, setDetails] = useState<ItemDetails>(EMPTY_ITEM_DETAILS);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  // Remounts the form after "add another", to start from a clean state
-  const [formKey, setFormKey] = useState<number>(0);
 
   useEffect(() => {
     pageStore.setMenuSelected("items");
@@ -67,7 +65,7 @@ export const AddItem: React.FC = observer(() => {
 
   const goBack = () => navigate(ITEMS_PATH);
 
-  const handleAdd = async (addAnother: boolean) => {
+  const handleAdd = async () => {
     if (!isReady) return;
     setIsSubmitting(true);
     try {
@@ -90,15 +88,7 @@ export const AddItem: React.FC = observer(() => {
         message: t("items.itemAdded"),
         placement: "bottomRight",
       });
-      if (addAnother) {
-        picture.remove();
-        setDetails(EMPTY_ITEM_DETAILS);
-        setFormKey((key) => key + 1);
-        setIsSubmitting(false);
-        window.scroll({ top: 0, left: 0 });
-      } else {
-        navigate(item?.id ? getItemPath(item.id) : ITEMS_PATH);
-      }
+      navigate(item?.id ? getItemPath(item.id) : ITEMS_PATH);
     } catch (err) {
       console.error(err);
       notifyError(err, t("addItem.addFailed"));
@@ -131,7 +121,7 @@ export const AddItem: React.FC = observer(() => {
           <p className="addItem__tagline">{t("addItem.tagline")}</p>
         </header>
 
-        <div className="addItem__layout" key={formKey}>
+        <div className="addItem__layout">
           <div className="addItem__visual">
             <ItemPicturePanel
               pictureUrl={picture.previewUrl}
@@ -170,17 +160,8 @@ export const AddItem: React.FC = observer(() => {
             </button>
             <button
               type="button"
-              className="addItem__button addItem__button--secondary addItem__button--large"
-              onClick={() => handleAdd(true)}
-              disabled={!isReady}
-              data-testid="add-item-submit-another"
-            >
-              {t("addItem.addAnother")}
-            </button>
-            <button
-              type="button"
               className="addItem__button addItem__button--primary addItem__button--large"
-              onClick={() => handleAdd(false)}
+              onClick={handleAdd}
               disabled={!isReady}
               data-testid="add-item-submit"
             >
