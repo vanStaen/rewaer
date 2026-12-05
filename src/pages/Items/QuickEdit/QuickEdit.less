@@ -62,8 +62,14 @@
     line-height: 1.5;
   }
 
+  // Stays visible right under the menu bar while scrolling down
   &__progress {
-    margin-bottom: 20px;
+    position: sticky;
+    top: var(--menuHeight, 80px);
+    z-index: 5; // under the menu bar and the banner
+    margin: 0 -8px 8px;
+    padding: 12px 8px;
+    background: @items-bg;
   }
 
   &__progressLabel {
@@ -221,20 +227,10 @@
     align-items: center;
     gap: 14px;
     min-width: 0;
-    color: @items-text;
-
-    &:hover,
-    &:focus-visible {
-      color: @items-text;
-
-      .quickEditRow__title {
-        color: @items-accent;
-        text-decoration: underline;
-      }
-    }
   }
 
   &__thumb {
+    position: relative;
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -247,11 +243,68 @@
     color: @items-text-muted;
     font-size: 20px;
 
+    a {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
+
+    &--error {
+      border: 1px dashed var(--rw-danger-border);
+      background: var(--rw-danger-soft);
+      color: var(--rw-danger);
+    }
+  }
+
+  // The whole thumbnail opens the file picker
+  &__reupload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transition: background-color 0.15s;
+
+    &:hover,
+    &:focus-within {
+      background: var(--rw-danger-border);
+    }
+
+    &:focus-within {
+      outline: 2px solid @items-accent;
+      outline-offset: -2px;
+    }
+  }
+
+  &__fileInput {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__reuploadIcon {
+    font-size: 18px;
+  }
+
+  &__reuploadText {
+    max-width: 100%;
+    padding: 0 4px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
   }
 
   &__summary {
@@ -267,6 +320,18 @@
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    &,
+    &:link,
+    &:visited {
+      color: @items-text !important; // over the global link colors of App.less
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: @items-accent !important;
+      text-decoration: underline;
+    }
   }
 
   &__status {

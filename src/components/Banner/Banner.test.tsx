@@ -23,16 +23,21 @@ describe("Banner", () => {
     expect(screen.getByText("Test Banner Description")).toBeInTheDocument();
   });
 
-  it("renders the description as a link when linkTo is set", () => {
+  it("renders the link after the description when set", () => {
     render(
       <MemoryRouter>
-        <Banner {...defaultProps} linkTo="/items/quickedits" />
+        <Banner
+          {...defaultProps}
+          link={{ to: "/items/quickedits", label: "Click here" }}
+        />
       </MemoryRouter>,
     );
-    expect(screen.getByTestId("bannerLink")).toHaveAttribute(
-      "href",
-      "/items/quickedits",
-    );
+    const link = screen.getByTestId("bannerLink");
+    expect(link).toHaveAttribute("href", "/items/quickedits");
+    expect(link).toHaveTextContent(/^Click here$/);
+    // The description itself is not part of the link
+    expect(link).not.toHaveTextContent(defaultProps.desc as string);
+    expect(screen.getByText(/Test Banner Description/)).toBeInTheDocument();
   });
 
   it("calls closeHandler and hides the banner on close click", () => {

@@ -272,7 +272,9 @@
     "material": "material",
     "linkPlaceholder": "https://…",
     "linkInvalid": "This doesn't look like a valid link.",
-    "missingTagsAlert": "Some items are missing mandatory tags/attributes. Click here to add those.",
+    "missingTagsAlert_one": "{{count}} item is missing mandatory tags/attributes.",
+    "missingTagsAlert_other": "{{count}} items are missing mandatory tags/attributes.",
+    "missingTagsAlertLink": "Click here to add those.",
     "deletedSuccess": "Item deleted successfully!",
     "deleteConfirm": "Delete this item forever?",
     "archiveSuccess": "Item archived successfully!",
@@ -478,7 +480,11 @@
     "selectPattern": "Select a pattern",
     "openItem": "Open {{title}}",
     "extraFieldsLabel": "Also maintain",
-    "extraFieldsPlaceholder": "Add fields, e.g. link"
+    "extraFieldsPlaceholder": "Add fields, e.g. link",
+    "reupload": "Re-upload",
+    "reuploadPicture": "Re-upload the picture of {{title}}",
+    "pictureNotFound": "Picture not found",
+    "pictureUpdated": "Picture updated"
   },
   "createLook": {
     "tagline": "A favourite outfit today. Easy inspiration for tomorrow.",

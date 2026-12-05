@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { Input, Select, notification } from "antd";
 import {
   CheckCircleFilled,
-  FileImageOutlined,
   LoadingOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,8 @@ import { Item, ItemInput } from "@type/itemTypes";
 import { getItemPath } from "@helpers/routes";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { normalizeLink } from "@helpers/normalizeLink";
+import { notifyError } from "@helpers/notifyError";
+import { postPicture } from "@helpers/picture/postPicture";
 import {
   Language,
   colorOptions,
@@ -39,10 +41,25 @@ export interface QuickEditRowProps {
   onSave: (item: Item, changes: ItemInput) => Promise<boolean>;
 }
 
-/** Thumbnail of the item, only loaded once the row gets close to the viewport */
-const QuickEditThumbnail: React.FC<{ item: Item }> = ({ item }) => {
+interface QuickEditThumbnailProps {
+  item: Item;
+  /** Saves the uploaded picture on the item, resolves to `true` once saved */
+  onPictureChange: (mediaId: string) => Promise<boolean>;
+}
+
+/**
+ * Thumbnail of the item, only loaded once the row gets close to the viewport.
+ * When the picture is missing or cannot be loaded, it offers to upload a new
+ * one right away.
+ */
+const QuickEditThumbnail: React.FC<QuickEditThumbnailProps> = ({
+  item,
+  onPictureChange,
+}) => {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [url, isLoading, error] = useMediaUrl(
     isVisible ? item.mediaId : null,
     "items",
@@ -68,12 +85,67 @@ const QuickEditThumbnail: React.FC<{ item: Item }> = ({ item }) => {
     return () => observer.disconnect();
   }, []);
 
+  const uploadPicture = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Allows picking the same file again after a failed upload
+    event.target.value = "";
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const response = await postPicture(file, "items");
+      if (!response?.path) {
+        throw new Error(response?.error ?? t("main.uploadFail"));
+      }
+      if (await onPictureChange(response.path)) {
+        notification.success({
+          message: t("quickEdit.pictureUpdated"),
+          placement: "bottomRight",
+        });
+      }
+    } catch (e) {
+      console.error(e);
+      notifyError(e, t("main.uploadFail"));
+    }
+    setIsUploading(false);
+  };
+
+  const hasPictureError =
+    isVisible && !isLoading && !url && (!!error || !item.mediaId);
+
+  if (hasPictureError || isUploading) {
+    return (
+      <div ref={ref} className="quickEditRow__thumb quickEditRow__thumb--error">
+        {isUploading ? (
+          <LoadingOutlined aria-label={t("main.uploading")} />
+        ) : (
+          <label
+            className="quickEditRow__reupload"
+            title={t("quickEdit.pictureNotFound")}
+          >
+            <input
+              type="file"
+              accept="image/*"
+              className="quickEditRow__fileInput"
+              aria-label={t("quickEdit.reuploadPicture", { title: item.title })}
+              data-testid="quick-edit-reupload"
+              onChange={uploadPicture}
+            />
+            <UploadOutlined className="quickEditRow__reuploadIcon" />
+            <span className="quickEditRow__reuploadText">
+              {t("quickEdit.reupload")}
+            </span>
+          </label>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div ref={ref} className="quickEditRow__thumb">
-      {url ? (
-        <img src={url} alt={item.title} draggable={false} />
-      ) : (
-        !isLoading && error && <FileImageOutlined />
+      {url && (
+        <Link to={getItemPath(item.id)} tabIndex={-1} aria-hidden="true">
+          <img src={url} alt="" draggable={false} />
+        </Link>
       )}
     </div>
   );
@@ -253,19 +325,20 @@ export const QuickEditRow: React.FC<QuickEditRowProps> = observer(
         className={`quickEditRow ${isComplete ? "quickEditRow--complete" : ""}`.trim()}
         data-testid={`quick-edit-row-${item.id}`}
       >
-        <Link
-          to={getItemPath(item.id)}
-          className="quickEditRow__item"
-          aria-label={t("quickEdit.openItem", { title: item.title })}
-        >
-          <QuickEditThumbnail item={item} />
+        <div className="quickEditRow__item">
+          <QuickEditThumbnail
+            item={item}
+            onPictureChange={(mediaId) => save({ mediaId })}
+          />
           <div className="quickEditRow__summary">
-            <span
+            <Link
+              to={getItemPath(item.id)}
               className={`quickEditRow__title ${item.active ? "" : "striked"}`.trim()}
               title={item.title}
+              aria-label={t("quickEdit.openItem", { title: item.title })}
             >
               {item.title}
-            </span>
+            </Link>
             <span className="quickEditRow__status" aria-live="polite">
               {status === "saving" ? (
                 <>
@@ -286,7 +359,7 @@ export const QuickEditRow: React.FC<QuickEditRowProps> = observer(
               )}
             </span>
           </div>
-        </Link>
+        </div>
 
         <div className="quickEditRow__fields">
           {renderField(

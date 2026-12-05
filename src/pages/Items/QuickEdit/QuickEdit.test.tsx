@@ -36,7 +36,7 @@ const baseItem = {
   active: true,
   favorite: false,
   private: false,
-  mediaId: "",
+  mediaId: "ok",
   originalMediaId: null,
   likes: [],
   dislikes: [],
@@ -53,6 +53,7 @@ const makeItems = (): Item[] =>
       id: 2,
       title: "NoBrand",
       brand: null,
+      mediaId: "broken",
       createdAt: "2024-03-01T00:00:00.000Z",
     },
     {
@@ -128,8 +129,17 @@ jest.mock("antd", () => {
 jest.mock("@stores/pageStore/pageStore.js", () => ({
   pageStore: { setMenuSelected: jest.fn() },
 }));
+const mockUseMediaUrl = jest.fn((mediaId: string | null) => [
+  mediaId === "ok" ? "https://cdn/ok.jpg" : null,
+  false,
+  mediaId === "broken",
+]);
 jest.mock("@hooks/useMediaUrl", () => ({
-  useMediaUrl: () => [null, false, false],
+  useMediaUrl: (mediaId: string | null) => mockUseMediaUrl(mediaId),
+}));
+const mockPostPicture = jest.fn();
+jest.mock("@helpers/picture/postPicture", () => ({
+  postPicture: (...args: unknown[]) => mockPostPicture(...args),
 }));
 jest.mock("@helpers/notifyError", () => ({ notifyError: jest.fn() }));
 
@@ -270,5 +280,49 @@ describe("QuickEdit", () => {
       expect.objectContaining({ quickEditExtraFields: ["link"] }),
     );
     expect(await screen.findByTestId("quick-edit-row-6")).toBeInTheDocument();
+  });
+
+  it("offers to re-upload a picture that cannot be loaded", async () => {
+    mockPostPicture.mockResolvedValueOnce({ path: "new-picture" });
+    renderPage();
+    const brokenRow = await screen.findByTestId("quick-edit-row-2");
+    const okRow = screen.getByTestId("quick-edit-row-3");
+
+    const file = new File(["img"], "shirt.png", { type: "image/png" });
+    // The thumbnail is lazy loaded
+    const input = await within(brokenRow).findByTestId("quick-edit-reupload");
+    expect(
+      within(okRow).queryByTestId("quick-edit-reupload"),
+    ).not.toBeInTheDocument();
+    fireEvent.change(input, {
+      target: { files: [file] },
+    });
+
+    await waitFor(() =>
+      expect(mockUpdateItem).toHaveBeenCalledWith(2, {
+        mediaId: "new-picture",
+      }),
+    );
+    expect(mockPostPicture).toHaveBeenCalledWith(file, "items");
+    expect(mockItemsStore.items.find((item) => item.id === 2)?.mediaId).toBe(
+      "new-picture",
+    );
+  });
+
+  it("keeps the picture when the upload fails", async () => {
+    mockPostPicture.mockResolvedValueOnce({ error: "too big" });
+    renderPage();
+    const row = await screen.findByTestId("quick-edit-row-2");
+    const input = await within(row).findByTestId("quick-edit-reupload");
+    fireEvent.change(input, {
+      target: { files: [new File(["img"], "a.png", { type: "image/png" })] },
+    });
+    await waitFor(() => expect(mockPostPicture).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(
+        within(row).getByTestId("quick-edit-reupload"),
+      ).toBeInTheDocument(),
+    );
+    expect(mockUpdateItem).not.toHaveBeenCalled();
   });
 });

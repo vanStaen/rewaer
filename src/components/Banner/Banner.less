@@ -11,14 +11,7 @@
   background-color: #c4463f;
   box-shadow: 0 4px 12px var(--rw-shadow);
   color: white;
-  cursor: pointer;
-  transition:
-    max-height 0.5s ease,
-    background-color 0.2s;
-
-  &:hover {
-    background-color: #ad3a34;
-  }
+  transition: max-height 0.5s ease;
 
   .banner__inner {
     display: flex;
@@ -83,8 +76,4 @@
 // Muted red, easier on the eyes on a dark background
 [data-theme="dark"] .banner__container {
   background-color: #8a3a35;
-
-  &:hover {
-    background-color: #9c423c;
-  }
 }

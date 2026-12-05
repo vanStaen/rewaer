@@ -70,11 +70,10 @@ export const Items: React.FC = observer(() => {
   });
 
   // The banner only shows up when some items need to be completed
-  const hasItemsMissingInfo =
-    getItemsMissingInfo(itemsStore.items, {
-      userId: userStore.id,
-      displayArchived: userStore.profilSettings?.displayArchived ?? false,
-    }).length > 0;
+  const missingInfoCount = getItemsMissingInfo(itemsStore.items, {
+    userId: userStore.id,
+    displayArchived: userStore.profilSettings?.displayArchived ?? false,
+  }).length;
 
   return (
     <div className="items__main">
@@ -96,11 +95,14 @@ export const Items: React.FC = observer(() => {
         <>
           <Banner
             id="missingTag"
-            desc={t("items.missingTagsAlert")}
-            linkTo={ITEMS_QUICK_EDIT_PATH}
+            desc={t("items.missingTagsAlert", { count: missingInfoCount })}
+            link={{
+              to: ITEMS_QUICK_EDIT_PATH,
+              label: t("items.missingTagsAlertLink"),
+            }}
             show={
               userStore.profilSettings?.showMissingInfo !== false &&
-              hasItemsMissingInfo
+              missingInfoCount > 0
             }
           />
           <div className="items__page">

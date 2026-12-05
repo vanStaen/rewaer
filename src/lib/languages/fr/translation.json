@@ -272,7 +272,9 @@
     "material": "matière",
     "linkPlaceholder": "https://…",
     "linkInvalid": "Ce lien ne semble pas valide.",
-    "missingTagsAlert": "Certaines piéces n'ont pas tous les tags nécessaires. Cliquez ici pour les ajouter.",
+    "missingTagsAlert_one": "{{count}} pièce n'a pas tous les tags nécessaires.",
+    "missingTagsAlert_other": "{{count}} pièces n'ont pas tous les tags nécessaires.",
+    "missingTagsAlertLink": "Cliquez ici pour les ajouter.",
     "deletedSuccess": "Piéces supprimé avec succès!",
     "deleteConfirm": "Êtes-vous sûr de supprimer cette piéce?",
     "archiveSuccess": "Item archivé avec succès!",
@@ -480,7 +482,11 @@
     "selectPattern": "Choisir un motif",
     "openItem": "Ouvrir {{title}}",
     "extraFieldsLabel": "Compléter aussi",
-    "extraFieldsPlaceholder": "Ajouter des champs, ex. lien"
+    "extraFieldsPlaceholder": "Ajouter des champs, ex. lien",
+    "reupload": "Renvoyer",
+    "reuploadPicture": "Renvoyer la photo de {{title}}",
+    "pictureNotFound": "Photo introuvable",
+    "pictureUpdated": "Photo mise à jour"
   },
   "createLook": {
     "tagline": "Une tenue préférée aujourd'hui. De l'inspiration facile pour demain.",
