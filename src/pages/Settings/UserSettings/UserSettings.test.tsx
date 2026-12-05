@@ -13,6 +13,8 @@ jest.mock("react-i18next", () => ({
 jest.mock("../../../stores/userStore/userStore.js", () => ({
   userStore: {
     userName: "jane",
+    firstName: "Jane",
+    lastName: "Doe",
     email: "jane@example.com",
     usernameChange: 0,
   },
@@ -25,6 +27,14 @@ jest.mock("@lib/data/setup", () => ({
 jest.mock("./UserNameUpdate/UserNameUpdate.tsx", () => ({
   UserNameUpdate: ({ onClose }: { onClose: () => void }) => (
     <button data-testid="username-update" onClick={onClose}>
+      close
+    </button>
+  ),
+}));
+
+jest.mock("./NameUpdate/NameUpdate.tsx", () => ({
+  NameUpdate: ({ onClose }: { onClose: () => void }) => (
+    <button data-testid="name-update" onClick={onClose}>
       close
     </button>
   ),
@@ -55,10 +65,26 @@ describe("UserSettings", () => {
     expect(screen.getByText("3 profile.changesLeft")).toBeInTheDocument();
   });
 
+  it("shows the full name and opens and closes the name editor", () => {
+    render(<UserSettings />);
+
+    expect(screen.getByText("Jane Doe")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "settings.change" })[1],
+    );
+    expect(screen.getByTestId("name-update")).toBeInTheDocument();
+    expect(screen.queryByText("Jane Doe")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("name-update"));
+    expect(screen.getByText("Jane Doe")).toBeInTheDocument();
+  });
+
   it("opens and closes the username editor", () => {
     render(<UserSettings />);
 
-    fireEvent.click(screen.getByRole("button", { name: "settings.change" }));
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "settings.change" })[0],
+    );
     expect(screen.getByTestId("username-update")).toBeInTheDocument();
     expect(screen.queryByText("jane")).not.toBeInTheDocument();
 
@@ -72,9 +98,10 @@ describe("UserSettings", () => {
 
     render(<UserSettings />);
 
+    // Only the name change link is left
     expect(
-      screen.queryByRole("button", { name: "settings.change" }),
-    ).not.toBeInTheDocument();
+      screen.getAllByRole("button", { name: "settings.change" }),
+    ).toHaveLength(1);
     expect(screen.getByText("profile.MaxUserNameChange")).toBeInTheDocument();
   });
 

@@ -182,6 +182,23 @@ describe("updateUser", () => {
     expect(User.update.mock.calls[0][0]).toEqual({ language: "fr" });
     expect(User.update.mock.calls[0][1].where).toEqual({ id: 1 });
   });
+
+  it("saves a trimmed first and last name", async () => {
+    User.update.mockReset().mockResolvedValueOnce([1, profile]);
+    await userService.updateUser(1, { firstName: " Jane ", lastName: " Doe " });
+    expect(User.update.mock.calls[0][0]).toEqual({
+      firstName: "Jane",
+      lastName: "Doe",
+    });
+  });
+
+  it("refuses an empty first name", async () => {
+    User.update.mockReset();
+    await expect(
+      userService.updateUser(1, { firstName: "   " }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(User.update).not.toHaveBeenCalled();
+  });
 });
 
 describe("addUser", () => {

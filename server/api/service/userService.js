@@ -24,6 +24,8 @@ const plain = (row) => (row?.get ? row.get({ plain: true }) : row);
 const UPDATABLE_FIELDS = [
   "avatar",
   "userName",
+  "firstName",
+  "lastName",
   "emailSettings",
   "profilSettings",
   "language",
@@ -162,6 +164,16 @@ export const userService = {
         updateFields[field] = userInput[field];
       }
     });
+    if ("firstName" in updateFields) {
+      const firstName = String(updateFields.firstName ?? "").trim();
+      if (!firstName) {
+        throw new HttpError(400, "First name cannot be empty.");
+      }
+      updateFields.firstName = firstName;
+    }
+    if ("lastName" in updateFields) {
+      updateFields.lastName = String(updateFields.lastName ?? "").trim();
+    }
     if (userInput.password) {
       updateFields.password = await bcrypt.hash(userInput.password, 12);
     }
