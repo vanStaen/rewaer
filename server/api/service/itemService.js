@@ -64,14 +64,18 @@ export const itemService = {
       brand: itemInput.brand,
       material: itemInput.material,
       link: itemInput.link,
+      private: itemInput.private === true,
     });
     const newItem = await item.save();
-    await notificationService.createNotificationBasic(
-      userId,
-      itemInput.mediaId,
-      4,
-      newItem.id,
-    );
+    // Friends are not told about a private item
+    if (!newItem.private) {
+      await notificationService.createNotificationBasic(
+        userId,
+        itemInput.mediaId,
+        4,
+        newItem.id,
+      );
+    }
     return serializeItem(newItem);
   },
 

@@ -20,3 +20,6 @@ export const ADD_INSPIRATION_PATH = "/moodboard/add";
 
 /** Path of the page to quickly complete the items missing core information */
 export const ITEMS_QUICK_EDIT_PATH = "/items/quickedits";
+
+/** Path of the page to add an item */
+export const ADD_ITEM_PATH = "/items/add";

@@ -1,4 +1,5 @@
 import { apiJson } from "@helpers/api";
+import { Item, ItemInput } from "@type/itemTypes";
 
 /** Partially updates an item: only the fields present in `itemInput` are changed. */
 export const updateItem = (
@@ -8,3 +9,7 @@ export const updateItem = (
 
 export const deleteItem = (id: number | string) =>
   apiJson(`/item/${encodeURIComponent(id)}`, "DELETE");
+
+/** Creates an item and returns it. */
+export const createItem = (itemInput: ItemInput) =>
+  apiJson<Item>("/item", "POST", itemInput);
