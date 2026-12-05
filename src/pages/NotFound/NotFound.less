@@ -51,7 +51,8 @@
 
   &__code {
     color: #b6c8bf;
-    font-size: 80px;
+    // Scales down on narrow screens
+    font-size: clamp(96px, 22vw, 180px);
     font-weight: 600;
     line-height: 1;
   }
