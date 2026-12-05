@@ -788,8 +788,7 @@
     }
   },
   "notFound": {
-    "text": "Diese Seite existiert nicht.",
-    "backHome": "Zurück zur Startseite"
+    "text": "Diese Seite existiert nicht."
   },
   "inbox": {
     "title": "Nachrichten",
