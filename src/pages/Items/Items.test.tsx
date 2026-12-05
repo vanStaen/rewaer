@@ -8,8 +8,8 @@ import { NotFound } from "@pages/NotFound/NotFound";
 import { Item } from "@type/itemTypes";
 
 const mockItems = [
-  { id: 12, title: "BlackShirt" },
-  { id: 64, title: "RedChucks" },
+  { id: 12, title: "BlackShirt", active: true, user: { id: 1 } },
+  { id: 64, title: "RedChucks", active: true, user: { id: 1 } },
 ] as Item[];
 
 const mockSetSelectedItem = jest.fn((item: Item | null) =>
@@ -39,7 +39,10 @@ const mockItemsStore = observable({
 });
 
 jest.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, options?: { count?: number }) =>
+      options?.count !== undefined ? `${key}:${options.count}` : key,
+  }),
 }));
 jest.mock("./itemsStore", () => ({
   get itemsStore() {
@@ -50,7 +53,7 @@ jest.mock("@stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
 }));
 jest.mock("@stores/userStore/userStore.js", () => ({
-  userStore: { isLoading: false, profilSettings: null },
+  userStore: { id: 1, isLoading: false, profilSettings: null },
 }));
 jest.mock("@stores/pageStore/pageStore.js", () => ({
   pageStore: { setMenuSelected: jest.fn() },
@@ -63,7 +66,10 @@ jest.mock("./ItemDetail/ItemDetail", () => ({
 jest.mock("./ItemList/ItemList", () => ({
   ItemList: () => <div data-testid="item-list" />,
 }));
-jest.mock("@components/Banner/Banner", () => ({ Banner: () => null }));
+const mockBanner = jest.fn((_props: Record<string, unknown>) => null);
+jest.mock("@components/Banner/Banner", () => ({
+  Banner: (props: Record<string, unknown>) => mockBanner(props),
+}));
 jest.mock("@components/ElementHeader/ElementHeader", () => ({
   ElementHeader: () => null,
 }));
@@ -136,5 +142,16 @@ describe("Items routing", () => {
     expect(screen.getByTestId("not-found")).toHaveTextContent("notFound.text");
     expect(screen.getByTestId("location")).toHaveTextContent("/items/64");
     expect(mockSetSelectedItem).not.toHaveBeenCalled();
+  });
+
+  it("shows the number of items missing information in the banner", () => {
+    renderAt("/items");
+    expect(mockBanner).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        desc: "items.missingTagsAlert:2",
+        show: true,
+        link: { to: "/items/quickedits", label: "items.missingTagsAlertLink" },
+      }),
+    );
   });
 });

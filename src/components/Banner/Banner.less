@@ -11,14 +11,7 @@
   background-color: #c4463f;
   box-shadow: 0 4px 12px var(--rw-shadow);
   color: white;
-  cursor: pointer;
-  transition:
-    max-height 0.5s ease,
-    background-color 0.2s;
-
-  &:hover {
-    background-color: #ad3a34;
-  }
+  transition: max-height 0.5s ease;
 
   .banner__inner {
     display: flex;
@@ -44,6 +37,31 @@
     font-weight: 500;
     line-height: 1.4;
     letter-spacing: normal;
+  }
+
+  // The whole text is clickable, the hover color comes from the container
+  // Only the link part of the text is clickable. It stays white in every
+  // state: the global link styles (#root .App a, a:visited, a:hover) are more
+  // specific than this rule, hence the !important.
+  .banner__link {
+    border-radius: 2px;
+    font-weight: 600;
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+
+    &,
+    &:link,
+    &:visited,
+    &:hover,
+    &:focus-visible,
+    &:active {
+      color: #fff !important;
+    }
+
+    &:hover,
+    &:focus-visible {
+      text-decoration-thickness: 2px !important;
+    }
   }
 
   .banner__close {
@@ -72,8 +90,4 @@
 // Muted red, easier on the eyes on a dark background
 [data-theme="dark"] .banner__container {
   background-color: #8a3a35;
-
-  &:hover {
-    background-color: #9c423c;
-  }
 }

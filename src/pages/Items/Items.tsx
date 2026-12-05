@@ -14,7 +14,8 @@ import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
 import { getVisibleItems } from "./helpers/getVisibleItems";
-import { ITEMS_PATH } from "@helpers/routes";
+import { getItemsMissingInfo } from "./helpers/getMissingInfo";
+import { ITEMS_PATH, ITEMS_QUICK_EDIT_PATH } from "@helpers/routes";
 import { useRoutedElement } from "@hooks/useRoutedElement";
 import { NotFound } from "@pages/NotFound/NotFound";
 
@@ -68,6 +69,12 @@ export const Items: React.FC = observer(() => {
     sortOrder: itemsStore.sortOrder,
   });
 
+  // The banner only shows up when some items need to be completed
+  const missingInfoCount = getItemsMissingInfo(itemsStore.items, {
+    userId: userStore.id,
+    displayArchived: userStore.profilSettings?.displayArchived ?? false,
+  }).length;
+
   return (
     <div className="items__main">
       {itemsStore.error !== null ? (
@@ -88,8 +95,15 @@ export const Items: React.FC = observer(() => {
         <>
           <Banner
             id="missingTag"
-            desc={t("items.missingTagsAlert")}
-            show={userStore.profilSettings?.showMissingInfo !== false}
+            desc={t("items.missingTagsAlert", { count: missingInfoCount })}
+            link={{
+              to: ITEMS_QUICK_EDIT_PATH,
+              label: t("items.missingTagsAlertLink"),
+            }}
+            show={
+              userStore.profilSettings?.showMissingInfo !== false &&
+              missingInfoCount > 0
+            }
           />
           <div className="items__page">
             <ElementHeader type="items" total={visibleItems.length} />

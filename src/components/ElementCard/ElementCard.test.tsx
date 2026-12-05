@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  render as rtlRender,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { ElementCard } from "./ElementCard";
 import { Item } from "@type/itemTypes";
 import { Look } from "@type/lookTypes";
@@ -75,6 +81,10 @@ class MockImage {
 }
 
 global.Image = MockImage as any;
+
+// The missing-info badge of items is a router link
+const render = (ui: React.ReactElement) =>
+  rtlRender(ui, { wrapper: MemoryRouter });
 
 describe("ElementCard", () => {
   const mockShowDetailView = jest.fn();
@@ -226,6 +236,21 @@ describe("ElementCard", () => {
       const missingInfoIcon = document.querySelector(".card__missingInfo");
       expect(missingInfoIcon).toBeInTheDocument();
     });
+  });
+
+  it("links the missing info icon of an item to the quick edit page", async () => {
+    render(
+      <ElementCard
+        element={{ ...mockItem, size: null }}
+        type="items"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    const link = await screen.findByTestId("card-missing-info-link");
+    expect(link).toHaveAttribute("href", "/items/quickedits");
+    fireEvent.click(link);
+    expect(mockShowDetailView).not.toHaveBeenCalled();
   });
 
   it("hides missing info icon when the showMissingInfo setting is off", async () => {

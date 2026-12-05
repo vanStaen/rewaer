@@ -38,13 +38,15 @@ export const User = sequelize.sequelize.define("user", {
     type: DataTypes.STRING,
     required: false,
   },
+  // JSON of the user settings: TEXT, as it outgrows VARCHAR(255)
   emailSettings: {
-    type: DataTypes.STRING,
+    type: DataTypes.TEXT,
     allowNull: true,
     defaultValue: "{}",
   },
+  // JSON of the user settings: TEXT, as it outgrows VARCHAR(255)
   profilSettings: {
-    type: DataTypes.STRING,
+    type: DataTypes.TEXT,
     allowNull: true,
     defaultValue: "{}",
   },

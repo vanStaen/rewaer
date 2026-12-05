@@ -17,3 +17,6 @@ export const MOODBOARD_PATH = "/moodboard";
 
 /** Path of the page to add an inspiration to the moodboard */
 export const ADD_INSPIRATION_PATH = "/moodboard/add";
+
+/** Path of the page to quickly complete the items missing core information */
+export const ITEMS_QUICK_EDIT_PATH = "/items/quickedits";
