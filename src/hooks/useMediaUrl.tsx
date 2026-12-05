@@ -4,7 +4,8 @@ import { getPictureUrl } from "../helpers/picture/getPictureUrl";
 export function useMediaUrl(
   mediaUrl: string | null | undefined,
   bucket: string,
-  size: "t" | "m" | "b",
+  /** t: thumbnail, m: medium, b: blurred thumbnail, o: original */
+  size: "t" | "m" | "b" | "o",
 ): [string | null, boolean, Error | boolean] {
   const [mediaS3Url, setMediaS3Url] = useState<string | null>(null);
   const [mediaLoading, setMediaLoading] = useState<boolean>(false);

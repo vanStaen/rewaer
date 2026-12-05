@@ -1,7 +1,7 @@
 import { apiFetch, isOk } from "@helpers/api";
 import { apiErrorFromStatus } from "@helpers/errors";
 
-type Bucket = "looks" | "items";
+type Bucket = "looks" | "items" | "moodboard";
 
 /** Applies a server-side transformation and returns the path of the new picture. */
 const transformPicture = async (

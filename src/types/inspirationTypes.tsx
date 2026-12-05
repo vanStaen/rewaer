@@ -23,14 +23,34 @@ export interface Inspiration {
   private: boolean;
   /** Path of the picture in the moodboard bucket */
   mediaId?: string;
+  /** The picture as first added, while the picture is edited */
+  originalMediaId?: string | null;
   // Same tags as looks: codes from lib/data/categories (lookCategory) and seasons
   category: string | null;
   season: string | null;
   // Optional text and link attached to the inspiration
   text?: string | null;
   link?: string | null;
+  /** Number of comments on the inspiration */
+  commentCount?: number;
   createdAt?: number;
 }
+
+/**
+ * A comment on an inspiration, by the owner of the moodboard or by the
+ * visitor who sent the inspiration
+ */
+export interface InspirationComment {
+  id: number | string;
+  inspirationId: number | string;
+  authorId: number | string;
+  author?: UserSummary | null;
+  text: string;
+  createdAt?: number;
+}
+
+/** Longest comment the API accepts */
+export const COMMENT_MAX_LENGTH = 1000;
 
 /** What is sent to create an inspiration */
 export interface InspirationInput {

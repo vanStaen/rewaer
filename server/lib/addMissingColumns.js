@@ -1,0 +1,31 @@
+import { DataTypes } from "sequelize";
+
+/** Columns added to existing tables after they were created */
+export const ADDED_COLUMNS = {
+  inspirations: {
+    originalMediaId: { type: DataTypes.STRING, allowNull: true },
+  },
+};
+
+/**
+ * `sequelize.sync()` creates the missing tables, but does not add the
+ * columns added to the models of existing tables: this adds them.
+ * Idempotent: columns that already exist are left untouched. Returns the
+ * added columns, as "table.column".
+ */
+export const addMissingColumns = async (
+  queryInterface,
+  addedColumns = ADDED_COLUMNS,
+) => {
+  const added = [];
+  for (const [table, columns] of Object.entries(addedColumns)) {
+    const existing = await queryInterface.describeTable(table);
+    for (const [column, definition] of Object.entries(columns)) {
+      if (!existing[column]) {
+        await queryInterface.addColumn(table, column, definition);
+        added.push(`${table}.${column}`);
+      }
+    }
+  }
+  return added;
+};

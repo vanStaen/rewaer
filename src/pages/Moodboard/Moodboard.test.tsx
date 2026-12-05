@@ -10,7 +10,9 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { Moodboard } from "./Moodboard";
 import {
+  addComment,
   deleteInspiration,
+  fetchComments,
   fetchMoodboard,
   updateInspiration,
 } from "./moodboardApi";
@@ -25,7 +27,7 @@ jest.mock("@stores/pageStore/pageStore.js", () => ({
   pageStore: { setMenuSelected: (key: string) => mockSetMenuSelected(key) },
 }));
 jest.mock("@stores/userStore/userStore.js", () => ({
-  userStore: { language: "en" },
+  userStore: { language: "en", id: "1", userName: "me", avatar: null },
 }));
 jest.mock("@stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
@@ -33,10 +35,25 @@ jest.mock("@stores/authStore/authStore.js", () => ({
 jest.mock("@hooks/useMediaUrl", () => ({
   useMediaUrl: (mediaId: string) => [`https://s3/${mediaId}`, false, false],
 }));
+// The shared edit tools: a button that gives a new picture
+jest.mock("@components/ImageEditBar/ImageEditBar", () => ({
+  ImageEditBar: ({
+    onMediaChange,
+  }: {
+    onMediaChange: (mediaId: string) => Promise<void>;
+  }) => (
+    <button type="button" onClick={() => onMediaChange("1/rotated")}>
+      rotate
+    </button>
+  ),
+}));
 jest.mock("./moodboardApi", () => ({
   fetchMoodboard: jest.fn(),
   updateInspiration: jest.fn(),
   deleteInspiration: jest.fn(),
+  fetchComments: jest.fn(),
+  addComment: jest.fn(),
+  deleteComment: jest.fn(),
 }));
 
 const INSPIRATIONS: Inspiration[] = [
@@ -49,6 +66,7 @@ const INSPIRATIONS: Inspiration[] = [
     season: "S1",
     text: "Linen shirt tucked in, rolled sleeves.",
     link: "https://www.example.com/summer-linen",
+    createdAt: Date.UTC(2026, 5, 1),
   },
   {
     id: "2",
@@ -58,6 +76,7 @@ const INSPIRATIONS: Inspiration[] = [
     category: "L2",
     season: "S2",
     uploader: { id: "2", userName: "vic" },
+    commentCount: 2,
   },
   {
     id: "3",
@@ -75,6 +94,7 @@ const renderMoodboard = (path = "/moodboard") =>
       <Routes>
         <Route path="moodboard/" element={<Moodboard />} />
         <Route path="moodboard/add" element={<div>add page</div>} />
+        <Route path="vic" element={<div>profile of vic</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -211,5 +231,235 @@ describe("Moodboard", () => {
     );
     await waitFor(() => expect(cards()).toHaveLength(2));
     expect(deleteInspiration).toHaveBeenCalledWith("2");
+  });
+
+  describe("inspiration viewer", () => {
+    const COMMENT = {
+      id: "10",
+      inspirationId: "1",
+      authorId: "2",
+      author: { id: "2", userName: "vic", avatar: null },
+      text: "Great look!",
+      createdAt: Date.now() - 3 * 3600 * 1000,
+    };
+    const viewer = () => screen.getByTestId("inspiration-viewer");
+    const openMenu = async () => {
+      fireEvent.click(
+        within(viewer()).getByRole("button", {
+          name: "moodboard.viewer.moreActions",
+        }),
+      );
+      return waitFor(() => {
+        const menu = document.querySelector(".ant-dropdown-menu");
+        if (!menu) throw new Error("no menu");
+        return menu as HTMLElement;
+      });
+    };
+
+    beforeEach(() => {
+      (fetchComments as jest.Mock).mockResolvedValue([COMMENT]);
+    });
+
+    it("opens a picture with its data and comments, and closes", async () => {
+      renderMoodboard();
+      const [card] = await screen.findAllByTestId("inspiration-card");
+      fireEvent.click(
+        within(card).getByRole("button", { name: "moodboard.viewer.open" }),
+      );
+      expect(
+        within(viewer()).getByAltText("Linen shirt tucked in, rolled sleeves."),
+      ).toHaveAttribute("src", "https://s3/1/a");
+      // The note, by its author (the owner: "me")
+      expect(
+        within(viewer()).getByText("Linen shirt tucked in, rolled sleeves.", {
+          selector: "p",
+        }),
+      ).toHaveTextContent("me Linen shirt");
+      const details = within(viewer()).getByTestId("inspiration-caption");
+      expect(
+        within(details).getByRole("link", { name: "#Casual" }),
+      ).toHaveAttribute("href", "/moodboard?category=L5");
+      expect(
+        within(details).getByRole("link", { name: /example.com/ }),
+      ).toHaveAttribute("target", "_blank");
+      expect(
+        within(details).getByText("moodboard.viewer.addedOn"),
+      ).toBeInTheDocument();
+      expect(
+        within(details).getByText("moodboard.viewer.public"),
+      ).toBeInTheDocument();
+
+      expect(
+        await within(viewer()).findByText("Great look!"),
+      ).toBeInTheDocument();
+      expect(
+        within(viewer()).getAllByRole("link", { name: "vic" })[0],
+      ).toHaveAttribute("href", "/vic");
+      expect(fetchComments).toHaveBeenCalledWith("1");
+      expect(document.body.style.overflow).toBe("hidden");
+
+      fireEvent.click(
+        within(viewer()).getByRole("button", {
+          name: "moodboard.viewer.close",
+        }),
+      );
+      await waitFor(() =>
+        expect(screen.queryByTestId("inspiration-viewer")).toBeNull(),
+      );
+      expect(document.body.style.overflow).toBe("");
+    });
+
+    it("shows who sent an inspiration from a visitor", async () => {
+      renderMoodboard("/moodboard?inspiration=2");
+      await screen.findByTestId("inspiration-viewer");
+      expect(
+        within(viewer()).getByText("moodboard.sentBy"),
+      ).toBeInTheDocument();
+      expect(
+        within(viewer()).getByText("moodboard.private"),
+      ).toBeInTheDocument();
+    });
+
+    it("adds a comment and counts it", async () => {
+      (addComment as jest.Mock).mockResolvedValue({
+        ...COMMENT,
+        id: "11",
+        authorId: "1",
+        author: { id: "1", userName: "me", avatar: null },
+        text: "Thanks!",
+      });
+      renderMoodboard("/moodboard?inspiration=1");
+      await within(await screen.findByTestId("inspiration-viewer")).findByText(
+        "Great look!",
+      );
+      const count = () =>
+        screen.getByTestId("inspiration-viewer-comment-count");
+      expect(count()).toHaveTextContent("1");
+      const input = within(viewer()).getByRole("textbox", {
+        name: "moodboard.viewer.addComment",
+      });
+      fireEvent.change(input, { target: { value: "  Thanks!  " } });
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(addComment).toHaveBeenCalledWith("1", "Thanks!");
+      expect(await within(viewer()).findByText("Thanks!")).toBeInTheDocument();
+      expect(count()).toHaveTextContent("2");
+      expect(input).toHaveValue("");
+      // The count of the card follows
+      expect(
+        within(cards()[0]).getByTestId("inspiration-comment-count"),
+      ).toHaveTextContent("2");
+    });
+
+    it("goes to the next and previous inspiration", async () => {
+      renderMoodboard("/moodboard?inspiration=1");
+      await screen.findByTestId("inspiration-viewer");
+      expect(
+        within(viewer()).queryByRole("button", {
+          name: "moodboard.viewer.previous",
+        }),
+      ).toBeNull();
+      fireEvent.click(
+        within(viewer()).getByRole("button", { name: "moodboard.viewer.next" }),
+      );
+      await waitFor(() => expect(fetchComments).toHaveBeenCalledWith("2"));
+      fireEvent.keyDown(window, { key: "ArrowRight" });
+      await waitFor(() => expect(fetchComments).toHaveBeenCalledWith("3"));
+      expect(
+        within(viewer()).queryByRole("button", {
+          name: "moodboard.viewer.next",
+        }),
+      ).toBeNull();
+      fireEvent.keyDown(window, { key: "ArrowLeft" });
+      await waitFor(() =>
+        expect(
+          within(viewer()).getByText("moodboard.sentBy"),
+        ).toBeInTheDocument(),
+      );
+      fireEvent.keyDown(window, { key: "Escape" });
+      await waitFor(() =>
+        expect(screen.queryByTestId("inspiration-viewer")).toBeNull(),
+      );
+    });
+
+    it("makes the inspiration private from its menu", async () => {
+      (updateInspiration as jest.Mock).mockResolvedValue({
+        ...INSPIRATIONS[0],
+        private: true,
+      });
+      renderMoodboard("/moodboard?inspiration=1");
+      await screen.findByTestId("inspiration-viewer");
+      const menu = await openMenu();
+      fireEvent.click(within(menu).getByText("moodboard.makePrivate"));
+      expect(updateInspiration).toHaveBeenCalledWith("1", { private: true });
+      expect(
+        await within(viewer()).findByText("moodboard.private"),
+      ).toBeInTheDocument();
+    });
+
+    it("deletes the inspiration from its menu and shows the next one", async () => {
+      (deleteInspiration as jest.Mock).mockResolvedValue({ success: true });
+      renderMoodboard("/moodboard?inspiration=1");
+      await screen.findByTestId("inspiration-viewer");
+      const menu = await openMenu();
+      fireEvent.click(within(menu).getByText("moodboard.delete"));
+      const dialog = await screen.findByRole("dialog", {
+        name: "moodboard.deleteConfirm",
+      });
+      fireEvent.click(
+        within(dialog).getByRole("button", { name: "moodboard.delete" }),
+      );
+      await waitFor(() => expect(deleteInspiration).toHaveBeenCalledWith("1"));
+      await waitFor(() => expect(cards()).toHaveLength(2));
+      expect(
+        within(viewer()).getByText("moodboard.sentBy"),
+      ).toBeInTheDocument();
+    });
+
+    it("edits the picture from the menu", async () => {
+      (updateInspiration as jest.Mock).mockResolvedValue({
+        ...INSPIRATIONS[0],
+        mediaId: "1/rotated",
+        originalMediaId: "1/a",
+      });
+      renderMoodboard("/moodboard?inspiration=1");
+      await screen.findByTestId("inspiration-viewer");
+      expect(screen.queryByTestId("inspiration-edit-bar")).toBeNull();
+      const menu = await openMenu();
+      fireEvent.click(within(menu).getByText("moodboard.viewer.editPicture"));
+      fireEvent.click(
+        within(screen.getByTestId("inspiration-edit-bar")).getByText("rotate"),
+      );
+      expect(updateInspiration).toHaveBeenCalledWith("1", {
+        mediaId: "1/rotated",
+      });
+      await waitFor(() =>
+        expect(
+          within(viewer()).getByAltText(
+            "Linen shirt tucked in, rolled sleeves.",
+          ),
+        ).toHaveAttribute("src", "https://s3/1/rotated"),
+      );
+      // The card of the moodboard shows it too
+      expect(
+        within(cards()[0]).getByAltText(
+          "Linen shirt tucked in, rolled sleeves.",
+        ),
+      ).toHaveAttribute("src", "https://s3/1/rotated");
+      fireEvent.click(
+        within(viewer()).getByRole("button", { name: /moodboard.viewer.done/ }),
+      );
+      expect(screen.queryByTestId("inspiration-edit-bar")).toBeNull();
+    });
+
+    it("shows the comment count on the cards", async () => {
+      renderMoodboard();
+      await screen.findAllByTestId("inspiration-card");
+      expect(
+        within(cards()[1]).getByTestId("inspiration-comment-count"),
+      ).toHaveTextContent("2");
+      expect(
+        within(cards()[0]).queryByTestId("inspiration-comment-count"),
+      ).toBeNull();
+    });
   });
 });

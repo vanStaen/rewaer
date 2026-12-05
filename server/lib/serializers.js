@@ -108,6 +108,7 @@ export const serializeInspiration = (row) => {
   return {
     ...pick(inspiration, [
       "mediaId",
+      "originalMediaId",
       "category",
       "season",
       "text",
@@ -122,6 +123,7 @@ export const serializeInspiration = (row) => {
         ? "mine"
         : "visitors",
     uploader: serializeUserSummary(inspiration.uploader) ?? null,
+    commentCount: Number(inspiration.commentCount ?? 0),
     createdAt: toTimestamp(inspiration.createdAt),
     updatedAt: toTimestamp(inspiration.updatedAt),
   };
@@ -193,5 +195,19 @@ export const serializeProfile = (row) => {
         "dislikes",
       ]),
     ),
+  };
+};
+
+/** A comment on an inspiration, with the public card of its author. */
+export const serializeInspirationComment = (row) => {
+  const comment = plain(row);
+  if (!comment) return comment;
+  return {
+    id: toId(comment.id),
+    inspirationId: toId(comment.inspirationId),
+    authorId: toId(comment.authorId),
+    author: serializeUserSummary(comment.author) ?? null,
+    text: comment.text,
+    createdAt: toTimestamp(comment.createdAt),
   };
 };

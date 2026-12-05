@@ -18,6 +18,12 @@ export const Inspiration = sequelize.sequelize.define("inspiration", {
     type: DataTypes.STRING,
     allowNull: false,
   },
+  // The picture as first added, kept while the picture is edited (rotated,
+  // cropped…) so it can be restored. Null until the picture is edited.
+  originalMediaId: {
+    type: DataTypes.STRING,
+    defaultValue: null,
+  },
   // Same tags as looks: codes of lookCategory and seasons
   category: {
     type: DataTypes.STRING,
