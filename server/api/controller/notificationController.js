@@ -16,7 +16,7 @@ router.get("/all", async (req, res) => {
   }
 });
 
-const SEEN_PAGE_SIZE_DEFAULT = 20;
+const SEEN_PAGE_SIZE_DEFAULT = 10;
 const SEEN_PAGE_SIZE_MAX = 50;
 
 /* Notifications not clicked yet (all of them) */
@@ -38,7 +38,7 @@ router.get("/unseen", async (req, res) => {
   }
 });
 
-/* Notifications already clicked, one page at a time (?limit=&beforeId=) */
+/* Notifications already clicked, one page at a time, 10 by default (?limit=&beforeId=) */
 router.get("/seen", async (req, res) => {
   try {
     if (!req.isAuth) {

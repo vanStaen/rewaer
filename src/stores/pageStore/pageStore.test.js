@@ -87,7 +87,7 @@ describe("PageStore notifications", () => {
       .mockResolvedValueOnce({ notifications: [raw(5, true)], hasMore: false });
 
     await store.fetchMoreSeenNotifications();
-    expect(getSeenNotifications).toHaveBeenLastCalledWith(20, null);
+    expect(getSeenNotifications).toHaveBeenLastCalledWith(10, null);
     expect(store.seenNotificationsHasMore).toBe(true);
 
     // A notification clicked meanwhile does not move the cursor
@@ -95,7 +95,7 @@ describe("PageStore notifications", () => {
     store.markNotificationSeen(1);
 
     await store.fetchMoreSeenNotifications();
-    expect(getSeenNotifications).toHaveBeenLastCalledWith(20, 8);
+    expect(getSeenNotifications).toHaveBeenLastCalledWith(10, 8);
     expect(store.seenNotifications.map((n) => n.id)).toEqual([9, 8, 5, 1]);
     expect(store.seenNotificationsHasMore).toBe(false);
 

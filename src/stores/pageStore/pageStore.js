@@ -6,7 +6,7 @@ import {
 } from "../../pages/Notifications/postNotificationsSeen.ts";
 import { getUnreadMessagesCount } from "../../pages/Inbox/messageApi.ts";
 
-export const SEEN_NOTIFICATIONS_PAGE_SIZE = 20;
+export const SEEN_NOTIFICATIONS_PAGE_SIZE = 10;
 
 const normalizeNotification = (notif) => ({
   ...notif,

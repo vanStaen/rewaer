@@ -140,10 +140,14 @@ export const Notifications: React.FC = observer(() => {
             data-testid="notifications-loader"
           >
             {isLoading && (
-              <>
-                <LoadingOutlined />
+              <span
+                className="notifications__loading"
+                role="status"
+                data-testid="notifications-loading"
+              >
+                <LoadingOutlined className="notifications__spinner" />
                 <span>{t("notifications.loading")}</span>
-              </>
+              </span>
             )}
           </div>
         )}

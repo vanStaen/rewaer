@@ -120,6 +120,17 @@ describe("Notifications", () => {
     );
   });
 
+  it("shows a loader while the next seen notifications load", () => {
+    setStoreNotifications(mockNotifications);
+    pageStore.seenNotificationsHasMore = true;
+    pageStore.isLoadingSeenNotifications = true;
+    renderWithRouter(<Notifications />);
+
+    expect(screen.getByTestId("notifications-loading")).toHaveTextContent(
+      "notifications.loading",
+    );
+  });
+
   it("does not load more once all seen notifications are loaded", async () => {
     setStoreNotifications(mockNotifications);
     renderWithRouter(<Notifications />);
