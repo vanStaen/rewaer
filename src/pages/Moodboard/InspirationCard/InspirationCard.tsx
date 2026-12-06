@@ -1,5 +1,5 @@
 import React from "react";
-import { Popconfirm, Spin, Tooltip } from "antd";
+import { Spin, Tooltip } from "antd";
 import {
   BulbOutlined,
   CameraOutlined,
@@ -14,6 +14,8 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+
+import { Confirm } from "@components/Confirm/Confirm";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { getUserMoodboardPath, getProfilePath } from "@helpers/routes";
@@ -188,16 +190,12 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
               </Tooltip>
             )}
             {onDelete && (
-              <Popconfirm
+              <Confirm
                 title={t("moodboard.deleteConfirm")}
                 description={t("moodboard.deleteConfirmText")}
                 icon={<DeleteOutlined />}
-                overlayClassName="rwPopconfirm"
-                placement="top"
                 okText={t("moodboard.delete")}
                 cancelText={t("main.cancel")}
-                okButtonProps={{ danger: true }}
-                cancelButtonProps={{ autoFocus: true }}
                 onConfirm={() => onDelete(inspiration)}
               >
                 <button
@@ -208,7 +206,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
                 >
                   <DeleteOutlined />
                 </button>
-              </Popconfirm>
+              </Confirm>
             )}
           </div>
         )}

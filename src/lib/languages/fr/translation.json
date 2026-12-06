@@ -863,6 +863,15 @@
   "notFound": {
     "text": "Cette page n'existe pas."
   },
+  "maintenance": {
+    "title": "Hors ligne pour maintenance",
+    "text": "Rewaer passe chez la couturière. Nous serons de retour très bientôt.",
+    "thanks": "Merci de votre patience.",
+    "adminLogin": "Connexion admin",
+    "adminBanner": "Le mode maintenance est activé : l'application est hors ligne pour tout le monde sauf vous.",
+    "adminBannerLink": "Le gérer dans Admin › Danger",
+    "back": "Retour"
+  },
   "inbox": {
     "title": "Messages",
     "subtitle": "Tes conversations avec tes amis et les personnes que tu rencontres sur Rewaer.",

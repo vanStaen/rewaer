@@ -1,14 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Alert,
-  Button,
-  Input,
-  Popconfirm,
-  Spin,
-  Tag,
-  Tooltip,
-  message,
-} from "antd";
+import { Alert, Button, Input, Spin, Tag, Tooltip, message } from "antd";
 import type { InputRef } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
 import {
@@ -17,6 +8,8 @@ import {
   SendOutlined,
   UndoOutlined,
 } from "@ant-design/icons";
+
+import { Confirm } from "@components/Confirm/Confirm";
 
 import {
   EmailPreview,
@@ -326,10 +319,12 @@ export const EmailsTab: React.FC = () => {
                 Send me a test
               </Button>
               {template.customized && (
-                <Popconfirm
+                <Confirm
+                  icon={<RollbackOutlined />}
                   title="Back to the default template?"
                   description="Your version of this email will be lost."
                   okText="Reset"
+                  cancelText="Cancel"
                   onConfirm={handleReset}
                 >
                   <Button
@@ -339,7 +334,7 @@ export const EmailsTab: React.FC = () => {
                   >
                     Reset to default
                   </Button>
-                </Popconfirm>
+                </Confirm>
               )}
             </div>
           </section>

@@ -1,14 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Alert,
-  Button,
-  Popconfirm,
-  Segmented,
-  Spin,
-  Table,
-  Tag,
-  message,
-} from "antd";
+import { Alert, Button, Segmented, Spin, Table, Tag, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
 import {
@@ -17,6 +8,8 @@ import {
   InboxOutlined,
   RollbackOutlined,
 } from "@ant-design/icons";
+
+import { Confirm } from "@components/Confirm/Confirm";
 
 import {
   AdminReport,
@@ -246,7 +239,8 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
             Restore
           </Button>
         ) : (
-          <Popconfirm
+          <Confirm
+            icon={<InboxOutlined />}
             title={`Archive ${s.user.userName}?`}
             description={
               <span className="userTable__confirm">
@@ -255,7 +249,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
               </span>
             }
             okText="Archive"
-            okButtonProps={{ className: "userTable__confirmDanger" }}
+            cancelText="Cancel"
             onConfirm={() => toggleArchive(s.user)}
           >
             <Button
@@ -266,7 +260,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
             >
               Archive
             </Button>
-          </Popconfirm>
+          </Confirm>
         ),
     },
   ];

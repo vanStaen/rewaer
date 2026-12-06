@@ -30,6 +30,9 @@ import { Notifications } from "./pages/Notifications/Notifications";
 import { Inbox } from "./pages/Inbox/Inbox";
 import { SearchPage } from "./pages/SearchPage/SearchPage";
 import { Admin } from "./pages/Admin/Admin";
+import { Maintenance } from "./pages/Maintenance/Maintenance";
+import { maintenanceStore } from "./stores/maintenanceStore/maintenanceStore";
+import { MaintenanceBanner } from "./components/MaintenanceBanner/MaintenanceBanner";
 import { Footer } from "./components/Footer/Footer";
 import { FETCH_NEW_NOTIF_IN_MILLISECONDS } from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
@@ -55,6 +58,17 @@ const App: React.FC = observer(() => {
   useEffect(() => {
     authStore.checkAccess();
   }, []);
+
+  // Offline for maintenance? Checked again once logged in or out (the admin
+  // can use the app anyway), and every minute
+  useEffect(() => {
+    maintenanceStore.check();
+    const interval = setInterval(
+      maintenanceStore.check,
+      FETCH_NEW_NOTIF_IN_MILLISECONDS,
+    );
+    return () => clearInterval(interval);
+  }, [authStore.hasAccess]);
 
   useEffect(() => {
     userStore.fetchUserData();
@@ -141,45 +155,53 @@ const App: React.FC = observer(() => {
         },
       }}
     >
-      <BrowserRouter>
-        <div className="App">
-          {authStore.hasAccess && <MenuBar visitor={false} />}
-          <Routes>
-            <Route path="recoverpwd/:key" element={<NewPassword />} />
-            <Route path="emailverify/:verifyCode" element={<EmailVerified />} />
-            <Route path="info/" element={<Info />} />
-            <Route path="looks/" element={<Looks />} />
-            <Route path="looks/create" element={<CreateLook />} />
-            <Route path="looks/quickedits" element={<LookQuickEdit />} />
-            <Route path="looks/:userName" element={<UserLooks />} />
-            <Route path="look/:id" element={<Looks />} />
-            <Route path="items/" element={<Items />} />
-            <Route path="items/quickedits" element={<QuickEdit />} />
-            <Route path="items/add" element={<AddItem />} />
-            <Route path="items/:userName" element={<UserItems />} />
-            <Route path="item/:id" element={<Items />} />
-            <Route path="moodboard/" element={<Moodboard />} />
-            <Route path="moodboard/add" element={<AddInspiration />} />
-            <Route path="moodboard/:userName" element={<UserMoodboard />} />
-            <Route path="profile/" element={<Profile />} />
-            <Route path="editsettings/" element={<EditSettings />} />
-            <Route path="notifications/" element={<Notifications />} />
-            <Route path="inbox/" element={<Inbox />} />
-            <Route path="inbox/:userName" element={<Inbox />} />
-            <Route path="search/" element={<SearchPage />} />
-            <Route path="admin/" element={<Admin />} />
-            <Route path="user/:username" element={<Profile />} />
-            {authStore.hasAccess ? (
-              <Route path="/" element={<Looks />} />
-            ) : (
-              <Route path="/" element={<Welcome showLogin={true} />} />
-            )}
-            {/* Includes /items/:id and /looks/:id: detail pages are /item/:id and /look/:id */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-          {authStore.hasAccess && <Footer />}
-        </div>
-      </BrowserRouter>
+      {!maintenanceStore.isChecked ? null : maintenanceStore.isOffline ? (
+        <Maintenance />
+      ) : (
+        <BrowserRouter>
+          <div className="App">
+            <MaintenanceBanner />
+            {authStore.hasAccess && <MenuBar visitor={false} />}
+            <Routes>
+              <Route path="recoverpwd/:key" element={<NewPassword />} />
+              <Route
+                path="emailverify/:verifyCode"
+                element={<EmailVerified />}
+              />
+              <Route path="info/" element={<Info />} />
+              <Route path="looks/" element={<Looks />} />
+              <Route path="looks/create" element={<CreateLook />} />
+              <Route path="looks/quickedits" element={<LookQuickEdit />} />
+              <Route path="looks/:userName" element={<UserLooks />} />
+              <Route path="look/:id" element={<Looks />} />
+              <Route path="items/" element={<Items />} />
+              <Route path="items/quickedits" element={<QuickEdit />} />
+              <Route path="items/add" element={<AddItem />} />
+              <Route path="items/:userName" element={<UserItems />} />
+              <Route path="item/:id" element={<Items />} />
+              <Route path="moodboard/" element={<Moodboard />} />
+              <Route path="moodboard/add" element={<AddInspiration />} />
+              <Route path="moodboard/:userName" element={<UserMoodboard />} />
+              <Route path="profile/" element={<Profile />} />
+              <Route path="editsettings/" element={<EditSettings />} />
+              <Route path="notifications/" element={<Notifications />} />
+              <Route path="inbox/" element={<Inbox />} />
+              <Route path="inbox/:userName" element={<Inbox />} />
+              <Route path="search/" element={<SearchPage />} />
+              <Route path="admin/" element={<Admin />} />
+              <Route path="user/:username" element={<Profile />} />
+              {authStore.hasAccess ? (
+                <Route path="/" element={<Looks />} />
+              ) : (
+                <Route path="/" element={<Welcome showLogin={true} />} />
+              )}
+              {/* Includes /items/:id and /looks/:id: detail pages are /item/:id and /look/:id */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+            {authStore.hasAccess && <Footer />}
+          </div>
+        </BrowserRouter>
+      )}
     </ConfigProvider>
   );
 });

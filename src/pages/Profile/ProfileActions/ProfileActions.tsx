@@ -28,6 +28,7 @@ import { postFriendRequest } from "./postFriendRequest";
 
 import "./ProfileActions.less";
 import { notifyError } from "@helpers/notifyError";
+import { confirmDialog } from "@helpers/confirmAction";
 
 type Action =
   | "follow"
@@ -102,13 +103,13 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
     };
 
     const confirmBlock = () => {
-      modal.confirm({
+      confirmDialog(modal.confirm, {
+        icon: <StopOutlined />,
         title: t("profile.blockConfirmTitle", {
           userName: profileStore.userName,
         }),
         content: t("profile.blockConfirmDescription"),
         okText: t("profile.block"),
-        okButtonProps: { danger: true },
         cancelText: t("report.cancel"),
         onOk: () => handleClick("block"),
       });
