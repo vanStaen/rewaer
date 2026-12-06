@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { Button, Popover, Spin, Tag, Tooltip, notification } from "antd";
 import {
-  Button,
-  Popover,
-  Spin,
-  Switch,
-  Tag,
-  Tooltip,
-  notification,
-} from "antd";
-import { GlobalOutlined, LockOutlined, SkinOutlined } from "@ant-design/icons";
+  EyeInvisibleOutlined,
+  GlobalOutlined,
+  LockOutlined,
+  SkinOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -19,6 +16,7 @@ import {
   declineSuggestion,
   fetchPendingSuggestions,
   fetchSentSuggestions,
+  hideSentSuggestion,
 } from "@pages/Looks/lookSuggestionApi";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { userStore } from "@stores/userStore/userStore.js";
@@ -57,17 +55,6 @@ const PREVIEW_TILES = 4;
 
 // Suggested looks shown at first, and added by each "Load more"
 const LOOKS_PAGE = 2;
-
-// Whether the visitor hides the looks already accepted, kept between visits
-const HIDE_ACCEPTED_KEY = "rewaer.profileStylist.hideAccepted";
-
-const readHideAccepted = (): boolean => {
-  try {
-    return localStorage.getItem(HIDE_ACCEPTED_KEY) === "true";
-  } catch {
-    return false;
-  }
-};
 
 /**
  * A list of suggested looks, of which only the first ones show: the last one
@@ -406,72 +393,67 @@ const PendingSuggestions: React.FC = () => {
 const SentSuggestions: React.FC<{ userName: string }> = ({ userName }) => {
   const { t } = useTranslation();
   const [load] = useState(() => () => fetchSentSuggestions(userName));
-  const [suggestions] = useSuggestions(load);
-  const [hideAccepted, setHideAccepted] = useState<boolean>(readHideAccepted);
+  const [suggestions, setSuggestions] = useSuggestions(load);
+
+  /** Hides an accepted look, for good: it goes away at once */
+  const hide = async (suggestion: LookSuggestion) => {
+    setSuggestions(
+      (current) => current?.filter((s) => s.id !== suggestion.id) ?? null,
+    );
+    try {
+      await hideSentSuggestion(suggestion.id);
+    } catch (err) {
+      setSuggestions((current) =>
+        current
+          ? [...current, suggestion].sort((a, b) => b.createdAt - a.createdAt)
+          : current,
+      );
+      notifyError(err, t("profile.hideLookFailed"));
+    }
+  };
 
   if (!suggestions?.length) {
     return null;
   }
-  const hasAccepted = suggestions.some((s) => s.status === "accepted");
-  const shown =
-    hideAccepted && hasAccepted
-      ? suggestions.filter((s) => s.status !== "accepted")
-      : suggestions;
-
-  const toggleHideAccepted = (checked: boolean) => {
-    setHideAccepted(checked);
-    try {
-      localStorage.setItem(HIDE_ACCEPTED_KEY, String(checked));
-    } catch {
-      // Not kept between visits, then
-    }
-  };
-
   return (
-    <>
-      {hasAccepted && (
-        <label className="profileStylist__filter">
-          <Switch
-            size="small"
-            checked={hideAccepted}
-            onChange={toggleHideAccepted}
-            data-testid="hide-accepted"
-          />
-          {t("profile.hideAcceptedLooks")}
-        </label>
+    <FoldedList
+      entries={suggestions}
+      renderEntry={(suggestion) => (
+        <li
+          key={suggestion.id}
+          className="profileStylist__suggestion"
+          data-testid="sent-suggestion"
+        >
+          <SuggestionPreview suggestion={suggestion} />
+          <div className="profileStylist__suggestionInfo">
+            <span className="profileStylist__suggestionTitle">
+              {suggestion.title}
+            </span>
+            <span className="profileStylist__status">
+              <Tag
+                className="profileStylist__tag"
+                color={STATUS_COLOR[suggestion.status]}
+              >
+                {t(`profile.suggestionStatus.${suggestion.status}`)}
+              </Tag>
+              {suggestion.status === "accepted" && (
+                <Tooltip title={t("profile.hideLook")} mouseEnterDelay={0.3}>
+                  <button
+                    type="button"
+                    className="profileStylist__hide"
+                    onClick={() => hide(suggestion)}
+                    aria-label={t("profile.hideLook")}
+                    data-testid="hide-suggestion"
+                  >
+                    <EyeInvisibleOutlined />
+                  </button>
+                </Tooltip>
+              )}
+            </span>
+          </div>
+        </li>
       )}
-      {shown.length === 0 ? (
-        <p className="profileStylist__empty profileStylist__empty--list">
-          {t("profile.allLooksAccepted")}
-        </p>
-      ) : (
-        <FoldedList
-          // Filtering starts over from the first looks
-          key={String(hideAccepted)}
-          entries={shown}
-          renderEntry={(suggestion) => (
-            <li
-              key={suggestion.id}
-              className="profileStylist__suggestion"
-              data-testid="sent-suggestion"
-            >
-              <SuggestionPreview suggestion={suggestion} />
-              <div className="profileStylist__suggestionInfo">
-                <span className="profileStylist__suggestionTitle">
-                  {suggestion.title}
-                </span>
-                <Tag
-                  className="profileStylist__tag"
-                  color={STATUS_COLOR[suggestion.status]}
-                >
-                  {t(`profile.suggestionStatus.${suggestion.status}`)}
-                </Tag>
-              </div>
-            </li>
-          )}
-        />
-      )}
-    </>
+    />
   );
 };
 

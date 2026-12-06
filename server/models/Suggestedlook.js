@@ -48,6 +48,12 @@ export const Suggestedlook = sequelize.sequelize.define("suggestedlook", {
     type: DataTypes.INTEGER,
     defaultValue: null,
   },
+  // Once accepted, the stylist hid it from the looks they sent
+  hiddenByStylist: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+    allowNull: false,
+  },
 });
 
 User.hasMany(Suggestedlook, { foreignKey: "userId", onDelete: "CASCADE" });

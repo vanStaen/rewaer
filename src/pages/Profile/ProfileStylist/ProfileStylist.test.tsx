@@ -1,9 +1,12 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { ProfileStylist } from "./ProfileStylist";
-import { fetchSentSuggestions } from "@pages/Looks/lookSuggestionApi";
+import {
+  fetchSentSuggestions,
+  hideSentSuggestion,
+} from "@pages/Looks/lookSuggestionApi";
 import {
   LookSuggestion,
   LookSuggestionStatus,
@@ -29,7 +32,9 @@ jest.mock("@pages/Looks/lookSuggestionApi", () => ({
   declineSuggestion: jest.fn(),
   fetchPendingSuggestions: jest.fn(),
   fetchSentSuggestions: jest.fn(),
+  hideSentSuggestion: jest.fn(),
 }));
+jest.mock("@helpers/notifyError", () => ({ notifyError: jest.fn() }));
 
 const suggestion = (
   id: string,
@@ -56,10 +61,10 @@ const renderStylist = () =>
 
 describe("ProfileStylist, the looks sent", () => {
   beforeEach(() => {
-    localStorage.clear();
+    jest.clearAllMocks();
     (fetchSentSuggestions as jest.Mock).mockResolvedValue([
-      suggestion("1", "pending"),
-      suggestion("2", "accepted"),
+      { ...suggestion("1", "pending"), createdAt: 5 },
+      { ...suggestion("2", "accepted"), createdAt: 4 },
       suggestion("3", "accepted"),
       suggestion("4", "pending"),
       suggestion("5", "accepted"),
@@ -76,26 +81,28 @@ describe("ProfileStylist, the looks sent", () => {
     expect(screen.queryByText("profile.loadMoreLooks")).toBeNull();
   });
 
-  it("hides the accepted looks, and remembers it", async () => {
+  it("offers to hide the accepted looks only", async () => {
     renderStylist();
     await screen.findAllByTestId("sent-suggestion");
-    fireEvent.click(screen.getByTestId("hide-accepted"));
-    const shown = screen.getAllByTestId("sent-suggestion");
-    expect(shown).toHaveLength(2);
-    expect(screen.getByText("Look 1")).toBeTruthy();
-    expect(screen.getByText("Look 4")).toBeTruthy();
-    expect(screen.queryByText("profile.loadMoreLooks")).toBeNull();
-    expect(localStorage.getItem("rewaer.profileStylist.hideAccepted")).toBe(
-      "true",
-    );
+    fireEvent.click(screen.getByText("profile.loadMoreLooks"));
+    fireEvent.click(screen.getByText("profile.loadMoreLooks"));
+    expect(screen.getAllByTestId("hide-suggestion")).toHaveLength(3);
   });
 
-  it("says so when all the looks are accepted and hidden", async () => {
-    localStorage.setItem("rewaer.profileStylist.hideAccepted", "true");
-    (fetchSentSuggestions as jest.Mock).mockResolvedValue([
-      suggestion("2", "accepted"),
-    ]);
+  it("hides an accepted look, for good", async () => {
+    (hideSentSuggestion as jest.Mock).mockResolvedValue({ success: true });
     renderStylist();
-    expect(await screen.findByText("profile.allLooksAccepted")).toBeTruthy();
+    await screen.findByText("Look 2");
+    fireEvent.click(screen.getByTestId("hide-suggestion"));
+    expect(screen.queryByText("Look 2")).toBeNull();
+    expect(hideSentSuggestion).toHaveBeenCalledWith("2");
+  });
+
+  it("shows the look again when it could not be hidden", async () => {
+    (hideSentSuggestion as jest.Mock).mockRejectedValue(new Error("down"));
+    renderStylist();
+    await screen.findByText("Look 2");
+    fireEvent.click(screen.getByTestId("hide-suggestion"));
+    await waitFor(() => expect(screen.getByText("Look 2")).toBeTruthy());
   });
 });

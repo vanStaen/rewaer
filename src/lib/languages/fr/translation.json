@@ -275,8 +275,8 @@
     "suggestionDeclined": "Le look a été refusé",
     "suggestionModerationFailed": "Le look n'a pas pu être mis à jour. Réessaie.",
     "loadMoreLooks": "Voir plus",
-    "hideAcceptedLooks": "Masquer les looks acceptés",
-    "allLooksAccepted": "Tous tes looks ont été acceptés",
+    "hideLook": "Masquer ce look",
+    "hideLookFailed": "Le look n'a pas pu être masqué. Réessaie.",
     "suggestionStatus": {
       "pending": "En attente de validation",
       "accepted": "Accepté",

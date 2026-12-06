@@ -107,6 +107,17 @@ router.post("/suggestion/:id/accept", async (req, res) => {
   }
 });
 
+// Hide, for good, an accepted look the user created for another user, from
+// the looks they sent
+router.post("/suggestion/:id/hide", async (req, res) => {
+  try {
+    await lookSuggestionService.hideSentSuggestion(req.userId, req.params.id);
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // Decline a look created for the user
 router.post("/suggestion/:id/decline", async (req, res) => {
   try {

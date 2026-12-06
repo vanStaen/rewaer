@@ -290,3 +290,38 @@ describe("lookSuggestionService", () => {
     );
   });
 });
+
+describe("lookSuggestionService, the looks sent", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("leaves out the looks the stylist hid", async () => {
+    findVisibleUser.mockResolvedValue(OWNER);
+    Suggestedlook.findAll.mockResolvedValue([]);
+    Item.findAll.mockResolvedValue([]);
+    await lookSuggestionService.getSentSuggestions(7, "theresa");
+    expect(Suggestedlook.findAll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: 2, stylistId: 7, hiddenByStylist: false },
+      }),
+    );
+  });
+
+  it("hides an accepted look of the stylist", async () => {
+    const update = jest.fn();
+    Suggestedlook.findOne.mockResolvedValue({ id: 5, update });
+    await lookSuggestionService.hideSentSuggestion(7, "5");
+    expect(Suggestedlook.findOne).toHaveBeenCalledWith({
+      where: { id: 5, stylistId: 7, status: "accepted" },
+    });
+    expect(update).toHaveBeenCalledWith({ hiddenByStylist: true });
+  });
+
+  it("does not hide a look that is not an accepted one of the stylist", async () => {
+    Suggestedlook.findOne.mockResolvedValue(null);
+    await expect(
+      lookSuggestionService.hideSentSuggestion(7, "5"),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});

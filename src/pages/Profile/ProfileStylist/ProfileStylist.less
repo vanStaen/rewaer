@@ -31,23 +31,34 @@
     text-align: center;
   }
 
-  &__empty--list {
-    margin-bottom: 14px;
+  // The status of a look sent, and, once accepted, a quiet way to hide it
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
   }
 
-  // "Hide accepted looks"
-  &__filter {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    margin: -4px 0 10px;
+  &__hide {
+    display: inline-flex;
+    padding: 4px;
+    border: none;
+    border-radius: @items-radius;
+    background: none;
     color: @items-text-muted;
-    font-size: 12px;
+    font-size: 13px;
     cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.15s;
 
-    .ant-switch-checked {
-      background: @items-accent;
+    &:hover,
+    &:focus-visible {
+      color: @items-text;
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: 2px solid @items-accent;
+      outline-offset: 1px;
     }
   }
 

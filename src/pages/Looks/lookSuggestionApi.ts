@@ -25,6 +25,10 @@ export const acceptSuggestion = (id: string, isPrivate: boolean) =>
     private: isPrivate,
   });
 
+/** Hides, for good, an accepted look the user created for another user */
+export const hideSentSuggestion = (id: string) =>
+  apiJson(`/look/suggestion/${encodeURIComponent(id)}/hide`, "POST");
+
 /** Declines a look created for the user */
 export const declineSuggestion = (id: string) =>
   apiJson(`/look/suggestion/${encodeURIComponent(id)}/decline`, "POST");

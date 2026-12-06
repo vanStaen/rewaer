@@ -275,8 +275,8 @@
     "suggestionDeclined": "The look was declined",
     "suggestionModerationFailed": "The look could not be updated. Please try again.",
     "loadMoreLooks": "Load more",
-    "hideAcceptedLooks": "Hide accepted looks",
-    "allLooksAccepted": "All your looks were accepted",
+    "hideLook": "Hide this look",
+    "hideLookFailed": "The look could not be hidden. Please try again.",
     "suggestionStatus": {
       "pending": "Waiting for approval",
       "accepted": "Accepted",
