@@ -21,21 +21,28 @@
     margin-right: 6px;
   }
 
-  // On its own line. Doubled class: stronger than the green links of the
-  // app, also on hover
-  &__link&__link {
+  // On its own line. It stays white in every state, visited included: the
+  // global link styles (#root .App a, a:visited, a:hover) are more specific
+  // than this rule, hence the !important
+  &__link {
     display: block;
     margin-top: 2px;
-    color: #fff;
     font-weight: 600;
-    text-decoration: underline;
+    text-decoration: underline !important;
     text-underline-offset: 2px;
 
+    &,
+    &:link,
+    &:visited,
     &:hover,
     &:focus-visible,
     &:active {
-      color: #fff;
-      text-decoration-thickness: 2px;
+      color: #fff !important;
+    }
+
+    &:hover,
+    &:focus-visible {
+      text-decoration-thickness: 2px !important;
     }
   }
 }
