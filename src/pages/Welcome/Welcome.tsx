@@ -1,10 +1,10 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { LoginForm } from "@components/LoginForm/LoginForm";
 import { SignUpForm } from "@components/SignUpForm/SignUpForm";
 import { AlreadyMember } from "@components/SignUpForm/AlreadyMember";
 import { LanguageDropDown } from "@components/LanguageDropDown/LanguageDropDown";
-import { isMobileCheck } from "@helpers/dev/checkMobileTablet.js";
 
 import clothesImage from "@img/clothes.jpg";
 
@@ -16,25 +16,36 @@ export interface WelcomeProps {
 
 export const Welcome: React.FC<WelcomeProps> = (props) => {
   const [showLogin, setShowLogin] = useState<boolean>(props.showLogin ?? true);
-  const isMobile = isMobileCheck();
+  const { t } = useTranslation();
+
+  // The picture fills the brand panel on desktop, and the whole page behind
+  // the form card on mobile.
+  const style = {
+    "--welcome-image": `url(${clothesImage})`,
+  } as React.CSSProperties;
 
   return (
-    <div className="welcome__container">
-      <div className="welcome__alreadyMember">
-        <AlreadyMember showLogin={showLogin} setShowLogin={setShowLogin} />
-      </div>
-      <div
-        className="welcome__leftPanel"
-        style={{ backgroundImage: `url(${clothesImage})` }}
-      >
+    <div className="welcome" style={style}>
+      <aside className="welcome__brand">
         <LanguageDropDown />
-      </div>
-      <div
-        className="welcome__rightPanel"
-        style={{ backgroundImage: isMobile ? `url(${clothesImage})` : "none" }}
-      >
-        {showLogin ? <LoginForm /> : <SignUpForm setShowLogin={setShowLogin} />}
-      </div>
+        <div className="welcome__brandContent">
+          <div className="welcome__logo">rewaer</div>
+          <p className="welcome__tagline">{t("login.tagline")}</p>
+        </div>
+      </aside>
+
+      <main className="welcome__main">
+        <div className="welcome__card">
+          {showLogin ? (
+            <LoginForm />
+          ) : (
+            <SignUpForm setShowLogin={setShowLogin} />
+          )}
+          <div className="welcome__switch">
+            <AlreadyMember showLogin={showLogin} setShowLogin={setShowLogin} />
+          </div>
+        </div>
+      </main>
     </div>
   );
 };

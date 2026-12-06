@@ -1,45 +1,30 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-import "./AlreadyMember.less";
+import "../AuthForm/AuthForm.less";
 
 export interface AlreadyMemberProps {
   showLogin: boolean;
   setShowLogin: (show: boolean) => void;
 }
 
-export const AlreadyMember: React.FC<AlreadyMemberProps> = (props) => {
+// Switch between the login and the sign up form
+export const AlreadyMember: React.FC<AlreadyMemberProps> = ({
+  showLogin,
+  setShowLogin,
+}) => {
   const { t } = useTranslation();
 
   return (
-    <div style={{ paddingTop: "15px" }}>
-      {props.showLogin ? (
-        <>
-          <div className="alreadyMember__title">{t("login.newHere")}?</div>
-          <div className="alreadyMember__action">
-            &nbsp;
-            <span
-              className="link"
-              onClick={() => props.setShowLogin(!props.showLogin)}
-            >
-              {t("login.signUp")}
-            </span>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="alreadyMember__title">{t("login.member")}?</div>
-          <div className="alreadyMember__action">
-            &nbsp;
-            <span
-              className="link"
-              onClick={() => props.setShowLogin(!props.showLogin)}
-            >
-              {t("login.login")}
-            </span>
-          </div>
-        </>
-      )}
-    </div>
+    <p className="alreadyMember">
+      {showLogin ? t("login.newHere") : t("login.member")}?{" "}
+      <button
+        type="button"
+        className="authForm__link"
+        onClick={() => setShowLogin(!showLogin)}
+      >
+        {showLogin ? t("login.signUp") : t("login.login")}
+      </button>
+    </p>
   );
 };

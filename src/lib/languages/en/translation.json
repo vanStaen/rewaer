@@ -124,7 +124,14 @@
     "updatePassword": "Update password",
     "linkNotValidAnymore": "Link not valid anymore.",
     "usernameShouldNotBeAnEmail": "Your username should not be an email",
-    "forbiddenUsername": "This username is not available"
+    "forbiddenUsername": "This username is not available",
+    "welcomeBack": "Welcome back",
+    "loginSubtitle": "Log in to your wardrobe, looks and moodboard.",
+    "forgotPassword": "Forgot password?",
+    "signupTitle": "Create your account",
+    "signupSubtitle": "Join rewaer and give your clothes a longer life.",
+    "recoverSubtitle": "Enter your email and we will send you a link to reset your password.",
+    "tagline": "Wear what you own. Love it longer."
   },
   "menu": {
     "profile": "Profile",

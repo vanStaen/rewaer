@@ -1,51 +1,178 @@
-.welcome__container {
-  .welcome__leftPanel {
-    width: 40vw;
-    height: 100vh;
-    display: inline-block;
-    vertical-align: top;
-    background-repeat: no-repeat;
+// Welcome page of the visitors: a picture with the brand on the left, the
+// login / sign up form on the right. Under 800px the picture becomes a
+// header above the form (see the media query below).
+
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--rw-surface);
+
+  .welcome__brand {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 48px;
+    overflow: hidden;
+    color: #fff;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(18, 28, 23, 0.15) 0%,
+        rgba(18, 28, 23, 0) 35%,
+        rgba(18, 28, 23, 0.7) 100%
+      ),
+      var(--welcome-image);
     background-position: center;
     background-size: cover;
   }
 
-  .welcome__rightPanel {
-    width: 60vw;
-    height: 100vh;
-    display: inline-block;
-    vertical-align: top;
-    background-color: white;
+  .welcome__brandContent {
+    max-width: 420px;
   }
 
-  .welcome__alreadyMember {
-    position: absolute;
-    right: 1.5em;
-    font-size: 14px;
+  .welcome__logo {
+    font-size: 44px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 6px;
   }
 
-  .inlineBlock {
-    display: inline-block;
+  .welcome__tagline {
+    margin: 14px 0 0;
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 1.5;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+  }
+
+  .welcome__main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+  }
+
+  .welcome__card {
+    width: 100%;
+    max-width: 420px;
+    animation: welcome-fade-in 0.4s ease-out;
+  }
+
+  .welcome__switch {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rw-border);
+    text-align: center;
+
+    .alreadyMember {
+      margin: 0;
+      color: var(--rw-text-muted);
+      font-size: 15px;
+      letter-spacing: normal;
+    }
   }
 }
 
+@keyframes welcome-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Under 800px: the picture becomes a full-width header with the brand, and
+// the form sits right under it, on the page itself (no card, no sheet).
 @media (width <= 800px) {
-  .welcome__container {
-    .welcome__alreadyMember {
-      width: 50vw;
-      text-align: right;
+  .welcome {
+    display: flex;
+    flex-direction: column;
+
+    .welcome__brand {
+      flex-shrink: 0;
+      min-height: 34vh;
+      min-height: 34svh;
+      padding: 64px 24px 28px;
     }
 
-    .welcome__leftPanel {
-      width: 0;
+    .welcome__logo {
+      font-size: 34px;
+      letter-spacing: 5px;
     }
 
-    .welcome__rightPanel {
-      width: 100vw;
-      background-color: transparent;
+    .welcome__tagline {
+      margin-top: 8px;
+      font-size: 15px;
     }
 
-    .inlineBlock {
-      display: block;
+    .welcome__main {
+      flex: 1;
+      align-items: flex-start;
+      padding: 28px 24px calc(24px + env(safe-area-inset-bottom));
     }
+
+    .welcome__card {
+      max-width: 440px;
+      margin: 0 auto;
+      animation-name: welcome-slide-up;
+    }
+
+    .welcome__switch {
+      margin-top: 24px;
+      padding-top: 18px;
+    }
+  }
+}
+
+// Phones in landscape: little height, keep the header short
+@media (width <= 800px) and (height <= 500px) {
+  .welcome {
+    .welcome__brand {
+      min-height: 0;
+      padding: 48px 24px 20px;
+    }
+
+    .welcome__tagline {
+      display: none;
+    }
+  }
+}
+
+@media (width <= 360px) {
+  .welcome {
+    .welcome__brand {
+      padding-inline: 20px;
+    }
+
+    .welcome__main {
+      padding-inline: 16px;
+    }
+  }
+}
+
+@keyframes welcome-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Last, so it wins over the animations set above
+@media (prefers-reduced-motion: reduce) {
+  .welcome .welcome__card {
+    animation: none;
   }
 }
