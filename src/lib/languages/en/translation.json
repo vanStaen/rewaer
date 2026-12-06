@@ -678,7 +678,7 @@
     "pickerTitle": "Add items from {{name}}'s wardrobe",
     "searchItems": "Search {{name}}'s items",
     "noItemsInWardrobe": "{{name}} has no items you can see yet.",
-    "lookDetailsDesc": "Give your look a name {{name}} will love.",
+    "lookDetailsDesc": "Give your look a name {{name}} will love, and a little context.",
     "moderationTitle": "{{name}} has the last word",
     "moderationText": "Your look waits for {{name}}'s approval. Once accepted, it joins {{name}}'s looks.",
     "statusReady": "Everything looks good. Ready to send it to {{name}}.",
@@ -686,7 +686,9 @@
     "sending": "Sending…",
     "sent": "Your look was sent to {{name}}",
     "sentDescription": "It is waiting for {{name}}'s approval.",
-    "sendFailed": "Your look could not be sent. Please try again."
+    "sendFailed": "Your look could not be sent. Please try again.",
+    "note": "A note for {{name}} (optional)",
+    "notePlaceholder": "Why this look, how to wear it…"
   },
   "lookDetail": {
     "editLook": "Edit look",

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
-import { notification } from "antd";
+import { Input, notification } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
@@ -9,6 +9,7 @@ import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { profileStore } from "@stores/profileStore/profileStore";
+import { getProfileInfo } from "@stores/profileStore/getProfileInfo";
 import { getCategoryLabel } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { fetchUserWardrobe } from "@pages/UserWardrobe/userWardrobeApi";
 import { notifyError } from "@helpers/notifyError";
@@ -24,6 +25,61 @@ import { LookDetailsCard } from "../CreateLook/components/LookDetailsCard";
 import "../CreateLook/CreateLook.less";
 
 type Language = "en" | "de" | "fr";
+
+const NOTE_MAX_LENGTH = 500;
+
+/** What the page shows of the user the look is created for */
+interface Owner {
+  firstName: string | null;
+  gender: number | null;
+}
+
+/**
+ * The user `userName`: from their profile when it is the one loaded (the
+ * visitor comes from it), else asked to the server. Null while loading.
+ */
+const useOwner = (userName: string): Owner | null => {
+  const isProfileLoaded =
+    profileStore.userName === userName &&
+    profileStore.id !== null &&
+    !profileStore.isLoading;
+  const [fetched, setFetched] = useState<{
+    userName: string;
+    owner: Owner;
+  } | null>(null);
+
+  useEffect(() => {
+    if (isProfileLoaded) return;
+    let isMounted = true;
+    getProfileInfo(userName)
+      .then((profile: { firstName?: string | null; gender?: number }) => {
+        if (isMounted) {
+          setFetched({
+            userName,
+            owner: {
+              firstName: profile.firstName ?? null,
+              gender: profile.gender ?? null,
+            },
+          });
+        }
+      })
+      .catch((err: unknown) => {
+        console.error(err);
+        // Not found, offline…: the user name is shown instead
+        if (isMounted) {
+          setFetched({ userName, owner: { firstName: null, gender: null } });
+        }
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [userName, isProfileLoaded]);
+
+  if (isProfileLoaded) {
+    return { firstName: profileStore.firstName, gender: profileStore.gender };
+  }
+  return fetched?.userName === userName ? fetched.owner : null;
+};
 
 /**
  * Page to create a look for another user (/user/:username/style), out of the
@@ -41,13 +97,16 @@ export const StyleLook: React.FC = observer(() => {
   const [selectedItemIds, setSelectedItemIds] = useState<number[]>([]);
   const [isPickerOpen, setIsPickerOpen] = useState<boolean>(false);
   const [title, setTitle] = useState<string>("");
+  const [category, setCategory] = useState<string | null>(null);
+  const [season, setSeason] = useState<string | null>(null);
+  const [note, setNote] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const language = (userStore.language ?? "en") as Language;
-  // The profile of the user, when it was just visited
-  const isProfileLoaded = profileStore.userName === userName;
-  const name = (isProfileLoaded && profileStore.firstName) || userName;
-  const gender: number | null = isProfileLoaded ? profileStore.gender : null;
+  // The user is called by their first name (the user name if they have none)
+  const owner = useOwner(userName);
+  const name = owner ? owner.firstName || userName : "";
+  const gender: number | null = owner?.gender ?? null;
 
   useEffect(() => {
     pageStore.setMenuSelected("looks");
@@ -120,6 +179,9 @@ export const StyleLook: React.FC = observer(() => {
         userName,
         title: title.trim(),
         items: selectedItemIds,
+        category,
+        season,
+        note: note.trim() || null,
       });
       notification.success({
         message: t("styleLook.sent", { name }),
@@ -184,11 +246,30 @@ export const StyleLook: React.FC = observer(() => {
           <div className="createLook__side">
             <LookDetailsCard
               title={title}
+              category={category}
+              season={season}
               language={language}
               onTitleChange={setTitle}
+              onCategoryChange={setCategory}
+              onSeasonChange={setSeason}
               description={t("styleLook.lookDetailsDesc", { name })}
-              titleOnly
-            />
+            >
+              <div className="createLook__field">
+                <label htmlFor="style-look-note" className="createLook__label">
+                  {t("styleLook.note", { name })}
+                </label>
+                <Input.TextArea
+                  id="style-look-note"
+                  value={note}
+                  maxLength={NOTE_MAX_LENGTH}
+                  showCount
+                  autoSize={{ minRows: 3, maxRows: 8 }}
+                  placeholder={t("styleLook.notePlaceholder")}
+                  onChange={(e) => setNote(e.target.value)}
+                  className="createLook__input"
+                />
+              </div>
+            </LookDetailsCard>
             <aside className="createLook__note">
               <h3 className="createLook__noteTitle">
                 {t("styleLook.moderationTitle", { name })}

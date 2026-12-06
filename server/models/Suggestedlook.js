@@ -18,6 +18,20 @@ export const Suggestedlook = sequelize.sequelize.define("suggestedlook", {
     type: DataTypes.STRING,
     allowNull: false,
   },
+  // Category and season codes, as for the looks
+  category: {
+    type: DataTypes.STRING,
+    defaultValue: null,
+  },
+  season: {
+    type: DataTypes.STRING,
+    defaultValue: null,
+  },
+  // A note of the stylist for the user
+  note: {
+    type: DataTypes.TEXT,
+    defaultValue: null,
+  },
   // Ids of the items of the user the look is made of, in order
   items: {
     type: DataTypes.ARRAY(DataTypes.INTEGER),

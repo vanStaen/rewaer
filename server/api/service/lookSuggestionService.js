@@ -27,6 +27,8 @@ export const SUGGESTION_DECLINED = "declined";
 
 export const SUGGESTION_TITLE_MAX_LENGTH = 120;
 export const SUGGESTION_MAX_ITEMS = 20;
+export const SUGGESTION_NOTE_MAX_LENGTH = 500;
+const CODE_MAX_LENGTH = 20;
 /** Looks a stylist may have waiting for the validation of one user */
 export const SUGGESTION_MAX_PENDING = 10;
 
@@ -40,7 +42,31 @@ const toNumberId = (id) => {
   return value;
 };
 
-/** Checks the title and the items of a look suggestion */
+/** An optional code (category, season): a short string, or null */
+const parseCode = (value, label) => {
+  if (value === undefined || value === null || value === "") return null;
+  if (typeof value !== "string" || value.length > CODE_MAX_LENGTH) {
+    throw new HttpError(400, `Unknown ${label}!`);
+  }
+  return value;
+};
+
+/** The optional note of the stylist: trimmed, null when empty */
+const parseNote = (value) => {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string") {
+    throw new HttpError(400, "The note must be a text.");
+  }
+  const note = value.trim();
+  if (note.length > SUGGESTION_NOTE_MAX_LENGTH) {
+    throw new HttpError(400, "The note is too long.");
+  }
+  return note || null;
+};
+
+/**
+ * Checks the title, items, category, season and note of a look suggestion
+ */
 export const parseSuggestionInput = (input = {}) => {
   const title = typeof input.title === "string" ? input.title.trim() : "";
   if (!title) {
@@ -62,7 +88,13 @@ export const parseSuggestionInput = (input = {}) => {
   if (items.length > SUGGESTION_MAX_ITEMS) {
     throw new HttpError(400, "A look can't have that many items.");
   }
-  return { title, items };
+  return {
+    title,
+    items,
+    category: parseCode(input.category, "category"),
+    season: parseCode(input.season, "season"),
+    note: parseNote(input.note),
+  };
 };
 
 /** The items (`ids`) matching `where`, in the order of `ids` */
@@ -85,6 +117,9 @@ const serializeSuggestions = async (suggestions) => {
   return suggestions.map((suggestion) => ({
     id: String(suggestion.id),
     title: suggestion.title,
+    category: suggestion.category ?? null,
+    season: suggestion.season ?? null,
+    note: suggestion.note ?? null,
     status: suggestion.status,
     lookId: suggestion.lookId ? String(suggestion.lookId) : null,
     createdAt: new Date(suggestion.createdAt).getTime(),
@@ -160,7 +195,8 @@ export const lookSuggestionService = {
     ) {
       throw new HttpError(403, "Only friends can create looks for this user!");
     }
-    const { title, items } = parseSuggestionInput(input);
+    const { title, items, category, season, note } =
+      parseSuggestionInput(input);
     const visibleItems = await findItemsInOrder(items, {
       userId: owner.id,
       active: true,
@@ -182,6 +218,9 @@ export const lookSuggestionService = {
     const suggestion = await Suggestedlook.create({
       title,
       items,
+      category,
+      season,
+      note,
       status: SUGGESTION_PENDING,
       userId: owner.id,
       stylistId: Number(stylistId),
@@ -214,6 +253,8 @@ export const lookSuggestionService = {
     }
     const look = await lookService.addLook(userId, {
       title: suggestion.title,
+      category: suggestion.category,
+      season: suggestion.season,
       items: items.map((item) => Number(item.id)),
     });
     await suggestion.update({

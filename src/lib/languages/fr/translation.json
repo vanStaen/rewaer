@@ -680,7 +680,7 @@
     "pickerTitle": "Ajouter des pièces de la garde-robe de {{name}}",
     "searchItems": "Rechercher dans les pièces de {{name}}",
     "noItemsInWardrobe": "{{name}} n'a encore aucune pièce que tu peux voir.",
-    "lookDetailsDesc": "Donne à ton look un nom qui plaira à {{name}}.",
+    "lookDetailsDesc": "Donne à ton look un nom qui plaira à {{name}}, et un peu de contexte.",
     "moderationTitle": "{{name}} a le dernier mot",
     "moderationText": "Ton look attend la validation de {{name}}. Une fois accepté, il rejoint ses looks.",
     "statusReady": "Tout est prêt. Tu peux l'envoyer à {{name}}.",
@@ -688,7 +688,9 @@
     "sending": "Envoi…",
     "sent": "Ton look a été envoyé à {{name}}",
     "sentDescription": "Il attend la validation de {{name}}.",
-    "sendFailed": "Ton look n'a pas pu être envoyé. Réessaie."
+    "sendFailed": "Ton look n'a pas pu être envoyé. Réessaie.",
+    "note": "Un mot pour {{name}} (facultatif)",
+    "notePlaceholder": "Pourquoi ce look, comment le porter…"
   },
   "lookDetail": {
     "editLook": "Modifier le look",

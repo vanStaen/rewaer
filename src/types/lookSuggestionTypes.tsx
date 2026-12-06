@@ -16,6 +16,10 @@ interface UserSummary {
 export interface LookSuggestion {
   id: string;
   title: string;
+  category: string | null;
+  season: string | null;
+  /** A note of the stylist for the user */
+  note: string | null;
   status: LookSuggestionStatus;
   /** The look it became, once accepted */
   lookId: string | null;
@@ -30,4 +34,7 @@ export interface LookSuggestionInput {
   userName: string;
   title: string;
   items: number[];
+  category?: string | null;
+  season?: string | null;
+  note?: string | null;
 }

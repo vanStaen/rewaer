@@ -13,6 +13,12 @@ import {
   fetchSentSuggestions,
 } from "@pages/Looks/lookSuggestionApi";
 import { profileStore } from "@stores/profileStore/profileStore";
+import { userStore } from "@stores/userStore/userStore.js";
+import {
+  getLookCategoryLabel,
+  getSeasonLabel,
+} from "@pages/Looks/LookDetail/helpers/lookLabels";
+import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { notifyError } from "@helpers/notifyError";
 import { getLookPath, getProfilePath, getStyleLookPath } from "@helpers/routes";
@@ -73,6 +79,18 @@ const SuggestionPreview: React.FC<{ suggestion: LookSuggestion }> = ({
   );
 };
 
+/** "Casual · Summer": the category and season of the look, if any */
+const suggestionLabels = (
+  suggestion: LookSuggestion,
+  language: Language,
+): string =>
+  [
+    getLookCategoryLabel(suggestion.category, language),
+    getSeasonLabel(suggestion.season, language),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
 const STATUS_COLOR: Record<LookSuggestionStatus, string> = {
   pending: "gold",
   accepted: "green",
@@ -105,6 +123,7 @@ const useSuggestions = (load: () => Promise<LookSuggestion[]>) => {
  */
 const PendingSuggestions: React.FC = () => {
   const { t } = useTranslation();
+  const language = (userStore.language ?? "en") as Language;
   const navigate = useNavigate();
   const [suggestions, setSuggestions] = useSuggestions(fetchPendingSuggestions);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -187,6 +206,14 @@ const PendingSuggestions: React.FC = () => {
               </span>
             )}
           </div>
+          {suggestionLabels(suggestion, language) && (
+            <span className="profileStylist__suggestionMeta">
+              {suggestionLabels(suggestion, language)}
+            </span>
+          )}
+          {suggestion.note && (
+            <p className="profileStylist__note">{suggestion.note}</p>
+          )}
           <div className="profileStylist__suggestionActions">
             <Button
               size="small"

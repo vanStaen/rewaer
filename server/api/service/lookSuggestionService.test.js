@@ -48,7 +48,29 @@ describe("parseSuggestionInput", () => {
   it("trims the title and removes the duplicate items", () => {
     expect(
       parseSuggestionInput({ title: "  Sunday  ", items: [3, "4", 3] }),
-    ).toEqual({ title: "Sunday", items: [3, 4] });
+    ).toEqual({
+      title: "Sunday",
+      items: [3, 4],
+      category: null,
+      season: null,
+      note: null,
+    });
+  });
+
+  it("keeps the category, season and trimmed note", () => {
+    expect(
+      parseSuggestionInput({
+        title: "Sunday",
+        items: [3],
+        category: "L1",
+        season: "S1",
+        note: "  Try it with sneakers  ",
+      }),
+    ).toMatchObject({
+      category: "L1",
+      season: "S1",
+      note: "Try it with sneakers",
+    });
   });
 
   it.each([
@@ -57,6 +79,9 @@ describe("parseSuggestionInput", () => {
     [{ title: "Look" }],
     [{ title: "Look", items: ["x"] }],
     [{ title: "a".repeat(121), items: [1] }],
+    [{ title: "Look", items: [1], note: "a".repeat(501) }],
+    [{ title: "Look", items: [1], note: 3 }],
+    [{ title: "Look", items: [1], season: { $ne: null } }],
   ])("refuses %p", (input) => {
     expect(() => parseSuggestionInput(input)).toThrow();
   });
@@ -83,10 +108,15 @@ describe("lookSuggestionService", () => {
         userName: "theresa",
         title: "Sunday",
         items: [3, 4],
+        season: "S1",
+        note: "For the weekend",
       });
       expect(Suggestedlook.create).toHaveBeenCalledWith({
         title: "Sunday",
         items: [3, 4],
+        category: null,
+        season: "S1",
+        note: "For the weekend",
         status: "pending",
         userId: 2,
         stylistId: 1,
@@ -155,6 +185,8 @@ describe("lookSuggestionService", () => {
       Suggestedlook.findOne.mockResolvedValue({
         id: 5,
         title: "Sunday",
+        category: "L1",
+        season: "S2",
         items: [3, 4],
         stylistId: 1,
         update,
@@ -170,6 +202,8 @@ describe("lookSuggestionService", () => {
       });
       expect(lookService.addLook).toHaveBeenCalledWith(2, {
         title: "Sunday",
+        category: "L1",
+        season: "S2",
         items: [3],
       });
       expect(update).toHaveBeenCalledWith({ status: "accepted", lookId: 42 });

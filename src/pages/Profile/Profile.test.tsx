@@ -382,11 +382,14 @@ describe("Profile page", () => {
       items: [{ id: "20", title: "Red shoes", mediaId: "item.jpg" }],
     });
     (fetchPendingSuggestions as jest.Mock).mockResolvedValueOnce([
-      suggestion("5", "Sunday"),
+      { ...suggestion("5", "Sunday"), season: "S1", note: "With sneakers" },
       suggestion("6", "Monday"),
     ]);
     renderProfile("/user/me");
     expect(await screen.findAllByTestId("pending-suggestion")).toHaveLength(2);
+    // The note of the stylist, and the season of the look
+    expect(screen.getByText("With sneakers")).toBeInTheDocument();
+    expect(screen.getByText("Summer")).toBeInTheDocument();
 
     const [sunday] = screen.getAllByTestId("pending-suggestion");
     fireEvent.click(
