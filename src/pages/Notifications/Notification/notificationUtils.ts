@@ -1,8 +1,8 @@
 import {
-  MOODBOARD_PATH,
   getItemPath,
   getLookPath,
-  getUserMoodboardPath,
+  getMoodboardInspirationPath,
+  getProfileElementPath,
   getProfilePath,
 } from "@helpers/routes";
 
@@ -53,17 +53,29 @@ export const NOTIFICATION_TYPE_TO_MESSAGE: Record<number, string> = {
 export const getNotificationMessageKey = (type: number): string =>
   `notifications.messages.${NOTIFICATION_TYPE_TO_MESSAGE[type] ?? "default"}`;
 
-/** Page a click on the notification leads to */
+/**
+ * Page a click on the notification leads to. The elements of other users
+ * open on their profile (?item=, ?look=, ?inspiration=); our own elements
+ * and the items shared with us open on their detail page.
+ */
 export const getNotificationLink = (
   type: number,
   title: string,
   actionData: number,
 ): string | null => {
   if ([1, 2, 3, 14, 17].includes(type)) return getProfilePath(title);
-  if ([4, 6, 12, 15].includes(type)) return getItemPath(actionData);
-  if ([5, 13, 16].includes(type)) return getLookPath(actionData);
-  if (type === 18) return MOODBOARD_PATH;
-  // The moodboard of the user who reposted it
-  if (type === 19) return getUserMoodboardPath(title);
+  // New item / look of a friend or a followed user
+  if (type === 4) return getProfileElementPath(title, "item", actionData);
+  if (type === 5) return getProfileElementPath(title, "look", actionData);
+  // Item shared with us (6), likes and dislikes on our items (12, 15)
+  if ([6, 12, 15].includes(type)) return getItemPath(actionData);
+  // Likes and dislikes on our looks
+  if ([13, 16].includes(type)) return getLookPath(actionData);
+  // Inspiration added to our moodboard
+  if (type === 18) return getMoodboardInspirationPath(actionData);
+  // Our inspiration reposted: the repost, on the moodboard of that user
+  if (type === 19) {
+    return getProfileElementPath(title, "inspiration", actionData);
+  }
   return null;
 };

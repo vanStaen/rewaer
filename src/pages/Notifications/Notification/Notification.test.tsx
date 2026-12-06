@@ -111,6 +111,21 @@ describe("Notification", () => {
     expect(pageStore.markNotificationSeen).toHaveBeenCalledWith("1");
   });
 
+  it("marks it as seen when the user name link is clicked", () => {
+    renderRow(friendRequest);
+
+    fireEvent.click(screen.getByText("testuser"));
+    expect(pageStore.markNotificationSeen).toHaveBeenCalledWith("1");
+    expect(pageStore.markNotificationSeen).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens a new item of another user on their profile", () => {
+    renderRow({ ...itemLiked, id: "3", type: 4, actionData: 712 });
+
+    fireEvent.click(screen.getByTestId("notification-row-3"));
+    expect(mockNavigate).toHaveBeenCalledWith("/user/testuser?item=712");
+  });
+
   it("does not mark it as seen again once seen", () => {
     renderRow(itemLiked);
 
