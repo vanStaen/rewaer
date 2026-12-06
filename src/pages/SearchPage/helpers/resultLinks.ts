@@ -1,4 +1,9 @@
-import { getProfilePath } from "@helpers/routes";
+import {
+  getItemPath,
+  getLookPath,
+  getProfileElementPath,
+  getProfilePath,
+} from "@helpers/routes";
 import { SearchItem, SearchLook, SearchOwner } from "../postSearch";
 
 type UserId = number | string | null | undefined;
@@ -22,23 +27,31 @@ export const getUserLink = (userName: string): string =>
 
 /**
  * Own items and items shared with the user open in the items page.
- * Items of other users have no page of their own: link to their owner.
+ * Items of other users open in the viewer of their owner's profile
+ * (/user/:userName?item=<id>).
  */
 export const getItemLink = (
   item: SearchItem,
   userId: UserId,
 ): string | null => {
   if (isOwnedBy(item.user, userId) || isSharedWith(item, userId)) {
-    return `/item/${item.id}`;
+    return getItemPath(item.id);
   }
-  return item.user?.userName ? getUserLink(item.user.userName) : null;
+  return item.user?.userName
+    ? getProfileElementPath(item.user.userName, "item", item.id)
+    : null;
 };
 
-/** Own looks open in the looks page, other looks link to their owner. */
+/**
+ * Own looks open in the looks page, looks of other users open in the viewer
+ * of their owner's profile (/user/:userName?look=<id>).
+ */
 export const getLookLink = (
   look: SearchLook,
   userId: UserId,
 ): string | null => {
-  if (isOwnedBy(look.user, userId)) return `/look/${look.id}`;
-  return look.user?.userName ? getUserLink(look.user.userName) : null;
+  if (isOwnedBy(look.user, userId)) return getLookPath(look.id);
+  return look.user?.userName
+    ? getProfileElementPath(look.user.userName, "look", look.id)
+    : null;
 };
