@@ -105,7 +105,23 @@ export const lookService = {
       }
     });
     let mediaIdToDelete = null;
-    if (lookInput.mediaId) {
+    let originalMediaIdToDelete = null;
+    if (lookInput.mediaId && lookInput.replaceOriginal) {
+      // A replacement picture (a new upload) becomes the new original: the
+      // previous pictures, original and edited, are deleted.
+      updateFields.originalMediaId = lookInput.mediaId;
+      const previousOriginal = oldLook.originalMediaId || oldLook.mediaId;
+      if (oldLook.mediaId && oldLook.mediaId !== lookInput.mediaId) {
+        mediaIdToDelete = oldLook.mediaId;
+      }
+      if (
+        previousOriginal &&
+        previousOriginal !== oldLook.mediaId &&
+        previousOriginal !== lookInput.mediaId
+      ) {
+        originalMediaIdToDelete = previousOriginal;
+      }
+    } else if (lookInput.mediaId) {
       if (!oldLook.originalMediaId) {
         // Legacy looks have no originalMediaId: their current picture is the
         // original. For a look created from items (no picture yet), the
@@ -131,6 +147,9 @@ export const lookService = {
     });
     if (mediaIdToDelete) {
       deleteFileFromS3(mediaIdToDelete, "looks");
+    }
+    if (originalMediaIdToDelete) {
+      deleteFileFromS3(originalMediaIdToDelete, "looks");
     }
     // if look set to private, delete all notification about it
     if (lookInput.private) {

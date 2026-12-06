@@ -94,4 +94,6 @@ export interface InspirationInput {
   text?: string | null;
   link?: string | null;
   private?: boolean;
+  /** On update: the new picture is a replacement, the new original */
+  replaceOriginal?: boolean;
 }

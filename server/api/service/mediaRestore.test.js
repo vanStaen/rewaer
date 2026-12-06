@@ -109,5 +109,31 @@ describe.each(cases)(
       await update({ mediaId: "edit2", originalMediaId: "edit2" });
       expect(savedFields().originalMediaId).toBeUndefined();
     });
+
+    it("makes a replacement the new original, deleting the old pictures", async () => {
+      model.findOne.mockResolvedValue({
+        userId: 1,
+        mediaId: "edit1",
+        originalMediaId: "orig",
+      });
+      await update({ mediaId: "upload", replaceOriginal: true });
+      expect(savedFields().mediaId).toBe("upload");
+      expect(savedFields().originalMediaId).toBe("upload");
+      expect(deleteFileFromS3).toHaveBeenCalledTimes(2);
+      expect(deleteFileFromS3).toHaveBeenCalledWith("edit1", name);
+      expect(deleteFileFromS3).toHaveBeenCalledWith("orig", name);
+    });
+
+    it("replaces an unedited original once", async () => {
+      model.findOne.mockResolvedValue({
+        userId: 1,
+        mediaId: "orig",
+        originalMediaId: "orig",
+      });
+      await update({ mediaId: "upload", replaceOriginal: true });
+      expect(savedFields().originalMediaId).toBe("upload");
+      expect(deleteFileFromS3).toHaveBeenCalledTimes(1);
+      expect(deleteFileFromS3).toHaveBeenCalledWith("orig", name);
+    });
   },
 );

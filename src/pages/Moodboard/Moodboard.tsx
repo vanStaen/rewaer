@@ -115,8 +115,12 @@ export const Moodboard: React.FC = observer(() => {
   const handleMediaChange = async (
     inspiration: Inspiration,
     mediaId: string,
+    replaceOriginal?: boolean,
   ) => {
-    const updated = await updateInspiration(inspiration.id, { mediaId });
+    const updated = await updateInspiration(
+      inspiration.id,
+      replaceOriginal ? { mediaId, replaceOriginal } : { mediaId },
+    );
     setInspirations((prev) =>
       prev.map((i) => (i.id === inspiration.id ? { ...i, ...updated } : i)),
     );

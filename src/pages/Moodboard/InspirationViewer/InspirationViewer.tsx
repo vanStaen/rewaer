@@ -63,7 +63,11 @@ interface InspirationViewerProps {
   /** Id of the inspiration being updated or deleted */
   busyId?: Inspiration["id"] | null;
   /** Saves an edit of the picture (rotated, cropped, replaced…) */
-  onMediaChange?: (inspiration: Inspiration, mediaId: string) => Promise<void>;
+  onMediaChange?: (
+    inspiration: Inspiration,
+    mediaId: string,
+    replaceOriginal?: boolean,
+  ) => Promise<void>;
   /** Change the items and looks an inspiration is linked to */
   onEditLinks?: (inspiration: Inspiration) => void;
   onClose: () => void;
@@ -248,7 +252,9 @@ export const InspirationViewer: React.FC<InspirationViewerProps> = ({
                 error={isBroken}
                 hideTransforms
                 replaceOnlyOnError
-                onMediaChange={(mediaId) => onMediaChange(active, mediaId)}
+                onMediaChange={(mediaId, replaceOriginal) =>
+                  onMediaChange(active, mediaId, replaceOriginal)
+                }
               />
               <button
                 type="button"

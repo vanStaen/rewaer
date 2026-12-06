@@ -493,6 +493,7 @@ describe("ImageEditBar", () => {
         expect(postPicture).toHaveBeenCalledWith(file, "looks");
         expect(updateLook).toHaveBeenCalledWith(1, {
           mediaId: "new-uploaded-media-id",
+          replaceOriginal: true,
         });
         expect(looksStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
@@ -512,6 +513,7 @@ describe("ImageEditBar", () => {
         expect(postPicture).toHaveBeenCalledWith(file, "items");
         expect(updateItem).toHaveBeenCalledWith(2, {
           mediaId: "new-uploaded-media-id",
+          replaceOriginal: true,
         });
         expect(itemsStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });

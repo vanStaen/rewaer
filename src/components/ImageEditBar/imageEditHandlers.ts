@@ -20,9 +20,14 @@ type Page = "looks" | "items" | "moodboard";
 type SetLoading = (loading: boolean) => void;
 /**
  * Saves the new picture of the element, instead of updating the look or
- * item (e.g. an inspiration of the moodboard)
+ * item (e.g. an inspiration of the moodboard). With `replaceOriginal`, the
+ * picture is a replacement uploaded by the user, which becomes the new
+ * original (nothing left to restore).
  */
-export type MediaChange = (mediaId: string) => Promise<void>;
+export type MediaChange = (
+  mediaId: string,
+  replaceOriginal?: boolean,
+) => Promise<void>;
 
 /** Saves the new picture on the element and flags its list for a refresh. */
 const setElementMedia = async (
@@ -30,14 +35,16 @@ const setElementMedia = async (
   elementId: number | string,
   mediaId: string,
   onMediaChange?: MediaChange,
+  replaceOriginal = false,
 ): Promise<void> => {
+  const changes = replaceOriginal ? { mediaId, replaceOriginal } : { mediaId };
   if (onMediaChange) {
-    await onMediaChange(mediaId);
+    await onMediaChange(mediaId, replaceOriginal);
   } else if (page === "looks") {
-    await updateLook(elementId, { mediaId });
+    await updateLook(elementId, changes);
     looksStore.setIsOutOfDate(true);
   } else {
-    await updateItem(elementId, { mediaId });
+    await updateItem(elementId, changes);
     itemsStore.setIsOutOfDate(true);
   }
 };
@@ -204,6 +211,13 @@ export const fileSelectHandler = async (
   if (!file) return;
   await withLoading(setIsLoading, async () => {
     const res = await postPicture(file, page);
-    await setElementMedia(page, selectedElement.id, res.path, onMediaChange);
+    // A replacement picture becomes the new original
+    await setElementMedia(
+      page,
+      selectedElement.id,
+      res.path,
+      onMediaChange,
+      true,
+    );
   });
 };
