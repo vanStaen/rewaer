@@ -1,11 +1,5 @@
 import React, { useEffect, useCallback } from "react";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  useParams,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ConfigProvider, notification, theme } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
@@ -40,7 +34,6 @@ import { Footer } from "./components/Footer/Footer";
 import { FETCH_NEW_NOTIF_IN_MILLISECONDS } from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
 
-import { getProfilePath } from "./helpers/routes";
 import "./lib/i18n";
 
 import "./App.less";
@@ -48,12 +41,6 @@ import "./style/colors.less";
 import "./style/customAntd.less";
 import "./style/commun.less";
 import "./style/theme.less";
-
-/** Profiles used to live at /:username: send old links to /user/:username */
-const LegacyProfileRedirect: React.FC = () => {
-  const { username } = useParams();
-  return <Navigate to={getProfilePath(username ?? "")} replace />;
-};
 
 const App: React.FC = observer(() => {
   const { t, i18n } = useTranslation();
@@ -182,8 +169,6 @@ const App: React.FC = observer(() => {
             <Route path="search/" element={<SearchPage />} />
             <Route path="admin/" element={<Admin />} />
             <Route path="user/:username" element={<Profile />} />
-            {/* Former profile URL, kept so that old links still work */}
-            <Route path="/:username" element={<LegacyProfileRedirect />} />
             {authStore.hasAccess ? (
               <Route path="/" element={<Looks />} />
             ) : (
