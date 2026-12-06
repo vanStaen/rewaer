@@ -81,3 +81,20 @@
     }
   }
 }
+
+// The user who styled the look, in the colors of the app. The global link
+// styles (#root .App a, a:visited, a:hover) are more specific than a class.
+#root .App a.lookDetail__stylist {
+  &,
+  &:link,
+  &:visited {
+    color: var(--rw-accent);
+    font-weight: 500;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--rw-accent-hover);
+    text-decoration: underline;
+  }
+}

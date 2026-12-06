@@ -205,6 +205,11 @@ export const adminService = {
         where: { [Op.or]: [{ userId }, { uploaderId: userId }] },
         transaction,
       });
+      // The looks they styled for others stay, without their name
+      await Look.update(
+        { stylistId: null },
+        { where: { stylistId: userId }, transaction },
+      );
       // The looks created for them, and the ones they created for others
       await Suggestedlook.destroy({
         where: { [Op.or]: [{ userId }, { stylistId: userId }] },

@@ -254,13 +254,17 @@ export const lookSuggestionService = {
         "The items of this look are not in your wardrobe anymore.",
       );
     }
-    const look = await lookService.addLook(userId, {
-      title: suggestion.title,
-      category: suggestion.category,
-      season: suggestion.season,
-      private: isPrivate,
-      items: items.map((item) => Number(item.id)),
-    });
+    const look = await lookService.addLook(
+      userId,
+      {
+        title: suggestion.title,
+        category: suggestion.category,
+        season: suggestion.season,
+        private: isPrivate,
+        items: items.map((item) => Number(item.id)),
+      },
+      { stylistId: suggestion.stylistId },
+    );
     await suggestion.update({
       status: SUGGESTION_ACCEPTED,
       lookId: Number(look.id),

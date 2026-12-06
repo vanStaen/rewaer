@@ -725,7 +725,9 @@
     "save": "Speichern",
     "cancel": "Abbrechen",
     "titleRequired": "Bitte gib diesem Look einen Titel",
-    "sharedBy": "Von {{userName}} mit dir geteilt"
+    "sharedBy": "Von {{userName}} mit dir geteilt",
+    "styledBy": "Gestylt von",
+    "formerMember": "Ein ehemaliges Mitglied"
   },
   "settings": {
     "title": "Einstellungen",

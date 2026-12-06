@@ -202,13 +202,18 @@ describe("lookSuggestionService", () => {
       expect(Suggestedlook.findOne).toHaveBeenCalledWith({
         where: { id: 5, userId: 2, status: "pending" },
       });
-      expect(lookService.addLook).toHaveBeenCalledWith(2, {
-        title: "Sunday",
-        category: "L1",
-        season: "S2",
-        private: false,
-        items: [3],
-      });
+      // The look remembers who styled it
+      expect(lookService.addLook).toHaveBeenCalledWith(
+        2,
+        {
+          title: "Sunday",
+          category: "L1",
+          season: "S2",
+          private: false,
+          items: [3],
+        },
+        { stylistId: 1 },
+      );
       expect(update).toHaveBeenCalledWith({ status: "accepted", lookId: 42 });
       expect(notificationService.deleteNotificationOfType).toHaveBeenCalledWith(
         5,
@@ -240,6 +245,7 @@ describe("lookSuggestionService", () => {
       expect(lookService.addLook).toHaveBeenCalledWith(
         2,
         expect.objectContaining({ private: true }),
+        { stylistId: 1 },
       );
       // Notified, but without the look
       expect(notificationService.createNotificationSingle).toHaveBeenCalledWith(

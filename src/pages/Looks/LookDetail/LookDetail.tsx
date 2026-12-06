@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { looksStore } from "../looksStore";
 import { itemsStore } from "@pages/Items/itemsStore";
 import { userStore } from "@stores/userStore/userStore.js";
 import { useDetailNavigation } from "@components/DetailView/useDetailNavigation";
-import { LOOKS_PATH, getLookPath } from "@helpers/routes";
+import { LOOKS_PATH, getLookPath, getProfilePath } from "@helpers/routes";
 import { Item } from "@type/itemTypes";
 import {
   Language,
@@ -149,6 +149,26 @@ export const LookDetail: React.FC = observer(() => {
                 label: t("lookDetail.created"),
                 value: formatLookDate(look.createdAt, language),
               },
+              // A look another user created for the owner
+              ...(look.stylist !== undefined
+                ? [
+                    {
+                      key: "stylist",
+                      label: t("lookDetail.styledBy"),
+                      value: look.stylist ? (
+                        <Link
+                          to={getProfilePath(look.stylist.userName)}
+                          className="lookDetail__stylist"
+                          data-testid="look-stylist"
+                        >
+                          {look.stylist.userName}
+                        </Link>
+                      ) : (
+                        t("lookDetail.formerMember")
+                      ),
+                    },
+                  ]
+                : []),
             ]}
           />
           <LookItemsCard

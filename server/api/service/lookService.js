@@ -25,6 +25,26 @@ const UPDATABLE_FIELDS = [
   // must always stay available to be restored.
 ];
 
+/**
+ * Adds to the looks created by another user (`stylistId`) the public card of
+ * that user (`stylist`), null when their account is gone.
+ */
+const attachStylists = async (looks) => {
+  const ids = [...new Set(looks.map((look) => look.stylistId).filter(Boolean))];
+  const stylists = ids.length
+    ? await User.findAll({
+        where: { id: ids },
+        attributes: ["id", "userName", "avatar"],
+      })
+    : [];
+  const byId = new Map(stylists.map((user) => [Number(user.id), user]));
+  looks.forEach((look) => {
+    if (look.stylistId) {
+      look.setDataValue("stylist", byId.get(Number(look.stylistId)) ?? null);
+    }
+  });
+};
+
 export const lookService = {
   /** The looks of the user. */
   async getLooks(userId) {
@@ -45,6 +65,7 @@ export const lookService = {
       }
     });
     await attachItemMediaIds(looks);
+    await attachStylists(looks);
     return looks.map(serializeLook);
   },
 
@@ -70,7 +91,11 @@ export const lookService = {
     return looks.map(serializePublicLook);
   },
 
-  async addLook(userId, lookInput = {}) {
+  /**
+   * Creates a look of the user. `stylistId`: the user who created it for
+   * them (a suggested look, accepted), never taken from the input.
+   */
+  async addLook(userId, lookInput = {}, { stylistId = null } = {}) {
     // Looks created from wardrobe items have no picture of their own
     const mediaId = lookInput.mediaId || null;
     if (!mediaId && !lookInput.items?.length) {
@@ -85,6 +110,7 @@ export const lookService = {
       season: lookInput.season,
       items: lookInput.items ?? [],
       userId,
+      stylistId,
     });
     const newLook = await look.save();
     // Friends and followers are not told about a private look

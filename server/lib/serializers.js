@@ -89,6 +89,9 @@ const serializeElement = (fields) => (row) => {
   if ("user" in element) {
     result.user = serializeUserSummary(element.user);
   }
+  if ("stylist" in element) {
+    result.stylist = serializeUserSummary(element.stylist) ?? null;
+  }
   return result;
 };
 

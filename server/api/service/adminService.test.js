@@ -152,9 +152,14 @@ describe("adminService.deleteUser", () => {
     expect(Usersfollower.destroy).toHaveBeenCalledTimes(1);
     expect(Message.destroy).toHaveBeenCalledTimes(1);
     expect(Conversation.destroy).toHaveBeenCalledTimes(1);
-    // likes, dislikes, sharedWith on items; likes, dislikes, items on looks
+    // likes, dislikes, sharedWith on items; likes, dislikes, items on
+    // looks, and their name on the looks they styled for others
     expect(Item.update).toHaveBeenCalledTimes(3);
-    expect(Look.update).toHaveBeenCalledTimes(4);
+    expect(Look.update).toHaveBeenCalledTimes(5);
+    expect(Look.update).toHaveBeenCalledWith(
+      { stylistId: null },
+      { where: { stylistId: 4 }, transaction: "tx" },
+    );
     expect(Item.destroy).toHaveBeenCalledWith({
       where: { userId: 4 },
       transaction: "tx",

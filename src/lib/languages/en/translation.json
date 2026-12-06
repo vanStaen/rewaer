@@ -727,7 +727,9 @@
     "save": "Save",
     "cancel": "Cancel",
     "titleRequired": "Please give this look a title",
-    "sharedBy": "Shared with you by {{userName}}"
+    "sharedBy": "Shared with you by {{userName}}",
+    "styledBy": "Styled by",
+    "formerMember": "A former member"
   },
   "settings": {
     "title": "Settings",

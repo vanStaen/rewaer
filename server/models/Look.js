@@ -51,6 +51,13 @@ export const Look = sequelize.sequelize.define("look", {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
   },
+  // The user who created the look for its owner, out of the owner's items
+  // (a look suggested by a visitor, and accepted). A plain id, not an
+  // association: the looks are already associated with their owner.
+  stylistId: {
+    type: DataTypes.INTEGER,
+    defaultValue: null,
+  },
   likes: {
     // array of user id
     type: DataTypes.ARRAY(DataTypes.INTEGER),
