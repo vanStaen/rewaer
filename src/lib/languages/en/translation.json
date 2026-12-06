@@ -203,7 +203,7 @@
     "search": "Search in",
     "hideLooksToStrangers": "Do not show my looks in any search result",
     "hideItemsToStrangers": "Do not show my items in any search result",
-    "showPrivateToFriends": "Show my private looks and items to my friends",
+    "showPrivateToFriends": "Show my private looks, items and inspirations to my friends",
     "inspirationsFromFriendsOnly": "Only my friends can send me inspirations (otherwise, any user)",
     "looksFromFriendsOnly": "Only my friends can create looks for me (otherwise, any user)",
     "inspirationsFriendsOnly": "Only {{name}}'s friends can send them inspirations.",
