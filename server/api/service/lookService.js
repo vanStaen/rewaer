@@ -92,10 +92,15 @@ export const lookService = {
   },
 
   /**
-   * Creates a look of the user. `stylistId`: the user who created it for
-   * them (a suggested look, accepted), never taken from the input.
+   * Creates a look of the user. `stylistId` and `stylistNote`: the user who
+   * created it for them (a suggested look, accepted) and the note they left,
+   * never taken from the input.
    */
-  async addLook(userId, lookInput = {}, { stylistId = null } = {}) {
+  async addLook(
+    userId,
+    lookInput = {},
+    { stylistId = null, stylistNote = null } = {},
+  ) {
     // Looks created from wardrobe items have no picture of their own
     const mediaId = lookInput.mediaId || null;
     if (!mediaId && !lookInput.items?.length) {
@@ -111,6 +116,7 @@ export const lookService = {
       items: lookInput.items ?? [],
       userId,
       stylistId,
+      stylistNote,
     });
     const newLook = await look.save();
     // Friends and followers are not told about a private look

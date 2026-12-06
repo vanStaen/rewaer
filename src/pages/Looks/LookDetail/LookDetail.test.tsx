@@ -90,6 +90,27 @@ describe("LookDetail", () => {
     expect(screen.getByText("lookDetail.formerMember")).toBeInTheDocument();
   });
 
+  it("shows the note the stylist left with the look", () => {
+    looksStore.selectedLook = look({
+      stylist: { id: "7", userName: "clementvanstaen", avatar: null },
+      stylistNote: "With fishnets please",
+    });
+    renderDetail();
+    expect(screen.getByText("lookDetail.noteFrom")).toBeInTheDocument();
+    expect(screen.getByTestId("look-stylist-note")).toHaveTextContent(
+      "With fishnets please",
+    );
+  });
+
+  it("shows no note card when the stylist left none", () => {
+    looksStore.selectedLook = look({
+      stylist: { id: "7", userName: "clementvanstaen", avatar: null },
+      stylistNote: null,
+    });
+    renderDetail();
+    expect(screen.queryByTestId("look-stylist-note")).not.toBeInTheDocument();
+  });
+
   it("shows nothing of the kind for one's own looks", () => {
     looksStore.selectedLook = look();
     renderDetail();

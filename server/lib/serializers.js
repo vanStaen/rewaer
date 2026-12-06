@@ -75,6 +75,8 @@ const LOOK_FIELDS = [
   "private",
   "likes",
   "dislikes",
+  // Only sent to the owner: the public serializers leave it out
+  "stylistNote",
 ];
 
 const serializeElement = (fields) => (row) => {

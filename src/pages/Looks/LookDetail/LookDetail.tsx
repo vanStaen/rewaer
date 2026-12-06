@@ -15,6 +15,7 @@ import {
 } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { ItemBreadcrumb } from "@pages/Items/ItemDetail/components/ItemBreadcrumb/ItemBreadcrumb";
 import { ItemDetailsCard } from "@pages/Items/ItemDetail/components/ItemDetailsCard/ItemDetailsCard";
+import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { CreateLookCard } from "@pages/Items/ItemDetail/components/CreateLookCard/CreateLookCard";
 import { ItemPickerModal } from "../CreateLook/components/ItemPickerModal";
 
@@ -171,6 +172,22 @@ export const LookDetail: React.FC = observer(() => {
                 : []),
             ]}
           />
+          {look.stylistNote && (
+            // The note the user who created the look left the owner
+            <DetailCard
+              className="lookDetail__stylistNote"
+              title={t("lookDetail.noteFrom", {
+                name: look.stylist?.userName ?? t("lookDetail.formerMember"),
+              })}
+            >
+              <blockquote
+                className="lookDetail__stylistNoteText"
+                data-testid="look-stylist-note"
+              >
+                {look.stylistNote}
+              </blockquote>
+            </DetailCard>
+          )}
           <LookItemsCard
             items={lookItems}
             itemCount={lookItemIds.length}

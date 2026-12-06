@@ -78,22 +78,26 @@ describe("lookService.addLook", () => {
     );
   });
 
-  it("remembers who styled the look, and only from the server", async () => {
+  it("remembers who styled the look and their note, only from the server", async () => {
     await lookService.addLook(
       2,
-      { title: "Sunday", items: [3], stylistId: 99 },
-      { stylistId: 7 },
+      { title: "Sunday", items: [3], stylistId: 99, stylistNote: "Fake" },
+      { stylistId: 7, stylistNote: "With fishnets please" },
     );
     expect(Look).toHaveBeenCalledWith(
-      expect.objectContaining({ stylistId: 7 }),
+      expect.objectContaining({
+        stylistId: 7,
+        stylistNote: "With fishnets please",
+      }),
     );
     await lookService.addLook(2, {
       title: "Sunday",
       items: [3],
       stylistId: 99,
+      stylistNote: "Fake",
     });
     expect(Look).toHaveBeenLastCalledWith(
-      expect.objectContaining({ stylistId: null }),
+      expect.objectContaining({ stylistId: null, stylistNote: null }),
     );
   });
 

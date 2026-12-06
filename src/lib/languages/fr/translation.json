@@ -731,7 +731,8 @@
     "titleRequired": "Veuillez donner un titre à ce look",
     "sharedBy": "Partagé avec vous par {{userName}}",
     "styledBy": "Composé par",
-    "formerMember": "Un ancien membre"
+    "formerMember": "Un ancien membre",
+    "noteFrom": "Un mot de {{name}}"
   },
   "settings": {
     "title": "Paramètres",

@@ -24,6 +24,8 @@ export interface Look {
    * null when their account is gone, missing for one's own looks.
    */
   stylist?: { id: string; userName: string; avatar: string | null } | null;
+  /** The note the stylist left the owner with the look */
+  stylistNote?: string | null;
 }
 
 export interface LookInput {

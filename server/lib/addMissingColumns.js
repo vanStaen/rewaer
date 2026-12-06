@@ -11,6 +11,7 @@ export const ADDED_COLUMNS = {
   },
   looks: {
     stylistId: { type: DataTypes.INTEGER, allowNull: true },
+    stylistNote: { type: DataTypes.TEXT, allowNull: true },
   },
   suggestedlooks: {
     category: { type: DataTypes.STRING, allowNull: true },

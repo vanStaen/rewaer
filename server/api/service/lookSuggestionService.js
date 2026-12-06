@@ -263,7 +263,7 @@ export const lookSuggestionService = {
         private: isPrivate,
         items: items.map((item) => Number(item.id)),
       },
-      { stylistId: suggestion.stylistId },
+      { stylistId: suggestion.stylistId, stylistNote: suggestion.note ?? null },
     );
     await suggestion.update({
       status: SUGGESTION_ACCEPTED,

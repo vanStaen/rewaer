@@ -103,6 +103,9 @@ const searchLooks = async (searchText, userId, contains) => {
         visibleLooksFor(userId, hiddenOwners),
       ],
     },
+    // The rows are sent as they are: never the note a stylist left the
+    // owner (private), nor who styled it
+    attributes: { exclude: ["stylistNote", "stylistId"] },
     include: { model: User, attributes: OWNER_ATTRIBUTES },
     order: [["id", "DESC"]],
   });

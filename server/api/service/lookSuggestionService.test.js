@@ -187,6 +187,7 @@ describe("lookSuggestionService", () => {
         title: "Sunday",
         category: "L1",
         season: "S2",
+        note: "With fishnets please",
         items: [3, 4],
         stylistId: 1,
         update,
@@ -212,7 +213,7 @@ describe("lookSuggestionService", () => {
           private: false,
           items: [3],
         },
-        { stylistId: 1 },
+        { stylistId: 1, stylistNote: "With fishnets please" },
       );
       expect(update).toHaveBeenCalledWith({ status: "accepted", lookId: 42 });
       expect(notificationService.deleteNotificationOfType).toHaveBeenCalledWith(
@@ -245,7 +246,7 @@ describe("lookSuggestionService", () => {
       expect(lookService.addLook).toHaveBeenCalledWith(
         2,
         expect.objectContaining({ private: true }),
-        { stylistId: 1 },
+        { stylistId: 1, stylistNote: null },
       );
       // Notified, but without the look
       expect(notificationService.createNotificationSingle).toHaveBeenCalledWith(

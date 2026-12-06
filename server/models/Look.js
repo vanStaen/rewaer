@@ -58,6 +58,12 @@ export const Look = sequelize.sequelize.define("look", {
     type: DataTypes.INTEGER,
     defaultValue: null,
   },
+  // The note the stylist left the owner with the look. Private: only the
+  // owner gets it.
+  stylistNote: {
+    type: DataTypes.TEXT,
+    defaultValue: null,
+  },
   likes: {
     // array of user id
     type: DataTypes.ARRAY(DataTypes.INTEGER),

@@ -729,7 +729,8 @@
     "titleRequired": "Please give this look a title",
     "sharedBy": "Shared with you by {{userName}}",
     "styledBy": "Styled by",
-    "formerMember": "A former member"
+    "formerMember": "A former member",
+    "noteFrom": "Note from {{name}}"
   },
   "settings": {
     "title": "Settings",
