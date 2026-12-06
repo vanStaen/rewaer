@@ -17,7 +17,59 @@
   letter-spacing: normal;
 
   &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
     margin-bottom: 16px;
+  }
+
+  &__heading {
+    min-width: 0;
+  }
+
+  // "Mark all as seen", styled as the secondary buttons of the profile page
+  &__markAll {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid @items-border-strong;
+    border-radius: 6px;
+    background: @items-surface;
+    color: @items-text;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      border-color: @items-accent;
+      color: @items-accent;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  // Bottom of the list: loads the next seen notifications when visible
+  &__loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    margin-top: 16px;
+    color: @items-text-muted;
+    font-size: 13px;
   }
 
   &__title {

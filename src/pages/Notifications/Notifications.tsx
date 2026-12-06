@@ -1,36 +1,35 @@
-import React, { useEffect, useState } from "react";
-import { BellOutlined } from "@ant-design/icons";
+import React, { useEffect, useRef } from "react";
+import {
+  BellOutlined,
+  CheckOutlined,
+  LoadingOutlined,
+} from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { pageStore } from "@stores/pageStore/pageStore";
 import { authStore } from "@stores/authStore/authStore.js";
-import { postNotificationsSeen } from "./postNotificationsSeen";
 import { Notification, NotificationData } from "./Notification/Notification";
 
 import "./Notifications.less";
 
-/** Notifications of the logged-in user: the new ones first, then the rest */
+const byDateDesc = (a: NotificationData, b: NotificationData): number =>
+  new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+
+/**
+ * Notifications of the logged-in user: the unseen ones first, then the seen
+ * ones. A notification becomes seen once it was clicked. The seen ones are
+ * loaded page by page, as the user scrolls down.
+ */
 export const Notifications: React.FC = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-
-  // Notifications unseen when the page was opened keep their "new" look
-  // until the user leaves the page, even once they are marked as seen.
-  const [newIds] = useState<Set<string>>(
-    () =>
-      new Set(
-        pageStore.notifications
-          .filter((notif: NotificationData) => !notif.seen)
-          .map((notif: NotificationData) => notif.id),
-      ),
-  );
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    postNotificationsSeen();
-    pageStore.setUnseenNotificationsCount(0);
     pageStore.setMenuSelected("notifications");
+    pageStore.resetSeenNotifications();
   }, []);
 
   useEffect(() => {
@@ -39,36 +38,70 @@ export const Notifications: React.FC = observer(() => {
     }
   }, [authStore.hasAccess, authStore.isCheckingAccess, navigate]);
 
-  const notifications: NotificationData[] = [...pageStore.notifications].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  const unseen: NotificationData[] = [...pageStore.notifications].sort(
+    byDateDesc,
   );
-  const isNew = (notif: NotificationData) =>
-    !notif.seen || newIds.has(notif.id);
-  const newNotifications = notifications.filter(isNew);
-  const earlierNotifications = notifications.filter((notif) => !isNew(notif));
+  const seen: NotificationData[] = [...pageStore.seenNotifications].sort(
+    byDateDesc,
+  );
+  const hasMore: boolean = pageStore.seenNotificationsHasMore;
+  const isLoading: boolean = pageStore.isLoadingSeenNotifications;
 
-  const renderList = (list: NotificationData[], markAsNew: boolean) => (
+  // Lazy loading: next page of seen notifications once the bottom is visible.
+  // A new observer after each page, so it loads again if still in view.
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || !hasMore || isLoading) return;
+    if (typeof IntersectionObserver === "undefined") {
+      pageStore.fetchMoreSeenNotifications();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          pageStore.fetchMoreSeenNotifications();
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, isLoading, seen.length]);
+
+  const renderList = (list: NotificationData[]) => (
     <ul className="notifications__list">
       {list.map((data) => (
-        <Notification
-          data={markAsNew ? { ...data, seen: false } : data}
-          key={data.id}
-        />
+        <Notification data={data} key={data.id} />
       ))}
     </ul>
   );
+
+  const isEmpty =
+    unseen.length === 0 && seen.length === 0 && !hasMore && !isLoading;
 
   return (
     <div className="notifications__main">
       <div className="notifications">
         <header className="notifications__header">
-          <h1 className="notifications__title">{t("notifications.title")}</h1>
-          <p className="notifications__subtitle">
-            {t("notifications.subtitle")}
-          </p>
+          <div className="notifications__heading">
+            <h1 className="notifications__title">{t("notifications.title")}</h1>
+            <p className="notifications__subtitle">
+              {t("notifications.subtitle")}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="notifications__markAll"
+            disabled={unseen.length === 0}
+            onClick={() => pageStore.markAllNotificationsSeen()}
+          >
+            <CheckOutlined />
+            {t("notifications.markAllSeen")}
+          </button>
         </header>
 
-        {notifications.length === 0 ? (
+        {isEmpty ? (
           <div className="notifications__empty">
             <BellOutlined className="notifications__emptyIcon" />
             <h2 className="notifications__emptyTitle">
@@ -80,24 +113,37 @@ export const Notifications: React.FC = observer(() => {
           </div>
         ) : (
           <div className="notifications__sections">
-            {newNotifications.length > 0 && (
+            {unseen.length > 0 && (
               <section className="notifications__section">
                 <h2 className="notifications__sectionTitle">
-                  {t("notifications.new")}
-                  <span className="notifications__count">
-                    {newNotifications.length}
-                  </span>
+                  {t("notifications.unseen")}
+                  <span className="notifications__count">{unseen.length}</span>
                 </h2>
-                {renderList(newNotifications, true)}
+                {renderList(unseen)}
               </section>
             )}
-            {earlierNotifications.length > 0 && (
+            {seen.length > 0 && (
               <section className="notifications__section">
                 <h2 className="notifications__sectionTitle">
-                  {t("notifications.earlier")}
+                  {t("notifications.seen")}
                 </h2>
-                {renderList(earlierNotifications, false)}
+                {renderList(seen)}
               </section>
+            )}
+          </div>
+        )}
+
+        {hasMore && (
+          <div
+            ref={sentinelRef}
+            className="notifications__loader"
+            data-testid="notifications-loader"
+          >
+            {isLoading && (
+              <>
+                <LoadingOutlined />
+                <span>{t("notifications.loading")}</span>
+              </>
             )}
           </div>
         )}

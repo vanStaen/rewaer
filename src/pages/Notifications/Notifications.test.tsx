@@ -1,9 +1,8 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { Notifications } from "./Notifications";
 import { pageStore } from "@stores/pageStore/pageStore";
-import { postNotificationsSeen } from "./postNotificationsSeen";
 import { deleteNotification } from "./Notification/deleteNotification";
 
 // Mock fetch globally
@@ -14,7 +13,6 @@ const mockFetch = fetch as jest.MockedFunction<typeof fetch>;
 process.env.API_URL = "https://api.example.com";
 
 // Mock external dependencies
-jest.mock("./postNotificationsSeen");
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -24,8 +22,13 @@ jest.mock("../../stores/authStore/authStore.js", () => ({
 jest.mock("../../stores/pageStore/pageStore", () => ({
   pageStore: {
     notifications: [],
-    setUnseenNotificationsCount: jest.fn(),
+    seenNotifications: [],
+    seenNotificationsHasMore: false,
+    isLoadingSeenNotifications: false,
     setMenuSelected: jest.fn(),
+    resetSeenNotifications: jest.fn(),
+    fetchMoreSeenNotifications: jest.fn(),
+    markAllNotificationsSeen: jest.fn(),
   },
 }));
 
@@ -34,10 +37,6 @@ jest.mock("./Notification/Notification", () => ({
     <div data-testid={`notification-${data.id}`}>Notification {data.id}</div>
   ),
 }));
-
-const mockPostNotificationsSeen = postNotificationsSeen as jest.MockedFunction<
-  typeof postNotificationsSeen
->;
 
 const mockNotifications = [
   {
@@ -68,8 +67,16 @@ describe("Notifications", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     pageStore.notifications = [];
-    mockPostNotificationsSeen.mockResolvedValue(undefined);
+    pageStore.seenNotifications = [];
+    pageStore.seenNotificationsHasMore = false;
+    pageStore.isLoadingSeenNotifications = false;
   });
+
+  // The store keeps unseen and seen notifications apart
+  const setStoreNotifications = (list: typeof mockNotifications) => {
+    pageStore.notifications = list.filter((n) => !n.seen);
+    pageStore.seenNotifications = list.filter((n) => n.seen);
+  };
 
   it("renders empty state when no notifications", () => {
     renderWithRouter(<Notifications />);
@@ -77,20 +84,55 @@ describe("Notifications", () => {
     expect(screen.getByText("notifications.emptyTitle")).toBeInTheDocument();
   });
 
-  it("calls postNotificationsSeen on mount", () => {
+  it("does not mark the notifications as seen on mount", () => {
     renderWithRouter(<Notifications />);
 
-    expect(mockPostNotificationsSeen).toHaveBeenCalledTimes(1);
+    expect(pageStore.markAllNotificationsSeen).not.toHaveBeenCalled();
+    expect(pageStore.resetSeenNotifications).toHaveBeenCalledTimes(1);
   });
 
-  it("calls setUnseenNotificationsCount(0) on mount", () => {
+  it("marks all as seen with the button on top", () => {
+    setStoreNotifications(mockNotifications);
     renderWithRouter(<Notifications />);
 
-    expect(pageStore.setUnseenNotificationsCount).toHaveBeenCalledWith(0);
+    fireEvent.click(screen.getByText("notifications.markAllSeen"));
+    expect(pageStore.markAllNotificationsSeen).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables 'mark all as seen' when everything is seen", () => {
+    setStoreNotifications([{ ...mockNotifications[1] }]);
+    renderWithRouter(<Notifications />);
+
+    expect(
+      screen.getByText("notifications.markAllSeen").closest("button"),
+    ).toBeDisabled();
+  });
+
+  it("lazy loads the seen notifications when the bottom is visible", async () => {
+    pageStore.seenNotificationsHasMore = true;
+    renderWithRouter(<Notifications />);
+
+    expect(
+      screen.queryByText("notifications.emptyTitle"),
+    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(pageStore.fetchMoreSeenNotifications).toHaveBeenCalled(),
+    );
+  });
+
+  it("does not load more once all seen notifications are loaded", async () => {
+    setStoreNotifications(mockNotifications);
+    renderWithRouter(<Notifications />);
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(pageStore.fetchMoreSeenNotifications).not.toHaveBeenCalled();
+    expect(
+      screen.queryByTestId("notifications-loader"),
+    ).not.toBeInTheDocument();
   });
 
   it("renders notifications when available", () => {
-    pageStore.notifications = mockNotifications;
+    setStoreNotifications(mockNotifications);
     renderWithRouter(<Notifications />);
 
     expect(screen.getByTestId("notification-1")).toBeInTheDocument();
@@ -101,7 +143,7 @@ describe("Notifications", () => {
   });
 
   it("renders correct number of notifications", () => {
-    pageStore.notifications = mockNotifications;
+    setStoreNotifications(mockNotifications);
     renderWithRouter(<Notifications />);
 
     const notificationElements = screen.getAllByTestId(/notification-/);
@@ -109,7 +151,7 @@ describe("Notifications", () => {
   });
 
   it("passes correct data to Notification components", () => {
-    pageStore.notifications = mockNotifications;
+    setStoreNotifications(mockNotifications);
     renderWithRouter(<Notifications />);
 
     expect(screen.getByText("Notification 1")).toBeInTheDocument();
@@ -117,7 +159,7 @@ describe("Notifications", () => {
   });
 
   it("handles single notification correctly", () => {
-    pageStore.notifications = [mockNotifications[0]];
+    setStoreNotifications([mockNotifications[0]]);
     renderWithRouter(<Notifications />);
 
     expect(screen.getByTestId("notification-1")).toBeInTheDocument();
@@ -136,23 +178,25 @@ describe("Notifications", () => {
     expect(notificationsContainer).toBeInTheDocument();
   });
 
-  it("lists unseen notifications under 'new' and seen ones under 'earlier'", () => {
-    pageStore.notifications = mockNotifications;
+  it("lists unseen notifications first, then the seen ones", () => {
+    setStoreNotifications(mockNotifications);
     const { container } = renderWithRouter(<Notifications />);
 
     const cards = container.querySelectorAll(".notifications__section");
     expect(cards).toHaveLength(2);
-    expect(cards[0]).toHaveTextContent("notifications.new");
+    expect(cards[0]).toHaveTextContent("notifications.unseen");
     expect(cards[0]).toHaveTextContent("Notification 1");
-    expect(cards[1]).toHaveTextContent("notifications.earlier");
+    expect(cards[1]).toHaveTextContent("notifications.seen");
     expect(cards[1]).toHaveTextContent("Notification 2");
   });
 
   it("shows the most recent notifications first", () => {
-    pageStore.notifications = mockNotifications.map((n) => ({
-      ...n,
-      seen: true,
-    }));
+    setStoreNotifications(
+      mockNotifications.map((n) => ({
+        ...n,
+        seen: true,
+      })),
+    );
     renderWithRouter(<Notifications />);
 
     const rows = screen.getAllByTestId(/notification-/);

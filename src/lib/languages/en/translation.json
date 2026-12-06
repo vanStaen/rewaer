@@ -773,8 +773,10 @@
   "notifications": {
     "title": "Notifications",
     "subtitle": "Friend requests, followers and what happens with your items and looks.",
-    "new": "New",
-    "earlier": "Earlier",
+    "unseen": "Unseen",
+    "seen": "Seen",
+    "markAllSeen": "Mark all as seen",
+    "loading": "Loading…",
     "emptyTitle": "You're all caught up",
     "emptyDescription": "New friend requests, followers, likes and shares will show up here.",
     "delete": "Delete notification",

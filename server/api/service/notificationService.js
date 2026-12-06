@@ -24,6 +24,28 @@ export const notificationService = {
     }
   },
 
+  /** All the notifications the user has not clicked yet, newest first */
+  async getUnseenNotifications(userId) {
+    return await Notification.findAll({
+      order: [["id", "DESC"]],
+      where: { userId, seen: false },
+    });
+  },
+
+  /**
+   * One page of the notifications the user already clicked, newest first.
+   * Pass the id of the last one received as `beforeId` to get the next page.
+   */
+  async getSeenNotifications(userId, limit, beforeId) {
+    const where = { userId, seen: true };
+    if (beforeId) where.id = { [Op.lt]: beforeId };
+    return await Notification.findAll({
+      order: [["id", "DESC"]],
+      where,
+      limit,
+    });
+  },
+
   async createNotificationNewFollower(userId, followerId) {
     try {
       const follower = await User.findOne({
@@ -151,6 +173,13 @@ export const notificationService = {
       console.error(err);
       return err;
     }
+  },
+
+  async markNotificationAsSeen(notificationId, userId) {
+    return await Notification.update(
+      { seen: true },
+      { where: { id: notificationId, userId } },
+    );
   },
 
   async markNotificationsAsSeen(userId) {

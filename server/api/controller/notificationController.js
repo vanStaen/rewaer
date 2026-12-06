@@ -16,6 +16,56 @@ router.get("/all", async (req, res) => {
   }
 });
 
+const SEEN_PAGE_SIZE_DEFAULT = 20;
+const SEEN_PAGE_SIZE_MAX = 50;
+
+/* Notifications not clicked yet (all of them) */
+router.get("/unseen", async (req, res) => {
+  try {
+    if (!req.isAuth) {
+      throw new Error("Unauthorized!");
+    }
+    const notifications = await notificationService.getUnseenNotifications(
+      req.userId,
+    );
+    res.status(200).json({
+      notifications,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: `${err}`,
+    });
+  }
+});
+
+/* Notifications already clicked, one page at a time (?limit=&beforeId=) */
+router.get("/seen", async (req, res) => {
+  try {
+    if (!req.isAuth) {
+      throw new Error("Unauthorized!");
+    }
+    const requested = parseInt(req.query.limit, 10);
+    const limit =
+      Number.isInteger(requested) && requested > 0
+        ? Math.min(requested, SEEN_PAGE_SIZE_MAX)
+        : SEEN_PAGE_SIZE_DEFAULT;
+    const beforeId = parseInt(req.query.beforeId, 10);
+    const notifications = await notificationService.getSeenNotifications(
+      req.userId,
+      limit,
+      Number.isInteger(beforeId) ? beforeId : undefined,
+    );
+    res.status(200).json({
+      notifications,
+      hasMore: notifications.length === limit,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: `${err}`,
+    });
+  }
+});
+
 router.get("/", async (req, res) => {
   try {
     if (!req.isAuth) {
@@ -67,6 +117,27 @@ router.post("/seen", async (req, res) => {
       throw new Error("Unauthorized!");
     }
     await notificationService.markNotificationsAsSeen(req.userId);
+    res.status(200).json({
+      success: true,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: `${err}`,
+    });
+  }
+});
+
+/* Mark one notification as seen (once the user clicked it) */
+router.post("/seen/:id", async (req, res) => {
+  try {
+    if (!req.isAuth) {
+      throw new Error("Unauthorized!");
+    }
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id)) {
+      throw new Error("Invalid notification id");
+    }
+    await notificationService.markNotificationAsSeen(id, req.userId);
     res.status(200).json({
       success: true,
     });
