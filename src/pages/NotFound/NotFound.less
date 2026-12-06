@@ -1,4 +1,14 @@
 .notFound {
+  // A deep forest green, lit from the middle, with cream and mint on top.
+  // Scoped here: the page keeps the same mood in both themes
+  --nf-bg-center: #3f7058;
+  --nf-bg-edge: #24412f;
+  --nf-cream: #f4f0e6;
+  --nf-mint: #cfe5d8;
+  --nf-line: rgba(244, 240, 230, 0.35);
+  --nf-text: rgba(244, 240, 230, 0.82);
+  --nf-shadow: rgba(10, 25, 17, 0.28);
+
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
@@ -11,7 +21,11 @@
   min-height: calc(100vh - var(--menuHeight, 0px) - var(--footerHeight, 0px));
   padding: 48px 24px;
   text-align: center;
-  background: var(--rw-accent-soft);
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    var(--nf-bg-center) 0%,
+    var(--nf-bg-edge) 75%
+  );
 
   &__illustration {
     width: 200px;
@@ -21,19 +35,19 @@
   }
 
   &__shadow {
-    // The background is already the soft accent: one step darker
-    fill: var(--rw-highlight);
+    fill: var(--nf-shadow);
   }
 
   &__rail {
-    stroke: var(--rw-border-strong);
+    stroke: var(--nf-line);
     stroke-width: 4;
     stroke-linecap: round;
   }
 
   &__shirt {
-    fill: none;
-    stroke: var(--rw-highlight);
+    fill: rgba(207, 229, 216, 0.08);
+    stroke: var(--nf-mint);
+    stroke-opacity: 0.6;
     stroke-width: 3;
     stroke-dasharray: 7 6;
     stroke-linejoin: round;
@@ -42,7 +56,7 @@
 
   &__hanger {
     fill: none;
-    stroke: var(--rw-accent);
+    stroke: var(--nf-cream);
     stroke-width: 4;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -52,18 +66,27 @@
   }
 
   &__code {
-    color: #b6c8bf;
+    color: var(--nf-mint);
     // Scales down on narrow screens
     font-size: clamp(96px, 22vw, 180px);
     font-weight: 600;
     line-height: 1;
+    letter-spacing: -0.02em;
+    text-shadow: 0 6px 24px var(--nf-shadow);
   }
 
   &__text {
     max-width: 420px;
-    color: var(--rw-text-muted);
+    color: var(--nf-text);
     font-size: 16px;
+    letter-spacing: 0.02em;
   }
+}
+
+[data-theme="dark"] .notFound {
+  // Deeper, so it does not glare next to the dark menu and footer
+  --nf-bg-center: #31574a;
+  --nf-bg-edge: #1b3025;
 }
 
 @keyframes notFound-sway {
