@@ -8,24 +8,22 @@ interface NotFoundProps {
   message?: string;
 }
 
-/** An empty hanger on a rail, above the dashed outline of the missing shirt */
+/** An empty hanger on a rail: the 404 hangs from it */
 const EmptyHanger: React.FC = () => (
   <svg
     className="notFound__illustration"
-    viewBox="0 0 200 170"
+    viewBox="0 0 200 100"
     aria-hidden="true"
     focusable="false"
   >
-    <ellipse className="notFound__shadow" cx="100" cy="160" rx="56" ry="5" />
-    <line className="notFound__rail" x1="16" y1="18" x2="184" y2="18" />
-    <path
-      className="notFound__shirt"
-      d="M62 96 L38 108 L47 128 L62 121 V154 H138 V121 L153 128 L162 108 L138 96 Q100 116 62 96 Z"
-    />
+    {/* Behind the hook, whose inner curve rests on top of it */}
+    <line className="notFound__rail" x1="16" y1="22" x2="184" y2="22" />
     <g className="notFound__hanger">
-      <path d="M100 52 V40 C100 34 108 33 108 26 A8 8 0 1 0 92 26" />
+      <path d="M100 52 V40 C100 34 108 33 108 26 A8 8 0 1 0 94.3 31.7" />
       <path d="M100 52 L37 89 Q32 94 39 95 H161 Q168 94 163 89 Z" />
     </g>
+    {/* The rail again, in front of the hook's tip, so the hook wraps it */}
+    <line className="notFound__rail" x1="86" y1="22" x2="98" y2="22" />
   </svg>
 );
 
@@ -34,9 +32,11 @@ export const NotFound: React.FC<NotFoundProps> = ({ message }) => {
 
   return (
     <div className="notFound" data-testid="not-found">
-      <EmptyHanger />
-      <div className="notFound__code">404</div>
-      <div className="notFound__text">{message ?? t("notFound.text")}</div>
+      <div className="notFound__sign">
+        <EmptyHanger />
+        <div className="notFound__code">404</div>
+        <div className="notFound__text">{message ?? t("notFound.text")}</div>
+      </div>
     </div>
   );
 };
