@@ -6,7 +6,6 @@ import {
   ClockCircleOutlined,
   EyeInvisibleOutlined,
   IdcardOutlined,
-  PictureOutlined,
   SearchOutlined,
   SkinOutlined,
   TeamOutlined,
@@ -63,11 +62,6 @@ const PRIVACY_SETTINGS: {
     key: "looksFromFriendsOnly",
     label: "profile.looksFromFriendsOnly",
     icon: <UsergroupAddOutlined />,
-  },
-  {
-    key: "profileLooksWithPictureOnly",
-    label: "profile.profileLooksWithPictureOnly",
-    icon: <PictureOutlined />,
   },
 ];
 

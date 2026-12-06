@@ -7,6 +7,7 @@ import {
   ContainerOutlined,
   ExclamationCircleOutlined,
   LockOutlined,
+  PictureOutlined,
   SkinOutlined,
   TranslationOutlined,
 } from "@ant-design/icons";
@@ -130,6 +131,22 @@ export const DisplaySettings: React.FC = observer(() => {
           aria-label={t("profile.settingShowMissingInfo")}
           checked={userStore.profilSettings.showMissingInfo !== false}
           onChange={(checked) => setProfilSetting("showMissingInfo", checked)}
+        />
+      </SettingRow>
+      <SettingRow
+        // Anchor of the link in the hint of one's own profile
+        id="profileLooksWithPictureOnly"
+        icon={<PictureOutlined />}
+        label={t("profile.profileLooksWithPictureOnly")}
+        tooltip={t("profile.profileLooksWithPictureOnlyHelp")}
+        tooltipLabel={t("settings.help")}
+      >
+        <Switch
+          aria-label={t("profile.profileLooksWithPictureOnly")}
+          checked={!!userStore.profilSettings.profileLooksWithPictureOnly}
+          onChange={(checked) =>
+            setProfilSetting("profileLooksWithPictureOnly", checked)
+          }
         />
       </SettingRow>
     </DetailCard>

@@ -92,7 +92,7 @@ describe("DisplaySettings", () => {
   it("renders switches with their current value", () => {
     render(<DisplaySettings />);
 
-    expect(screen.getAllByRole("switch")).toHaveLength(5);
+    expect(screen.getAllByRole("switch")).toHaveLength(6);
     expect(
       screen.getByRole("switch", { name: "profile.settingDarkMode" }),
     ).not.toBeChecked();
@@ -185,6 +185,25 @@ describe("DisplaySettings", () => {
       displayPrivate: true,
       showLookItemGrid: false,
       showMissingInfo: false,
+    });
+  });
+
+  it("toggles hiding the looks without a picture, with a (?) explaining it", () => {
+    render(<DisplaySettings />);
+
+    expect(
+      screen.getByRole("img", { name: "settings.help" }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("switch", {
+        name: "profile.profileLooksWithPictureOnly",
+      }),
+    );
+    expect(updateSettings).toHaveBeenLastCalledWith(userStore.emailSettings, {
+      displayArchived: false,
+      displayPrivate: true,
+      showLookItemGrid: false,
+      profileLooksWithPictureOnly: true,
     });
   });
 });

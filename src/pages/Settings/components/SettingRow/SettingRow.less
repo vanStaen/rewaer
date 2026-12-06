@@ -50,6 +50,21 @@
     line-height: 1.45;
   }
 
+  // (?) next to the label: its tooltip explains the setting
+  &__help {
+    display: inline-flex;
+    margin-left: 6px;
+    color: @items-text-muted;
+    font-size: 13px;
+    vertical-align: -1px;
+    cursor: help;
+
+    &:hover,
+    &:focus-visible {
+      color: @items-text;
+    }
+  }
+
   &__description {
     margin-top: 2px;
     color: @items-text-muted;
