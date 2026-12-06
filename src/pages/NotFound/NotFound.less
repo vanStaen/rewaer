@@ -1,56 +1,55 @@
 .notFound {
   // A deep forest green, lit from the middle, with cream and mint on top.
   // Scoped here: the page keeps the same mood in both themes
-  --nf-bg-center: #3f7058;
-  --nf-bg-edge: #24412f;
+  --nf-bg-center: #4f8468;
+  --nf-bg-edge: #2e5240;
   --nf-cream: #f4f0e6;
   --nf-mint: #cfe5d8;
   --nf-line: rgba(244, 240, 230, 0.35);
   --nf-text: rgba(244, 240, 230, 0.82);
-  --nf-shadow: rgba(10, 25, 17, 0.28);
+  --nf-shadow: rgba(10, 25, 17, 0.25);
 
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
   width: 100%;
   // Fill the space between the menu and the footer, so the content sits in
   // its middle. Visitors get no menu or footer: fall back to 0
   min-height: calc(100vh - var(--menuHeight, 0px) - var(--footerHeight, 0px));
-  padding: 48px 24px;
+  // Room for the hanger above the 404 and the text below it
+  padding: 160px 24px;
+  box-sizing: border-box;
   text-align: center;
   background: radial-gradient(
-    ellipse at 50% 40%,
+    ellipse at 50% 45%,
     var(--nf-bg-center) 0%,
     var(--nf-bg-edge) 75%
   );
 
-  &__illustration {
-    width: 200px;
-    height: auto;
-    margin-bottom: 8px;
-    overflow: visible;
+  // The 404, centred on the page. The hanger above it and the text below
+  // are out of the flow, so they do not push it off the middle
+  &__sign {
+    position: relative;
+    // Scales down on narrow screens. The hanger is sized in em to follow
+    font-size: clamp(96px, 22vw, 180px);
   }
 
-  &__shadow {
-    fill: var(--nf-shadow);
+  &__illustration {
+    position: absolute;
+    // Tuck the top of the digits under the hanger's bar
+    bottom: calc(100% - 0.08em);
+    left: 50%;
+    width: 1.33em;
+    height: auto;
+    overflow: visible;
+    transform: translateX(-50%);
   }
 
   &__rail {
     stroke: var(--nf-line);
     stroke-width: 4;
-    stroke-linecap: round;
-  }
-
-  &__shirt {
-    fill: rgba(207, 229, 216, 0.08);
-    stroke: var(--nf-mint);
-    stroke-opacity: 0.6;
-    stroke-width: 3;
-    stroke-dasharray: 7 6;
-    stroke-linejoin: round;
     stroke-linecap: round;
   }
 
@@ -67,8 +66,7 @@
 
   &__code {
     color: var(--nf-mint);
-    // Scales down on narrow screens
-    font-size: clamp(96px, 22vw, 180px);
+    font-size: 1em;
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.02em;
@@ -76,7 +74,12 @@
   }
 
   &__text {
-    max-width: 420px;
+    position: absolute;
+    top: calc(100% + 20px);
+    left: 50%;
+    width: max-content;
+    max-width: min(420px, 90vw);
+    transform: translateX(-50%);
     color: var(--nf-text);
     font-size: 16px;
     letter-spacing: 0.02em;
@@ -85,8 +88,8 @@
 
 [data-theme="dark"] .notFound {
   // Deeper, so it does not glare next to the dark menu and footer
-  --nf-bg-center: #31574a;
-  --nf-bg-edge: #1b3025;
+  --nf-bg-center: #3a6352;
+  --nf-bg-edge: #22392d;
 }
 
 @keyframes notFound-sway {
