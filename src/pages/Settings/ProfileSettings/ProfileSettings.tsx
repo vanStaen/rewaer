@@ -74,7 +74,7 @@ export const ProfileSettings: React.FC = observer(() => {
       description={t("settings.privacyDescription")}
     >
       {PRIVACY_SETTINGS.map(({ key, label, icon }) => (
-        <SettingRow key={key} icon={icon} label={t(label)}>
+        <SettingRow key={key} id={key} icon={icon} label={t(label)}>
           <Switch
             aria-label={t(label)}
             checked={Boolean(userStore.profilSettings[key])}

@@ -13,6 +13,12 @@
     padding-bottom: 0;
   }
 
+  // Row a link points to: highlighted for a moment (see EditSettings)
+  &--highlight {
+    border-radius: @items-radius;
+    animation: settingRow-highlight 3s ease-out;
+  }
+
   // Icon stays on the first line of the label, the whole block is centred
   &__main {
     display: flex;
@@ -93,5 +99,26 @@
 @media (width <= 600px) {
   .settingRow .settingRow__select.ant-select {
     min-width: 0;
+  }
+}
+
+@keyframes settingRow-highlight {
+  0%,
+  60% {
+    background: @items-accent-soft;
+    box-shadow: 0 0 0 8px @items-accent-soft;
+  }
+
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settingRow--highlight {
+    animation-duration: 0.01ms;
+    background: @items-accent-soft;
+    box-shadow: 0 0 0 8px @items-accent-soft;
   }
 }

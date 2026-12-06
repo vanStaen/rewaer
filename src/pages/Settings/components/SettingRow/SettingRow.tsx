@@ -10,6 +10,8 @@ interface SettingRowProps {
   /** Control shown on the right (switch, select, link, ...) */
   children?: React.ReactNode;
   className?: string;
+  /** Anchor to link to the row (e.g. /editsettings#showPrivateToFriends) */
+  id?: string;
 }
 
 /**
@@ -23,8 +25,9 @@ export const SettingRow: React.FC<SettingRowProps> = ({
   description,
   children,
   className,
+  id,
 }) => (
-  <div className={`settingRow ${className ?? ""}`.trim()}>
+  <div id={id} className={`settingRow ${className ?? ""}`.trim()}>
     <div className="settingRow__main">
       <span className="settingRow__icon" aria-hidden="true">
         {icon}

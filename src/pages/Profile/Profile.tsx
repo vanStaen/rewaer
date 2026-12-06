@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { observer } from "mobx-react";
 import { Button, Tooltip } from "antd";
 import {
@@ -86,6 +86,10 @@ export const Profile: React.FC = observer(() => {
   const looksFriendsOnly =
     !isMe && Boolean(settings.looksFromFriendsOnly) && !isFriend;
 
+  // Own setting: the user's friends also see their private looks and items
+  const showPrivateToFriends =
+    isMe && Boolean(userStore.profilSettings?.showPrivateToFriends);
+
   const isBlocked =
     !isMe &&
     (userStore.blockedUsers ?? []).some(
@@ -136,7 +140,23 @@ export const Profile: React.FC = observer(() => {
           >
             <div className="profile__content">
               {isMe && (
-                <p className="profile__hint">{t("profile.publicOnlyHint")}</p>
+                <p className="profile__hint">
+                  {t("profile.publicOnlyHint")}
+                  {showPrivateToFriends && (
+                    <>
+                      <br />
+                      {t("profile.privateToFriendsHint")}{" "}
+                      <Link
+                        // Opens the settings on this setting, highlighted
+                        to="/editsettings#showPrivateToFriends"
+                        className="profile__hintLink"
+                      >
+                        {t("profile.changeInSettings")}
+                      </Link>
+                      .
+                    </>
+                  )}
+                </p>
               )}
               <ProfileGallery
                 // Start again from the first page on another profile
