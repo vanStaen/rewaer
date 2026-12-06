@@ -310,7 +310,13 @@ export const Admin: React.FC = observer(() => {
                     ]
                   : []),
                 ...(devMode
-                  ? [{ key: "dev", label: "Dev", children: <DevTab /> }]
+                  ? [
+                      {
+                        key: "dev",
+                        label: <span className="admin__devLabel">Dev</span>,
+                        children: <DevTab />,
+                      },
+                    ]
                   : []),
               ]}
             />
