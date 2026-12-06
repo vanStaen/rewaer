@@ -18,3 +18,18 @@ export const fetchUserWardrobe = (kind: WardrobeKind, userName: string) =>
   apiJson<ProfileElement[]>(
     `${API_PATH[kind]}/user/${encodeURIComponent(userName)}`,
   );
+
+/**
+ * The other side of a look or item of another user, as the user may see
+ * it: the items of a look, or the looks an item belongs to.
+ */
+export const fetchWardrobeLinks = (
+  kind: WardrobeKind,
+  userName: string,
+  id: ProfileElement["id"],
+) =>
+  apiJson<ProfileElement[]>(
+    `${API_PATH[kind]}/user/${encodeURIComponent(userName)}/${encodeURIComponent(
+      String(id),
+    )}/${kind === "looks" ? "items" : "looks"}`,
+  );

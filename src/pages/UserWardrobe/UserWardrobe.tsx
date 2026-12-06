@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { observable } from "mobx";
 import { observer } from "mobx-react";
 import { Button, Spin } from "antd";
 import { CameraOutlined, SkinOutlined } from "@ant-design/icons";
@@ -9,10 +10,14 @@ import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
+import { ElementViewer } from "@components/ElementViewer/ElementViewer";
+import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import { useViewerParam } from "@pages/Moodboard/InspirationViewer/useViewerParam";
 import { ITEMS_PATH, LOOKS_PATH } from "@helpers/routes";
 import {
   ElementCard,
   ProfileElement,
+  VIEWER_PARAM,
 } from "@pages/Profile/ProfileGallery/ProfileGallery";
 import { fetchUserWardrobe, WardrobeKind } from "./userWardrobeApi";
 
@@ -60,12 +65,17 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
     const [error, setError] = useState<unknown>(null);
     const texts = TEXTS[kind];
     const Icon = kind === "looks" ? CameraOutlined : SkinOutlined;
+    // The look or item open in the viewer (?look=<id>, ?item=<id>)
+    const viewer = useViewerParam(VIEWER_PARAM[kind]);
+    // The page is for logged-in users only
+    const canLike = true;
 
     const load = useCallback(async () => {
       setIsLoading(true);
       setError(null);
       try {
-        setElements(await fetchUserWardrobe(kind, userName));
+        // Observable: a like in the viewer shows on the card too
+        setElements(observable(await fetchUserWardrobe(kind, userName)));
       } catch (err) {
         console.error(err);
         setError(err);
@@ -116,7 +126,8 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
               element={element}
               bucket={kind}
               to={null}
-              canLike
+              onOpen={viewer.open}
+              canLike={canLike}
             />
           ))}
         </div>
@@ -159,6 +170,26 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
           </div>
           {renderContent()}
         </div>
+        {viewer.openId &&
+          !isLoading &&
+          elements.some((e) => String(e.id) === viewer.openId) && (
+            <ElementViewer
+              elements={elements}
+              bucket={kind}
+              activeId={viewer.openId}
+              owner={{ userName }}
+              language={(userStore.language ?? "en") as Language}
+              canLike={canLike}
+              linkTo={(bucket, id) => ({
+                pathname: `${OWN_PAGE[bucket]}/${encodeURIComponent(userName)}`,
+                search: `?${VIEWER_PARAM[bucket]}=${encodeURIComponent(
+                  String(id),
+                )}`,
+              })}
+              onActiveChange={viewer.show}
+              onClose={viewer.close}
+            />
+          )}
       </div>
     );
   },
