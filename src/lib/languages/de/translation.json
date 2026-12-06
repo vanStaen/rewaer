@@ -865,7 +865,8 @@
     "thanks": "Danke für deine Geduld.",
     "adminLogin": "Admin-Login",
     "adminBanner": "Der Wartungsmodus ist an: Die App ist für alle außer dir offline.",
-    "adminBannerLink": "In Admin › Danger verwalten"
+    "adminBannerLink": "In Admin › Danger verwalten",
+    "back": "Zurück"
   },
   "inbox": {
     "title": "Nachrichten",

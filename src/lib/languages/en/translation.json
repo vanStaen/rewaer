@@ -867,7 +867,8 @@
     "thanks": "Thank you for your patience.",
     "adminLogin": "Admin login",
     "adminBanner": "Maintenance mode is on: the app is offline for everybody but you.",
-    "adminBannerLink": "Manage it in Admin › Danger"
+    "adminBannerLink": "Manage it in Admin › Danger",
+    "back": "Back"
   },
   "inbox": {
     "title": "Messages",

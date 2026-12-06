@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
-import { Alert, Button, Input, Popconfirm, Spin } from "antd";
+import { Alert, Button, Input, Spin } from "antd";
 import { PoweroffOutlined, WarningOutlined } from "@ant-design/icons";
 
 import { maintenanceStore } from "@stores/maintenanceStore/maintenanceStore";
 import { setMaintenance } from "@stores/maintenanceStore/maintenanceApi";
+import { Confirm } from "@components/Confirm/Confirm";
 import { formatDate } from "../helpers/format";
 
 // Matches MAINTENANCE_MESSAGE_MAX_LENGTH on the server
@@ -128,11 +129,11 @@ export const DangerTab: React.FC = observer(() => {
               </Button>
             </>
           ) : (
-            <Popconfirm
+            <Confirm
+              icon={<PoweroffOutlined />}
               title="Put the app offline?"
               description="All the users but you lose access until you bring it back online."
               okText="Go offline"
-              okButtonProps={{ danger: true }}
               cancelText="Cancel"
               onConfirm={() => save(true)}
             >
@@ -144,7 +145,7 @@ export const DangerTab: React.FC = observer(() => {
               >
                 Put offline for maintenance
               </Button>
-            </Popconfirm>
+            </Confirm>
           )}
         </div>
       </section>

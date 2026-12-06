@@ -6,6 +6,9 @@ import { Maintenance } from "./Maintenance";
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+jest.mock("@components/LanguageDropDown/LanguageDropDown", () => ({
+  LanguageDropDown: () => null,
+}));
 jest.mock("@components/LoginForm/LoginForm", () => ({
   LoginForm: () => <div data-testid="login-form" />,
 }));
@@ -44,6 +47,8 @@ describe("Maintenance", () => {
     expect(screen.queryByTestId("login-form")).not.toBeInTheDocument();
     fireEvent.click(screen.getByText("maintenance.adminLogin"));
     expect(screen.getByTestId("login-form")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("maintenance.back"));
+    expect(screen.getByText("maintenance.title")).toBeInTheDocument();
   });
 
   it("lets a logged in user log out", () => {

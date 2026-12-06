@@ -273,14 +273,15 @@ describe("Moodboard", () => {
     fireEvent.click(
       within(card).getByRole("button", { name: "moodboard.delete" }),
     );
-    const popconfirm = await waitFor(() => {
-      const el = document.querySelector(".ant-popconfirm");
-      if (!el) throw new Error("no popconfirm");
+    // The confirmation dialog of the app
+    const dialog = await waitFor(() => {
+      const el = document.querySelector(".rwConfirm");
+      if (!el) throw new Error("no confirmation dialog");
       return el as HTMLElement;
     });
     expect(deleteInspiration).not.toHaveBeenCalled();
     fireEvent.click(
-      within(popconfirm).getByRole("button", { name: "moodboard.delete" }),
+      within(dialog).getByRole("button", { name: "moodboard.delete" }),
     );
     await waitFor(() => expect(cards()).toHaveLength(2));
     expect(deleteInspiration).toHaveBeenCalledWith("2");

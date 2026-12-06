@@ -7,7 +7,7 @@
   z-index: 1000;
   max-width: calc(100vw - 32px);
   padding: 8px 16px;
-  border-radius: 999px;
+  border-radius: 14px;
   color: #fff;
   background: #b42318;
   box-shadow: 0 6px 20px rgba(122, 39, 26, 0.35);
@@ -21,14 +21,21 @@
     margin-right: 6px;
   }
 
-  &__link {
+  // On its own line. Doubled class: stronger than the green links of the
+  // app, also on hover
+  &__link&__link {
+    display: block;
+    margin-top: 2px;
     color: #fff;
     font-weight: 600;
     text-decoration: underline;
+    text-underline-offset: 2px;
 
     &:hover,
-    &:focus-visible {
-      color: #ffe4e0;
+    &:focus-visible,
+    &:active {
+      color: #fff;
+      text-decoration-thickness: 2px;
     }
   }
 }

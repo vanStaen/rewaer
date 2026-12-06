@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Dropdown, Modal, Popconfirm, Spin } from "antd";
+import { Button, Dropdown, Modal, Spin } from "antd";
 import type { MenuProps } from "antd";
 import {
   DeleteOutlined,
@@ -13,10 +13,13 @@ import {
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
+import { Confirm } from "@components/Confirm/Confirm";
+
 import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard/FriendAvatar";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { formatLookDate } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { notifyError } from "@helpers/notifyError";
+import { confirmDialog } from "@helpers/confirmAction";
 import { getUserMoodboardPath, getProfilePath } from "@helpers/routes";
 import {
   COMMENT_MAX_LENGTH,
@@ -231,12 +234,12 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
             danger: true,
             label: t("moodboard.delete"),
             onClick: () =>
-              modal.confirm({
+              confirmDialog(modal.confirm, {
+                icon: <DeleteOutlined />,
                 title: t("moodboard.deleteConfirm"),
+                content: t("moodboard.deleteConfirmText"),
                 okText: t("moodboard.delete"),
                 cancelText: t("main.cancel"),
-                okButtonProps: { danger: true },
-                centered: true,
                 onOk: () => onDelete(inspiration),
               }),
           },
@@ -300,16 +303,12 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
               <div className="inspirationPanel__entryMeta">
                 {comment.createdAt && <span>{timeAgo(comment.createdAt)}</span>}
                 {canDeleteComment(comment) && (
-                  <Popconfirm
+                  <Confirm
                     title={t("moodboard.viewer.deleteCommentConfirm")}
                     description={t("moodboard.viewer.deleteCommentConfirmText")}
                     icon={<DeleteOutlined />}
-                    overlayClassName="rwPopconfirm"
-                    placement="top"
                     okText={t("moodboard.delete")}
                     cancelText={t("main.cancel")}
-                    okButtonProps={{ danger: true }}
-                    cancelButtonProps={{ autoFocus: true }}
                     onConfirm={() => handleDeleteComment(comment)}
                   >
                     <button
@@ -319,7 +318,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
                     >
                       {t("moodboard.viewer.deleteComment")}
                     </button>
-                  </Popconfirm>
+                  </Confirm>
                 )}
               </div>
             </div>

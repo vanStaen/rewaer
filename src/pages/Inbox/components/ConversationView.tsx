@@ -23,6 +23,7 @@ import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { getDisplayName } from "@pages/Profile/helpers/profileHelpers";
 import { notifyError } from "@helpers/notifyError";
+import { confirmDialog } from "@helpers/confirmAction";
 import {
   ConversationThread,
   MESSAGE_MAX_LENGTH,
@@ -161,11 +162,11 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
   };
 
   const refuse = () =>
-    modal.confirm({
+    confirmDialog(modal.confirm, {
+      icon: <StopOutlined />,
       title: t("inbox.refuseConfirmTitle", { userName: user.userName }),
       content: t("inbox.refuseConfirmDescription"),
       okText: t("inbox.refuseAndBlock"),
-      okButtonProps: { danger: true },
       cancelText: t("report.cancel"),
       onOk: async () => {
         setBusy("refuse");

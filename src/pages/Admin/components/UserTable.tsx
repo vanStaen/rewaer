@@ -1,13 +1,5 @@
 import React, { useMemo, useState } from "react";
-import {
-  Button,
-  Input,
-  Popconfirm,
-  Segmented,
-  Table,
-  Tag,
-  message,
-} from "antd";
+import { Button, Input, Segmented, Table, Tag, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { Link } from "react-router-dom";
 import {
@@ -17,6 +9,8 @@ import {
   InboxOutlined,
   RollbackOutlined,
 } from "@ant-design/icons";
+
+import { Confirm } from "@components/Confirm/Confirm";
 
 import { AdminUserRow } from "../adminTypes";
 import {
@@ -240,10 +234,13 @@ export const UserTable: React.FC<UserTableProps> = ({
         // The admin account can't be archived nor deleted
         isAdminUser(u.id) ? null : u.archived ? (
           <div className="userTable__actions">
-            <Popconfirm
+            <Confirm
+              icon={<RollbackOutlined />}
               title={`Restore ${u.userName}?`}
               description="The account shows up in the search again."
               okText="Restore"
+              cancelText="Cancel"
+              danger={false}
               onConfirm={() => toggleArchive(u)}
             >
               <Button
@@ -255,8 +252,9 @@ export const UserTable: React.FC<UserTableProps> = ({
               >
                 Restore
               </Button>
-            </Popconfirm>
-            <Popconfirm
+            </Confirm>
+            <Confirm
+              icon={<DeleteOutlined />}
               title={`Delete ${u.userName} for good?`}
               description={
                 <span className="userTable__confirm">
@@ -268,7 +266,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                 </span>
               }
               okText="Delete for good"
-              okButtonProps={{ className: "userTable__confirmDanger" }}
+              cancelText="Cancel"
               onConfirm={() => remove(u)}
             >
               <Button
@@ -280,10 +278,11 @@ export const UserTable: React.FC<UserTableProps> = ({
               >
                 Delete
               </Button>
-            </Popconfirm>
+            </Confirm>
           </div>
         ) : (
-          <Popconfirm
+          <Confirm
+            icon={<InboxOutlined />}
             title={`Archive ${u.userName}?`}
             description={
               <span className="userTable__confirm">
@@ -292,7 +291,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               </span>
             }
             okText="Archive"
-            okButtonProps={{ className: "userTable__confirmDanger" }}
+            cancelText="Cancel"
             onConfirm={() => toggleArchive(u)}
           >
             <Button
@@ -303,7 +302,7 @@ export const UserTable: React.FC<UserTableProps> = ({
             >
               Archive
             </Button>
-          </Popconfirm>
+          </Confirm>
         ),
     },
   ];

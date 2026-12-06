@@ -869,7 +869,8 @@
     "thanks": "Merci de votre patience.",
     "adminLogin": "Connexion admin",
     "adminBanner": "Le mode maintenance est activé : l'application est hors ligne pour tout le monde sauf vous.",
-    "adminBannerLink": "Le gérer dans Admin › Danger"
+    "adminBannerLink": "Le gérer dans Admin › Danger",
+    "back": "Retour"
   },
   "inbox": {
     "title": "Messages",
