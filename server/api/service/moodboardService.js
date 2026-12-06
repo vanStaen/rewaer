@@ -436,16 +436,34 @@ export const moodboardService = {
    * inspirations visitors sent them public or private.
    *
    * A new picture (`mediaId`) is an edit of the picture (rotated, cropped…)
-   * or a replacement, uploaded by the user, or the original picture back.
-   * The original is kept (`originalMediaId`) so it can be restored; the
-   * pictures in between are deleted.
+   * or the original picture back: the original is kept (`originalMediaId`)
+   * so it can be restored; the pictures in between are deleted. With
+   * `replaceOriginal`, it is a replacement uploaded by the user, which
+   * becomes the new original: the previous pictures are all deleted.
    */
   async updateInspiration(userId, id, input = {}) {
     const inspiration = await findOwnInspiration(userId, id);
     const fields = parseInspirationFields(input);
     await checkLinkedElements(fields, userId, userId, inspiration);
     let replacedMediaId = null;
-    if (input.mediaId !== undefined && input.mediaId !== inspiration.mediaId) {
+    let replacedOriginalMediaId = null;
+    if (input.mediaId !== undefined && input.replaceOriginal) {
+      if (!isOwnUpload(input.mediaId, userId)) {
+        throw new HttpError(400, "An inspiration needs a picture!");
+      }
+      const original = inspiration.originalMediaId ?? inspiration.mediaId;
+      fields.mediaId = input.mediaId;
+      fields.originalMediaId = null;
+      if (inspiration.mediaId !== input.mediaId) {
+        replacedMediaId = inspiration.mediaId;
+      }
+      if (original !== inspiration.mediaId && original !== input.mediaId) {
+        replacedOriginalMediaId = original;
+      }
+    } else if (
+      input.mediaId !== undefined &&
+      input.mediaId !== inspiration.mediaId
+    ) {
       const original = inspiration.originalMediaId ?? inspiration.mediaId;
       const isRestore = input.mediaId === original;
       if (!isRestore && !isOwnUpload(input.mediaId, userId)) {
@@ -459,6 +477,7 @@ export const moodboardService = {
     }
     await inspiration.update(fields);
     await deletePictureIfUnused(replacedMediaId);
+    await deletePictureIfUnused(replacedOriginalMediaId);
     const uploader = await User.findOne({
       where: { id: inspiration.uploaderId },
       attributes: ["id", "userName", "avatar"],

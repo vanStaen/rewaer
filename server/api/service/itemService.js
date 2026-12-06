@@ -115,7 +115,23 @@ export const itemService = {
       }
     });
     let mediaIdToDelete = null;
-    if (itemInput.mediaId) {
+    let originalMediaIdToDelete = null;
+    if (itemInput.mediaId && itemInput.replaceOriginal) {
+      // A replacement picture (a new upload) becomes the new original: the
+      // previous pictures, original and edited, are deleted.
+      updateFields.originalMediaId = itemInput.mediaId;
+      const previousOriginal = oldItem.originalMediaId || oldItem.mediaId;
+      if (oldItem.mediaId && oldItem.mediaId !== itemInput.mediaId) {
+        mediaIdToDelete = oldItem.mediaId;
+      }
+      if (
+        previousOriginal &&
+        previousOriginal !== oldItem.mediaId &&
+        previousOriginal !== itemInput.mediaId
+      ) {
+        originalMediaIdToDelete = previousOriginal;
+      }
+    } else if (itemInput.mediaId) {
       // Legacy items have no originalMediaId: their current picture is the
       // original, so save it as such before it gets replaced.
       if (!oldItem.originalMediaId && oldItem.mediaId) {
@@ -140,6 +156,9 @@ export const itemService = {
     });
     if (mediaIdToDelete) {
       deleteFileFromS3(mediaIdToDelete, "items");
+    }
+    if (originalMediaIdToDelete) {
+      deleteFileFromS3(originalMediaIdToDelete, "items");
     }
     // if item set to private, delete all notification about it
     if (itemInput.private) {

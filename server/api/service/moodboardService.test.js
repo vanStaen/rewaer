@@ -432,6 +432,27 @@ describe("moodboardService", () => {
       expect(deleteFileFromS3).toHaveBeenCalledWith("1/cropped", "moodboard");
     });
 
+    it("makes a replacement the new original, deleting the old pictures", async () => {
+      const inspiration = row({
+        id: 7,
+        userId: OWNER,
+        uploaderId: VISITOR,
+        mediaId: "1/cropped",
+        originalMediaId: "2/original",
+      });
+      Inspiration.findOne.mockResolvedValue(inspiration);
+      await moodboardService.updateInspiration(OWNER, 7, {
+        mediaId: "1/upload",
+        replaceOriginal: true,
+      });
+      expect(inspiration.update).toHaveBeenCalledWith({
+        mediaId: "1/upload",
+        originalMediaId: null,
+      });
+      expect(deleteFileFromS3).toHaveBeenCalledWith("1/cropped", "moodboard");
+      expect(deleteFileFromS3).toHaveBeenCalledWith("2/original", "moodboard");
+    });
+
     it("refuses a picture the user did not upload", async () => {
       Inspiration.findOne.mockResolvedValue(
         row({ id: 7, userId: OWNER, uploaderId: OWNER, mediaId: "1/a" }),
