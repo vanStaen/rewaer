@@ -228,7 +228,9 @@ export const Admin: React.FC = observer(() => {
 
           {(stats || !isAdmin || (devMode && error)) && (
             <Tabs
-              className="admin__tabs"
+              className={`admin__tabs${
+                tabParam === "danger" ? " admin__tabs--danger" : ""
+              }`}
               defaultActiveKey={
                 tabParam ?? (isAdmin && stats ? "overview" : "dev")
               }
