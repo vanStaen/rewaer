@@ -258,6 +258,31 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
       items: 1,
       moodboard: 1,
     });
+    // A look or item opened from the viewer (an item of a look…) shows
+    // in its tab
+    useEffect(() => {
+      if (canOpen && lookViewer.openId) setTab("looks");
+    }, [canOpen, lookViewer.openId]);
+    useEffect(() => {
+      if (canOpen && itemViewer.openId) setTab("items");
+    }, [canOpen, itemViewer.openId]);
+    /**
+     * Where the items of a look, or the looks of an item, lead: opened
+     * here when they are loaded, else on the full page (logged-in only)
+     */
+    const linkTo = fullPageOf
+      ? (bucket: ElementTab, id: ProfileElement["id"]) => {
+          const search = `?${VIEWER_PARAM[bucket]}=${encodeURIComponent(
+            String(id),
+          )}`;
+          const loaded = (bucket === "looks" ? looks : items).some(
+            (e) => String(e.id) === String(id),
+          );
+          return loaded
+            ? { search }
+            : { pathname: FULL_PAGE_PATH[bucket](fullPageOf), search };
+        }
+      : undefined;
     const moodboard = useUserMoodboard(moodboardOf ?? "", Boolean(moodboardOf));
     const galleryRef = useRef<HTMLElement>(null);
 
@@ -480,6 +505,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 owner={owner}
                 language={language}
                 canLike={canLike}
+                linkTo={linkTo}
                 onActiveChange={(id) => {
                   kindViewer.show(id);
                   // Keep the page of the gallery on the one shown

@@ -4,7 +4,7 @@ import { SkinOutlined } from "@ant-design/icons";
 import { runInAction } from "mobx";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, To } from "react-router-dom";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButton";
@@ -28,6 +28,9 @@ import type {
   ElementTab,
   ProfileElement,
 } from "@pages/Profile/ProfileGallery/ProfileGallery";
+import { WardrobeLinks } from "./WardrobeLinks";
+
+import "./ElementViewer.less";
 
 interface ElementSlideProps {
   element: ProfileElement;
@@ -122,6 +125,11 @@ interface ElementViewerProps {
   language: Language;
   /** Logged-in users can like and dislike the look or item */
   canLike: boolean;
+  /**
+   * Where the items of a look, or the looks of an item, lead. Without it,
+   * they are not shown.
+   */
+  linkTo?: (bucket: ElementTab, id: ProfileElement["id"]) => To;
   /** Another look or item is shown (arrows, keys or swipe) */
   onActiveChange: (id: ProfileElement["id"]) => void;
   /** The last loaded one is shown: load the next ones */
@@ -132,7 +140,8 @@ interface ElementViewerProps {
 /**
  * A look or an item of another user opened full screen, like an
  * inspiration of the moodboard: the picture, who it belongs to, its title,
- * likes and data. No comments and no repost.
+ * likes and data, and the items of the look (or the looks of the item).
+ * No comments and no repost.
  */
 export const ElementViewer: React.FC<ElementViewerProps> = observer(
   ({
@@ -143,6 +152,7 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
     owner,
     language,
     canLike,
+    linkTo,
     onActiveChange,
     onReachEnd,
     onClose,
@@ -258,28 +268,39 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
                 </div>
               </div>
             </div>
+            {linkTo && (
+              <WardrobeLinks
+                key={`${bucket}-${active.id}`}
+                element={active}
+                bucket={bucket}
+                userName={owner.userName}
+                linkTo={linkTo}
+              />
+            )}
             <section
               className="inspirationPanel__details"
               data-testid="element-viewer-details"
             >
-              {canLike && (
-                <div className="inspirationPanel__actions">
-                  <LikeDislikeButton
-                    key={active.id}
-                    id={active.id}
-                    mediaId={active.mediaId}
-                    arrayLikes={active.likes}
-                    arrayDislikes={active.dislikes}
-                    type={isLook ? "look" : "item"}
-                    onChange={({ likes, dislikes }) =>
-                      runInAction(() => {
-                        active.likes = likes;
-                        active.dislikes = dislikes;
-                      })
-                    }
-                  />
-                </div>
-              )}
+              <div
+                className="inspirationPanel__actions elementViewer__likes"
+                data-testid="element-viewer-likes"
+              >
+                <LikeDislikeButton
+                  key={active.id}
+                  readOnly={!canLike}
+                  id={active.id}
+                  mediaId={active.mediaId}
+                  arrayLikes={active.likes}
+                  arrayDislikes={active.dislikes}
+                  type={isLook ? "look" : "item"}
+                  onChange={({ likes, dislikes }) =>
+                    runInAction(() => {
+                      active.likes = likes;
+                      active.dislikes = dislikes;
+                    })
+                  }
+                />
+              </div>
               {details.map((detail) => (
                 <p key={detail} className="inspirationPanel__sender">
                   {detail}

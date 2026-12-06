@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
@@ -34,6 +40,11 @@ jest.mock("../../components/MenuBar/MenuBar", () => ({
 jest.mock("../../components/LikeDislikeButton/LikeDislikeButton", () => ({
   LikeDislikeButton: ({ id, type }: { id: number; type: string }) => (
     <div data-testid="likeDislike">{`${type}-${id}`}</div>
+  ),
+}));
+jest.mock("../UserWardrobe/userWardrobeApi", () => ({
+  fetchWardrobeLinks: jest.fn(() =>
+    Promise.resolve([{ id: 20, title: "Red shoes", mediaId: "item.jpg" }]),
   ),
 }));
 jest.mock("../Moodboard/moodboardApi", () => ({
@@ -465,12 +476,28 @@ describe("Profile page", () => {
     const viewer = screen.getByTestId("element-viewer");
     expect(viewer).toHaveTextContent("Summer look");
     expect(viewer).toHaveTextContent("jdoe");
+    expect(
+      within(viewer).getByTestId("element-viewer-likes"),
+    ).toBeInTheDocument();
     // No comments and no repost, unlike the moodboard
     expect(
       screen.queryByPlaceholderText("moodboard.viewer.addComment"),
     ).toBeNull();
     fireEvent.click(screen.getByLabelText("moodboard.viewer.close"));
     expect(screen.queryByTestId("element-viewer")).toBeNull();
+  });
+
+  it("opens an item of a look from the viewer, in the items tab", async () => {
+    renderProfile("/jdoe?look=10");
+    const viewer = screen.getByTestId("element-viewer");
+    fireEvent.click(
+      await within(viewer).findByRole("link", { name: "Red shoes" }),
+    );
+    expect(screen.getByTestId("profile-tab-items")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByTestId("element-viewer")).toHaveTextContent("Red shoes");
   });
 
   it("opens the item of a link in the items tab", () => {

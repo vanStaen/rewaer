@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { lookService } from "../service/lookService.js";
+import { wardrobeLinkService } from "../service/wardrobeLinkService.js";
 import requireAuth from "../../middleware/requireAuth.js";
 import { sendError } from "../../lib/httpError.js";
 
@@ -23,6 +24,24 @@ router.get("/user/:userName", async (req, res) => {
     res
       .status(200)
       .json(await lookService.getUserLooks(req.userId, req.params.userName));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// The items of a public look of another user:
+// GET /look/user/:userName/:id/items
+router.get("/user/:userName/:id/items", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(
+        await wardrobeLinkService.getUserLookItems(
+          req.userId,
+          req.params.userName,
+          req.params.id,
+        ),
+      );
   } catch (err) {
     sendError(res, err);
   }

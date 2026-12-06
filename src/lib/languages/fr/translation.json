@@ -977,6 +977,8 @@
     "previousLook": "Look précédent",
     "nextLook": "Look suivant",
     "previousItem": "Pièce précédente",
-    "nextItem": "Pièce suivante"
+    "nextItem": "Pièce suivante",
+    "itemsOfLook": "Pièces de ce look",
+    "looksOfItem": "Dans ces looks"
   }
 }

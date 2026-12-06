@@ -973,6 +973,8 @@
     "previousLook": "Vorheriger Look",
     "nextLook": "Nächster Look",
     "previousItem": "Vorheriges Item",
-    "nextItem": "Nächstes Item"
+    "nextItem": "Nächstes Item",
+    "itemsOfLook": "Items dieses Looks",
+    "looksOfItem": "In diesen Looks"
   }
 }

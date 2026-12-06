@@ -180,6 +180,12 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
               owner={{ userName }}
               language={(userStore.language ?? "en") as Language}
               canLike={canLike}
+              linkTo={(bucket, id) => ({
+                pathname: `${OWN_PAGE[bucket]}/${encodeURIComponent(userName)}`,
+                search: `?${VIEWER_PARAM[bucket]}=${encodeURIComponent(
+                  String(id),
+                )}`,
+              })}
               onActiveChange={viewer.show}
               onClose={viewer.close}
             />
