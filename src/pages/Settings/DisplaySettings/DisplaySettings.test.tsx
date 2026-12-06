@@ -191,9 +191,10 @@ describe("DisplaySettings", () => {
   it("toggles hiding the looks without a picture, with a (?) explaining it", () => {
     render(<DisplaySettings />);
 
-    expect(
-      screen.getByRole("img", { name: "settings.help" }),
-    ).toBeInTheDocument();
+    // Wardrobe, archived, private, item grid, missing info, looks with picture
+    expect(screen.getAllByRole("img", { name: "settings.help" })).toHaveLength(
+      6,
+    );
     fireEvent.click(
       screen.getByRole("switch", {
         name: "profile.profileLooksWithPictureOnly",

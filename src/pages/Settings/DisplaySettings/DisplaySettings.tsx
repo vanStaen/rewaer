@@ -56,6 +56,8 @@ export const DisplaySettings: React.FC = observer(() => {
       <SettingRow
         icon={<SkinOutlined />}
         label={t("settings.wardrobe")}
+        tooltip={t("settings.tooltips.wardrobe")}
+        tooltipLabel={t("settings.help")}
         description={t("profile.genderBasedGarderobe")}
       >
         <Select
@@ -96,6 +98,8 @@ export const DisplaySettings: React.FC = observer(() => {
       <SettingRow
         icon={<ContainerOutlined />}
         label={t("profile.settingShowArchived")}
+        tooltip={t("settings.tooltips.displayArchived")}
+        tooltipLabel={t("settings.help")}
       >
         <Switch
           aria-label={t("profile.settingShowArchived")}
@@ -106,6 +110,8 @@ export const DisplaySettings: React.FC = observer(() => {
       <SettingRow
         icon={<LockOutlined />}
         label={t("profile.settingDisplayPrivate")}
+        tooltip={t("settings.tooltips.displayPrivate")}
+        tooltipLabel={t("settings.help")}
       >
         <Switch
           aria-label={t("profile.settingDisplayPrivate")}
@@ -116,6 +122,8 @@ export const DisplaySettings: React.FC = observer(() => {
       <SettingRow
         icon={<AppstoreOutlined />}
         label={t("profile.settingShowLookItemGrid")}
+        tooltip={t("settings.tooltips.showLookItemGrid")}
+        tooltipLabel={t("settings.help")}
       >
         <Switch
           aria-label={t("profile.settingShowLookItemGrid")}
@@ -126,6 +134,8 @@ export const DisplaySettings: React.FC = observer(() => {
       <SettingRow
         icon={<ExclamationCircleOutlined />}
         label={t("profile.settingShowMissingInfo")}
+        tooltip={t("settings.tooltips.showMissingInfo")}
+        tooltipLabel={t("settings.help")}
       >
         <Switch
           aria-label={t("profile.settingShowMissingInfo")}
@@ -138,7 +148,7 @@ export const DisplaySettings: React.FC = observer(() => {
         id="profileLooksWithPictureOnly"
         icon={<PictureOutlined />}
         label={t("profile.profileLooksWithPictureOnly")}
-        tooltip={t("profile.profileLooksWithPictureOnlyHelp")}
+        tooltip={t("settings.tooltips.profileLooksWithPictureOnly")}
         tooltipLabel={t("settings.help")}
       >
         <Switch

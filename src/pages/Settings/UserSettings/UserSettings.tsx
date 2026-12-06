@@ -39,6 +39,8 @@ export const UserSettings: React.FC = observer(() => {
       <SettingRow
         icon={<UserOutlined />}
         label={t("settings.username")}
+        tooltip={t("settings.tooltips.username")}
+        tooltipLabel={t("settings.help")}
         description={
           changesLeft > 0
             ? `${changesLeft} ${t("profile.changesLeft")}`
@@ -66,6 +68,8 @@ export const UserSettings: React.FC = observer(() => {
       <SettingRow
         icon={<IdcardOutlined />}
         label={t("settings.name")}
+        tooltip={t("settings.tooltips.name")}
+        tooltipLabel={t("settings.help")}
         className={isEditingName ? "settingRow--editing" : undefined}
       >
         {isEditingName ? (
