@@ -709,7 +709,6 @@
     "category": "Category",
     "season": "Season",
     "created": "Created on",
-    "statusVisibility": "Status & visibility",
     "visibility": "Visibility",
     "organisation": "Organisation",
     "public": "Public",
@@ -730,7 +729,8 @@
     "sharedBy": "Shared with you by {{userName}}",
     "styledBy": "Styled by",
     "formerMember": "A former member",
-    "noteFrom": "Note from {{name}}"
+    "aboutLook": "About this look",
+    "stylistNote": "Note"
   },
   "settings": {
     "title": "Settings",

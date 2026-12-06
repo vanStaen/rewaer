@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { looksStore } from "../looksStore";
 import { itemsStore } from "@pages/Items/itemsStore";
 import { userStore } from "@stores/userStore/userStore.js";
 import { useDetailNavigation } from "@components/DetailView/useDetailNavigation";
-import { LOOKS_PATH, getLookPath, getProfilePath } from "@helpers/routes";
+import { LOOKS_PATH, getLookPath } from "@helpers/routes";
 import { Item } from "@type/itemTypes";
 import {
   Language,
@@ -15,7 +15,6 @@ import {
 } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { ItemBreadcrumb } from "@pages/Items/ItemDetail/components/ItemBreadcrumb/ItemBreadcrumb";
 import { ItemDetailsCard } from "@pages/Items/ItemDetail/components/ItemDetailsCard/ItemDetailsCard";
-import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { CreateLookCard } from "@pages/Items/ItemDetail/components/CreateLookCard/CreateLookCard";
 import { ItemPickerModal } from "../CreateLook/components/ItemPickerModal";
 
@@ -150,44 +149,8 @@ export const LookDetail: React.FC = observer(() => {
                 label: t("lookDetail.created"),
                 value: formatLookDate(look.createdAt, language),
               },
-              // A look another user created for the owner
-              ...(look.stylist !== undefined
-                ? [
-                    {
-                      key: "stylist",
-                      label: t("lookDetail.styledBy"),
-                      value: look.stylist ? (
-                        <Link
-                          to={getProfilePath(look.stylist.userName)}
-                          className="lookDetail__stylist"
-                          data-testid="look-stylist"
-                        >
-                          {look.stylist.userName}
-                        </Link>
-                      ) : (
-                        t("lookDetail.formerMember")
-                      ),
-                    },
-                  ]
-                : []),
             ]}
           />
-          {look.stylistNote && (
-            // The note the user who created the look left the owner
-            <DetailCard
-              className="lookDetail__stylistNote"
-              title={t("lookDetail.noteFrom", {
-                name: look.stylist?.userName ?? t("lookDetail.formerMember"),
-              })}
-            >
-              <blockquote
-                className="lookDetail__stylistNoteText"
-                data-testid="look-stylist-note"
-              >
-                {look.stylistNote}
-              </blockquote>
-            </DetailCard>
-          )}
           <LookItemsCard
             items={lookItems}
             itemCount={lookItemIds.length}

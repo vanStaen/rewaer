@@ -707,7 +707,6 @@
     "category": "Kategorie",
     "season": "Saison",
     "created": "Erstellt am",
-    "statusVisibility": "Status & Sichtbarkeit",
     "visibility": "Sichtbarkeit",
     "organisation": "Organisation",
     "public": "Öffentlich",
@@ -728,7 +727,8 @@
     "sharedBy": "Von {{userName}} mit dir geteilt",
     "styledBy": "Gestylt von",
     "formerMember": "Ein ehemaliges Mitglied",
-    "noteFrom": "Notiz von {{name}}"
+    "aboutLook": "Über diesen Look",
+    "stylistNote": "Notiz"
   },
   "settings": {
     "title": "Einstellungen",

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { LookDetail } from "./LookDetail";
@@ -71,6 +71,26 @@ const renderDetail = () =>
   );
 
 describe("LookDetail", () => {
+  it("shows who styled the look and their note in the About section", () => {
+    looksStore.selectedLook = look({
+      stylist: { id: "7", userName: "clementvanstaen", avatar: null },
+      stylistNote: "With fishnets please",
+    });
+    renderDetail();
+    const about = screen
+      .getByText("lookDetail.aboutLook")
+      .closest("section") as HTMLElement;
+    expect(within(about).getByTestId("look-stylist")).toBeInTheDocument();
+    expect(within(about).getByTestId("look-stylist-note")).toBeInTheDocument();
+    // Not in the details anymore
+    const details = screen
+      .getByText("lookDetail.lookDetails")
+      .closest("section") as HTMLElement;
+    expect(
+      within(details).queryByText("lookDetail.styledBy"),
+    ).not.toBeInTheDocument();
+  });
+
   it("shows who created the look, for a look styled by another user", () => {
     looksStore.selectedLook = look({
       stylist: { id: "7", userName: "clementvanstaen", avatar: null },
@@ -96,7 +116,7 @@ describe("LookDetail", () => {
       stylistNote: "With fishnets please",
     });
     renderDetail();
-    expect(screen.getByText("lookDetail.noteFrom")).toBeInTheDocument();
+    expect(screen.getByText("lookDetail.stylistNote")).toBeInTheDocument();
     expect(screen.getByTestId("look-stylist-note")).toHaveTextContent(
       "With fishnets please",
     );

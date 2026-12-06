@@ -1,0 +1,38 @@
+// The value of a row without a select: aligned with the selects above
+.lookStatusCard__value {
+  padding-right: 14px;
+}
+
+// The note the stylist left: under its label, full width
+.detailRow.lookStatusCard__note {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.lookStatusCard__noteText {
+  margin: 0;
+  padding: 4px 0 4px 14px;
+  border-left: 2px solid var(--rw-border-strong);
+  color: var(--rw-text-muted);
+  font-style: italic;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+// The user who styled the look, in the colors of the app. The global link
+// styles (#root .App a, a:visited, a:hover) are more specific than a class.
+#root .App a.lookStatusCard__stylist {
+  &,
+  &:link,
+  &:visited {
+    color: var(--rw-accent);
+    font-weight: 500;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--rw-accent-hover);
+    text-decoration: underline;
+  }
+}

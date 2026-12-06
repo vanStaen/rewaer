@@ -711,7 +711,6 @@
     "category": "Catégorie",
     "season": "Saison",
     "created": "Créé le",
-    "statusVisibility": "Statut et visibilité",
     "visibility": "Visibilité",
     "organisation": "Organisation",
     "public": "Public",
@@ -732,7 +731,8 @@
     "sharedBy": "Partagé avec vous par {{userName}}",
     "styledBy": "Composé par",
     "formerMember": "Un ancien membre",
-    "noteFrom": "Un mot de {{name}}"
+    "aboutLook": "À propos de ce look",
+    "stylistNote": "Note"
   },
   "settings": {
     "title": "Paramètres",
