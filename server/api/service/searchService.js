@@ -14,6 +14,50 @@ import {
 const USER_ATTRIBUTES = ["id", "userName", "firstName", "lastName", "avatar"];
 const OWNER_ATTRIBUTES = ["id", "userName"];
 
+// The columns of the items and looks the search sends: what the results
+// show, never the private ones of other users (notes, location, link, the
+// original picture…)
+const ITEM_ATTRIBUTES = [
+  "id",
+  "userId",
+  "title",
+  "mediaId",
+  "category",
+  "brand",
+  "colors",
+  "size",
+  "active",
+  "private",
+  "sharedWith",
+];
+const LOOK_ATTRIBUTES = [
+  "id",
+  "userId",
+  "title",
+  "mediaId",
+  "category",
+  "season",
+  "items",
+  "active",
+  "private",
+];
+
+const sameId = (a, b) => String(a) === String(b);
+
+/**
+ * Who an item is shared with is up to its owner: others only learn whether
+ * it is shared with them.
+ */
+const hideSharing = (items, userId) =>
+  items.map((row) => {
+    const item = row.get ? row.get({ plain: true }) : row;
+    if (sameId(item.userId, userId)) return item;
+    const sharedWithUser = (item.sharedWith ?? []).some((id) =>
+      sameId(id, userId),
+    );
+    return { ...item, sharedWith: sharedWithUser ? [Number(userId)] : [] };
+  });
+
 // Escape the LIKE wildcards, so that "%" or "_" are searched literally
 const escapeLike = (text) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
 
@@ -76,7 +120,7 @@ const searchUsers = (searchText, contains) => {
 const searchItems = async (searchText, userId, contains) => {
   const pattern = toPattern(searchText, contains);
   const hiddenOwners = await hiddenOwnersFor("items", userId);
-  return await Item.findAll({
+  const items = await Item.findAll({
     where: {
       [Op.and]: [
         {
@@ -88,9 +132,11 @@ const searchItems = async (searchText, userId, contains) => {
         visibleItemsFor(userId, hiddenOwners),
       ],
     },
+    attributes: ITEM_ATTRIBUTES,
     include: { model: User, attributes: OWNER_ATTRIBUTES },
     order: [["id", "DESC"]],
   });
+  return hideSharing(items, userId);
 };
 
 const searchLooks = async (searchText, userId, contains) => {
@@ -103,6 +149,7 @@ const searchLooks = async (searchText, userId, contains) => {
         visibleLooksFor(userId, hiddenOwners),
       ],
     },
+    attributes: LOOK_ATTRIBUTES,
     include: { model: User, attributes: OWNER_ATTRIBUTES },
     order: [["id", "DESC"]],
   });

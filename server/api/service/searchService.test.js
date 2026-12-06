@@ -69,3 +69,43 @@ describe("searchService: owners hiding their elements", () => {
     });
   });
 });
+
+describe("searchService: the private fields of other users", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    usersHidingFrom.mockResolvedValue([]);
+    Item.findAll.mockResolvedValue([]);
+    Look.findAll.mockResolvedValue([]);
+  });
+
+  it("only reads the columns the results show", async () => {
+    await searchService.searchItemsAll("red", VIEWER);
+    await searchService.searchLooksAll("red", VIEWER);
+    const itemColumns = Item.findAll.mock.calls[0][0].attributes;
+    const lookColumns = Look.findAll.mock.calls[0][0].attributes;
+    ["notes", "location", "link", "originalMediaId", "material"].forEach(
+      (column) => expect(itemColumns).not.toContain(column),
+    );
+    expect(lookColumns).not.toContain("originalMediaId");
+    expect(itemColumns).toEqual(
+      expect.arrayContaining(["id", "title", "mediaId", "brand", "userId"]),
+    );
+  });
+
+  it("only tells others whether an item is shared with them", async () => {
+    Item.findAll.mockResolvedValue([
+      // Shared with the viewer and others
+      { id: 1, userId: 5, sharedWith: [3, VIEWER, 4] },
+      // Shared with others only (found as public)
+      { id: 2, userId: 5, sharedWith: [3] },
+      // The viewer's own item: they know who they shared it with
+      { id: 3, userId: VIEWER, sharedWith: [3, 4] },
+    ]);
+    const items = await searchService.searchItemsAll("red", VIEWER);
+    expect(items.map((item) => item.sharedWith)).toEqual([
+      [VIEWER],
+      [],
+      [3, 4],
+    ]);
+  });
+});
