@@ -153,6 +153,7 @@ export const Profile: React.FC = observer(() => {
                       >
                         {t("profile.changeInSettings")}
                       </Link>
+                      .
                     </>
                   )}
                 </p>
