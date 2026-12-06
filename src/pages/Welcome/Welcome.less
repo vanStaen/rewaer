@@ -1,6 +1,6 @@
 // Welcome page of the visitors: a picture with the brand on the left, the
-// login / sign up form on the right. On mobile the picture becomes the
-// background of the whole page, and the form floats on it in a card.
+// login / sign up form on the right. Under 800px the picture becomes a
+// header above the form (see the media query below).
 
 .welcome {
   display: grid;
@@ -89,8 +89,8 @@
   }
 }
 
-// Under 800px: the picture becomes a header with the brand, and the form
-// sits under it on a white sheet whose rounded top slides over the picture.
+// Under 800px: the picture becomes a full-width header with the brand, and
+// the form sits right under it, on the page itself (no card, no sheet).
 @media (width <= 800px) {
   .welcome {
     display: flex;
@@ -100,7 +100,7 @@
       flex-shrink: 0;
       min-height: 34vh;
       min-height: 34svh;
-      padding: 64px 24px 48px;
+      padding: 64px 24px 28px;
     }
 
     .welcome__logo {
@@ -114,15 +114,9 @@
     }
 
     .welcome__main {
-      position: relative;
-      z-index: 1;
       flex: 1;
       align-items: flex-start;
-      margin-top: -24px;
-      padding: 32px 24px calc(24px + env(safe-area-inset-bottom));
-      border-radius: 24px 24px 0 0;
-      background-color: var(--rw-surface);
-      box-shadow: 0 -10px 30px -18px rgba(0, 0, 0, 0.45);
+      padding: 28px 24px calc(24px + env(safe-area-inset-bottom));
     }
 
     .welcome__card {
@@ -143,7 +137,7 @@
   .welcome {
     .welcome__brand {
       min-height: 0;
-      padding: 48px 24px 40px;
+      padding: 48px 24px 20px;
     }
 
     .welcome__tagline {
