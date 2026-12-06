@@ -970,5 +970,15 @@
     "looksCount_other": "{{count}} looks",
     "openMyItems": "Mes pièces",
     "openMyLooks": "Mes looks"
+  },
+  "elementViewer": {
+    "openLook": "Ouvrir le look",
+    "openItem": "Ouvrir la pièce",
+    "previousLook": "Look précédent",
+    "nextLook": "Look suivant",
+    "previousItem": "Pièce précédente",
+    "nextItem": "Pièce suivante",
+    "itemsOfLook": "Pièces de ce look",
+    "looksOfItem": "Dans ces looks"
   }
 }

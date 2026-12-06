@@ -1,9 +1,15 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { UserItems, UserLooks } from "./UserWardrobe";
-import { fetchUserWardrobe } from "./userWardrobeApi";
+import { fetchUserWardrobe, fetchWardrobeLinks } from "./userWardrobeApi";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -21,10 +27,13 @@ jest.mock("@hooks/useMediaUrl", () => ({
   useMediaUrl: (mediaId: string) => [`https://s3/${mediaId}`, false, false],
 }));
 jest.mock("@components/LikeDislikeButton/LikeDislikeButton", () => ({
-  LikeDislikeButton: () => null,
+  LikeDislikeButton: ({ readOnly }: { readOnly?: boolean }) => (
+    <div data-testid="like-dislike">{readOnly ? "read only" : "can like"}</div>
+  ),
 }));
 jest.mock("./userWardrobeApi", () => ({
   fetchUserWardrobe: jest.fn(),
+  fetchWardrobeLinks: jest.fn(),
 }));
 
 const renderPage = (path: string) =>
@@ -46,6 +55,7 @@ describe("UserWardrobe", () => {
       { id: "1", title: "Shirt", mediaId: "2/a" },
       { id: "2", title: "Chinos", mediaId: "2/b" },
     ]);
+    (fetchWardrobeLinks as jest.Mock).mockResolvedValue([]);
   });
 
   it.each([
@@ -84,5 +94,70 @@ describe("UserWardrobe", () => {
     renderPage(path);
     expect(await screen.findByText(page)).toBeInTheDocument();
     expect(fetchUserWardrobe).not.toHaveBeenCalled();
+  });
+
+  it("opens a look in a viewer, without comments nor repost", async () => {
+    renderPage("/looks/olga");
+    const cards = await screen.findAllByTestId("profileCard-open");
+    fireEvent.click(cards[1]);
+    const viewer = await screen.findByTestId("element-viewer");
+    expect(viewer).toHaveTextContent("Chinos");
+    expect(viewer).toHaveTextContent("olga");
+    expect(screen.getByTestId("element-viewer-position")).toHaveTextContent(
+      "moodboard.viewer.position",
+    );
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByText("moodboard.repost")).toBeNull();
+
+    // The arrows go through the looks of the page
+    fireEvent.click(screen.getByLabelText("elementViewer.previousLook"));
+    expect(screen.getByTestId("element-viewer")).toHaveTextContent("Shirt");
+    expect(screen.queryByLabelText("elementViewer.previousLook")).toBeNull();
+
+    fireEvent.click(screen.getByLabelText("moodboard.viewer.close"));
+    expect(screen.queryByTestId("element-viewer")).toBeNull();
+  });
+
+  it("opens the item of a link (?item=<id>)", async () => {
+    renderPage("/items/olga?item=2");
+    expect(await screen.findByTestId("element-viewer")).toHaveTextContent(
+      "Chinos",
+    );
+  });
+
+  it("shows the likes and the items of a look, which open in their page", async () => {
+    (fetchWardrobeLinks as jest.Mock).mockResolvedValue([
+      { id: "7", title: "Red scarf", mediaId: "2/s" },
+    ]);
+    renderPage("/looks/olga?look=2");
+    const viewer = await screen.findByTestId("element-viewer");
+    expect(
+      within(viewer).getByTestId("element-viewer-likes"),
+    ).toHaveTextContent("can like");
+    const tile = await within(viewer).findByRole("link", { name: "Red scarf" });
+    expect(fetchWardrobeLinks).toHaveBeenCalledWith("looks", "olga", "2");
+    expect(tile).toHaveAttribute("href", "/items/olga?item=7");
+    expect(viewer).toHaveTextContent("elementViewer.itemsOfLook");
+  });
+
+  it("shows the looks an item belongs to", async () => {
+    (fetchWardrobeLinks as jest.Mock).mockResolvedValue([
+      { id: "5", title: "Summer look", mediaId: "2/l" },
+    ]);
+    renderPage("/items/olga?item=1");
+    const viewer = await screen.findByTestId("element-viewer");
+    const tile = await within(viewer).findByRole("link", {
+      name: "Summer look",
+    });
+    expect(fetchWardrobeLinks).toHaveBeenCalledWith("items", "olga", "1");
+    expect(tile).toHaveAttribute("href", "/looks/olga?look=5");
+    expect(viewer).toHaveTextContent("elementViewer.looksOfItem");
+  });
+
+  it("hides the strip when there is nothing linked", async () => {
+    renderPage("/items/olga?item=1");
+    await screen.findByTestId("element-viewer");
+    await waitFor(() => expect(fetchWardrobeLinks).toHaveBeenCalled());
+    expect(screen.queryByTestId("element-viewer-links")).toBeNull();
   });
 });

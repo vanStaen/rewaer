@@ -159,6 +159,22 @@
     color: inherit;
   }
 
+  // Opens the look or item in the viewer
+  &__cardButton {
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    text-align: inherit;
+    cursor: zoom-in;
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: -2px;
+    }
+  }
+
   &__picture {
     display: flex;
     align-items: center;

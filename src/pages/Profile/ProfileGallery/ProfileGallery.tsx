@@ -16,6 +16,10 @@ import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
 import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButton";
 import { pageStore } from "@stores/pageStore/pageStore";
 import { ErrorState } from "@components/ErrorState/ErrorState";
+import {
+  ElementOwner,
+  ElementViewer,
+} from "@components/ElementViewer/ElementViewer";
 import { Inspiration } from "@type/inspirationTypes";
 import {
   getItemPath,
@@ -40,6 +44,12 @@ export interface ProfileElement {
   itemMediaIds?: string[] | null;
   likes?: number[] | null;
   dislikes?: number[] | null;
+  /** Data shown in the viewer, when the API sends them */
+  category?: string | null;
+  season?: string | null;
+  brand?: string | null;
+  colors?: string[] | null;
+  pattern?: string | null;
 }
 
 type Tab = "looks" | "items" | "moodboard";
@@ -48,6 +58,12 @@ export type ElementTab = Exclude<Tab, "moodboard">;
 
 /** Number of looks or items shown per page */
 export const PAGE_SIZE = 12;
+
+/** The URL parameter of the look or item open in the viewer */
+export const VIEWER_PARAM: Record<ElementTab, string> = {
+  looks: "look",
+  items: "item",
+};
 
 /** Below this width, antd hides the page numbers: show "3 / 11" instead */
 const SIMPLE_PAGINATION_MAX_WIDTH = 576;
@@ -95,59 +111,70 @@ const ElementPicture: React.FC<ElementPictureProps> = ({ element, bucket }) => {
 interface ElementCardProps {
   element: ProfileElement;
   bucket: ElementTab;
-  /** Page the card leads to. Without link, the card is not clickable. */
+  /** Page the card leads to */
   to: string | null;
+  /** Without link, a click on the picture opens it in the viewer */
+  onOpen?: (element: ProfileElement) => void;
   /** Logged-in users can like and dislike the look or item */
   canLike: boolean;
 }
 
-export const ElementCard: React.FC<ElementCardProps> = ({
-  element,
-  bucket,
-  to,
-  canLike,
-}) => {
-  const { t } = useTranslation();
-  const picture = <ElementPicture element={element} bucket={bucket} />;
-  const title = element.title || t("profile.untitled");
+export const ElementCard: React.FC<ElementCardProps> = observer(
+  ({ element, bucket, to, onOpen, canLike }) => {
+    const { t } = useTranslation();
+    const picture = <ElementPicture element={element} bucket={bucket} />;
+    const title = element.title || t("profile.untitled");
 
-  return (
-    <div
-      className={`profileGallery__card ${
-        to ? "" : "profileGallery__card--static"
-      }`.trim()}
-      data-testid="profileCard"
-    >
-      {to ? (
-        <Link to={to} className="profileGallery__cardLink" aria-label={title}>
-          {picture}
-        </Link>
-      ) : (
-        picture
-      )}
-      <div className="profileGallery__cardBody">
-        <div className="profileGallery__cardTitle">{title}</div>
-        {canLike && (
-          <div className="profileGallery__likes">
-            <LikeDislikeButton
-              id={element.id}
-              mediaId={element.mediaId}
-              arrayLikes={element.likes}
-              arrayDislikes={element.dislikes}
-              type={bucket === "looks" ? "look" : "item"}
-              onChange={({ likes, dislikes }) =>
-                runInAction(() => {
-                  element.likes = likes;
-                  element.dislikes = dislikes;
-                })
-              }
-            />
-          </div>
+    return (
+      <div
+        className={`profileGallery__card ${
+          to || onOpen ? "" : "profileGallery__card--static"
+        }`.trim()}
+        data-testid="profileCard"
+      >
+        {to ? (
+          <Link to={to} className="profileGallery__cardLink" aria-label={title}>
+            {picture}
+          </Link>
+        ) : onOpen ? (
+          <button
+            type="button"
+            className="profileGallery__cardLink profileGallery__cardButton"
+            onClick={() => onOpen(element)}
+            aria-label={title}
+            data-testid="profileCard-open"
+          >
+            {picture}
+          </button>
+        ) : (
+          picture
         )}
+        <div className="profileGallery__cardBody">
+          <div className="profileGallery__cardTitle">{title}</div>
+          {canLike && (
+            <div className="profileGallery__likes">
+              <LikeDislikeButton
+                // Liked in the viewer: show the new counts
+                key={`${element.likes ?? ""}|${element.dislikes ?? ""}`}
+                id={element.id}
+                mediaId={element.mediaId}
+                arrayLikes={element.likes}
+                arrayDislikes={element.dislikes}
+                type={bucket === "looks" ? "look" : "item"}
+                onChange={({ likes, dislikes }) =>
+                  runInAction(() => {
+                    element.likes = likes;
+                    element.dislikes = dislikes;
+                  })
+                }
+              />
+            </div>
+          )}
+        </div>
       </div>
-    </div>
-  );
-};
+    );
+  },
+);
 
 interface ProfileGalleryProps {
   /** The looks and items loaded so far, newest first */
@@ -180,6 +207,11 @@ interface ProfileGalleryProps {
   fullPageOf?: string | null;
   /** Extra control shown at the right end of the toolbar */
   toolbarExtra?: React.ReactNode;
+  /**
+   * The user, when it is not oneself: their looks and items open in a
+   * viewer (?look=<id>, ?item=<id>)
+   */
+  owner?: ElementOwner | null;
 }
 
 const FULL_PAGE_PATH: Record<Tab, (userName: string) => string> = {
@@ -203,13 +235,22 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
     language = "en",
     fullPageOf,
     toolbarExtra,
+    owner,
   }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const viewer = useViewerParam();
-    // A link to an inspiration (?inspiration=<id>) opens the moodboard tab
+    const lookViewer = useViewerParam(VIEWER_PARAM.looks);
+    const itemViewer = useViewerParam(VIEWER_PARAM.items);
+    const elementViewers = { looks: lookViewer, items: itemViewer };
+    const canOpen = !isMe && Boolean(owner);
+    // A link to an inspiration, a look or an item opens its tab
     const [tab, setTab] = useState<Tab>(
-      moodboardOf && viewer.openId ? "moodboard" : "looks",
+      moodboardOf && viewer.openId
+        ? "moodboard"
+        : canOpen && itemViewer.openId
+          ? "items"
+          : "looks",
     );
     // Each tab remembers its own page
     const [pages, setPages] = useState<Record<Tab, number>>({
@@ -217,6 +258,31 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
       items: 1,
       moodboard: 1,
     });
+    // A look or item opened from the viewer (an item of a look…) shows
+    // in its tab
+    useEffect(() => {
+      if (canOpen && lookViewer.openId) setTab("looks");
+    }, [canOpen, lookViewer.openId]);
+    useEffect(() => {
+      if (canOpen && itemViewer.openId) setTab("items");
+    }, [canOpen, itemViewer.openId]);
+    /**
+     * Where the items of a look, or the looks of an item, lead: opened
+     * here when they are loaded, else on the full page (logged-in only)
+     */
+    const linkTo = fullPageOf
+      ? (bucket: ElementTab, id: ProfileElement["id"]) => {
+          const search = `?${VIEWER_PARAM[bucket]}=${encodeURIComponent(
+            String(id),
+          )}`;
+          const loaded = (bucket === "looks" ? looks : items).some(
+            (e) => String(e.id) === String(id),
+          );
+          return loaded
+            ? { search }
+            : { pathname: FULL_PAGE_PATH[bucket](fullPageOf), search };
+        }
+      : undefined;
     const moodboard = useUserMoodboard(moodboardOf ?? "", Boolean(moodboardOf));
     const galleryRef = useRef<HTMLElement>(null);
 
@@ -409,6 +475,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                       : getItemPath(element.id)
                     : null
                 }
+                onOpen={canOpen ? elementViewers[tab].open : undefined}
                 canLike={canLike}
               />
             ))}
@@ -417,6 +484,48 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
         {pagination && (
           <div className="profileGallery__footer">{pagination}</div>
         )}
+        {canOpen &&
+          owner &&
+          (["looks", "items"] as ElementTab[]).map((kind) => {
+            const kindViewer = elementViewers[kind];
+            const kindElements = kind === "looks" ? looks : items;
+            if (
+              !kindViewer.openId ||
+              !kindElements.some((e) => String(e.id) === kindViewer.openId)
+            ) {
+              return null;
+            }
+            return (
+              <ElementViewer
+                key={kind}
+                elements={kindElements}
+                bucket={kind}
+                activeId={kindViewer.openId}
+                total={kind === "looks" ? looksTotal : itemsTotal}
+                owner={owner}
+                language={language}
+                canLike={canLike}
+                linkTo={linkTo}
+                onActiveChange={(id) => {
+                  kindViewer.show(id);
+                  // Keep the page of the gallery on the one shown
+                  const position = kindElements.findIndex(
+                    (e) => String(e.id) === String(id),
+                  );
+                  if (position >= 0) {
+                    setPages((previous) => ({
+                      ...previous,
+                      [kind]: Math.floor(position / PAGE_SIZE) + 1,
+                    }));
+                  }
+                }}
+                onReachEnd={() =>
+                  onLoadElements?.(kind, kindElements.length + PAGE_SIZE)
+                }
+                onClose={kindViewer.close}
+              />
+            );
+          })}
         {moodboardOf && (
           <PublicInspirationViewer
             inspirations={moodboard.inspirations}
