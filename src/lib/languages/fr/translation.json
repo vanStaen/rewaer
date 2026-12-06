@@ -213,7 +213,7 @@
     "showPrivateToFriends": "Montrer mes looks, pièces et inspirations privés à mes amis",
     "inspirationsFromFriendsOnly": "Seuls mes amis peuvent m'envoyer des inspirations (sinon, n'importe quel utilisateur)",
     "looksFromFriendsOnly": "Seuls mes amis peuvent créer des looks pour moi (sinon, n'importe quel utilisateur)",
-    "profileLooksWithPictureOnly": "N'afficher dans mon profil que les looks avec une photo",
+    "profileLooksWithPictureOnly": "N'afficher que mes looks avec une photo (sur mon profil et ma page de looks)",
     "inspirationsFriendsOnly": "Seuls les amis de {{name}} peuvent lui envoyer des inspirations.",
     "looksFriendsOnly": "Seuls les amis de {{name}} peuvent créer des looks pour lui ou elle.",
     "looks": "Looks",

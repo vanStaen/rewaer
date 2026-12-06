@@ -8,7 +8,10 @@ import {
   serializePublicLook,
 } from "../../lib/serializers.js";
 import { findVisibleUser } from "../../lib/visibleUser.js";
-import { privateVisibility } from "../../lib/privateSharing.js";
+import {
+  lookPictureVisibility,
+  privateVisibility,
+} from "../../lib/privateSharing.js";
 
 /** The id of the URL, as a number: not found when it is not one */
 const toNumberId = (id) => {
@@ -26,10 +29,11 @@ const visibleItemsWhere = (ownerId, visibility) => ({
   status: "S0",
   ...visibility,
 });
-const visibleLooksWhere = (ownerId, visibility) => ({
-  userId: ownerId,
+const visibleLooksWhere = (owner, visibility) => ({
+  userId: owner.id,
   active: true,
   ...visibility,
+  ...lookPictureVisibility(owner),
 });
 
 /**
@@ -46,7 +50,7 @@ export const wardrobeLinkService = {
     const look = await Look.findOne({
       where: {
         id: toNumberId(lookId),
-        ...visibleLooksWhere(owner.id, visibility),
+        ...visibleLooksWhere(owner, visibility),
       },
     });
     if (!look) {
@@ -83,7 +87,7 @@ export const wardrobeLinkService = {
     const looks = await Look.findAll({
       where: {
         items: { [Op.contains]: [id] },
-        ...visibleLooksWhere(owner.id, visibility),
+        ...visibleLooksWhere(owner, visibility),
       },
       order: [["id", "DESC"]],
     });

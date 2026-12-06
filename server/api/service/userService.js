@@ -11,7 +11,7 @@ import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import {
-  parseProfilSettings,
+  lookPictureVisibility,
   showsPrivateToFriend,
 } from "../../lib/privateSharing.js";
 import { HttpError } from "../../lib/httpError.js";
@@ -23,13 +23,6 @@ import {
 } from "../../lib/serializers.js";
 
 const notPrivate = { private: { [Op.or]: [false, null] } };
-
-/** Setting: the profile of the user only shows their looks with a picture */
-export const PROFILE_LOOKS_WITH_PICTURE_ONLY = "profileLooksWithPictureOnly";
-/** Condition on the looks: a picture is attached */
-const withPicture = {
-  mediaId: { [Op.and]: [{ [Op.not]: null }, { [Op.ne]: "" }] },
-};
 
 const plain = (row) => (row?.get ? row.get({ plain: true }) : row);
 
@@ -68,7 +61,7 @@ const clampInt = (value, fallback, min, max) => {
 /**
  * Who owns the profile `userName`, whether they blocked `viewer`, and the
  * visibility condition of the looks and items `viewer` may see.
- * `looksWithPictureOnly`: the owner only shows their looks with a picture.
+ * `lookPictures`: the condition on the pictures of the looks shown.
  */
 const profileAccess = async (userName, viewer) => {
   const owner = await User.findOne({
@@ -78,15 +71,13 @@ const profileAccess = async (userName, viewer) => {
   if (!owner) {
     throw new HttpError(404, "Not found!");
   }
-  const looksWithPictureOnly = Boolean(
-    parseProfilSettings(owner.profilSettings)[PROFILE_LOOKS_WITH_PICTURE_ONLY],
-  );
+  const lookPictures = lookPictureVisibility(owner);
   if (!viewer.isAuth) {
     return {
       owner,
       isBlocked: false,
       visibility: notPrivate,
-      looksWithPictureOnly,
+      lookPictures,
     };
   }
   const [isBlocked, withPrivate] = await Promise.all([
@@ -97,7 +88,7 @@ const profileAccess = async (userName, viewer) => {
     owner,
     isBlocked,
     visibility: withPrivate ? {} : notPrivate,
-    looksWithPictureOnly,
+    lookPictures,
   };
 };
 
@@ -105,14 +96,14 @@ const profileAccess = async (userName, viewer) => {
  * The looks or items of a user the profile shows. `access` is what
  * profileAccess returned.
  */
-const elementsWhere = (kind, { owner, visibility, looksWithPictureOnly }) =>
+const elementsWhere = (kind, { owner, visibility, lookPictures }) =>
   kind === "items"
     ? { userId: owner.id, active: true, status: "S0", ...visibility }
     : {
         userId: owner.id,
         active: true,
         ...visibility,
-        ...(looksWithPictureOnly ? withPicture : {}),
+        ...lookPictures,
       };
 
 /** A page of the looks or items of a user, newest first */
