@@ -279,6 +279,39 @@ describe("Profile page", () => {
     expect(screen.queryByTestId("sent-suggestion")).not.toBeInTheDocument();
   });
 
+  it.each([
+    [4, 4, null],
+    [5, 3, "+2"],
+  ])(
+    "previews a look of %i items on one line: %i pictures, the rest counted",
+    async (count, pictures, counter) => {
+      (fetchSentSuggestions as jest.Mock).mockResolvedValueOnce([
+        {
+          id: "5",
+          title: "Stroll in Berlin",
+          status: "pending",
+          lookId: null,
+          createdAt: 0,
+          stylist: null,
+          items: Array.from({ length: count }, (_, i) => ({
+            id: String(i + 1),
+            title: `Item ${i + 1}`,
+            mediaId: `${i + 1}.jpg`,
+          })),
+        },
+      ]);
+      renderProfile();
+      const preview = await screen.findByTestId("suggestion-preview");
+      expect(preview.children).toHaveLength(4);
+      expect(preview.querySelectorAll('[title^="Item"]')).toHaveLength(
+        pictures,
+      );
+      if (counter) {
+        expect(within(preview).getByText(counter)).toBeInTheDocument();
+      }
+    },
+  );
+
   it("shows the visitor the looks they created for the user, and their status", async () => {
     (fetchSentSuggestions as jest.Mock).mockResolvedValueOnce([
       {

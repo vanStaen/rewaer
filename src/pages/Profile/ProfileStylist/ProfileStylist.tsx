@@ -43,8 +43,9 @@ interface ProfileStylistProps {
   canStyle?: boolean;
 }
 
-// Pieces of a suggested look shown in its preview
-const THUMBS_SHOWN = 4;
+// Tiles of the preview of a suggested look, on one line: the pictures of
+// the items, the last tile being "+N" when they don't all fit
+const PREVIEW_TILES = 4;
 
 const ItemThumb: React.FC<{ item: Item }> = ({ item }) => {
   const [url, isLoading] = useMediaUrl(item.mediaId, "items", "t");
@@ -64,10 +65,12 @@ const ItemThumb: React.FC<{ item: Item }> = ({ item }) => {
 const SuggestionPreview: React.FC<{ suggestion: LookSuggestion }> = ({
   suggestion,
 }) => {
-  const hidden = suggestion.items.length - THUMBS_SHOWN;
+  const count = suggestion.items.length;
+  const shown = count > PREVIEW_TILES ? PREVIEW_TILES - 1 : count;
+  const hidden = count - shown;
   return (
-    <div className="profileStylist__thumbs">
-      {suggestion.items.slice(0, THUMBS_SHOWN).map((item) => (
+    <div className="profileStylist__thumbs" data-testid="suggestion-preview">
+      {suggestion.items.slice(0, shown).map((item) => (
         <ItemThumb key={item.id} item={item} />
       ))}
       {hidden > 0 && (
