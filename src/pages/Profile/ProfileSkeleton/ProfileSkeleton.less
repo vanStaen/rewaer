@@ -1,0 +1,58 @@
+@import url("../../Items/itemsTokens.less");
+
+@keyframes profile-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.profileSkeleton {
+  &__block,
+  &__avatar,
+  &__picture {
+    background: var(--rw-image-bg);
+    animation: profile-skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  &__block {
+    display: block;
+    height: 14px;
+    border-radius: 6px;
+  }
+
+  &__name {
+    width: min(320px, 70%);
+    height: 36px;
+  }
+
+  &__line {
+    width: 40%;
+  }
+
+  &__line--wide {
+    width: min(260px, 60%);
+  }
+
+  &__tabs {
+    width: min(280px, 80%);
+    height: 32px;
+  }
+
+  &__panel {
+    height: 320px;
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profileSkeleton__block,
+  .profileSkeleton__avatar,
+  .profileSkeleton__picture {
+    animation: none;
+  }
+}

@@ -232,7 +232,20 @@ const serializeProfileElement = (fields) => (row) => {
   return { ...pick(element, fields), id: toId(element.id) };
 };
 
-/** The profile of a user, as anyone visiting it sees it (no email). */
+const PROFILE_ELEMENT_FIELDS = {
+  items: ["title", "mediaId", "likes", "dislikes"],
+  looks: ["title", "mediaId", "itemMediaIds", "likes", "dislikes"],
+};
+
+/** The looks or items (`kind`) of a profile, as anyone may see them. */
+export const serializeProfileElements = (kind, list) =>
+  mapList(list, serializeProfileElement(PROFILE_ELEMENT_FIELDS[kind]));
+
+/**
+ * The profile of a user, as anyone visiting it sees it (no email). Its
+ * looks and items may be the first page only: `looksCount` and
+ * `itemsCount` are their totals.
+ */
 export const serializeProfile = (row) => {
   const user = plain(row);
   if (!user) return user;
@@ -248,20 +261,10 @@ export const serializeProfile = (row) => {
     id: toId(user.id),
     lastActive: toTimestampString(user.lastActive),
     ...relations(user),
-    items: mapList(
-      user.items,
-      serializeProfileElement(["title", "mediaId", "likes", "dislikes"]),
-    ),
-    looks: mapList(
-      user.looks,
-      serializeProfileElement([
-        "title",
-        "mediaId",
-        "itemMediaIds",
-        "likes",
-        "dislikes",
-      ]),
-    ),
+    items: serializeProfileElements("items", user.items),
+    looks: serializeProfileElements("looks", user.looks),
+    itemsCount: user.itemsCount ?? user.items?.length ?? 0,
+    looksCount: user.looksCount ?? user.looks?.length ?? 0,
     // Public inspirations only: the query leaves out the private ones
     inspirations: mapList(
       user.inspirations ?? [],

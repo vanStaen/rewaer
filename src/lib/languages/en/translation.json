@@ -243,6 +243,7 @@
     "noPublicItems": "No public items yet",
     "noPublicInspirations": "No public inspirations yet",
     "privateProfile": "This profile is only visible to friends",
+    "loading": "Loading the profile",
     "publicOnlyHint": "This is how others see your profile: only your public looks and available items are shown.",
     "report": "Report",
     "block": "Block",

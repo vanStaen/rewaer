@@ -61,6 +61,25 @@ router.get("/profile/:userName", async (req, res) => {
   }
 });
 
+// A page of the looks or items of a profile: ?offset=&limit=
+router.get("/profile/:userName/:kind(looks|items)", async (req, res) => {
+  try {
+    const viewer = { isAuth: !!req.isAuth, userId: req.userId };
+    res
+      .status(200)
+      .json(
+        await userService.getProfileElements(
+          req.params.userName,
+          req.params.kind,
+          viewer,
+          { offset: req.query.offset, limit: req.query.limit },
+        ),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // The user name and avatar of a user
 router.get("/:id/summary", async (req, res) => {
   try {

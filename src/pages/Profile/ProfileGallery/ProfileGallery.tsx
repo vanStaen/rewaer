@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button, Pagination, Spin, Tooltip } from "antd";
 import {
@@ -150,8 +150,19 @@ export const ElementCard: React.FC<ElementCardProps> = ({
 };
 
 interface ProfileGalleryProps {
+  /** The looks and items loaded so far, newest first */
   looks: ProfileElement[];
   items: ProfileElement[];
+  /**
+   * Total number of looks and items, when only the first ones are loaded:
+   * the pages beyond them are asked for with onLoadElements
+   */
+  looksCount?: number;
+  itemsCount?: number;
+  /** Loads the looks or items until `upTo` of them are there */
+  onLoadElements?: (tab: ElementTab, upTo: number) => void;
+  /** Loading looks or items failed */
+  elementsError?: Partial<Record<ElementTab, unknown>>;
   /** Own looks and items link to their page */
   isMe: boolean;
   canLike: boolean;
@@ -182,6 +193,10 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
   ({
     looks,
     items,
+    looksCount,
+    itemsCount,
+    onLoadElements,
+    elementsError = {},
     isMe,
     canLike,
     moodboardOf,
@@ -205,9 +220,12 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
     const moodboard = useUserMoodboard(moodboardOf ?? "", Boolean(moodboardOf));
     const galleryRef = useRef<HTMLElement>(null);
 
+    const looksTotal = Math.max(looksCount ?? 0, looks.length);
+    const itemsTotal = Math.max(itemsCount ?? 0, items.length);
+
     const tabs: { key: Tab; icon: React.ReactNode; count: number }[] = [
-      { key: "looks", icon: <CameraOutlined />, count: looks.length },
-      { key: "items", icon: <SkinOutlined />, count: items.length },
+      { key: "looks", icon: <CameraOutlined />, count: looksTotal },
+      { key: "items", icon: <SkinOutlined />, count: itemsTotal },
     ];
     if (moodboardOf) {
       tabs.push({
@@ -222,12 +240,30 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
         : tab === "items"
           ? items
           : moodboard.inspirations;
-    const pageCount = Math.max(1, Math.ceil(elements.length / PAGE_SIZE));
+    const total =
+      tab === "looks"
+        ? looksTotal
+        : tab === "items"
+          ? itemsTotal
+          : elements.length;
+    const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const page = Math.min(pages[tab], pageCount);
     const visibleElements = elements.slice(
       (page - 1) * PAGE_SIZE,
       page * PAGE_SIZE,
     );
+    // The looks or items of the page are not all loaded yet
+    const isPageMissing =
+      tab !== "moodboard" &&
+      elements.length < Math.min(page * PAGE_SIZE, total);
+    const elementTab = tab === "moodboard" ? null : tab;
+    const pageError = elementTab ? elementsError[elementTab] : null;
+
+    useEffect(() => {
+      if (elementTab && isPageMissing && !pageError) {
+        onLoadElements?.(elementTab, page * PAGE_SIZE);
+      }
+    }, [elementTab, isPageMissing, page, pageError, onLoadElements]);
 
     const changePage = (newPage: number) => {
       setPages((previous) => ({ ...previous, [tab]: newPage }));
@@ -239,12 +275,12 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
     };
 
     // Shown above and under the gallery
-    const pagination = elements.length > PAGE_SIZE && (
+    const pagination = total > PAGE_SIZE && (
       <Pagination
         className="profileGallery__pagination"
         current={page}
         pageSize={PAGE_SIZE}
-        total={elements.length}
+        total={total}
         onChange={changePage}
         showSizeChanger={false}
         showLessItems
@@ -337,7 +373,20 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
               ))}
             </div>
           )
-        ) : elements.length === 0 ? (
+        ) : elementTab && pageError && isPageMissing ? (
+          <ErrorState
+            error={pageError}
+            onRetry={() => onLoadElements?.(elementTab, page * PAGE_SIZE)}
+            fullPage={false}
+          />
+        ) : isPageMissing ? (
+          <div
+            className="profileGallery__empty"
+            data-testid="profile-page-loading"
+          >
+            <Spin />
+          </div>
+        ) : total === 0 ? (
           <div className="profileGallery__empty">
             {tab === "looks" ? <CameraOutlined /> : <SkinOutlined />}
             <p>

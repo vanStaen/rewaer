@@ -91,7 +91,12 @@ jest.mock("../../stores/profileStore/profileStore", () => ({
     profilSettings: { showLastName: true },
     looks: [{ id: 10, title: "Summer look", mediaId: "look.jpg", likes: [1] }],
     items: [{ id: 20, title: "Red shoes", mediaId: "item.jpg", likes: [] }],
+    looksCount: 1,
+    itemsCount: 1,
+    elementsLoading: { looks: false, items: false },
+    elementsError: { looks: null, items: null },
     fetchProfileData: jest.fn(() => Promise.resolve()),
+    loadElements: jest.fn(() => Promise.resolve()),
   },
 }));
 
@@ -131,6 +136,18 @@ describe("Profile page", () => {
     profileStore.looks = [
       { id: 10, title: "Summer look", mediaId: "look.jpg", likes: [1] },
     ];
+    profileStore.looksCount = 1;
+    profileStore.itemsCount = 1;
+    profileStore.isLoading = false;
+    profileStore.elementsError = { looks: null, items: null };
+  });
+
+  it("shows a skeleton with the user name while the profile loads", () => {
+    profileStore.isLoading = true;
+    renderProfile();
+    expect(screen.getByTestId("profile-skeleton")).toBeInTheDocument();
+    expect(screen.getByText("@jdoe")).toBeInTheDocument();
+    expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
   });
 
   it("fetches the profile of the user in the url", () => {
@@ -229,8 +246,9 @@ describe("Profile page", () => {
       }),
       { target: { value: "example.com" } },
     );
-    // Link one of their items
+    // Link one of their items: all of them are loaded when the picker opens
     fireEvent.click(screen.getByTestId("linked-elements-add"));
+    expect(profileStore.loadElements).toHaveBeenCalledWith("items", 1);
     // Only their items, no looks
     expect(screen.queryByText("inspirationLinks.looks")).toBeNull();
     fireEvent.click(await screen.findByTestId("linked-picker-item-20"));
@@ -481,6 +499,40 @@ describe("Profile page", () => {
     fireEvent.click(screen.getByRole("tab", { name: /profile.items/ }));
     expect(screen.getByText("Red shoes")).toBeInTheDocument();
     expect(document.querySelector(".ant-pagination")).toBeNull();
+  });
+
+  it("loads the looks of a page that is not loaded yet", () => {
+    profileStore.looks = Array.from({ length: 12 }, (_, index) => ({
+      id: 100 + index,
+      title: `Look ${index + 1}`,
+      mediaId: null,
+      likes: [],
+    }));
+    profileStore.looksCount = 30;
+    renderProfile();
+    // The tab counts all the looks, not only the loaded ones
+    expect(
+      screen.getByRole("tab", { name: /profile.looks/ }),
+    ).toHaveTextContent("30");
+    expect(screen.getAllByTestId("profileCard")).toHaveLength(12);
+    expect(profileStore.loadElements).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getAllByTitle("3")[0]);
+    expect(screen.getByTestId("profile-page-loading")).toBeInTheDocument();
+    expect(profileStore.loadElements).toHaveBeenCalledWith("looks", 36);
+  });
+
+  it("offers to retry when loading a page failed", () => {
+    profileStore.looks = [];
+    profileStore.looksCount = 20;
+    profileStore.elementsError = {
+      looks: new Error("Server error"),
+      items: null,
+    };
+    renderProfile();
+    expect(profileStore.loadElements).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /errors.tryAgain/ }));
+    expect(profileStore.loadElements).toHaveBeenCalledWith("looks", 12);
   });
 
   it("has no pagination when everything fits on one page", () => {
