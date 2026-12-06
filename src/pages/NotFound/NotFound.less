@@ -11,6 +11,7 @@
   min-height: calc(100vh - var(--menuHeight, 0px) - var(--footerHeight, 0px));
   padding: 48px 24px;
   text-align: center;
+  background: var(--rw-accent-soft);
 
   &__illustration {
     width: 200px;
@@ -20,7 +21,8 @@
   }
 
   &__shadow {
-    fill: var(--rw-accent-soft);
+    // The background is already the soft accent: one step darker
+    fill: var(--rw-highlight);
   }
 
   &__rail {
