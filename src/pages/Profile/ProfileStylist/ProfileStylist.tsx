@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Button, Popover, Spin, Tag, Tooltip, notification } from "antd";
+import {
+  Button,
+  Popover,
+  Spin,
+  Switch,
+  Tag,
+  Tooltip,
+  notification,
+} from "antd";
 import { GlobalOutlined, LockOutlined, SkinOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -46,6 +54,58 @@ interface ProfileStylistProps {
 // Tiles of the preview of a suggested look, on one line: the pictures of
 // the items, the last tile being "+N" when they don't all fit
 const PREVIEW_TILES = 4;
+
+// Suggested looks shown at first, and added by each "Load more"
+const LOOKS_PAGE = 2;
+
+// Whether the visitor hides the looks already accepted, kept between visits
+const HIDE_ACCEPTED_KEY = "rewaer.profileStylist.hideAccepted";
+
+const readHideAccepted = (): boolean => {
+  try {
+    return localStorage.getItem(HIDE_ACCEPTED_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * A list of suggested looks, of which only the first ones show: the last one
+ * shown fades out under a "Load more" button, that shows a few more.
+ */
+const FoldedList = <T,>({
+  entries,
+  renderEntry,
+}: {
+  entries: T[];
+  renderEntry: (entry: T) => React.ReactNode;
+}) => {
+  const { t } = useTranslation();
+  const [shown, setShown] = useState<number>(LOOKS_PAGE);
+  const hasMore = entries.length > shown;
+  return (
+    <div
+      className={`profileStylist__folded${
+        hasMore ? " profileStylist__folded--more" : ""
+      }`}
+    >
+      <ul className="profileStylist__list">
+        {entries.slice(0, shown).map(renderEntry)}
+      </ul>
+      {hasMore && (
+        <div className="profileStylist__loadMore">
+          <Button
+            size="small"
+            className="profileStylist__decline"
+            onClick={() => setShown(shown + LOOKS_PAGE)}
+          >
+            {t("profile.loadMoreLooks")}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+};
 
 /** The picture of an item, bigger, with its title: in the tooltip */
 const ItemZoom: React.FC<{ item: Item }> = ({ item }) => {
@@ -245,8 +305,9 @@ const PendingSuggestions: React.FC = () => {
     );
   }
   return (
-    <ul className="profileStylist__list">
-      {suggestions.map((suggestion) => (
+    <FoldedList
+      entries={suggestions}
+      renderEntry={(suggestion) => (
         <li
           key={suggestion.id}
           className="profileStylist__suggestion"
@@ -336,8 +397,8 @@ const PendingSuggestions: React.FC = () => {
             </Popover>
           </div>
         </li>
-      ))}
-    </ul>
+      )}
+    />
   );
 };
 
@@ -346,33 +407,71 @@ const SentSuggestions: React.FC<{ userName: string }> = ({ userName }) => {
   const { t } = useTranslation();
   const [load] = useState(() => () => fetchSentSuggestions(userName));
   const [suggestions] = useSuggestions(load);
+  const [hideAccepted, setHideAccepted] = useState<boolean>(readHideAccepted);
 
   if (!suggestions?.length) {
     return null;
   }
+  const hasAccepted = suggestions.some((s) => s.status === "accepted");
+  const shown =
+    hideAccepted && hasAccepted
+      ? suggestions.filter((s) => s.status !== "accepted")
+      : suggestions;
+
+  const toggleHideAccepted = (checked: boolean) => {
+    setHideAccepted(checked);
+    try {
+      localStorage.setItem(HIDE_ACCEPTED_KEY, String(checked));
+    } catch {
+      // Not kept between visits, then
+    }
+  };
+
   return (
-    <ul className="profileStylist__list">
-      {suggestions.map((suggestion) => (
-        <li
-          key={suggestion.id}
-          className="profileStylist__suggestion"
-          data-testid="sent-suggestion"
-        >
-          <SuggestionPreview suggestion={suggestion} />
-          <div className="profileStylist__suggestionInfo">
-            <span className="profileStylist__suggestionTitle">
-              {suggestion.title}
-            </span>
-            <Tag
-              className="profileStylist__tag"
-              color={STATUS_COLOR[suggestion.status]}
+    <>
+      {hasAccepted && (
+        <label className="profileStylist__filter">
+          <Switch
+            size="small"
+            checked={hideAccepted}
+            onChange={toggleHideAccepted}
+            data-testid="hide-accepted"
+          />
+          {t("profile.hideAcceptedLooks")}
+        </label>
+      )}
+      {shown.length === 0 ? (
+        <p className="profileStylist__empty profileStylist__empty--list">
+          {t("profile.allLooksAccepted")}
+        </p>
+      ) : (
+        <FoldedList
+          // Filtering starts over from the first looks
+          key={String(hideAccepted)}
+          entries={shown}
+          renderEntry={(suggestion) => (
+            <li
+              key={suggestion.id}
+              className="profileStylist__suggestion"
+              data-testid="sent-suggestion"
             >
-              {t(`profile.suggestionStatus.${suggestion.status}`)}
-            </Tag>
-          </div>
-        </li>
-      ))}
-    </ul>
+              <SuggestionPreview suggestion={suggestion} />
+              <div className="profileStylist__suggestionInfo">
+                <span className="profileStylist__suggestionTitle">
+                  {suggestion.title}
+                </span>
+                <Tag
+                  className="profileStylist__tag"
+                  color={STATUS_COLOR[suggestion.status]}
+                >
+                  {t(`profile.suggestionStatus.${suggestion.status}`)}
+                </Tag>
+              </div>
+            </li>
+          )}
+        />
+      )}
+    </>
   );
 };
 

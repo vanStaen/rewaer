@@ -31,6 +31,58 @@
     text-align: center;
   }
 
+  &__empty--list {
+    margin-bottom: 14px;
+  }
+
+  // "Hide accepted looks"
+  &__filter {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: -4px 0 10px;
+    color: @items-text-muted;
+    font-size: 12px;
+    cursor: pointer;
+
+    .ant-switch-checked {
+      background: @items-accent;
+    }
+  }
+
+  // Only the first looks show: the last one fades out under "Load more"
+  &__folded {
+    position: relative;
+    margin-bottom: 14px;
+
+    .profileStylist__list {
+      margin-bottom: 0;
+    }
+
+    &--more .profileStylist__list {
+      padding-bottom: 24px;
+    }
+  }
+
+  &__loadMore {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 96px;
+    padding-bottom: 4px;
+    background: linear-gradient(to bottom, transparent, @items-surface 70%);
+    pointer-events: none;
+
+    .ant-btn {
+      pointer-events: auto;
+    }
+  }
+
   &__loading {
     display: flex;
     justify-content: center;
