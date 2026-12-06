@@ -124,6 +124,18 @@ describe("UserMoodboard", () => {
     expect(within(cards()[1]).getByTestId("inspiration-repost")).toBeDisabled();
   });
 
+  it("shows a private inspiration to a friend, without repost", async () => {
+    (fetchUserMoodboard as jest.Mock).mockResolvedValue([
+      { ...INSPIRATIONS[0], private: true },
+    ]);
+    renderPage();
+    await screen.findAllByTestId("inspiration-card");
+    expect(
+      within(cards()[0]).getByTestId("inspiration-private"),
+    ).toBeInTheDocument();
+    expect(within(cards()[0]).queryByTestId("inspiration-repost")).toBeNull();
+  });
+
   it("sends one's own name to one's own moodboard", async () => {
     renderPage("/moodboard/me");
     expect(await screen.findByText("my moodboard")).toBeInTheDocument();

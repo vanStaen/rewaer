@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { User } from "../models/User.js";
 import { Usersfriend } from "../models/Usersfriend.js";
 
@@ -35,6 +36,15 @@ export const showsPrivateToFriend = async (owner, viewerId) => {
   }
   return await areFriends(owner.id, viewerId);
 };
+
+/**
+ * Condition on the `private` column of the looks and items of `owner` that
+ * `viewerId` may see: only the public ones, unless showsPrivateToFriend.
+ */
+export const privateVisibility = async (owner, viewerId) =>
+  (await showsPrivateToFriend(owner, viewerId))
+    ? {}
+    : { private: { [Op.or]: [false, null] } };
 
 /** Same as showsPrivateToFriend, from the id of the owner */
 export const showsPrivateToFriendById = async (ownerId, viewerId) => {

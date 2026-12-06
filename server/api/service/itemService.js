@@ -6,6 +6,7 @@ import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { findOwnElement, reactToElement } from "../../lib/elementAccess.js";
 import { serializeItem, serializePublicItem } from "../../lib/serializers.js";
 import { findVisibleUser } from "../../lib/visibleUser.js";
+import { privateVisibility } from "../../lib/privateSharing.js";
 
 const UPDATABLE_FIELDS = [
   "title",
@@ -53,9 +54,11 @@ export const itemService = {
   },
 
   /**
-   * The public items of a user (`userName`), as others see them on
-   * /items/:userName: active ones still in the wardrobe, newest first. Not
-   * found if one of the two users blocked the other.
+   * The items of a user (`userName`), as others see them on
+   * /items/:userName: active ones still in the wardrobe, newest first. Only
+   * the public ones, unless the viewer is a friend of the owner and the owner
+   * shows their private looks and items to their friends. Not found if one
+   * of the two users blocked the other.
    */
   async getUserItems(viewerId, userName) {
     const owner = await findVisibleUser(viewerId, userName);
@@ -64,7 +67,7 @@ export const itemService = {
         userId: owner.id,
         active: true,
         status: "S0",
-        private: { [Op.or]: [false, null] },
+        ...(await privateVisibility(owner, viewerId)),
       },
       order: [["id", "DESC"]],
     });
