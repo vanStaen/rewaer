@@ -70,6 +70,7 @@ export const ProfileSettings: React.FC = observer(() => {
 
   return (
     <DetailCard
+      id="privacy"
       title={t("settings.privacy")}
       description={t("settings.privacyDescription")}
     >

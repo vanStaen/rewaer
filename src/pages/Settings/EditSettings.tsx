@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { Spin } from "antd";
 import { observer } from "mobx-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { UserSettings } from "./UserSettings/UserSettings";
@@ -20,6 +20,8 @@ import "./EditSettings.less";
 export const EditSettings: React.FC = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { hash } = useLocation();
+  const isReady = !authStore.isCheckingAccess && !userStore.isLoading;
 
   useEffect(() => {
     // Wait for the access check: hasAccess is false until it resolves
@@ -28,7 +30,16 @@ export const EditSettings: React.FC = observer(() => {
     }
   }, [authStore.hasAccess, authStore.isCheckingAccess, navigate]);
 
-  if (authStore.isCheckingAccess || userStore.isLoading) {
+  // Scroll to the card a link points to (e.g. /editsettings#privacy)
+  useEffect(() => {
+    if (isReady && hash) {
+      document
+        .getElementById(hash.slice(1))
+        ?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    }
+  }, [isReady, hash]);
+
+  if (!isReady) {
     return (
       <div className="editSettings__main">
         <div className="spinner">

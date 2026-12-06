@@ -5,9 +5,11 @@ import { authStore } from "@stores/authStore/authStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 
 const mockNavigate = jest.fn();
+let mockHash = "";
 
 jest.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
+  useLocation: () => ({ hash: mockHash }),
 }));
 
 jest.mock("react-i18next", () => ({
@@ -38,7 +40,7 @@ jest.mock("./EmailSettings/EmailSettings.tsx", () => ({
   EmailSettings: () => <div data-testid="email-settings" />,
 }));
 jest.mock("./ProfileSettings/ProfileSettings.tsx", () => ({
-  ProfileSettings: () => <div data-testid="profile-settings" />,
+  ProfileSettings: () => <div id="privacy" data-testid="profile-settings" />,
 }));
 jest.mock("./BlockedUsers/BlockedUsers.tsx", () => ({
   BlockedUsers: () => <div data-testid="blocked-users" />,
@@ -57,6 +59,20 @@ describe("EditSettings", () => {
     authStore.hasAccess = true;
     authStore.isCheckingAccess = false;
     userStore.isLoading = false;
+    mockHash = "";
+  });
+
+  it("scrolls to the card the link points to", () => {
+    mockHash = "#privacy";
+    const scrollIntoView = jest.fn();
+    window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+
+    render(<EditSettings />);
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.instances[0]).toBe(
+      screen.getByTestId("profile-settings"),
+    );
   });
 
   it("renders the page title and subtitle", () => {

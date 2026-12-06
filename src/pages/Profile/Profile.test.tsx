@@ -132,6 +132,7 @@ describe("Profile page", () => {
     profileStore.id = 2;
     userStore.blockedUsers = [];
     userStore.friends = [];
+    userStore.profilSettings = {};
     profileStore.profilSettings = { showLastName: true };
     profileStore.looks = [
       { id: 10, title: "Summer look", mediaId: "look.jpg", likes: [1] },
@@ -148,6 +149,34 @@ describe("Profile page", () => {
     expect(screen.getByTestId("profile-skeleton")).toBeInTheDocument();
     expect(screen.getByText("@jdoe")).toBeInTheDocument();
     expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
+  });
+
+  it("tells the user how other users see their own profile", () => {
+    profileStore.id = 1;
+    renderProfile("/profile");
+    expect(screen.getByText("profile.publicOnlyHint")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/profile.privateToFriendsHint/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("tells the user their friends see their private looks and items", () => {
+    profileStore.id = 1;
+    userStore.profilSettings = { showPrivateToFriends: true };
+    renderProfile("/profile");
+    expect(
+      screen.getByText(/profile.privateToFriendsHint/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "profile.changeInSettings" }),
+    ).toHaveAttribute("href", "/editsettings#privacy");
+  });
+
+  it("does not show the hint on the profile of another user", () => {
+    renderProfile();
+    expect(
+      screen.queryByText(/profile.publicOnlyHint/),
+    ).not.toBeInTheDocument();
   });
 
   it("fetches the profile of the user in the url", () => {
