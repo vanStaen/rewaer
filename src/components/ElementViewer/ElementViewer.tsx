@@ -234,6 +234,7 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
           next: t(isLook ? "elementViewer.nextLook" : "elementViewer.nextItem"),
         }}
         testId="element-viewer"
+        mediaClassName={isLook ? undefined : "elementViewer__media--item"}
         media={
           <>
             <ElementSlide
