@@ -228,7 +228,9 @@ export const Admin: React.FC = observer(() => {
 
           {(stats || !isAdmin || (devMode && error)) && (
             <Tabs
-              className="admin__tabs"
+              className={`admin__tabs${
+                tabParam === "danger" ? " admin__tabs--danger" : ""
+              }`}
               defaultActiveKey={
                 tabParam ?? (isAdmin && stats ? "overview" : "dev")
               }
@@ -237,6 +239,15 @@ export const Admin: React.FC = observer(() => {
                 setSearchParams({ tab: key }, { replace: true })
               }
               items={[
+                ...(devMode
+                  ? [
+                      {
+                        key: "dev",
+                        label: <span className="admin__devLabel">Dev</span>,
+                        children: <DevTab />,
+                      },
+                    ]
+                  : []),
                 ...(isAdmin && stats
                   ? [
                       {
@@ -306,9 +317,6 @@ export const Admin: React.FC = observer(() => {
                         children: <DangerTab />,
                       },
                     ]
-                  : []),
-                ...(devMode
-                  ? [{ key: "dev", label: "Dev", children: <DevTab /> }]
                   : []),
               ]}
             />
