@@ -2,7 +2,10 @@ import { userService, PROFILE_PAGE_SIZE } from "./userService.js";
 import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
-import { showsPrivateToFriend } from "../../lib/privateSharing.js";
+import {
+  lookPictureVisibility,
+  showsPrivateToFriend,
+} from "../../lib/privateSharing.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { moderationService } from "./moderationService.js";
 import { Inspiration } from "../../models/Inspiration.js";
@@ -33,6 +36,7 @@ jest.mock("./moderationService.js", () => ({
   moderationService: { hasBlocked: jest.fn(() => Promise.resolve(false)) },
 }));
 jest.mock("../../lib/privateSharing.js", () => ({
+  lookPictureVisibility: jest.fn(() => ({})),
   showsPrivateToFriend: jest.fn(),
 }));
 
@@ -242,6 +246,38 @@ it("shows nothing but the name to a visitor blocked by the owner", async () => {
   expect(Item.findAll).not.toHaveBeenCalled();
   expect(owner.getFriends).not.toHaveBeenCalled();
   expect(Inspiration.findAll).not.toHaveBeenCalled();
+});
+
+describe("looks with a picture only", () => {
+  const WITH_PICTURE = { mediaId: "with picture" };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockProfile();
+  });
+
+  it("reads the setting of the owner", async () => {
+    await userService.getProfileByName("owner", { isAuth: false });
+    expect(lookPictureVisibility).toHaveBeenCalledWith(owner);
+    expect(Look.findAll.mock.calls[0][0].where).not.toHaveProperty("mediaId");
+  });
+
+  it("only shows and counts the looks with a picture when it is on", async () => {
+    lookPictureVisibility.mockReturnValueOnce(WITH_PICTURE);
+    await userService.getProfileByName("owner", { isAuth: true, userId: 2 });
+    const where = Look.findAll.mock.calls[0][0].where;
+    expect(where).toMatchObject(WITH_PICTURE);
+    expect(Look.count.mock.calls[0][0].where).toEqual(where);
+    // Items are not concerned
+    expect(Item.findAll.mock.calls[0][0].where).not.toHaveProperty("mediaId");
+  });
+
+  it("applies to the next pages of looks too", async () => {
+    lookPictureVisibility.mockReturnValueOnce(WITH_PICTURE);
+    await userService.getProfileElements("owner", "looks", { isAuth: false });
+    expect(Look.findAll.mock.calls[0][0].where).toMatchObject(WITH_PICTURE);
+    expect(Look.count.mock.calls[0][0].where).toMatchObject(WITH_PICTURE);
+  });
 });
 
 describe("getProfileElements", () => {

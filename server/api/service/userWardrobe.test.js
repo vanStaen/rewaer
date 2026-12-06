@@ -5,7 +5,10 @@ import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { moderationService } from "./moderationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
-import { privateVisibility } from "../../lib/privateSharing.js";
+import {
+  lookPictureVisibility,
+  privateVisibility,
+} from "../../lib/privateSharing.js";
 
 jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
 jest.mock("../../models/Item.js", () => ({ Item: { findAll: jest.fn() } }));
@@ -20,6 +23,7 @@ jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
 jest.mock("../../lib/privateSharing.js", () => ({
   showsPrivateToFriendById: jest.fn(),
   privateVisibility: jest.fn(),
+  lookPictureVisibility: jest.fn(() => ({})),
 }));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
@@ -109,4 +113,19 @@ it("attaches the pictures of the items of each look", async () => {
   const result = await lookService.getUserLooks(VISITOR, "olga");
   expect(attachItemMediaIds).toHaveBeenCalledWith(looks);
   expect(result[0].itemMediaIds).toEqual(["1/x"]);
+});
+
+it("only shows the looks with a picture if the owner chose so", async () => {
+  jest.clearAllMocks();
+  User.findOne.mockResolvedValue(OWNER);
+  moderationService.isBlockedBetween.mockResolvedValue(false);
+  privateVisibility.mockResolvedValue({});
+  lookPictureVisibility.mockReturnValueOnce({ mediaId: "with picture" });
+  Look.findAll.mockResolvedValue([]);
+  await lookService.getUserLooks(VISITOR, "olga");
+  expect(lookPictureVisibility).toHaveBeenCalledWith(OWNER);
+  expect(Look.findAll.mock.calls[0][0].where).toMatchObject({
+    userId: 1,
+    mediaId: "with picture",
+  });
 });

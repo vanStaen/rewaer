@@ -10,7 +10,10 @@ import { mailService } from "./mailService.js";
 import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
-import { showsPrivateToFriend } from "../../lib/privateSharing.js";
+import {
+  lookPictureVisibility,
+  showsPrivateToFriend,
+} from "../../lib/privateSharing.js";
 import { HttpError } from "../../lib/httpError.js";
 import {
   serializeOwnUser,
@@ -58,6 +61,7 @@ const clampInt = (value, fallback, min, max) => {
 /**
  * Who owns the profile `userName`, whether they blocked `viewer`, and the
  * visibility condition of the looks and items `viewer` may see.
+ * `lookPictures`: the condition on the pictures of the looks shown.
  */
 const profileAccess = async (userName, viewer) => {
   const owner = await User.findOne({
@@ -67,26 +71,45 @@ const profileAccess = async (userName, viewer) => {
   if (!owner) {
     throw new HttpError(404, "Not found!");
   }
+  const lookPictures = lookPictureVisibility(owner);
   if (!viewer.isAuth) {
-    return { owner, isBlocked: false, visibility: notPrivate };
+    return {
+      owner,
+      isBlocked: false,
+      visibility: notPrivate,
+      lookPictures,
+    };
   }
   const [isBlocked, withPrivate] = await Promise.all([
     moderationService.hasBlocked(owner.id, viewer.userId),
     showsPrivateToFriend(owner, viewer.userId),
   ]);
-  return { owner, isBlocked, visibility: withPrivate ? {} : notPrivate };
+  return {
+    owner,
+    isBlocked,
+    visibility: withPrivate ? {} : notPrivate,
+    lookPictures,
+  };
 };
 
-/** The looks or items of a user the profile shows */
-const elementsWhere = (kind, userId, visibility) =>
+/**
+ * The looks or items of a user the profile shows. `access` is what
+ * profileAccess returned.
+ */
+const elementsWhere = (kind, { owner, visibility, lookPictures }) =>
   kind === "items"
-    ? { userId, active: true, status: "S0", ...visibility }
-    : { userId, active: true, ...visibility };
+    ? { userId: owner.id, active: true, status: "S0", ...visibility }
+    : {
+        userId: owner.id,
+        active: true,
+        ...visibility,
+        ...lookPictures,
+      };
 
 /** A page of the looks or items of a user, newest first */
-const findProfileElements = (kind, userId, visibility, { offset, limit }) =>
+const findProfileElements = (kind, access, { offset, limit }) =>
   (kind === "items" ? Item : Look).findAll({
-    where: elementsWhere(kind, userId, visibility),
+    where: elementsWhere(kind, access),
     attributes: ELEMENT_ATTRIBUTES[kind],
     order: [["id", "DESC"]],
     offset,
@@ -132,10 +155,8 @@ export const userService = {
    * query returned (items × looks × friends × followers × followed) rows.
    */
   async getProfileByName(userName, viewer = {}) {
-    const { owner, isBlocked, visibility } = await profileAccess(
-      userName,
-      viewer,
-    );
+    const access = await profileAccess(userName, viewer);
+    const { owner, isBlocked } = access;
     // A user who blocked the visitor only shows their name and avatar
     if (isBlocked) {
       const user = await User.findOne({
@@ -170,10 +191,10 @@ export const userService = {
         where: { id: owner.id },
         attributes: PROFILE_USER_ATTRIBUTES,
       }),
-      findProfileElements("items", owner.id, visibility, page),
-      Item.count({ where: elementsWhere("items", owner.id, visibility) }),
-      findProfileElements("looks", owner.id, visibility, page),
-      Look.count({ where: elementsWhere("looks", owner.id, visibility) }),
+      findProfileElements("items", access, page),
+      Item.count({ where: elementsWhere("items", access) }),
+      findProfileElements("looks", access, page),
+      Look.count({ where: elementsWhere("looks", access) }),
       // Pending friend requests are not friendships (yet)
       owner.getFriends({
         attributes: SUMMARY_ATTRIBUTES,
@@ -227,17 +248,14 @@ export const userService = {
       1,
       PROFILE_ELEMENTS_MAX_LIMIT,
     );
-    const { owner, isBlocked, visibility } = await profileAccess(
-      userName,
-      viewer,
-    );
-    if (isBlocked) {
+    const access = await profileAccess(userName, viewer);
+    if (access.isBlocked) {
       return { elements: [], total: 0 };
     }
     const Model = kind === "items" ? Item : Look;
     const [elements, total] = await Promise.all([
-      findProfileElements(kind, owner.id, visibility, { offset, limit }),
-      Model.count({ where: elementsWhere(kind, owner.id, visibility) }),
+      findProfileElements(kind, access, { offset, limit }),
+      Model.count({ where: elementsWhere(kind, access) }),
     ]);
     if (kind === "looks") {
       await attachItemMediaIds(elements);

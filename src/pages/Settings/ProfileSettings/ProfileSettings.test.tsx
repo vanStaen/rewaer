@@ -88,4 +88,12 @@ describe("ProfileSettings", () => {
       expected,
     );
   });
+
+  it("explains the settings that need it in a tooltip", () => {
+    render(<ProfileSettings />);
+
+    expect(screen.getAllByRole("img", { name: "settings.help" })).toHaveLength(
+      6,
+    );
+  });
 });
