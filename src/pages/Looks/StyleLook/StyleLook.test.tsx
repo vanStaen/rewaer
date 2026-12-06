@@ -5,12 +5,24 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { StyleLook } from "./StyleLook";
 import { postSuggestion } from "../lookSuggestionApi";
 import { fetchUserWardrobe } from "@pages/UserWardrobe/userWardrobeApi";
+import en from "@lib/languages/en/translation.json";
 
+/** The value of a translation key, as "a.b.c" */
+const translation = (key: string): unknown =>
+  key
+    .split(".")
+    .reduce<unknown>(
+      (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+      en,
+    );
+
+// Every call of t, to check the texts get the values they need
+const mockTranslate = jest.fn(
+  (key: string, options?: { count?: number; name?: string }) =>
+    options?.count !== undefined ? `${key}:${options.count}` : key,
+);
 jest.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string, options?: { count?: number }) =>
-      options?.count !== undefined ? `${key}:${options.count}` : key,
-  }),
+  useTranslation: () => ({ t: mockTranslate }),
 }));
 
 jest.mock("@stores/authStore/authStore.js", () => ({
@@ -67,6 +79,22 @@ describe("StyleLook", () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByText("createLook.category")).not.toBeInTheDocument();
     expect(screen.getByTestId("style-look-submit")).toBeDisabled();
+  });
+
+  it("gives the name of the user to every text that shows it", async () => {
+    renderPage();
+    await screen.findByTestId("style-look-submit");
+    const missing = mockTranslate.mock.calls
+      .filter(([key, options]) => {
+        const text = translation(key);
+        return (
+          typeof text === "string" &&
+          text.includes("{{name}}") &&
+          options?.name !== "Theresa"
+        );
+      })
+      .map(([key]) => key);
+    expect(missing).toEqual([]);
   });
 
   it("sends the look to the user for validation", async () => {

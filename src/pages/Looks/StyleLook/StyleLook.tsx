@@ -191,7 +191,7 @@ export const StyleLook: React.FC = observer(() => {
             />
             <aside className="createLook__note">
               <h3 className="createLook__noteTitle">
-                {t("styleLook.moderationTitle")}
+                {t("styleLook.moderationTitle", { name })}
               </h3>
               <p className="createLook__noteText">
                 {t("styleLook.moderationText", { name })}
