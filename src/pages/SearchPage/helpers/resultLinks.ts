@@ -1,3 +1,4 @@
+import { getProfilePath } from "@helpers/routes";
 import { SearchItem, SearchLook, SearchOwner } from "../postSearch";
 
 type UserId = number | string | null | undefined;
@@ -17,7 +18,7 @@ export const isSharedWith = (item: SearchItem, userId: UserId): boolean =>
   (item.sharedWith ?? []).some((id) => sameId(id, userId));
 
 export const getUserLink = (userName: string): string =>
-  `/${encodeURIComponent(userName)}`;
+  getProfilePath(userName);
 
 /**
  * Own items and items shared with the user open in the items page.
