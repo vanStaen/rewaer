@@ -102,7 +102,13 @@
   }
 
   &__hintLink {
+    color: @items-accent;
     text-decoration: underline;
+
+    &:hover,
+    &:focus-visible {
+      color: @items-accent-hover;
+    }
   }
 
   // Loading, error and private states
