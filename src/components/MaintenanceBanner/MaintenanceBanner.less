@@ -1,0 +1,34 @@
+// Fixed at the bottom of the screen, above the pages: it doesn't move their
+// layout (the menu bar is fixed at the top)
+.maintenanceBanner {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 1000;
+  max-width: calc(100vw - 32px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: #fff;
+  background: #b42318;
+  box-shadow: 0 6px 20px rgba(122, 39, 26, 0.35);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: center;
+  transform: translateX(-50%);
+
+  &__icon {
+    margin-right: 6px;
+  }
+
+  &__link {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+
+    &:hover,
+    &:focus-visible {
+      color: #ffe4e0;
+    }
+  }
+}

@@ -10,6 +10,7 @@ import {
   EmailTemplateError,
 } from "../service/emailTemplateService.js";
 import { mailService } from "../service/mailService.js";
+import { maintenanceService } from "../service/maintenanceService.js";
 import { User } from "../../models/User.js";
 const router = Router();
 
@@ -150,6 +151,16 @@ router.post("/email-templates/:key/test", isAdmin, async (req, res) => {
     res.status(200).json({ sent, to: admin.email });
   } catch (err) {
     sendError(res, err);
+  }
+});
+
+// Danger zone: put the app offline for maintenance, or back online.
+// { enabled: true | false, message?: string }
+router.post("/maintenance", isAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await maintenanceService.set(req.body));
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 });
 

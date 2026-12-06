@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { observer } from "mobx-react";
 import { Alert, Button, ConfigProvider, Segmented, Spin, Tabs } from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
@@ -23,6 +23,7 @@ import { ReportsTab } from "./components/ReportsTab";
 import { MessagesTab } from "./components/MessagesTab";
 import { EmailsTab } from "./components/EmailsTab";
 import { DevTab } from "./components/DevTab";
+import { DangerTab } from "./components/DangerTab";
 
 import "./Admin.less";
 
@@ -44,6 +45,9 @@ export const Admin: React.FC = observer(() => {
   const [loading, setLoading] = useState<boolean>(false);
   const [range, setRange] = useState<Range>("12");
   const [openReports, setOpenReports] = useState<number | null>(null);
+  // The tab can be opened from a link (/admin?tab=danger)
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab");
 
   const isAdmin = authStore.hasAccess && isAdminUser(userStore.id);
   // In development on localhost, the page also has a "Dev" tab, to be any
@@ -225,7 +229,13 @@ export const Admin: React.FC = observer(() => {
           {(stats || !isAdmin || (devMode && error)) && (
             <Tabs
               className="admin__tabs"
-              defaultActiveKey={isAdmin && stats ? "overview" : "dev"}
+              defaultActiveKey={
+                tabParam ?? (isAdmin && stats ? "overview" : "dev")
+              }
+              activeKey={tabParam ?? undefined}
+              onChange={(key) =>
+                setSearchParams({ tab: key }, { replace: true })
+              }
               items={[
                 ...(isAdmin && stats
                   ? [
@@ -287,6 +297,13 @@ export const Admin: React.FC = observer(() => {
                         key: "emails",
                         label: "Emails",
                         children: <EmailsTab />,
+                      },
+                      {
+                        key: "danger",
+                        label: (
+                          <span className="admin__dangerLabel">Danger</span>
+                        ),
+                        children: <DangerTab />,
                       },
                     ]
                   : []),

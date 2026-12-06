@@ -859,6 +859,14 @@
   "notFound": {
     "text": "Diese Seite existiert nicht."
   },
+  "maintenance": {
+    "title": "Offline wegen Wartung",
+    "text": "Rewaer wird gerade ein wenig umgenäht. Wir sind bald zurück.",
+    "thanks": "Danke für deine Geduld.",
+    "adminLogin": "Admin-Login",
+    "adminBanner": "Der Wartungsmodus ist an: Die App ist für alle außer dir offline.",
+    "adminBannerLink": "In Admin › Danger verwalten"
+  },
   "inbox": {
     "title": "Nachrichten",
     "subtitle": "Deine Unterhaltungen mit deinen Freunden und den Leuten, die du auf Rewaer triffst.",

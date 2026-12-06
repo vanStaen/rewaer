@@ -861,6 +861,14 @@
   "notFound": {
     "text": "This page doesn't exist."
   },
+  "maintenance": {
+    "title": "Offline for maintenance",
+    "text": "Rewaer is getting a few alterations. We will be back shortly.",
+    "thanks": "Thank you for your patience.",
+    "adminLogin": "Admin login",
+    "adminBanner": "Maintenance mode is on: the app is offline for everybody but you.",
+    "adminBannerLink": "Manage it in Admin › Danger"
+  },
   "inbox": {
     "title": "Messages",
     "subtitle": "Your conversations with your friends and the people you meet on Rewaer.",

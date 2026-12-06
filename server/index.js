@@ -11,6 +11,7 @@ import { addMissingIndexes } from "./lib/addMissingIndexes.js";
 import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
+import maintenanceGuard from "./middleware/maintenanceGuard.js";
 import { getSpaStatus } from "./lib/spaStatus.js";
 
 import { router as AuthRouter } from "./api/controller/authController.js";
@@ -28,6 +29,7 @@ import { router as MessageRouter } from "./api/controller/messageController.js";
 import { router as AdminRouter } from "./api/controller/adminController.js";
 import { router as DevRouter } from "./api/controller/devController.js";
 import { router as HealthcheckRouter } from "./api/healthcheck.js";
+import { router as MaintenanceRouter } from "./api/controller/maintenanceController.js";
 
 import "./lib/loadEnv.js";
 
@@ -73,6 +75,25 @@ app.use(function (req, res, next) {
   cors(corsOptions)(req, res, next);
 });
 
+// Offline for maintenance: the API of the app answers 503 to everybody but
+// the admin. Logging in (/auth), the admin API and the status stay open.
+app.use(
+  [
+    "/user",
+    "/item",
+    "/look",
+    "/inspiration",
+    "/mail",
+    "/upload",
+    "/picture",
+    "/social",
+    "/notification",
+    "/search",
+    "/message",
+  ],
+  maintenanceGuard,
+);
+
 // Router to API endpoints
 app.use("/auth", AuthRouter);
 app.use("/user", UserRouter);
@@ -91,6 +112,7 @@ app.use("/admin", AdminRouter);
 // Development only: choose the user local requests are authenticated as
 app.use("/dev", DevRouter);
 app.use("/healthcheck", HealthcheckRouter);
+app.use("/maintenance", MaintenanceRouter);
 
 // Start DB
 db.sequelize
