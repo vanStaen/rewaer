@@ -103,6 +103,18 @@
     font-size: 12px;
   }
 
+  // The stylist, in the colors of the app: not the default link blue
+  &__stylist {
+    color: @items-accent;
+    font-weight: 500;
+
+    &:hover,
+    &:focus-visible {
+      color: @items-accent-hover;
+      text-decoration: underline;
+    }
+  }
+
   &__openLook {
     padding: 0;
     border: none;

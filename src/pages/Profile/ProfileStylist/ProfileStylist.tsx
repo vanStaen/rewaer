@@ -203,7 +203,10 @@ const PendingSuggestions: React.FC = () => {
             {suggestion.stylist?.userName && (
               <span className="profileStylist__suggestionMeta">
                 {t("profile.styledBy")}{" "}
-                <Link to={getProfilePath(suggestion.stylist.userName)}>
+                <Link
+                  to={getProfilePath(suggestion.stylist.userName)}
+                  className="profileStylist__stylist"
+                >
                   {suggestion.stylist.userName}
                 </Link>
               </span>
