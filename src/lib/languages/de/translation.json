@@ -277,7 +277,11 @@
       "pending": "Wartet auf Bestätigung",
       "accepted": "Angenommen",
       "declined": "Abgelehnt"
-    }
+    },
+    "showAllItems_one": "Das {{count}} Teil zeigen",
+    "showAllItems_other": "Alle {{count}} Teile zeigen",
+    "showFewerItems": "Weniger Teile zeigen",
+    "less": "Weniger"
   },
   "items": {
     "yourItems": "Deine Teile",

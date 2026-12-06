@@ -278,7 +278,11 @@
       "pending": "En attente de validation",
       "accepted": "Accepté",
       "declined": "Refusé"
-    }
+    },
+    "showAllItems_one": "Voir la {{count}} pièce",
+    "showAllItems_other": "Voir les {{count}} pièces",
+    "showFewerItems": "Voir moins de pièces",
+    "less": "Moins"
   },
   "items": {
     "yourItems": "Vos pièces",

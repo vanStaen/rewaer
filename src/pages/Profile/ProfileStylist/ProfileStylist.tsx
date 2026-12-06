@@ -65,18 +65,31 @@ const ItemThumb: React.FC<{ item: Item }> = ({ item }) => {
 const SuggestionPreview: React.FC<{ suggestion: LookSuggestion }> = ({
   suggestion,
 }) => {
+  const { t } = useTranslation();
+  // "+N" shows all the items, "Less" goes back to one line
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const count = suggestion.items.length;
-  const shown = count > PREVIEW_TILES ? PREVIEW_TILES - 1 : count;
-  const hidden = count - shown;
+  const isFolded = count > PREVIEW_TILES && !isExpanded;
+  const shown = isFolded ? PREVIEW_TILES - 1 : count;
   return (
     <div className="profileStylist__thumbs" data-testid="suggestion-preview">
       {suggestion.items.slice(0, shown).map((item) => (
         <ItemThumb key={item.id} item={item} />
       ))}
-      {hidden > 0 && (
-        <span className="profileStylist__thumb profileStylist__thumb--more">
-          +{hidden}
-        </span>
+      {count > PREVIEW_TILES && (
+        <button
+          type="button"
+          className="profileStylist__thumb profileStylist__thumb--more"
+          onClick={() => setIsExpanded(!isExpanded)}
+          aria-expanded={isExpanded}
+          aria-label={
+            isExpanded
+              ? t("profile.showFewerItems")
+              : t("profile.showAllItems", { count })
+          }
+        >
+          {isExpanded ? t("profile.less") : `+${count - shown}`}
+        </button>
       )}
     </div>
   );

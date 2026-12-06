@@ -278,7 +278,11 @@
       "pending": "Waiting for approval",
       "accepted": "Accepted",
       "declined": "Declined"
-    }
+    },
+    "showAllItems_one": "Show the {{count}} item",
+    "showAllItems_other": "Show all {{count}} items",
+    "showFewerItems": "Show fewer items",
+    "less": "Less"
   },
   "items": {
     "yourItems": "Your items",

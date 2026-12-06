@@ -78,7 +78,16 @@
     }
 
     &--more {
+      padding: 0;
+      border: none;
       font-size: 13px;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        background: @items-border-strong;
+        color: @items-text;
+      }
     }
   }
 
@@ -103,16 +112,8 @@
     font-size: 12px;
   }
 
-  // The stylist, in the colors of the app: not the default link blue
   &__stylist {
-    color: @items-accent;
     font-weight: 500;
-
-    &:hover,
-    &:focus-visible {
-      color: @items-accent-hover;
-      text-decoration: underline;
-    }
   }
 
   &__openLook {
@@ -138,5 +139,22 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+  }
+}
+
+// The stylist, in the colors of the app. The global link styles
+// (#root .App a, a:visited, a:hover) are more specific than a class, and
+// leave the links not visited yet in the default blue.
+#root .App a.profileStylist__stylist {
+  &,
+  &:link,
+  &:visited {
+    color: @items-accent;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: @items-accent-hover;
+    text-decoration: underline;
   }
 }

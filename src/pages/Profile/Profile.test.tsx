@@ -312,6 +312,37 @@ describe("Profile page", () => {
     },
   );
 
+  it("shows all the items of a look on a click on the counter, and folds them back", async () => {
+    (fetchSentSuggestions as jest.Mock).mockResolvedValueOnce([
+      {
+        id: "5",
+        title: "Stroll in Berlin",
+        status: "pending",
+        lookId: null,
+        createdAt: 0,
+        stylist: null,
+        items: Array.from({ length: 5 }, (_, i) => ({
+          id: String(i + 1),
+          title: `Item ${i + 1}`,
+          mediaId: `${i + 1}.jpg`,
+        })),
+      },
+    ]);
+    renderProfile();
+    const preview = await screen.findByTestId("suggestion-preview");
+    const pictures = () => preview.querySelectorAll('[title^="Item"]');
+
+    fireEvent.click(within(preview).getByText("+2"));
+    expect(pictures()).toHaveLength(5);
+    expect(
+      within(preview).getByRole("button", { name: "profile.showFewerItems" }),
+    ).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(within(preview).getByText("profile.less"));
+    expect(pictures()).toHaveLength(3);
+    expect(within(preview).getByText("+2")).toBeInTheDocument();
+  });
+
   it("shows the visitor the looks they created for the user, and their status", async () => {
     (fetchSentSuggestions as jest.Mock).mockResolvedValueOnce([
       {
