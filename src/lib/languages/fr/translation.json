@@ -274,6 +274,13 @@
     "suggestionAccepted": "Le look a été ajouté à tes looks",
     "suggestionDeclined": "Le look a été refusé",
     "suggestionModerationFailed": "Le look n'a pas pu être mis à jour. Réessaie.",
+    "loadMoreLooks": "Voir plus",
+    "hideLook": "Masquer ce look",
+    "hideLookForever": "Masquer ce look pour toujours ?",
+    "hideLookForeverDescription": "Il n'apparaîtra plus ici. Il reste dans les looks de {{name}}.",
+    "hideLookConfirm": "Masquer",
+    "keepLook": "Garder",
+    "hideLookFailed": "Le look n'a pas pu être masqué. Réessaie.",
     "suggestionStatus": {
       "pending": "En attente de validation",
       "accepted": "Accepté",

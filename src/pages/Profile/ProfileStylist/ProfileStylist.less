@@ -31,6 +31,69 @@
     text-align: center;
   }
 
+  // The status of a look sent, and, once accepted, a quiet way to hide it
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  &__hide {
+    display: inline-flex;
+    padding: 4px;
+    border: none;
+    border-radius: @items-radius;
+    background: none;
+    color: @items-text-muted;
+    font-size: 13px;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      color: @items-text;
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: 2px solid @items-accent;
+      outline-offset: 1px;
+    }
+  }
+
+  // Only the first looks show: the last one fades out under "Load more"
+  &__folded {
+    position: relative;
+    margin-bottom: 14px;
+
+    .profileStylist__list {
+      margin-bottom: 0;
+    }
+
+    &--more .profileStylist__list {
+      padding-bottom: 24px;
+    }
+  }
+
+  &__loadMore {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 96px;
+    padding-bottom: 4px;
+    background: linear-gradient(to bottom, transparent, @items-surface 70%);
+    pointer-events: none;
+
+    .ant-btn {
+      pointer-events: auto;
+    }
+  }
+
   &__loading {
     display: flex;
     justify-content: center;

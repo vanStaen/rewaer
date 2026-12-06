@@ -17,6 +17,11 @@ export const ADDED_COLUMNS = {
     category: { type: DataTypes.STRING, allowNull: true },
     season: { type: DataTypes.STRING, allowNull: true },
     note: { type: DataTypes.TEXT, allowNull: true },
+    hiddenByStylist: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
   },
 };
 

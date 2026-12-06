@@ -169,11 +169,14 @@ export const lookSuggestionService = {
     return serializeSuggestions(suggestions);
   },
 
-  /** The looks the stylist created for the user `userName`, newest first */
+  /**
+   * The looks the stylist created for the user `userName`, newest first,
+   * but the accepted ones they hid
+   */
   async getSentSuggestions(stylistId, userName) {
     const owner = await findVisibleUser(stylistId, userName);
     const suggestions = await Suggestedlook.findAll({
-      where: { userId: owner.id, stylistId },
+      where: { userId: owner.id, stylistId, hiddenByStylist: false },
       order: [["id", "DESC"]],
     });
     return serializeSuggestions(suggestions);
@@ -278,6 +281,26 @@ export const lookSuggestionService = {
       isPrivate ? 0 : Number(look.id),
     );
     return look;
+  },
+
+  /**
+   * The stylist hides, for good, an accepted look from the looks they sent.
+   * Only accepted looks may be hidden: the others still wait, or were
+   * declined.
+   */
+  async hideSentSuggestion(stylistId, id) {
+    const suggestion = await Suggestedlook.findOne({
+      where: {
+        id: toNumberId(id),
+        stylistId,
+        status: SUGGESTION_ACCEPTED,
+      },
+    });
+    if (!suggestion) {
+      throw new HttpError(404, "Not found!");
+    }
+    await suggestion.update({ hiddenByStylist: true });
+    return true;
   },
 
   /** The user declines a look created for them */

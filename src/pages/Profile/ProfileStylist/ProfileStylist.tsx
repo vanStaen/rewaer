@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Button, Popover, Spin, Tag, Tooltip, notification } from "antd";
-import { GlobalOutlined, LockOutlined, SkinOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  GlobalOutlined,
+  LockOutlined,
+  SkinOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -11,6 +16,7 @@ import {
   declineSuggestion,
   fetchPendingSuggestions,
   fetchSentSuggestions,
+  hideSentSuggestion,
 } from "@pages/Looks/lookSuggestionApi";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { userStore } from "@stores/userStore/userStore.js";
@@ -46,6 +52,47 @@ interface ProfileStylistProps {
 // Tiles of the preview of a suggested look, on one line: the pictures of
 // the items, the last tile being "+N" when they don't all fit
 const PREVIEW_TILES = 4;
+
+// Suggested looks shown at first, and added by each "Load more"
+const LOOKS_PAGE = 2;
+
+/**
+ * A list of suggested looks, of which only the first ones show: the last one
+ * shown fades out under a "Load more" button, that shows a few more.
+ */
+const FoldedList = <T,>({
+  entries,
+  renderEntry,
+}: {
+  entries: T[];
+  renderEntry: (entry: T) => React.ReactNode;
+}) => {
+  const { t } = useTranslation();
+  const [shown, setShown] = useState<number>(LOOKS_PAGE);
+  const hasMore = entries.length > shown;
+  return (
+    <div
+      className={`profileStylist__folded${
+        hasMore ? " profileStylist__folded--more" : ""
+      }`}
+    >
+      <ul className="profileStylist__list">
+        {entries.slice(0, shown).map(renderEntry)}
+      </ul>
+      {hasMore && (
+        <div className="profileStylist__loadMore">
+          <Button
+            size="small"
+            className="profileStylist__decline"
+            onClick={() => setShown(shown + LOOKS_PAGE)}
+          >
+            {t("profile.loadMoreLooks")}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+};
 
 /** The picture of an item, bigger, with its title: in the tooltip */
 const ItemZoom: React.FC<{ item: Item }> = ({ item }) => {
@@ -245,8 +292,9 @@ const PendingSuggestions: React.FC = () => {
     );
   }
   return (
-    <ul className="profileStylist__list">
-      {suggestions.map((suggestion) => (
+    <FoldedList
+      entries={suggestions}
+      renderEntry={(suggestion) => (
         <li
           key={suggestion.id}
           className="profileStylist__suggestion"
@@ -336,23 +384,47 @@ const PendingSuggestions: React.FC = () => {
             </Popover>
           </div>
         </li>
-      ))}
-    </ul>
+      )}
+    />
   );
 };
 
 /** On someone else's profile: the looks the visitor created for them */
-const SentSuggestions: React.FC<{ userName: string }> = ({ userName }) => {
+const SentSuggestions: React.FC<{ userName: string; name: string }> = ({
+  userName,
+  name,
+}) => {
   const { t } = useTranslation();
   const [load] = useState(() => () => fetchSentSuggestions(userName));
-  const [suggestions] = useSuggestions(load);
+  const [suggestions, setSuggestions] = useSuggestions(load);
+  // The look whose trash can asks whether to hide it forever
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+
+  /** Hides an accepted look, for good: it goes away at once */
+  const hide = async (suggestion: LookSuggestion) => {
+    setConfirmingId(null);
+    setSuggestions(
+      (current) => current?.filter((s) => s.id !== suggestion.id) ?? null,
+    );
+    try {
+      await hideSentSuggestion(suggestion.id);
+    } catch (err) {
+      setSuggestions((current) =>
+        current
+          ? [...current, suggestion].sort((a, b) => b.createdAt - a.createdAt)
+          : current,
+      );
+      notifyError(err, t("profile.hideLookFailed"));
+    }
+  };
 
   if (!suggestions?.length) {
     return null;
   }
   return (
-    <ul className="profileStylist__list">
-      {suggestions.map((suggestion) => (
+    <FoldedList
+      entries={suggestions}
+      renderEntry={(suggestion) => (
         <li
           key={suggestion.id}
           className="profileStylist__suggestion"
@@ -363,16 +435,67 @@ const SentSuggestions: React.FC<{ userName: string }> = ({ userName }) => {
             <span className="profileStylist__suggestionTitle">
               {suggestion.title}
             </span>
-            <Tag
-              className="profileStylist__tag"
-              color={STATUS_COLOR[suggestion.status]}
-            >
-              {t(`profile.suggestionStatus.${suggestion.status}`)}
-            </Tag>
+            <span className="profileStylist__status">
+              <Tag
+                className="profileStylist__tag"
+                color={STATUS_COLOR[suggestion.status]}
+              >
+                {t(`profile.suggestionStatus.${suggestion.status}`)}
+              </Tag>
+              {suggestion.status === "accepted" && (
+                <Popover
+                  trigger="click"
+                  placement="topRight"
+                  open={confirmingId === suggestion.id}
+                  onOpenChange={(open) =>
+                    setConfirmingId(open ? suggestion.id : null)
+                  }
+                  title={t("profile.hideLookForever")}
+                  content={
+                    <div
+                      className="profileStylist__visibility"
+                      data-testid="hide-confirm"
+                    >
+                      <p className="profileStylist__visibilityText">
+                        {t("profile.hideLookForeverDescription", { name })}
+                      </p>
+                      <div className="profileStylist__visibilityActions">
+                        <Button
+                          size="small"
+                          className="profileStylist__decline"
+                          onClick={() => setConfirmingId(null)}
+                        >
+                          {t("profile.keepLook")}
+                        </Button>
+                        <Button
+                          size="small"
+                          type="primary"
+                          danger
+                          onClick={() => hide(suggestion)}
+                        >
+                          {t("profile.hideLookConfirm")}
+                        </Button>
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    type="button"
+                    className="profileStylist__hide"
+                    aria-label={t("profile.hideLook")}
+                    aria-haspopup="dialog"
+                    aria-expanded={confirmingId === suggestion.id}
+                    data-testid="hide-suggestion"
+                  >
+                    <DeleteOutlined />
+                  </button>
+                </Popover>
+              )}
+            </span>
           </div>
         </li>
-      ))}
-    </ul>
+      )}
+    />
   );
 };
 
@@ -412,7 +535,7 @@ export const ProfileStylist: React.FC<ProfileStylistProps> = ({
       ) : (
         <>
           {mayStyle && userName && (
-            <SentSuggestions key={userName} userName={userName} />
+            <SentSuggestions key={userName} userName={userName} name={name} />
           )}
           {friendsOnly ? (
             <p className="profileStylist__empty">

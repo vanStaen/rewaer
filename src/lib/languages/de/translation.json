@@ -273,6 +273,13 @@
     "suggestionAccepted": "Der Look wurde zu deinen Looks hinzugefügt",
     "suggestionDeclined": "Der Look wurde abgelehnt",
     "suggestionModerationFailed": "Der Look konnte nicht aktualisiert werden. Bitte versuche es erneut.",
+    "loadMoreLooks": "Mehr laden",
+    "hideLook": "Diesen Look ausblenden",
+    "hideLookForever": "Diesen Look für immer ausblenden?",
+    "hideLookForeverDescription": "Er erscheint hier nicht mehr. Er bleibt in den Looks von {{name}}.",
+    "hideLookConfirm": "Ausblenden",
+    "keepLook": "Behalten",
+    "hideLookFailed": "Der Look konnte nicht ausgeblendet werden. Bitte versuche es erneut.",
     "suggestionStatus": {
       "pending": "Wartet auf Bestätigung",
       "accepted": "Angenommen",
