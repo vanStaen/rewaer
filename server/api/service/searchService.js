@@ -3,6 +3,12 @@ import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { Op } from "sequelize";
+import {
+  HIDE_ITEMS_FROM_SEARCH,
+  HIDE_LOOKS_FROM_SEARCH,
+  HIDE_PROFILE_TO_STRANGERS,
+  usersHidingFrom,
+} from "../../lib/privateSharing.js";
 
 // Only expose public fields of the users (never the email, password, ...)
 const USER_ATTRIBUTES = ["id", "userName", "firstName", "lastName", "avatar"];
@@ -15,19 +21,41 @@ const escapeLike = (text) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
 const toPattern = (searchText, contains) =>
   contains ? `%${escapeLike(searchText)}%` : `${escapeLike(searchText)}%`;
 
-// Elements of other users are only found when public and not archived.
-// The elements of the user themselves (and items shared with them) are always found.
-const visibleItemsFor = (userId) => ({
+// Elements of other users are only found when public and not archived, and
+// when their owner does not hide them from the user (`hiddenOwners`, see
+// hiddenOwnersFor). The elements of the user themselves (and items shared
+// with them) are always found.
+const publicOf = (hiddenOwners) => ({
+  private: false,
+  active: true,
+  ...(hiddenOwners.length ? { userId: { [Op.notIn]: hiddenOwners } } : {}),
+});
+
+const visibleItemsFor = (userId, hiddenOwners) => ({
   [Op.or]: [
-    { private: false, active: true },
+    publicOf(hiddenOwners),
     { userId },
     { sharedWith: { [Op.contains]: [userId] } },
   ],
 });
 
-const visibleLooksFor = (userId) => ({
-  [Op.or]: [{ private: false, active: true }, { userId }],
+const visibleLooksFor = (userId, hiddenOwners) => ({
+  [Op.or]: [publicOf(hiddenOwners), { userId }],
 });
+
+/**
+ * The users whose looks or items (`kind`) the user may not find: they hide
+ * them from the search, or hide their whole profile, from the people who
+ * are not their friends.
+ */
+const hiddenOwnersFor = (kind, userId) =>
+  usersHidingFrom(
+    [
+      kind === "items" ? HIDE_ITEMS_FROM_SEARCH : HIDE_LOOKS_FROM_SEARCH,
+      HIDE_PROFILE_TO_STRANGERS,
+    ],
+    userId,
+  );
 
 const searchUsers = (searchText, contains) => {
   const pattern = toPattern(searchText, contains);
@@ -45,9 +73,10 @@ const searchUsers = (searchText, contains) => {
   });
 };
 
-const searchItems = (searchText, userId, contains) => {
+const searchItems = async (searchText, userId, contains) => {
   const pattern = toPattern(searchText, contains);
-  return Item.findAll({
+  const hiddenOwners = await hiddenOwnersFor("items", userId);
+  return await Item.findAll({
     where: {
       [Op.and]: [
         {
@@ -56,7 +85,7 @@ const searchItems = (searchText, userId, contains) => {
             { brand: { [Op.iLike]: pattern } },
           ],
         },
-        visibleItemsFor(userId),
+        visibleItemsFor(userId, hiddenOwners),
       ],
     },
     include: { model: User, attributes: OWNER_ATTRIBUTES },
@@ -66,9 +95,13 @@ const searchItems = (searchText, userId, contains) => {
 
 const searchLooks = async (searchText, userId, contains) => {
   const pattern = toPattern(searchText, contains);
+  const hiddenOwners = await hiddenOwnersFor("looks", userId);
   const looks = await Look.findAll({
     where: {
-      [Op.and]: [{ title: { [Op.iLike]: pattern } }, visibleLooksFor(userId)],
+      [Op.and]: [
+        { title: { [Op.iLike]: pattern } },
+        visibleLooksFor(userId, hiddenOwners),
+      ],
     },
     include: { model: User, attributes: OWNER_ATTRIBUTES },
     order: [["id", "DESC"]],

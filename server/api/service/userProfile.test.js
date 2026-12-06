@@ -2,7 +2,10 @@ import { userService, PROFILE_PAGE_SIZE } from "./userService.js";
 import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
-import { showsPrivateToFriend } from "../../lib/privateSharing.js";
+import {
+  hidesProfileFrom,
+  showsPrivateToFriend,
+} from "../../lib/privateSharing.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { moderationService } from "./moderationService.js";
 import { Inspiration } from "../../models/Inspiration.js";
@@ -34,6 +37,7 @@ jest.mock("./moderationService.js", () => ({
 }));
 jest.mock("../../lib/privateSharing.js", () => ({
   showsPrivateToFriend: jest.fn(),
+  hidesProfileFrom: jest.fn(() => Promise.resolve(false)),
 }));
 
 const friend = {
@@ -242,6 +246,59 @@ it("shows nothing but the name to a visitor blocked by the owner", async () => {
   expect(Item.findAll).not.toHaveBeenCalled();
   expect(owner.getFriends).not.toHaveBeenCalled();
   expect(Inspiration.findAll).not.toHaveBeenCalled();
+});
+
+describe("profile hidden from the people who are not friends", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockProfile();
+  });
+
+  it("shows nothing but the name to a stranger", async () => {
+    hidesProfileFrom.mockResolvedValueOnce(true);
+    const user = await userService.getProfileByName("owner", {
+      isAuth: true,
+      userId: 2,
+    });
+    expect(hidesProfileFrom).toHaveBeenCalledWith(owner, 2);
+    expect(user).toMatchObject({
+      userName: "owner",
+      items: [],
+      looks: [],
+      looksCount: 0,
+      inspirations: [],
+      friends: [],
+      followers: [],
+    });
+    expect(Look.findAll).not.toHaveBeenCalled();
+    expect(Inspiration.findAll).not.toHaveBeenCalled();
+  });
+
+  it("applies to visitors who are not logged in", async () => {
+    hidesProfileFrom.mockResolvedValueOnce(true);
+    const user = await userService.getProfileByName("owner", {
+      isAuth: false,
+    });
+    expect(hidesProfileFrom).toHaveBeenCalledWith(owner, undefined);
+    expect(user.looks).toEqual([]);
+    expect(Look.findAll).not.toHaveBeenCalled();
+  });
+
+  it("sends no further page either", async () => {
+    hidesProfileFrom.mockResolvedValueOnce(true);
+    await expect(
+      userService.getProfileElements("owner", "looks", { isAuth: false }),
+    ).resolves.toEqual({ elements: [], total: 0 });
+    expect(Look.findAll).not.toHaveBeenCalled();
+  });
+
+  it("shows the profile when the owner does not hide it from the viewer", async () => {
+    const user = await userService.getProfileByName("owner", {
+      isAuth: true,
+      userId: 2,
+    });
+    expect(user.looks).toEqual([{ id: "4", title: "look" }]);
+  });
 });
 
 describe("getProfileElements", () => {

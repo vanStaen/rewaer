@@ -5,7 +5,10 @@ import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { moderationService } from "./moderationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
-import { privateVisibility } from "../../lib/privateSharing.js";
+import {
+  hidesProfileFrom,
+  privateVisibility,
+} from "../../lib/privateSharing.js";
 
 jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
 jest.mock("../../models/Item.js", () => ({ Item: { findAll: jest.fn() } }));
@@ -20,6 +23,7 @@ jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
 jest.mock("../../lib/privateSharing.js", () => ({
   showsPrivateToFriendById: jest.fn(),
   privateVisibility: jest.fn(),
+  hidesProfileFrom: jest.fn(() => Promise.resolve(false)),
 }));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
@@ -96,6 +100,13 @@ describe.each(cases)("public $name of a user", ({ model, get, extraWhere }) => {
     moderationService.isBlockedBetween.mockResolvedValue(true);
     await expect(get(VISITOR, "olga")).rejects.toMatchObject({ status: 404 });
     expect(moderationService.isBlockedBetween).toHaveBeenCalledWith(1, VISITOR);
+    expect(model.findAll).not.toHaveBeenCalled();
+  });
+
+  it("is not found when the owner hides their profile from the visitor", async () => {
+    hidesProfileFrom.mockResolvedValueOnce(true);
+    await expect(get(VISITOR, "olga")).rejects.toMatchObject({ status: 404 });
+    expect(hidesProfileFrom).toHaveBeenCalledWith(OWNER, VISITOR);
     expect(model.findAll).not.toHaveBeenCalled();
   });
 });

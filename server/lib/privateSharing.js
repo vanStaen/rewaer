@@ -78,3 +78,66 @@ export const acceptsFromVisitor = async (owner, visitorId, friendsOnlyKey) => {
   }
   return await areFriends(owner.id, visitorId);
 };
+
+/** Setting: only the friends of the user may see their profile and wardrobe */
+export const HIDE_PROFILE_TO_STRANGERS = "hideProfilToStrangers";
+/** Setting: the looks of the user are not found by others in the search */
+export const HIDE_LOOKS_FROM_SEARCH = "hideLooksToStrangers";
+/** Setting: the items of the user are not found by others in the search */
+export const HIDE_ITEMS_FROM_SEARCH = "hideItemsToStrangers";
+
+const sameUser = (a, b) =>
+  a !== null && a !== undefined && b !== null && b !== undefined
+    ? String(a) === String(b)
+    : false;
+
+/**
+ * The owner hides their profile, wardrobe and moodboard from `viewerId`
+ * (undefined: a visitor not logged in): they turned on
+ * HIDE_PROFILE_TO_STRANGERS and the viewer is neither them nor a friend.
+ */
+export const hidesProfileFrom = async (owner, viewerId) => {
+  if (!owner || sameUser(owner.id, viewerId)) {
+    return false;
+  }
+  const settings = parseProfilSettings(owner.profilSettings);
+  if (!settings[HIDE_PROFILE_TO_STRANGERS]) {
+    return false;
+  }
+  return !(await areFriends(owner.id, viewerId));
+};
+
+/**
+ * The ids of the users who turned on one of the settings `settingKeys`, and
+ * of whom `viewerId` is neither one nor a friend: what they own is hidden
+ * from the viewer (e.g. in the search).
+ */
+export const usersHidingFrom = async (settingKeys, viewerId) => {
+  // The settings are saved as a JSON string: the regexp only preselects
+  const candidates = await User.findAll({
+    attributes: ["id", "profilSettings"],
+    where: {
+      [Op.or]: settingKeys.map((key) => ({
+        profilSettings: {
+          [Op.regexp]: `"${key}"[[:space:]]*:[[:space:]]*true`,
+        },
+      })),
+    },
+  });
+  const ids = candidates
+    .filter(({ id }) => !sameUser(id, viewerId))
+    .filter(({ profilSettings }) => {
+      const settings = parseProfilSettings(profilSettings);
+      return settingKeys.some((key) => settings[key] === true);
+    })
+    .map(({ id }) => id);
+  if (ids.length === 0 || !viewerId) {
+    return ids;
+  }
+  const friendships = await Usersfriend.findAll({
+    attributes: ["userId"],
+    where: { userId: { [Op.in]: ids }, friendId: viewerId, pending: false },
+  });
+  const friends = new Set(friendships.map(({ userId }) => String(userId)));
+  return ids.filter((id) => !friends.has(String(id)));
+};
