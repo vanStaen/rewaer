@@ -1,32 +1,272 @@
-import React from "react";
-import { Button, Tag } from "antd";
+import React, { useEffect, useState } from "react";
+import { Button, Spin, Tag, notification } from "antd";
 import { SkinOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router-dom";
 
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
+import { looksStore } from "@pages/Looks/looksStore";
+import {
+  acceptSuggestion,
+  declineSuggestion,
+  fetchPendingSuggestions,
+  fetchSentSuggestions,
+} from "@pages/Looks/lookSuggestionApi";
+import { profileStore } from "@stores/profileStore/profileStore";
+import { useMediaUrl } from "@hooks/useMediaUrl";
+import { notifyError } from "@helpers/notifyError";
+import { getLookPath, getProfilePath, getStyleLookPath } from "@helpers/routes";
+import { Item } from "@type/itemTypes";
+import {
+  LookSuggestion,
+  LookSuggestionStatus,
+} from "@type/lookSuggestionTypes";
 
 import "./ProfileStylist.less";
 
 interface ProfileStylistProps {
   /** Name of the visited user, shown in the copy */
   name: string;
+  /** User name of the visited user, the look is created for them */
+  userName?: string | null;
   /** On one's own profile, show the looks suggested by visitors instead */
   isMe?: boolean;
   /** The visited user only accepts looks from friends, and the visitor isn't one */
   friendsOnly?: boolean;
+  /** The visitor is logged in, and may create looks */
+  canStyle?: boolean;
 }
 
+// Pieces of a suggested look shown in its preview
+const THUMBS_SHOWN = 4;
+
+const ItemThumb: React.FC<{ item: Item }> = ({ item }) => {
+  const [url, isLoading] = useMediaUrl(item.mediaId, "items", "t");
+  return (
+    <span className="profileStylist__thumb" title={item.title}>
+      {url ? (
+        <img src={url} alt={item.title} loading="lazy" />
+      ) : isLoading ? (
+        <Spin size="small" />
+      ) : (
+        <SkinOutlined />
+      )}
+    </span>
+  );
+};
+
+const SuggestionPreview: React.FC<{ suggestion: LookSuggestion }> = ({
+  suggestion,
+}) => {
+  const hidden = suggestion.items.length - THUMBS_SHOWN;
+  return (
+    <div className="profileStylist__thumbs">
+      {suggestion.items.slice(0, THUMBS_SHOWN).map((item) => (
+        <ItemThumb key={item.id} item={item} />
+      ))}
+      {hidden > 0 && (
+        <span className="profileStylist__thumb profileStylist__thumb--more">
+          +{hidden}
+        </span>
+      )}
+    </div>
+  );
+};
+
+const STATUS_COLOR: Record<LookSuggestionStatus, string> = {
+  pending: "gold",
+  accepted: "green",
+  declined: "default",
+};
+
+/** Loads the suggestions once, and keeps them in a state */
+const useSuggestions = (load: () => Promise<LookSuggestion[]>) => {
+  const [suggestions, setSuggestions] = useState<LookSuggestion[] | null>(null);
+  useEffect(() => {
+    let isMounted = true;
+    load()
+      .then((loaded) => {
+        if (isMounted) setSuggestions(loaded);
+      })
+      .catch((err) => {
+        console.error(err);
+        if (isMounted) setSuggestions([]);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [load]);
+  return [suggestions, setSuggestions] as const;
+};
+
 /**
- * Placeholder for the upcoming feature letting visitors put together a look
- * for the visited user, out of that user's items. On one's own profile, it
- * becomes the place where the looks suggested by visitors will be listed.
+ * On one's own profile: the looks visitors created, waiting for validation.
+ * Accepted, a look is added to one's looks; declined, it goes away.
+ */
+const PendingSuggestions: React.FC = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [suggestions, setSuggestions] = useSuggestions(fetchPendingSuggestions);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const moderate = async (suggestion: LookSuggestion, accept: boolean) => {
+    setBusyId(suggestion.id);
+    try {
+      if (accept) {
+        const look = await acceptSuggestion(suggestion.id);
+        looksStore.setIsOutOfDate(true);
+        if (profileStore.userName) {
+          profileStore.fetchProfileData(profileStore.userName, false);
+        }
+        // Rendered outside of the router: navigate, not a Link
+        const key = `suggestion-${suggestion.id}`;
+        notification.success({
+          key,
+          message: t("profile.suggestionAccepted"),
+          description: (
+            <button
+              type="button"
+              className="profileStylist__openLook"
+              onClick={() => {
+                notification.destroy(key);
+                navigate(getLookPath(look.id));
+              }}
+            >
+              {t("profile.openLook")}
+            </button>
+          ),
+          placement: "bottomRight",
+        });
+      } else {
+        await declineSuggestion(suggestion.id);
+        notification.info({
+          message: t("profile.suggestionDeclined"),
+          placement: "bottomRight",
+        });
+      }
+      setSuggestions(
+        (current) => current?.filter((s) => s.id !== suggestion.id) ?? null,
+      );
+    } catch (err) {
+      notifyError(err, t("profile.suggestionModerationFailed"));
+    }
+    setBusyId(null);
+  };
+
+  if (suggestions === null) {
+    return (
+      <div className="profileStylist__loading">
+        <Spin size="small" />
+      </div>
+    );
+  }
+  if (suggestions.length === 0) {
+    return (
+      <p className="profileStylist__empty">{t("profile.noSuggestedLooks")}</p>
+    );
+  }
+  return (
+    <ul className="profileStylist__list">
+      {suggestions.map((suggestion) => (
+        <li
+          key={suggestion.id}
+          className="profileStylist__suggestion"
+          data-testid="pending-suggestion"
+        >
+          <SuggestionPreview suggestion={suggestion} />
+          <div className="profileStylist__suggestionInfo">
+            <span className="profileStylist__suggestionTitle">
+              {suggestion.title}
+            </span>
+            {suggestion.stylist?.userName && (
+              <span className="profileStylist__suggestionMeta">
+                {t("profile.styledBy")}{" "}
+                <Link to={getProfilePath(suggestion.stylist.userName)}>
+                  {suggestion.stylist.userName}
+                </Link>
+              </span>
+            )}
+          </div>
+          <div className="profileStylist__suggestionActions">
+            <Button
+              size="small"
+              onClick={() => moderate(suggestion, false)}
+              disabled={busyId !== null}
+            >
+              {t("profile.declineLook")}
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => moderate(suggestion, true)}
+              loading={busyId === suggestion.id}
+              disabled={busyId !== null && busyId !== suggestion.id}
+            >
+              {t("profile.acceptLook")}
+            </Button>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+/** On someone else's profile: the looks the visitor created for them */
+const SentSuggestions: React.FC<{ userName: string }> = ({ userName }) => {
+  const { t } = useTranslation();
+  const [load] = useState(() => () => fetchSentSuggestions(userName));
+  const [suggestions] = useSuggestions(load);
+
+  if (!suggestions?.length) {
+    return (
+      <div className="profileStylist__preview" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+    );
+  }
+  return (
+    <ul className="profileStylist__list">
+      {suggestions.map((suggestion) => (
+        <li
+          key={suggestion.id}
+          className="profileStylist__suggestion"
+          data-testid="sent-suggestion"
+        >
+          <SuggestionPreview suggestion={suggestion} />
+          <div className="profileStylist__suggestionInfo">
+            <span className="profileStylist__suggestionTitle">
+              {suggestion.title}
+            </span>
+            <Tag
+              className="profileStylist__tag"
+              color={STATUS_COLOR[suggestion.status]}
+            >
+              {t(`profile.suggestionStatus.${suggestion.status}`)}
+            </Tag>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+/**
+ * Visitors put together looks for the visited user, out of that user's
+ * items. The looks wait for the user to validate them: on one's own profile,
+ * this is where they are accepted or declined.
  */
 export const ProfileStylist: React.FC<ProfileStylistProps> = ({
   name,
+  userName = null,
   isMe = false,
   friendsOnly = false,
+  canStyle = false,
 }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const mayStyle = canStyle && !friendsOnly && Boolean(userName);
 
   return (
     <DetailCard
@@ -35,7 +275,6 @@ export const ProfileStylist: React.FC<ProfileStylistProps> = ({
         <span className="profileStylist__title">
           <SkinOutlined className="profileStylist__icon" aria-hidden="true" />
           {isMe ? t("profile.styledForYou") : t("profile.styleThem", { name })}
-          <Tag className="profileStylist__tag">{t("profile.comingSoon")}</Tag>
         </span>
       }
     >
@@ -44,21 +283,34 @@ export const ProfileStylist: React.FC<ProfileStylistProps> = ({
           ? t("profile.styledForYouDescription")
           : t("profile.styleThemDescription", { name })}
       </p>
-      <div className="profileStylist__preview" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
       {isMe ? (
-        <p className="profileStylist__empty">{t("profile.noSuggestedLooks")}</p>
-      ) : friendsOnly ? (
-        <p className="profileStylist__empty">
-          {t("profile.looksFriendsOnly", { name })}
-        </p>
+        <PendingSuggestions />
       ) : (
-        <Button type="primary" block disabled>
-          {t("profile.createLookFor", { name })}
-        </Button>
+        <>
+          {mayStyle && userName ? (
+            <SentSuggestions key={userName} userName={userName} />
+          ) : (
+            <div className="profileStylist__preview" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+          )}
+          {friendsOnly ? (
+            <p className="profileStylist__empty">
+              {t("profile.looksFriendsOnly", { name })}
+            </p>
+          ) : (
+            <Button
+              type="primary"
+              block
+              disabled={!mayStyle}
+              onClick={() => userName && navigate(getStyleLookPath(userName))}
+            >
+              {t("profile.createLookFor", { name })}
+            </Button>
+          )}
+        </>
       )}
     </DetailCard>
   );

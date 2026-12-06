@@ -6,6 +6,9 @@ import {
   getProfilePath,
 } from "@helpers/routes";
 
+/** Own profile, where the looks created for the user are validated */
+const PROFILE_PATH = "/profile";
+
 export const NOTIFICATION_TYPE_TO_BUCKET: Record<number, string> = {
   1: "users", // New Friend request
   2: "users", // New Follower
@@ -14,7 +17,7 @@ export const NOTIFICATION_TYPE_TO_BUCKET: Record<number, string> = {
   5: "looks", // friends new Look
   6: "items", // Someone shared an item with you (theirs)
   7: "items", // Someone wants to share an item (yours)
-  8: "looks", // Someone made you a Look
+  8: "items", // Someone made you a Look (from your items): to validate
   9: "items", // Someone has an Item for sale
   10: "items", // Someone has an Item to give away
   11: "items", // Someone used your Item in a Look
@@ -26,6 +29,7 @@ export const NOTIFICATION_TYPE_TO_BUCKET: Record<number, string> = {
   17: "users", // Friend requested accepted
   18: "moodboard", // Someone sent you an inspiration
   19: "moodboard", // Someone reposted your inspiration
+  20: "items", // Someone accepted the Look you made them
 };
 
 export const getNotificationBucket = (type: number): string => {
@@ -40,6 +44,7 @@ export const NOTIFICATION_TYPE_TO_MESSAGE: Record<number, string> = {
   4: "newItem",
   5: "newLook",
   6: "itemShared",
+  8: "lookSuggested",
   12: "itemLiked",
   13: "lookLiked",
   14: "newAvatar",
@@ -48,6 +53,7 @@ export const NOTIFICATION_TYPE_TO_MESSAGE: Record<number, string> = {
   17: "friendAccepted",
   18: "inspirationReceived",
   19: "inspirationReposted",
+  20: "lookSuggestionAccepted",
 };
 
 export const getNotificationMessageKey = (type: number): string =>
@@ -73,6 +79,10 @@ export const getNotificationLink = (
   if ([13, 16].includes(type)) return getLookPath(actionData);
   // Inspiration added to our moodboard
   if (type === 18) return getMoodboardInspirationPath(actionData);
+  // A look created for us waits for our validation, on our profile
+  if (type === 8) return PROFILE_PATH;
+  // The look we created for someone, now one of their looks
+  if (type === 20) return getProfileElementPath(title, "look", actionData);
   // Our inspiration reposted: the repost, on the moodboard of that user
   if (type === 19) {
     return getProfileElementPath(title, "inspiration", actionData);

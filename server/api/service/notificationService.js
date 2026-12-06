@@ -237,6 +237,17 @@ export const notificationService = {
     }
   },
 
+  /** Deletes the notifications of a type (`type`) about an element */
+  async deleteNotificationOfType(actionData, type) {
+    try {
+      return await Notification.destroy({
+        where: { action_data: actionData, type },
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  },
+
   async deleteNotification(notificationId, userId) {
     try {
       return await Notification.destroy({

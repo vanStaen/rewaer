@@ -2,6 +2,7 @@ import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { Inspiration } from "../../models/Inspiration.js";
+import { Suggestedlook } from "../../models/Suggestedlook.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
 import { Usersfollower } from "../../models/Usersfollower.js";
 import { Notification } from "../../models/Notification.js";
@@ -202,6 +203,11 @@ export const adminService = {
       }
       await Inspiration.destroy({
         where: { [Op.or]: [{ userId }, { uploaderId: userId }] },
+        transaction,
+      });
+      // The looks created for them, and the ones they created for others
+      await Suggestedlook.destroy({
+        where: { [Op.or]: [{ userId }, { stylistId: userId }] },
         transaction,
       });
       await Item.destroy({ where: { userId }, transaction });
