@@ -1,11 +1,12 @@
 .notFound {
   // A deep forest green, lit from the middle, with cream and mint on top.
   // Scoped here: the page keeps the same mood in both themes
-  --nf-bg-center: #4f8468;
-  --nf-bg-edge: #2e5240;
+  --nf-bg-center: #66a184;
+  --nf-bg-edge: #407058;
   --nf-cream: #f4f0e6;
   --nf-mint: #cfe5d8;
-  --nf-line: rgba(244, 240, 230, 0.35);
+  // Opaque, so the piece of rail drawn over the hook hides it
+  --nf-line: #a9c7b6;
   --nf-text: rgba(244, 240, 230, 0.82);
   --nf-shadow: rgba(10, 25, 17, 0.25);
 
@@ -59,8 +60,8 @@
     stroke-width: 4;
     stroke-linejoin: round;
     stroke-linecap: round;
-    // Swing from the hook, where it rests on the rail
-    transform-origin: 100px 18px;
+    // Swing from where the hook rests on the rail
+    transform-origin: 100px 22px;
     animation: notFound-sway 4s ease-in-out infinite;
   }
 
@@ -88,8 +89,8 @@
 
 [data-theme="dark"] .notFound {
   // Deeper, so it does not glare next to the dark menu and footer
-  --nf-bg-center: #3a6352;
-  --nf-bg-edge: #22392d;
+  --nf-bg-center: #4a7b64;
+  --nf-bg-edge: #2c4a3b;
 }
 
 @keyframes notFound-sway {
