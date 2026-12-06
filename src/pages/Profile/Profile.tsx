@@ -144,10 +144,11 @@ export const Profile: React.FC = observer(() => {
                   {t("profile.publicOnlyHint")}
                   {showPrivateToFriends && (
                     <>
-                      {" "}
+                      <br />
                       {t("profile.privateToFriendsHint")}{" "}
                       <Link
-                        to="/editsettings#privacy"
+                        // Opens the settings on this setting, highlighted
+                        to="/editsettings#showPrivateToFriends"
                         className="profile__hintLink"
                       >
                         {t("profile.changeInSettings")}

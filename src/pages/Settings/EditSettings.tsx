@@ -16,6 +16,10 @@ import { userStore } from "@stores/userStore/userStore.js";
 
 import "./EditSettings.less";
 
+/** Class (see SettingRow.less) and time of the highlight of a linked setting */
+const HIGHLIGHT_CLASS = "settingRow--highlight";
+const HIGHLIGHT_DURATION = 3000;
+
 /** Every setting of the user, on a single page of cards */
 export const EditSettings: React.FC = observer(() => {
   const { t } = useTranslation();
@@ -30,13 +34,26 @@ export const EditSettings: React.FC = observer(() => {
     }
   }, [authStore.hasAccess, authStore.isCheckingAccess, navigate]);
 
-  // Scroll to the card a link points to (e.g. /editsettings#privacy)
+  // Scroll to the setting a link points to (e.g. /editsettings#showPrivateToFriends)
+  // and highlight it for a moment, so the user sees what to change
   useEffect(() => {
-    if (isReady && hash) {
-      document
-        .getElementById(hash.slice(1))
-        ?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    if (!isReady || !hash) {
+      return;
     }
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) {
+      return;
+    }
+    target.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    target.classList.add(HIGHLIGHT_CLASS);
+    const timer = window.setTimeout(
+      () => target.classList.remove(HIGHLIGHT_CLASS),
+      HIGHLIGHT_DURATION,
+    );
+    return () => {
+      window.clearTimeout(timer);
+      target.classList.remove(HIGHLIGHT_CLASS);
+    };
   }, [isReady, hash]);
 
   if (!isReady) {

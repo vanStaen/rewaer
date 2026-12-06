@@ -169,7 +169,7 @@ describe("Profile page", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "profile.changeInSettings" }),
-    ).toHaveAttribute("href", "/editsettings#privacy");
+    ).toHaveAttribute("href", "/editsettings#showPrivateToFriends");
   });
 
   it("does not show the hint on the profile of another user", () => {
