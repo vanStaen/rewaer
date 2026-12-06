@@ -21,6 +21,7 @@ jest.mock("../../../stores/userStore/userStore.js", () => ({
       showPrivateToFriends: false,
       inspirationsFromFriendsOnly: true,
       looksFromFriendsOnly: false,
+      profileLooksWithPictureOnly: true,
     },
     emailSettings: { sendEmailMarketing: true },
     setProfilSettings: jest.fn(),
@@ -44,6 +45,7 @@ const SETTINGS: [string, string][] = [
   ["showPrivateToFriends", "profile.showPrivateToFriends"],
   ["inspirationsFromFriendsOnly", "profile.inspirationsFromFriendsOnly"],
   ["looksFromFriendsOnly", "profile.looksFromFriendsOnly"],
+  ["profileLooksWithPictureOnly", "profile.profileLooksWithPictureOnly"],
 ];
 
 describe("ProfileSettings", () => {

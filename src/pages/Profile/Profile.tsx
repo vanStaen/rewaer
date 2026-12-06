@@ -89,6 +89,9 @@ export const Profile: React.FC = observer(() => {
   // Own setting: the user's friends also see their private looks and items
   const showPrivateToFriends =
     isMe && Boolean(userStore.profilSettings?.showPrivateToFriends);
+  // Own setting: the profile only shows the looks with a picture
+  const looksWithPictureOnly =
+    isMe && Boolean(userStore.profilSettings?.profileLooksWithPictureOnly);
 
   const isBlocked =
     !isMe &&
@@ -149,6 +152,19 @@ export const Profile: React.FC = observer(() => {
                       <Link
                         // Opens the settings on this setting, highlighted
                         to="/editsettings#showPrivateToFriends"
+                        className="profile__hintLink"
+                      >
+                        {t("profile.changeInSettings")}
+                      </Link>
+                      .
+                    </>
+                  )}
+                  {looksWithPictureOnly && (
+                    <>
+                      <br />
+                      {t("profile.looksWithPictureOnlyHint")}{" "}
+                      <Link
+                        to="/editsettings#profileLooksWithPictureOnly"
                         className="profile__hintLink"
                       >
                         {t("profile.changeInSettings")}

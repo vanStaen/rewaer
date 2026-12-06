@@ -33,6 +33,7 @@ jest.mock("./moderationService.js", () => ({
   moderationService: { hasBlocked: jest.fn(() => Promise.resolve(false)) },
 }));
 jest.mock("../../lib/privateSharing.js", () => ({
+  parseProfilSettings: (settings) => JSON.parse(settings || "{}"),
   showsPrivateToFriend: jest.fn(),
 }));
 
@@ -242,6 +243,42 @@ it("shows nothing but the name to a visitor blocked by the owner", async () => {
   expect(Item.findAll).not.toHaveBeenCalled();
   expect(owner.getFriends).not.toHaveBeenCalled();
   expect(Inspiration.findAll).not.toHaveBeenCalled();
+});
+
+describe("profileLooksWithPictureOnly", () => {
+  const withSetting = (settings) => {
+    mockProfile();
+    User.findOne.mockReset();
+    User.findOne.mockResolvedValueOnce({ ...owner, profilSettings: settings });
+    User.findOne.mockResolvedValueOnce(profile);
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("shows all the looks when the setting is off", async () => {
+    withSetting("{}");
+    await userService.getProfileByName("owner", { isAuth: false });
+    expect(Look.findAll.mock.calls[0][0].where).not.toHaveProperty("mediaId");
+  });
+
+  it("only shows and counts the looks with a picture when it is on", async () => {
+    withSetting('{"profileLooksWithPictureOnly":true}');
+    await userService.getProfileByName("owner", { isAuth: true, userId: 2 });
+    const where = Look.findAll.mock.calls[0][0].where;
+    expect(where).toHaveProperty("mediaId");
+    expect(Look.count.mock.calls[0][0].where).toEqual(where);
+    // Items are not concerned
+    expect(Item.findAll.mock.calls[0][0].where).not.toHaveProperty("mediaId");
+  });
+
+  it("applies to the next pages of looks too", async () => {
+    withSetting('{"profileLooksWithPictureOnly":true}');
+    await userService.getProfileElements("owner", "looks", { isAuth: false });
+    expect(Look.findAll.mock.calls[0][0].where).toHaveProperty("mediaId");
+    expect(Look.count.mock.calls[0][0].where).toHaveProperty("mediaId");
+  });
 });
 
 describe("getProfileElements", () => {
