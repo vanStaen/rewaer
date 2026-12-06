@@ -9,6 +9,7 @@ import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import {
   acceptsFromVisitor,
+  showsPrivateToFriend,
   showsPrivateToFriendById,
 } from "../../lib/privateSharing.js";
 
@@ -55,6 +56,7 @@ jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
 }));
 jest.mock("../../lib/privateSharing.js", () => ({
+  showsPrivateToFriend: jest.fn(),
   showsPrivateToFriendById: jest.fn(),
   acceptsFromVisitor: jest.fn(),
   INSPIRATIONS_FROM_FRIENDS_ONLY: "inspirationsFromFriendsOnly",
@@ -83,6 +85,7 @@ describe("moodboardService", () => {
     Item.findAll.mockResolvedValue([]);
     Look.findAll.mockResolvedValue([]);
     showsPrivateToFriendById.mockResolvedValue(false);
+    showsPrivateToFriend.mockResolvedValue(false);
     User.findAll.mockResolvedValue([]);
     Inspiration.count.mockResolvedValue(0);
     acceptsFromVisitor.mockResolvedValue(true);
@@ -546,6 +549,25 @@ describe("moodboardService", () => {
       ).rejects.toMatchObject({ status: 403 });
     });
 
+    it("lets allowed friends read and comment a private inspiration the owner added", async () => {
+      Inspiration.findOne.mockResolvedValue(
+        row({ ...INSPIRATION, uploaderId: OWNER }),
+      );
+      showsPrivateToFriendById.mockResolvedValue(true);
+      InspirationComment.findAll.mockResolvedValue([]);
+      await expect(moodboardService.getComments(STRANGER, 5)).resolves.toEqual(
+        [],
+      );
+      expect(showsPrivateToFriendById).toHaveBeenCalledWith(OWNER, STRANGER);
+    });
+
+    it("refuses friends on a private inspiration a visitor sent", async () => {
+      showsPrivateToFriendById.mockResolvedValue(true);
+      await expect(
+        moodboardService.getComments(STRANGER, 5),
+      ).rejects.toMatchObject({ status: 403 });
+    });
+
     it("refuses other users and unknown inspirations", async () => {
       await expect(
         moodboardService.getComments(STRANGER, 5),
@@ -634,6 +656,31 @@ describe("moodboardService", () => {
       expect(result.map((i) => i.reposted)).toEqual([false, true]);
       // Private items are hidden from those who are not allowed to see them
       expect(result[0].linkedItems).toEqual([]);
+    });
+
+    it("also returns the private ones the owner added to allowed friends", async () => {
+      User.findOne.mockResolvedValue(THEM);
+      showsPrivateToFriend.mockResolvedValue(true);
+      Inspiration.findAll
+        .mockResolvedValueOnce([
+          row({ id: 2, userId: OWNER, uploaderId: OWNER, items: [4] }),
+        ])
+        .mockResolvedValueOnce([]);
+      Item.findAll.mockResolvedValue([
+        { id: 4, userId: OWNER, title: "Coat", private: true },
+      ]);
+      const result = await moodboardService.getUserMoodboard(VISITOR, "olga");
+      expect(showsPrivateToFriend).toHaveBeenCalledWith(THEM, VISITOR);
+      const { where } = Inspiration.findAll.mock.calls[0][0];
+      expect(where.userId).toBe(OWNER);
+      expect(where.private).toBeUndefined();
+      // Public ones, or private ones the owner added (never visitors' ones)
+      const [anyOf] = Object.getOwnPropertySymbols(where).map((k) => where[k]);
+      expect(anyOf).toEqual([
+        { private: expect.anything() },
+        { uploaderId: OWNER },
+      ]);
+      expect(result[0].linkedItems).toHaveLength(1);
     });
 
     it("refuses unknown, archived and blocked users", async () => {

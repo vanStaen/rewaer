@@ -12,6 +12,7 @@ import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import {
   acceptsFromVisitor,
   INSPIRATIONS_FROM_FRIENDS_ONLY,
+  showsPrivateToFriend,
   showsPrivateToFriendById,
 } from "../../lib/privateSharing.js";
 import { HttpError } from "../../lib/httpError.js";
@@ -48,10 +49,16 @@ const findOwnInspiration = async (userId, id) => {
   return inspiration;
 };
 
+/** The owner of the moodboard added the inspiration themselves */
+const isAddedByOwner = (inspiration) =>
+  sameId(inspiration.uploaderId, inspiration.userId);
+
 /**
  * An inspiration whose comments the user may read and write: the owner of
  * the moodboard and the visitor who sent it; and, once it is public, any
- * user, unless they and the owner blocked one another.
+ * user, unless they and the owner blocked one another. A private one the
+ * owner added themselves is open to their friends too, if the owner shows
+ * their private looks and items to their friends.
  */
 const findCommentableInspiration = async (userId, id) => {
   const inspiration = await Inspiration.findOne({ where: { id } });
@@ -64,8 +71,12 @@ const findCommentableInspiration = async (userId, id) => {
   ) {
     return inspiration;
   }
+  const visible =
+    !inspiration.private ||
+    (isAddedByOwner(inspiration) &&
+      (await showsPrivateToFriendById(inspiration.userId, userId)));
   if (
-    inspiration.private ||
+    !visible ||
     (await moderationService.isBlockedBetween(inspiration.userId, userId))
   ) {
     throw new HttpError(403, "Forbidden!");
@@ -260,16 +271,24 @@ export const moodboardService = {
 
   /**
    * The moodboard of a user (`userName`), as others see it on their
-   * profile: its public inspirations only, linked to the public items and looks of
-   * the user (and the private ones too for their friends, if the user
-   * allows it). `reposted` tells whether the viewer already reposted each
+   * profile: its public inspirations, linked to the public items and looks of
+   * the user. Friends of the user also see the private inspirations the user
+   * added themselves (never the ones visitors sent) and the private items
+   * and looks, if the user shows their private looks and items to their
+   * friends. `reposted` tells whether the viewer already reposted each
    * one on their own moodboard.
    */
   async getUserMoodboard(viewerId, userName) {
     const owner = await findVisibleUser(viewerId, userName);
     const isOwner = sameId(owner.id, viewerId);
+    // The owner sees their moodboard as others see it
+    const withPrivate =
+      !isOwner && (await showsPrivateToFriend(owner, viewerId));
+    const visibility = withPrivate
+      ? { [Op.or]: [notPrivate, { uploaderId: owner.id }] }
+      : notPrivate;
     const inspirations = await Inspiration.findAll({
-      where: { userId: owner.id, ...notPrivate },
+      where: { userId: owner.id, ...visibility },
       include: [{ model: User, as: "uploader" }],
       order: [["id", "DESC"]],
     });
@@ -285,16 +304,13 @@ export const moodboardService = {
     const repostedIds = new Set(
       (reposts ?? []).map(({ repostOfId }) => String(repostOfId)),
     );
-    // The owner sees their moodboard as others see it
-    const hidePrivate =
-      isOwner || !(await showsPrivateToFriendById(owner.id, viewerId));
     const withLinks = await attachLinkedElements(
       inspirations.map((inspiration) => ({
         ...plain(inspiration),
         commentCount: counts[String(inspiration.id)] ?? 0,
         reposted: repostedIds.has(String(inspiration.id)),
       })),
-      { hidePrivate },
+      { hidePrivate: !withPrivate },
     );
     return (await attachRepostSources(withLinks)).map(serializeInspiration);
   },

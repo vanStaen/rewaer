@@ -65,8 +65,10 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   const lookCount = inspiration.linkedLooks?.length ?? 0;
   const isReposted = Boolean(inspiration.reposted);
   const createdOn = formatLookDate(inspiration.createdAt, language);
+  // A private inspiration (shown to friends) can't be reposted
+  const canRepost = Boolean(onRepost) && !isPrivate;
   const hasStats =
-    commentCount > 0 || itemCount > 0 || lookCount > 0 || Boolean(onRepost);
+    commentCount > 0 || itemCount > 0 || lookCount > 0 || canRepost;
   const isSentByVisitor = inspiration.source === "visitors";
   const isRepost = Boolean(inspiration.repostOf);
 
@@ -292,7 +294,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
                     </span>
                   </Tooltip>
                 )}
-                {onRepost && (
+                {onRepost && canRepost && (
                   <Tooltip
                     title={
                       isReposted
