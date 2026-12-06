@@ -4,6 +4,7 @@ import {
   INSPIRATIONS_FROM_FRIENDS_ONLY,
   LOOKS_FROM_FRIENDS_ONLY,
   parseProfilSettings,
+  privateVisibility,
   showsPrivateToFriend,
   showsPrivateToFriendById,
 } from "./privateSharing.js";
@@ -88,6 +89,33 @@ describe("privateSharing", () => {
       await expect(
         showsPrivateToFriend(owner({ showPrivateToFriends: true }), undefined),
       ).resolves.toBe(false);
+    });
+  });
+
+  describe("privateVisibility", () => {
+    it("shows everything to a friend when the setting is on", async () => {
+      Usersfriend.findOne.mockResolvedValue({ id: 9 });
+      await expect(
+        privateVisibility(owner({ showPrivateToFriends: true }), 2),
+      ).resolves.toEqual({});
+    });
+
+    it("shows only the public ones when the setting is off", async () => {
+      Usersfriend.findOne.mockResolvedValue({ id: 9 });
+      const where = await privateVisibility(
+        owner({ showPrivateToFriends: false }),
+        2,
+      );
+      expect(where.private).toBeDefined();
+    });
+
+    it("shows only the public ones to someone who is not a friend", async () => {
+      Usersfriend.findOne.mockResolvedValue(null);
+      const where = await privateVisibility(
+        owner({ showPrivateToFriends: true }),
+        2,
+      );
+      expect(where.private).toBeDefined();
     });
   });
 

@@ -5,6 +5,7 @@ import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { moderationService } from "./moderationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
+import { privateVisibility } from "../../lib/privateSharing.js";
 
 jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
 jest.mock("../../models/Item.js", () => ({ Item: { findAll: jest.fn() } }));
@@ -18,6 +19,7 @@ jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
 }));
 jest.mock("../../lib/privateSharing.js", () => ({
   showsPrivateToFriendById: jest.fn(),
+  privateVisibility: jest.fn(),
 }));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
@@ -46,6 +48,7 @@ describe.each(cases)("public $name of a user", ({ model, get, extraWhere }) => {
     jest.clearAllMocks();
     User.findOne.mockResolvedValue(OWNER);
     moderationService.isBlockedBetween.mockResolvedValue(false);
+    privateVisibility.mockResolvedValue({ private: false });
     model.findAll.mockResolvedValue([
       {
         id: 3,
@@ -66,8 +69,17 @@ describe.each(cases)("public $name of a user", ({ model, get, extraWhere }) => {
     );
     const { where } = model.findAll.mock.calls[0][0];
     expect(where).toMatchObject({ userId: 1, active: true, ...extraWhere });
-    expect(where.private).toBeDefined();
+    expect(where.private).toBe(false);
+    expect(privateVisibility).toHaveBeenCalledWith(OWNER, VISITOR);
     expect(result).toEqual([{ id: "3", title: "Shirt", mediaId: "1/a" }]);
+  });
+
+  it("includes the private ones for a friend allowed to see them", async () => {
+    privateVisibility.mockResolvedValue({});
+    await get(VISITOR, "olga");
+    const { where } = model.findAll.mock.calls[0][0];
+    expect(where).not.toHaveProperty("private");
+    expect(where).toMatchObject({ userId: 1, active: true, ...extraWhere });
   });
 
   it("is not found for an unknown or archived user", async () => {
@@ -91,6 +103,7 @@ describe.each(cases)("public $name of a user", ({ model, get, extraWhere }) => {
 it("attaches the pictures of the items of each look", async () => {
   User.findOne.mockResolvedValue(OWNER);
   moderationService.isBlockedBetween.mockResolvedValue(false);
+  privateVisibility.mockResolvedValue({});
   const looks = [{ id: 1, itemMediaIds: ["1/x"] }];
   Look.findAll.mockResolvedValue(looks);
   const result = await lookService.getUserLooks(VISITOR, "olga");

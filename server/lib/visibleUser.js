@@ -10,7 +10,7 @@ import { HttpError } from "./httpError.js";
 export const findVisibleUser = async (viewerId, userName) => {
   const owner = await User.findOne({
     where: { userName: String(userName ?? "") },
-    attributes: ["id", "userName", "avatar", "archived"],
+    attributes: ["id", "userName", "avatar", "archived", "profilSettings"],
   });
   if (!owner || owner.archived) {
     throw new HttpError(404, "Not found!");
