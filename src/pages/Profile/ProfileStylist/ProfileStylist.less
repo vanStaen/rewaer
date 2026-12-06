@@ -135,6 +135,63 @@
     overflow-wrap: anywhere;
   }
 
+  &__thumb:focus-visible {
+    outline: 2px solid @items-accent;
+    outline-offset: 2px;
+  }
+
+  // The picture of an item, bigger, in the tooltip of its thumbnail
+  &__zoom {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 200px;
+  }
+
+  &__zoomPicture {
+    display: flex;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    border-radius: @items-radius;
+    background: @items-bg;
+    color: @items-text-muted;
+    font-size: 28px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &__zoomTitle {
+    overflow: hidden;
+    color: @items-text;
+    font-size: 13px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Accepting a look: public or private
+  &__visibility {
+    max-width: 240px;
+  }
+
+  &__visibilityText {
+    margin: 0 0 10px;
+    color: @items-text-muted;
+    font-size: 13px;
+  }
+
+  &__visibilityActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
   &__suggestionActions {
     display: flex;
     justify-content: flex-end;
@@ -157,4 +214,11 @@
     color: @items-accent-hover;
     text-decoration: underline;
   }
+}
+
+// The default (outlined) buttons turn the antd blue on hover: green here
+.profileStylist__decline.ant-btn:not(:disabled):hover,
+.profileStylist__decline.ant-btn:not(:disabled):focus-visible {
+  border-color: @items-accent !important;
+  color: @items-accent !important;
 }

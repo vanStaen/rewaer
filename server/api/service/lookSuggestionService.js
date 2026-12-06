@@ -238,9 +238,12 @@ export const lookSuggestionService = {
 
   /**
    * The user accepts a look created for them: it becomes one of their looks,
-   * made of the items still in their wardrobe. The stylist is notified.
+   * made of the items still in their wardrobe, public or private
+   * (`input.private`). The stylist is notified, with the look when it is
+   * public (they may not see a private one).
    */
-  async acceptSuggestion(userId, id) {
+  async acceptSuggestion(userId, id, input = {}) {
+    const isPrivate = input.private === true;
     const suggestion = await findPendingSuggestion(userId, id);
     const items = await findItemsInOrder((suggestion.items ?? []).map(Number), {
       userId,
@@ -255,6 +258,7 @@ export const lookSuggestionService = {
       title: suggestion.title,
       category: suggestion.category,
       season: suggestion.season,
+      private: isPrivate,
       items: items.map((item) => Number(item.id)),
     });
     await suggestion.update({
@@ -267,7 +271,7 @@ export const lookSuggestionService = {
       suggestion.stylistId,
       items[0].mediaId,
       NOTIFICATION_LOOK_SUGGESTION_ACCEPTED,
-      Number(look.id),
+      isPrivate ? 0 : Number(look.id),
     );
     return look;
   },

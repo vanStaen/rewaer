@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Button, Spin, Tag, notification } from "antd";
-import { SkinOutlined } from "@ant-design/icons";
+import { Button, Popover, Spin, Tag, Tooltip, notification } from "antd";
+import { GlobalOutlined, LockOutlined, SkinOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -47,18 +47,49 @@ interface ProfileStylistProps {
 // the items, the last tile being "+N" when they don't all fit
 const PREVIEW_TILES = 4;
 
+/** The picture of an item, bigger, with its title: in the tooltip */
+const ItemZoom: React.FC<{ item: Item }> = ({ item }) => {
+  const [url, isLoading] = useMediaUrl(item.mediaId, "items", "m");
+  return (
+    <div className="profileStylist__zoom" data-testid="item-zoom">
+      <div className="profileStylist__zoomPicture">
+        {url ? (
+          <img src={url} alt={item.title} />
+        ) : isLoading ? (
+          <Spin />
+        ) : (
+          <SkinOutlined />
+        )}
+      </div>
+      <span className="profileStylist__zoomTitle">{item.title}</span>
+    </div>
+  );
+};
+
 const ItemThumb: React.FC<{ item: Item }> = ({ item }) => {
   const [url, isLoading] = useMediaUrl(item.mediaId, "items", "t");
   return (
-    <span className="profileStylist__thumb" title={item.title}>
-      {url ? (
-        <img src={url} alt={item.title} loading="lazy" />
-      ) : isLoading ? (
-        <Spin size="small" />
-      ) : (
-        <SkinOutlined />
-      )}
-    </span>
+    // Hovered (or focused), the picture shows bigger. The medium picture is
+    // only loaded then: the tooltip renders its content when first opened.
+    <Tooltip
+      title={<ItemZoom item={item} />}
+      color="var(--rw-surface)"
+      mouseEnterDelay={0.2}
+    >
+      <span
+        className="profileStylist__thumb"
+        tabIndex={0}
+        data-testid="suggestion-item"
+      >
+        {url ? (
+          <img src={url} alt={item.title} loading="lazy" />
+        ) : isLoading ? (
+          <Spin size="small" />
+        ) : (
+          <SkinOutlined />
+        )}
+      </span>
+    </Tooltip>
   );
 };
 
@@ -143,12 +174,22 @@ const PendingSuggestions: React.FC = () => {
   const navigate = useNavigate();
   const [suggestions, setSuggestions] = useSuggestions(fetchPendingSuggestions);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // The look whose "Accept" asks whether it is public or private
+  const [choosingId, setChoosingId] = useState<string | null>(null);
 
-  const moderate = async (suggestion: LookSuggestion, accept: boolean) => {
+  /** Accepts (as a public or private look) or declines a suggestion */
+  const moderate = async (
+    suggestion: LookSuggestion,
+    decision: "public" | "private" | "decline",
+  ) => {
+    setChoosingId(null);
     setBusyId(suggestion.id);
     try {
-      if (accept) {
-        const look = await acceptSuggestion(suggestion.id);
+      if (decision !== "decline") {
+        const look = await acceptSuggestion(
+          suggestion.id,
+          decision === "private",
+        );
         looksStore.setIsOutOfDate(true);
         if (profileStore.userName) {
           profileStore.fetchProfileData(profileStore.userName, false);
@@ -157,7 +198,10 @@ const PendingSuggestions: React.FC = () => {
         const key = `suggestion-${suggestion.id}`;
         notification.success({
           key,
-          message: t("profile.suggestionAccepted"),
+          message:
+            decision === "private"
+              ? t("profile.suggestionAcceptedPrivate")
+              : t("profile.suggestionAccepted"),
           description: (
             <button
               type="button"
@@ -236,20 +280,60 @@ const PendingSuggestions: React.FC = () => {
           <div className="profileStylist__suggestionActions">
             <Button
               size="small"
-              onClick={() => moderate(suggestion, false)}
+              className="profileStylist__decline"
+              onClick={() => moderate(suggestion, "decline")}
               disabled={busyId !== null}
             >
               {t("profile.declineLook")}
             </Button>
-            <Button
-              size="small"
-              type="primary"
-              onClick={() => moderate(suggestion, true)}
-              loading={busyId === suggestion.id}
-              disabled={busyId !== null && busyId !== suggestion.id}
+            <Popover
+              trigger="click"
+              placement="topRight"
+              open={choosingId === suggestion.id}
+              onOpenChange={(open) =>
+                setChoosingId(open ? suggestion.id : null)
+              }
+              title={t("profile.acceptLookAs")}
+              content={
+                <div
+                  className="profileStylist__visibility"
+                  data-testid="accept-visibility"
+                >
+                  <p className="profileStylist__visibilityText">
+                    {t("profile.acceptLookAsDescription")}
+                  </p>
+                  <div className="profileStylist__visibilityActions">
+                    <Button
+                      size="small"
+                      className="profileStylist__decline"
+                      icon={<LockOutlined />}
+                      onClick={() => moderate(suggestion, "private")}
+                    >
+                      {t("profile.privateLook")}
+                    </Button>
+                    <Button
+                      size="small"
+                      type="primary"
+                      icon={<GlobalOutlined />}
+                      onClick={() => moderate(suggestion, "public")}
+                    >
+                      {t("profile.publicLook")}
+                    </Button>
+                  </div>
+                </div>
+              }
             >
-              {t("profile.acceptLook")}
-            </Button>
+              <Button
+                size="small"
+                type="primary"
+                loading={busyId === suggestion.id}
+                disabled={busyId !== null && busyId !== suggestion.id}
+                aria-haspopup="dialog"
+                aria-expanded={choosingId === suggestion.id}
+              >
+                {t("profile.acceptLook")}
+              </Button>
+            </Popover>
           </div>
         </li>
       ))}

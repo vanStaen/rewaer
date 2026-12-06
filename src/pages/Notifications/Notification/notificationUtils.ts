@@ -81,8 +81,13 @@ export const getNotificationLink = (
   if (type === 18) return getMoodboardInspirationPath(actionData);
   // A look created for us waits for our validation, on our profile
   if (type === 8) return PROFILE_PATH;
-  // The look we created for someone, now one of their looks
-  if (type === 20) return getProfileElementPath(title, "look", actionData);
+  // The look we created for someone, now one of their looks (without it
+  // when they made it private: their profile)
+  if (type === 20) {
+    return actionData
+      ? getProfileElementPath(title, "look", actionData)
+      : getProfilePath(title);
+  }
   // Our inspiration reposted: the repost, on the moodboard of that user
   if (type === 19) {
     return getProfileElementPath(title, "inspiration", actionData);

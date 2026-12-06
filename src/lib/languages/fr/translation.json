@@ -282,7 +282,12 @@
     "showAllItems_one": "Voir la {{count}} pièce",
     "showAllItems_other": "Voir les {{count}} pièces",
     "showFewerItems": "Voir moins de pièces",
-    "less": "Moins"
+    "less": "Moins",
+    "acceptLookAs": "L'ajouter à tes looks en…",
+    "acceptLookAsDescription": "Un look public apparaît sur ton profil. Un look privé reste avec toi.",
+    "privateLook": "Privé",
+    "publicLook": "Public",
+    "suggestionAcceptedPrivate": "Le look a été ajouté à tes looks privés"
   },
   "items": {
     "yourItems": "Vos pièces",

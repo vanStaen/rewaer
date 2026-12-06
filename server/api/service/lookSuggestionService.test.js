@@ -195,7 +195,9 @@ describe("lookSuggestionService", () => {
       Item.findAll.mockResolvedValue(items(3));
       lookService.addLook.mockResolvedValue({ id: "42", title: "Sunday" });
 
-      const look = await lookSuggestionService.acceptSuggestion(2, "5");
+      const look = await lookSuggestionService.acceptSuggestion(2, "5", {
+        private: false,
+      });
 
       expect(Suggestedlook.findOne).toHaveBeenCalledWith({
         where: { id: 5, userId: 2, status: "pending" },
@@ -204,6 +206,7 @@ describe("lookSuggestionService", () => {
         title: "Sunday",
         category: "L1",
         season: "S2",
+        private: false,
         items: [3],
       });
       expect(update).toHaveBeenCalledWith({ status: "accepted", lookId: 42 });
@@ -219,6 +222,33 @@ describe("lookSuggestionService", () => {
         42,
       );
       expect(look).toEqual({ id: "42", title: "Sunday" });
+    });
+
+    it("keeps a private look from the stylist, who can't see it", async () => {
+      Suggestedlook.findOne.mockResolvedValue({
+        id: 5,
+        title: "Sunday",
+        items: [3],
+        stylistId: 1,
+        update: jest.fn(),
+      });
+      Item.findAll.mockResolvedValue(items(3));
+      lookService.addLook.mockResolvedValue({ id: "42" });
+
+      await lookSuggestionService.acceptSuggestion(2, "5", { private: true });
+
+      expect(lookService.addLook).toHaveBeenCalledWith(
+        2,
+        expect.objectContaining({ private: true }),
+      );
+      // Notified, but without the look
+      expect(notificationService.createNotificationSingle).toHaveBeenCalledWith(
+        2,
+        1,
+        "2/3.jpg",
+        NOTIFICATION_LOOK_SUGGESTION_ACCEPTED,
+        0,
+      );
     });
 
     it("answers not found for looks of others or already moderated", async () => {

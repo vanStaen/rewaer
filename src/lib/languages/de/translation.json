@@ -281,7 +281,12 @@
     "showAllItems_one": "Das {{count}} Teil zeigen",
     "showAllItems_other": "Alle {{count}} Teile zeigen",
     "showFewerItems": "Weniger Teile zeigen",
-    "less": "Weniger"
+    "less": "Weniger",
+    "acceptLookAs": "Zu deinen Looks hinzufügen als…",
+    "acceptLookAsDescription": "Ein öffentlicher Look erscheint auf deinem Profil. Ein privater bleibt bei dir.",
+    "privateLook": "Privat",
+    "publicLook": "Öffentlich",
+    "suggestionAcceptedPrivate": "Der Look wurde zu deinen privaten Looks hinzugefügt"
   },
   "items": {
     "yourItems": "Deine Teile",

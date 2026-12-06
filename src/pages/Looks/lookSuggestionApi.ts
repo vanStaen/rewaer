@@ -16,9 +16,14 @@ export const fetchSentSuggestions = (userName: string) =>
 export const postSuggestion = (input: LookSuggestionInput) =>
   apiJson<LookSuggestion>("/look/suggestion", "POST", input);
 
-/** Accepts a look created for the user: it becomes one of their looks */
-export const acceptSuggestion = (id: string) =>
-  apiJson<Look>(`/look/suggestion/${encodeURIComponent(id)}/accept`, "POST");
+/**
+ * Accepts a look created for the user: it becomes one of their looks,
+ * public or private.
+ */
+export const acceptSuggestion = (id: string, isPrivate: boolean) =>
+  apiJson<Look>(`/look/suggestion/${encodeURIComponent(id)}/accept`, "POST", {
+    private: isPrivate,
+  });
 
 /** Declines a look created for the user */
 export const declineSuggestion = (id: string) =>

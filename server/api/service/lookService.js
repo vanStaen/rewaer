@@ -87,12 +87,15 @@ export const lookService = {
       userId,
     });
     const newLook = await look.save();
-    await notificationService.createNotificationBasic(
-      userId,
-      mediaId,
-      5,
-      newLook.id,
-    );
+    // Friends and followers are not told about a private look
+    if (!newLook.private) {
+      await notificationService.createNotificationBasic(
+        userId,
+        mediaId,
+        5,
+        newLook.id,
+      );
+    }
     return serializeLook(newLook);
   },
 

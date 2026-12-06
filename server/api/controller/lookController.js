@@ -89,13 +89,18 @@ router.post("/suggestion", async (req, res) => {
   }
 });
 
-// Accept a look created for the user: it becomes one of their looks
+// Accept a look created for the user: it becomes one of their looks,
+// public or private (`private` in the body)
 router.post("/suggestion/:id/accept", async (req, res) => {
   try {
     res
       .status(201)
       .json(
-        await lookSuggestionService.acceptSuggestion(req.userId, req.params.id),
+        await lookSuggestionService.acceptSuggestion(
+          req.userId,
+          req.params.id,
+          req.body,
+        ),
       );
   } catch (err) {
     sendError(res, err);

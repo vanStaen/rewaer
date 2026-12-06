@@ -303,7 +303,7 @@ describe("Profile page", () => {
       renderProfile();
       const preview = await screen.findByTestId("suggestion-preview");
       expect(preview.children).toHaveLength(4);
-      expect(preview.querySelectorAll('[title^="Item"]')).toHaveLength(
+      expect(within(preview).queryAllByTestId("suggestion-item")).toHaveLength(
         pictures,
       );
       if (counter) {
@@ -330,7 +330,7 @@ describe("Profile page", () => {
     ]);
     renderProfile();
     const preview = await screen.findByTestId("suggestion-preview");
-    const pictures = () => preview.querySelectorAll('[title^="Item"]');
+    const pictures = () => within(preview).queryAllByTestId("suggestion-item");
 
     fireEvent.click(within(preview).getByText("+2"));
     expect(pictures()).toHaveLength(5);
@@ -341,6 +341,24 @@ describe("Profile page", () => {
     fireEvent.click(within(preview).getByText("profile.less"));
     expect(pictures()).toHaveLength(3);
     expect(within(preview).getByText("+2")).toBeInTheDocument();
+  });
+
+  it("shows a picture bigger on hover", async () => {
+    (fetchSentSuggestions as jest.Mock).mockResolvedValueOnce([
+      {
+        id: "5",
+        title: "Stroll in Berlin",
+        status: "pending",
+        lookId: null,
+        createdAt: 0,
+        stylist: null,
+        items: [{ id: "1", title: "Pleated skirt", mediaId: "1.jpg" }],
+      },
+    ]);
+    renderProfile();
+    fireEvent.mouseEnter(await screen.findByTestId("suggestion-item"));
+    const zoom = await screen.findByTestId("item-zoom");
+    expect(zoom).toHaveTextContent("Pleated skirt");
   });
 
   it("shows the visitor the looks they created for the user, and their status", async () => {
@@ -456,10 +474,18 @@ describe("Profile page", () => {
     expect(screen.getByText("Summer")).toBeInTheDocument();
 
     const [sunday] = screen.getAllByTestId("pending-suggestion");
+    // Accepting asks whether the look is public or private
     fireEvent.click(
       within(sunday).getByRole("button", { name: "profile.acceptLook" }),
     );
-    await waitFor(() => expect(acceptSuggestion).toHaveBeenCalledWith("5"));
+    expect(acceptSuggestion).not.toHaveBeenCalled();
+    const visibility = await screen.findByTestId("accept-visibility");
+    fireEvent.click(
+      within(visibility).getByRole("button", { name: /profile.privateLook/ }),
+    );
+    await waitFor(() =>
+      expect(acceptSuggestion).toHaveBeenCalledWith("5", true),
+    );
     await waitFor(() =>
       expect(screen.getAllByTestId("pending-suggestion")).toHaveLength(1),
     );

@@ -282,7 +282,12 @@
     "showAllItems_one": "Show the {{count}} item",
     "showAllItems_other": "Show all {{count}} items",
     "showFewerItems": "Show fewer items",
-    "less": "Less"
+    "less": "Less",
+    "acceptLookAs": "Add it to your looks as…",
+    "acceptLookAsDescription": "A public look shows on your profile. A private one stays with you.",
+    "privateLook": "Private",
+    "publicLook": "Public",
+    "suggestionAcceptedPrivate": "The look was added to your private looks"
   },
   "items": {
     "yourItems": "Your items",
