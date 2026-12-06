@@ -459,6 +459,29 @@ describe("Profile page", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("opens the looks and items of other users in a viewer", () => {
+    renderProfile();
+    fireEvent.click(screen.getByRole("button", { name: "Summer look" }));
+    const viewer = screen.getByTestId("element-viewer");
+    expect(viewer).toHaveTextContent("Summer look");
+    expect(viewer).toHaveTextContent("jdoe");
+    // No comments and no repost, unlike the moodboard
+    expect(
+      screen.queryByPlaceholderText("moodboard.viewer.addComment"),
+    ).toBeNull();
+    fireEvent.click(screen.getByLabelText("moodboard.viewer.close"));
+    expect(screen.queryByTestId("element-viewer")).toBeNull();
+  });
+
+  it("opens the item of a link in the items tab", () => {
+    renderProfile("/jdoe?item=20");
+    expect(screen.getByTestId("profile-tab-items")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByTestId("element-viewer")).toHaveTextContent("Red shoes");
+  });
+
   it("sends a friend request and refreshes the stores", async () => {
     renderProfile();
     fireEvent.click(screen.getByText("profile.sendFriendRequest"));

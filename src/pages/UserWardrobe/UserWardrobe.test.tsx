@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { UserItems, UserLooks } from "./UserWardrobe";
@@ -84,5 +84,34 @@ describe("UserWardrobe", () => {
     renderPage(path);
     expect(await screen.findByText(page)).toBeInTheDocument();
     expect(fetchUserWardrobe).not.toHaveBeenCalled();
+  });
+
+  it("opens a look in a viewer, without comments nor repost", async () => {
+    renderPage("/looks/olga");
+    const cards = await screen.findAllByTestId("profileCard-open");
+    fireEvent.click(cards[1]);
+    const viewer = await screen.findByTestId("element-viewer");
+    expect(viewer).toHaveTextContent("Chinos");
+    expect(viewer).toHaveTextContent("olga");
+    expect(screen.getByTestId("element-viewer-position")).toHaveTextContent(
+      "moodboard.viewer.position",
+    );
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByText("moodboard.repost")).toBeNull();
+
+    // The arrows go through the looks of the page
+    fireEvent.click(screen.getByLabelText("elementViewer.previousLook"));
+    expect(screen.getByTestId("element-viewer")).toHaveTextContent("Shirt");
+    expect(screen.queryByLabelText("elementViewer.previousLook")).toBeNull();
+
+    fireEvent.click(screen.getByLabelText("moodboard.viewer.close"));
+    expect(screen.queryByTestId("element-viewer")).toBeNull();
+  });
+
+  it("opens the item of a link (?item=<id>)", async () => {
+    renderPage("/items/olga?item=2");
+    expect(await screen.findByTestId("element-viewer")).toHaveTextContent(
+      "Chinos",
+    );
   });
 });

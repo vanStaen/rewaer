@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { Inspiration } from "@type/inspirationTypes";
-
-const PARAM = "inspiration";
+type ViewerId = number | string;
 
 /**
- * The inspiration open in the full screen viewer, kept in the URL
- * (?inspiration=<id>): shareable, and the back button closes it.
+ * The element open in the full screen viewer, kept in the URL
+ * (?inspiration=<id> by default, or ?look=<id>, ?item=<id>…): shareable,
+ * and the back button closes it.
  */
-export const useViewerParam = () => {
+export const useViewerParam = (param = "inspiration") => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const openId = searchParams.get(PARAM);
+  const openId = searchParams.get(param);
 
   // The viewer was opened from this page (not from a link): closing it
   // goes back in the history, so the back button does not open it again
@@ -22,30 +21,30 @@ export const useViewerParam = () => {
   }, [openId]);
 
   const open = useCallback(
-    (inspiration: Inspiration) => {
+    (element: { id: ViewerId }) => {
       openedHere.current = true;
       setSearchParams((prev) => {
         const params = new URLSearchParams(prev);
-        params.set(PARAM, String(inspiration.id));
+        params.set(param, String(element.id));
         return params;
       });
     },
-    [setSearchParams],
+    [param, setSearchParams],
   );
 
-  /** Shows another inspiration in the open viewer */
+  /** Shows another element in the open viewer */
   const show = useCallback(
-    (id: Inspiration["id"]) => {
+    (id: ViewerId) => {
       setSearchParams(
         (prev) => {
           const params = new URLSearchParams(prev);
-          params.set(PARAM, String(id));
+          params.set(param, String(id));
           return params;
         },
         { replace: true },
       );
     },
-    [setSearchParams],
+    [param, setSearchParams],
   );
 
   const close = useCallback(() => {
@@ -57,12 +56,12 @@ export const useViewerParam = () => {
     setSearchParams(
       (prev) => {
         const params = new URLSearchParams(prev);
-        params.delete(PARAM);
+        params.delete(param);
         return params;
       },
       { replace: true },
     );
-  }, [navigate, setSearchParams]);
+  }, [navigate, param, setSearchParams]);
 
   return { openId, open, show, close };
 };

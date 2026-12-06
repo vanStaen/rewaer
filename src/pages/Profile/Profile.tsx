@@ -182,6 +182,15 @@ export const Profile: React.FC = observer(() => {
                     ? profileStore.userName
                     : null
                 }
+                owner={
+                  profileStore.userName
+                    ? {
+                        id: profileStore.id,
+                        userName: profileStore.userName,
+                        avatar: profileStore.avatar,
+                      }
+                    : null
+                }
                 toolbarExtra={
                   <Tooltip
                     title={
