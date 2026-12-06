@@ -13,7 +13,7 @@ import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementViewer } from "@components/ElementViewer/ElementViewer";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { useViewerParam } from "@pages/Moodboard/InspirationViewer/useViewerParam";
-import { ITEMS_PATH, LOOKS_PATH } from "@helpers/routes";
+import { ITEMS_PATH, LOOKS_PATH, getProfilePath } from "@helpers/routes";
 import {
   ElementCard,
   ProfileElement,
@@ -154,7 +154,10 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
               </div>
               <p className="moodboard__tagline">
                 {t(texts.tagline)}{" "}
-                <Link to={`/${userName}`} className="moodboard__uploader">
+                <Link
+                  to={getProfilePath(userName)}
+                  className="moodboard__uploader"
+                >
                   {t("moodboard.seeProfile", { name: userName })}
                 </Link>
               </p>

@@ -32,6 +32,7 @@ import { WardrobeLinks } from "./WardrobeLinks";
 
 import "./ElementViewer.less";
 
+import { getProfilePath } from "@helpers/routes";
 interface ElementSlideProps {
   element: ProfileElement;
   bucket: ElementTab;
@@ -258,7 +259,7 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
                     data-testid="element-viewer-title"
                   >
                     <Link
-                      to={`/${encodeURIComponent(owner.userName)}`}
+                      to={getProfilePath(owner.userName)}
                       className="inspirationPanel__name"
                     >
                       {owner.userName}

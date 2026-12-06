@@ -181,11 +181,11 @@ describe("Admin page", () => {
     expect(await screen.findByText("All avatars")).toBeInTheDocument();
     expect(screen.getByLabelText("Profile of admin")).toHaveAttribute(
       "href",
-      "/admin",
+      "/user/admin",
     );
     expect(screen.getByLabelText("Profile of newbie")).toHaveAttribute(
       "href",
-      "/newbie",
+      "/user/newbie",
     );
   });
 

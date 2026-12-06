@@ -30,6 +30,7 @@ import { KpiTile } from "../charts/KpiTile";
 import { formatDate, formatNumber, formatRelative } from "../helpers/format";
 import { isAdminUser } from "../helpers/isAdmin";
 
+import { getProfilePath } from "@helpers/routes";
 // Labels of the reasons (see server/lib/reportReasons.js)
 export const REASON_LABELS: Record<string, string> = {
   illegalContent: "Illegal content",
@@ -68,7 +69,7 @@ const byDate = (a: string, b: string) =>
 const UserCell: React.FC<{ user: ReportUser }> = ({ user }) =>
   user.userName ? (
     <div className="userTable__user">
-      <Link to={`/${user.userName}`}>{user.userName}</Link>
+      <Link to={getProfilePath(user.userName)}>{user.userName}</Link>
       <span className="userTable__muted">
         {[user.firstName, user.lastName].filter(Boolean).join(" ")}
         {user.archived && " · archived"}

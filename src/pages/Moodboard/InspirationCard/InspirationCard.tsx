@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
-import { getUserMoodboardPath } from "@helpers/routes";
+import { getUserMoodboardPath, getProfilePath } from "@helpers/routes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { formatLookDate } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
@@ -79,7 +79,10 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
           <UserOutlined />
           <span>
             {t("moodboard.sentBy")}{" "}
-            <Link to={`/${uploaderName}`} className="moodboard__uploader">
+            <Link
+              to={getProfilePath(uploaderName)}
+              className="moodboard__uploader"
+            >
               {uploaderName}
             </Link>
           </span>

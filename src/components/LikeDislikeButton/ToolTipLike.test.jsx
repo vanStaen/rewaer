@@ -72,7 +72,7 @@ describe("TooltipLike", () => {
 
     expect(await screen.findByTestId("likeAvatarLink")).toHaveAttribute(
       "href",
-      "/carol",
+      "/user/carol",
     );
   });
 

@@ -168,7 +168,7 @@ const App: React.FC = observer(() => {
             <Route path="inbox/:userName" element={<Inbox />} />
             <Route path="search/" element={<SearchPage />} />
             <Route path="admin/" element={<Admin />} />
-            <Route path="/:username" element={<Profile />} />
+            <Route path="user/:username" element={<Profile />} />
             {authStore.hasAccess ? (
               <Route path="/" element={<Looks />} />
             ) : (

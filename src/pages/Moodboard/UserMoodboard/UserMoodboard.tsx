@@ -9,7 +9,7 @@ import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
-import { MOODBOARD_PATH } from "@helpers/routes";
+import { MOODBOARD_PATH, getProfilePath } from "@helpers/routes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { InspirationCard } from "../InspirationCard/InspirationCard";
 import { useViewerParam } from "../InspirationViewer/useViewerParam";
@@ -108,7 +108,10 @@ export const UserMoodboard: React.FC = observer(() => {
             </div>
             <p className="moodboard__tagline">
               {t("moodboard.userTagline")}{" "}
-              <Link to={`/${userName}`} className="moodboard__uploader">
+              <Link
+                to={getProfilePath(userName)}
+                className="moodboard__uploader"
+              >
                 {t("moodboard.seeProfile", { name: userName })}
               </Link>
             </p>

@@ -8,6 +8,7 @@ import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 
 import "./LikeDislikeButton.less";
 
+import { getProfilePath } from "@helpers/routes";
 // Users already resolved, keyed by user id
 const cachedUsers = {};
 
@@ -68,14 +69,17 @@ export const TooltipLike = (props) => {
         return user.username ? (
           <Tooltip
             title={
-              <Link to={`/${user.username}`} className="linkAvatarUsername">
+              <Link
+                to={getProfilePath(user.username)}
+                className="linkAvatarUsername"
+              >
                 {user.username}
               </Link>
             }
             key={`avatar_${user.id}`}
           >
             <Link
-              to={`/${user.username}`}
+              to={getProfilePath(user.username)}
               className="likeAvatarLink"
               aria-label={user.username}
               data-testid="likeAvatarLink"

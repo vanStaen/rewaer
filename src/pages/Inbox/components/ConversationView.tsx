@@ -34,6 +34,7 @@ import {
 } from "../messageApi";
 import { formatMessageTime } from "../helpers/formatMessageDate";
 
+import { getProfilePath } from "@helpers/routes";
 /** New messages are looked for this often, while a conversation is open */
 export const REFRESH_CONVERSATION_IN_MILLISECONDS = 10000;
 
@@ -207,10 +208,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
         >
           <ArrowLeftOutlined />
         </button>
-        <Link
-          to={`/${encodeURIComponent(user.userName)}`}
-          className="inboxThread__user"
-        >
+        <Link to={getProfilePath(user.userName)} className="inboxThread__user">
           <FriendAvatar friend={user} size={40} />
           <span className="inboxThread__names">
             <span className="inboxThread__name">

@@ -49,7 +49,7 @@ describe("BlockedUsers", () => {
     renderCard();
     expect(screen.getByText("@bob").closest("a")).toHaveAttribute(
       "href",
-      "/bob",
+      "/user/bob",
     );
     expect(screen.getByText("settings.deletedUser")).toBeInTheDocument();
     fireEvent.click(

@@ -38,3 +38,7 @@ export const LOOKS_QUICK_EDIT_PATH = "/looks/quickedits";
 
 /** Path of the page to add an item */
 export const ADD_ITEM_PATH = "/items/add";
+
+/** Path of the public profile of a user: /user/:userName */
+export const getProfilePath = (userName: string): string =>
+  `/user/${encodeURIComponent(userName)}`;

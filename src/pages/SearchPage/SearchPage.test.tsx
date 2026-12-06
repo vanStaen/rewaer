@@ -137,7 +137,7 @@ describe("SearchPage", () => {
   it("links users to their profile", async () => {
     renderPage("/search?q=red");
     const user = await screen.findByTestId("search-user");
-    expect(user).toHaveAttribute("href", "/redsonja");
+    expect(user).toHaveAttribute("href", "/user/redsonja");
   });
 
   it("links own items and looks to their detail view", async () => {
@@ -151,12 +151,12 @@ describe("SearchPage", () => {
   it("links items and looks of other users to their owner", async () => {
     renderPage("/search?q=red");
     const items = await screen.findAllByTestId("search-item");
-    expect(items[1]).toHaveAttribute("href", "/redsonja");
+    expect(items[1]).toHaveAttribute("href", "/user/redsonja");
     expect(
       within(items[1]).getByText('search.by {"userName":"redsonja"}'),
     ).toBeInTheDocument();
     const looks = screen.getAllByTestId("search-look");
-    expect(looks[1]).toHaveAttribute("href", "/redsonja");
+    expect(looks[1]).toHaveAttribute("href", "/user/redsonja");
   });
 
   it("filters the results by type", async () => {

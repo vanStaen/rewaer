@@ -11,6 +11,7 @@ import { notifyError } from "@helpers/notifyError";
 
 import "./BlockedUsers.less";
 
+import { getProfilePath } from "@helpers/routes";
 /** Users blocked by the logged-in user, who can be unblocked from here */
 export const BlockedUsers: React.FC = observer(() => {
   const { t } = useTranslation();
@@ -55,7 +56,7 @@ export const BlockedUsers: React.FC = observer(() => {
               <li key={user.id} className="blockedUsers__row">
                 {user.userName ? (
                   <Link
-                    to={`/${encodeURIComponent(user.userName)}`}
+                    to={getProfilePath(user.userName)}
                     className="blockedUsers__user"
                   >
                     <FriendAvatar

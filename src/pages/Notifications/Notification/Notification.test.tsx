@@ -107,7 +107,7 @@ describe("Notification", () => {
     renderRow(friendRequest);
 
     fireEvent.click(screen.getByTestId("notification-row-1"));
-    expect(mockNavigate).toHaveBeenCalledWith("/testuser");
+    expect(mockNavigate).toHaveBeenCalledWith("/user/testuser");
   });
 
   it("accepts a friend request without opening the profile", async () => {

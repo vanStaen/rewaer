@@ -72,7 +72,7 @@ describe("friendService.addFriendRequest", () => {
       {
         firstName: "Bob",
         userName: "alice",
-        link: "https://rewaer.com/alice",
+        link: "https://rewaer.com/user/alice",
         settingsLink: "https://rewaer.com/editsettings",
       },
     );

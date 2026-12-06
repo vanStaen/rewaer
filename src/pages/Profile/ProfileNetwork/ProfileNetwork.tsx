@@ -12,6 +12,7 @@ import {
 
 import "./ProfileNetwork.less";
 
+import { getProfilePath } from "@helpers/routes";
 interface NetworkStatProps {
   label: string;
   users: Friend[];
@@ -32,7 +33,7 @@ const NetworkStat: React.FC<NetworkStatProps> = ({
         {users.map((user) => (
           <li key={user.id}>
             <Link
-              to={`/${encodeURIComponent(user.userName)}`}
+              to={getProfilePath(user.userName)}
               className="profileNetwork__user"
             >
               <FriendAvatar friend={user} size={28} shape="square" />

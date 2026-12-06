@@ -36,7 +36,7 @@ const readAsideCollapsed = (): boolean => {
   }
 };
 
-/** Public profile of a user: /profile for your own, /:username for others */
+/** Public profile of a user: /profile for your own, /user/:username for others */
 export const Profile: React.FC = observer(() => {
   const params = useParams();
   const { t } = useTranslation();

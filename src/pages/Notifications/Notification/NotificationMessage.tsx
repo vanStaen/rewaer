@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { getNotificationMessageKey } from "./notificationUtils";
 
+import { getProfilePath } from "@helpers/routes";
 interface NotificationMessageProps {
   type: number;
   title: string;
@@ -19,7 +20,7 @@ export const NotificationMessage: React.FC<NotificationMessageProps> = ({
   return (
     <p className="notification__message">
       <Link
-        to={`/${title}`}
+        to={getProfilePath(title)}
         className="notification__user"
         onClick={(e) => e.stopPropagation()}
       >
