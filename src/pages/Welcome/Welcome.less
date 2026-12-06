@@ -89,30 +89,18 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .welcome .welcome__card {
-    animation: none;
-  }
-}
-
+// Under 800px: the picture becomes a header with the brand, and the form
+// sits under it on a white sheet whose rounded top slides over the picture.
 @media (width <= 800px) {
   .welcome {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    background-image: var(--welcome-image);
-    background-position: center;
-    background-size: cover;
-    background-attachment: fixed;
+    display: flex;
+    flex-direction: column;
 
     .welcome__brand {
-      justify-content: center;
-      padding: 72px 24px 8px;
-      background: none;
-      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    .welcome__brandContent {
-      text-align: center;
+      flex-shrink: 0;
+      min-height: 34vh;
+      min-height: 34svh;
+      padding: 64px 24px 48px;
     }
 
     .welcome__logo {
@@ -121,25 +109,76 @@
     }
 
     .welcome__tagline {
-      display: none;
+      margin-top: 8px;
+      font-size: 15px;
     }
 
     .welcome__main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
       align-items: flex-start;
-      padding: 16px 16px 32px;
+      margin-top: -24px;
+      padding: 32px 24px calc(24px + env(safe-area-inset-bottom));
+      border-radius: 24px 24px 0 0;
+      background-color: var(--rw-surface);
+      box-shadow: 0 -10px 30px -18px rgba(0, 0, 0, 0.45);
     }
 
     .welcome__card {
-      padding: 28px 22px 24px;
-      border-radius: 18px;
-      background-color: rgba(255, 255, 255, 0.94);
-      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
+      max-width: 440px;
+      margin: 0 auto;
+      animation-name: welcome-slide-up;
     }
 
     .welcome__switch {
-      margin-top: 20px;
-      padding-top: 16px;
+      margin-top: 24px;
+      padding-top: 18px;
     }
+  }
+}
+
+// Phones in landscape: little height, keep the header short
+@media (width <= 800px) and (height <= 500px) {
+  .welcome {
+    .welcome__brand {
+      min-height: 0;
+      padding: 48px 24px 40px;
+    }
+
+    .welcome__tagline {
+      display: none;
+    }
+  }
+}
+
+@media (width <= 360px) {
+  .welcome {
+    .welcome__brand {
+      padding-inline: 20px;
+    }
+
+    .welcome__main {
+      padding-inline: 16px;
+    }
+  }
+}
+
+@keyframes welcome-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Last, so it wins over the animations set above
+@media (prefers-reduced-motion: reduce) {
+  .welcome .welcome__card {
+    animation: none;
   }
 }
