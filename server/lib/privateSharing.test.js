@@ -7,11 +7,14 @@ import {
   usersHidingFrom,
   INSPIRATIONS_FROM_FRIENDS_ONLY,
   LOOKS_FROM_FRIENDS_ONLY,
+  LOOKS_WITH_PICTURE_ONLY,
+  lookPictureVisibility,
   parseProfilSettings,
   privateVisibility,
   showsPrivateToFriend,
   showsPrivateToFriendById,
 } from "./privateSharing.js";
+import { Op } from "sequelize";
 import { User } from "../models/User.js";
 import { Usersfriend } from "../models/Usersfriend.js";
 
@@ -64,6 +67,23 @@ describe("privateSharing", () => {
     it("is false for the user themself", async () => {
       await expect(areFriends(1, "1")).resolves.toBe(false);
       expect(Usersfriend.findOne).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("lookPictureVisibility", () => {
+    it("shows all the looks when the setting is off", () => {
+      expect(lookPictureVisibility(owner({}))).toEqual({});
+      expect(lookPictureVisibility({ id: 1, profilSettings: null })).toEqual(
+        {},
+      );
+    });
+
+    it("only shows the looks with a picture when it is on", () => {
+      expect(
+        lookPictureVisibility(owner({ [LOOKS_WITH_PICTURE_ONLY]: true })),
+      ).toEqual({
+        mediaId: { [Op.and]: [{ [Op.not]: null }, { [Op.ne]: "" }] },
+      });
     });
   });
 

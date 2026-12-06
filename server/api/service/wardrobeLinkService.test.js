@@ -4,7 +4,10 @@ import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { moderationService } from "./moderationService.js";
-import { privateVisibility } from "../../lib/privateSharing.js";
+import {
+  lookPictureVisibility,
+  privateVisibility,
+} from "../../lib/privateSharing.js";
 
 jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
 jest.mock("../../models/Item.js", () => ({
@@ -19,6 +22,7 @@ jest.mock("./moderationService.js", () => ({
 jest.mock("../../lib/privateSharing.js", () => ({
   privateVisibility: jest.fn(),
   hidesProfileFrom: jest.fn(() => Promise.resolve(false)),
+  lookPictureVisibility: jest.fn(() => ({})),
 }));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
@@ -100,6 +104,17 @@ describe("wardrobeLinkService", () => {
         private: false,
       });
       expect(result).toEqual([{ id: "5", title: "Summer", mediaId: "1/l" }]);
+    });
+
+    it("only returns the looks with a picture if the owner chose so", async () => {
+      Item.findOne.mockResolvedValue({ id: 7 });
+      Look.findAll.mockResolvedValue([]);
+      lookPictureVisibility.mockReturnValueOnce({ mediaId: "with picture" });
+      await wardrobeLinkService.getUserItemLooks(VISITOR, "olga", "7");
+      expect(lookPictureVisibility).toHaveBeenCalledWith(OWNER);
+      expect(Look.findAll.mock.calls[0][0].where).toMatchObject({
+        mediaId: "with picture",
+      });
     });
 
     it("is not found for a bad id or a blocked user", async () => {

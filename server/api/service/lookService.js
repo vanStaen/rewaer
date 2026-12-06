@@ -7,7 +7,10 @@ import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { HttpError } from "../../lib/httpError.js";
 import { serializeLook, serializePublicLook } from "../../lib/serializers.js";
 import { findVisibleUser } from "../../lib/visibleUser.js";
-import { privateVisibility } from "../../lib/privateSharing.js";
+import {
+  lookPictureVisibility,
+  privateVisibility,
+} from "../../lib/privateSharing.js";
 
 const UPDATABLE_FIELDS = [
   "title",
@@ -49,8 +52,8 @@ export const lookService = {
    * The looks of a user (`userName`), as others see them on
    * /looks/:userName: active ones, newest first. Only the public ones, unless
    * the viewer is a friend of the owner and the owner shows their private
-   * looks and items to their friends. Not found if one of the two users
-   * blocked the other.
+   * looks and items to their friends. Only the ones with a picture if the
+   * owner chose so. Not found if one of the two users blocked the other.
    */
   async getUserLooks(viewerId, userName) {
     const owner = await findVisibleUser(viewerId, userName);
@@ -59,6 +62,7 @@ export const lookService = {
         userId: owner.id,
         active: true,
         ...(await privateVisibility(owner, viewerId)),
+        ...lookPictureVisibility(owner),
       },
       order: [["id", "DESC"]],
     });

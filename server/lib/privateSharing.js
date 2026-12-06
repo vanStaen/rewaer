@@ -58,6 +58,19 @@ export const showsPrivateToFriendById = async (ownerId, viewerId) => {
   return await showsPrivateToFriend(owner, viewerId);
 };
 
+/** Setting: the user only shows their looks with a picture (profile, /looks) */
+export const LOOKS_WITH_PICTURE_ONLY = "profileLooksWithPictureOnly";
+
+/**
+ * Condition on the looks of `owner` that others are shown (profile,
+ * /looks/:userName and the looks of an item): only the ones with a picture
+ * when the owner turned on LOOKS_WITH_PICTURE_ONLY, else all of them.
+ */
+export const lookPictureVisibility = (owner) =>
+  parseProfilSettings(owner?.profilSettings)[LOOKS_WITH_PICTURE_ONLY]
+    ? { mediaId: { [Op.and]: [{ [Op.not]: null }, { [Op.ne]: "" }] } }
+    : {};
+
 /** Setting: only the friends of the user may send them inspirations */
 export const INSPIRATIONS_FROM_FRIENDS_ONLY = "inspirationsFromFriendsOnly";
 /** Setting: only the friends of the user may create looks for them */

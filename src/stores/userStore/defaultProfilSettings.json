@@ -10,5 +10,6 @@
   "showMissingInfo": true,
   "showLastName": false,
   "inspirationsFromFriendsOnly": false,
-  "looksFromFriendsOnly": false
+  "looksFromFriendsOnly": false,
+  "profileLooksWithPictureOnly": false
 }

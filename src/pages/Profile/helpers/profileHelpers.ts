@@ -19,6 +19,8 @@ export interface ProfilSettings {
   inspirationsFromFriendsOnly?: boolean;
   /** Only friends may create looks for the user */
   looksFromFriendsOnly?: boolean;
+  /** The profile only shows the looks with a picture */
+  profileLooksWithPictureOnly?: boolean;
 }
 
 export interface Relationship {
