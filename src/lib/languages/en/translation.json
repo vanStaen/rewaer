@@ -229,11 +229,10 @@
       "items": "Open the items in full page",
       "moodboard": "Open the moodboard in full page"
     },
-    "comingSoon": "Coming soon",
     "noFriends": "No friends yet",
     "noFollowers": "No followers yet",
     "styleThem": "Style {{name}}",
-    "styleThemDescription": "Soon you'll be able to put together a look for {{name}}, using items from their wardrobe.",
+    "styleThemDescription": "Put together a look for {{name}}, using items from their wardrobe. {{name}} validates it before it joins their looks.",
     "createLookFor": "Create a look for {{name}}",
     "inspireThem": "Inspire {{name}}",
     "inspireThemDescription": "Send {{name}} a picture of a look you love, with a link or a note. Only {{name}} will see it.",
@@ -241,7 +240,7 @@
     "inspirationPicture": "Choose or drop a picture",
     "sendInspiration": "Send to {{name}}",
     "styledForYou": "Looks styled for you",
-    "styledForYouDescription": "Looks your visitors put together for you, from your wardrobe, will show up here.",
+    "styledForYouDescription": "Looks your visitors put together for you, from your wardrobe. Accept them to add them to your looks.",
     "noSuggestedLooks": "No looks suggested yet",
     "inspiredForYou": "Inspiration for you",
     "inspiredForYouDescription": "Pictures of looks your visitors send you land on your moodboard.",
@@ -267,7 +266,28 @@
     "inspirationSent": "Inspiration sent to {{name}}",
     "inspirationSendFailed": "The inspiration could not be sent",
     "seeMoodboard_one": "See it on your moodboard",
-    "seeMoodboard_other": "See all {{count}} on your moodboard"
+    "seeMoodboard_other": "See all {{count}} on your moodboard",
+    "styledBy": "Styled by",
+    "acceptLook": "Accept",
+    "declineLook": "Decline",
+    "openLook": "Open the look",
+    "suggestionAccepted": "The look was added to your looks",
+    "suggestionDeclined": "The look was declined",
+    "suggestionModerationFailed": "The look could not be updated. Please try again.",
+    "suggestionStatus": {
+      "pending": "Waiting for approval",
+      "accepted": "Accepted",
+      "declined": "Declined"
+    },
+    "showAllItems_one": "Show the {{count}} item",
+    "showAllItems_other": "Show all {{count}} items",
+    "showFewerItems": "Show fewer items",
+    "less": "Less",
+    "acceptLookAs": "Add it to your looks as…",
+    "acceptLookAsDescription": "A public look shows on your profile. A private one stays with you.",
+    "privateLook": "Private",
+    "publicLook": "Public",
+    "suggestionAcceptedPrivate": "The look was added to your private looks"
   },
   "items": {
     "yourItems": "Your items",
@@ -660,6 +680,25 @@
     "creating": "Creating…",
     "createFailed": "Your look could not be created. Please try again."
   },
+  "styleLook": {
+    "tagline": "Pick pieces from {{name}}'s wardrobe and give the look a name.",
+    "noItemsYetDesc": "Pick pieces from {{name}}'s wardrobe to build this look.",
+    "itemsTip": "Mix pieces {{name}} may not have thought of wearing together.",
+    "pickerTitle": "Add items from {{name}}'s wardrobe",
+    "searchItems": "Search {{name}}'s items",
+    "noItemsInWardrobe": "{{name}} has no items you can see yet.",
+    "lookDetailsDesc": "Give your look a name {{name}} will love, and a little context.",
+    "moderationTitle": "{{name}} has the last word",
+    "moderationText": "Your look waits for {{name}}'s approval. Once accepted, it joins {{name}}'s looks.",
+    "statusReady": "Everything looks good. Ready to send it to {{name}}.",
+    "send": "Send to {{name}}",
+    "sending": "Sending…",
+    "sent": "Your look was sent to {{name}}",
+    "sentDescription": "It is waiting for {{name}}'s approval.",
+    "sendFailed": "Your look could not be sent. Please try again.",
+    "note": "A note for {{name}} (optional)",
+    "notePlaceholder": "Why this look, how to wear it…"
+  },
   "lookDetail": {
     "editLook": "Edit look",
     "editPhoto": "Edit photo",
@@ -670,7 +709,6 @@
     "category": "Category",
     "season": "Season",
     "created": "Created on",
-    "statusVisibility": "Status & visibility",
     "visibility": "Visibility",
     "organisation": "Organisation",
     "public": "Public",
@@ -688,7 +726,11 @@
     "save": "Save",
     "cancel": "Cancel",
     "titleRequired": "Please give this look a title",
-    "sharedBy": "Shared with you by {{userName}}"
+    "sharedBy": "Shared with you by {{userName}}",
+    "styledBy": "Styled by",
+    "formerMember": "A former member",
+    "aboutLook": "About this look",
+    "stylistNote": "Note"
   },
   "settings": {
     "title": "Settings",
@@ -821,7 +863,9 @@
       "friendAccepted": "accepted your friend request",
       "default": "has something new for you",
       "inspirationReceived": "sent you an inspiration",
-      "inspirationReposted": "added your inspiration to their moodboard"
+      "inspirationReposted": "added your inspiration to their moodboard",
+      "lookSuggested": "created a look for you",
+      "lookSuggestionAccepted": "accepted the look you created"
     }
   },
   "errors": {

@@ -24,6 +24,7 @@ export const getNotificationIcon = (type: number): React.ReactNode => {
     case 3:
       return <MailOutlined />;
     case 4:
+    case 8:
       return <SkinOutlined />;
     case 5:
       return <CameraOutlined />;
@@ -38,6 +39,7 @@ export const getNotificationIcon = (type: number): React.ReactNode => {
     case 16:
       return <DislikeOutlined />;
     case 17:
+    case 20:
       return <CheckOutlined />;
     case 18:
       return <BulbOutlined />;

@@ -19,6 +19,12 @@ import {
 } from "../Moodboard/moodboardApi";
 import { postFriendRequest } from "./ProfileActions/postFriendRequest";
 import {
+  acceptSuggestion,
+  declineSuggestion,
+  fetchPendingSuggestions,
+  fetchSentSuggestions,
+} from "../Looks/lookSuggestionApi";
+import {
   deleteBlock,
   postBlock,
   postReport,
@@ -55,6 +61,15 @@ jest.mock("../Moodboard/moodboardApi", () => ({
   fetchComments: jest.fn(() => Promise.resolve([])),
   addComment: jest.fn(),
   deleteComment: jest.fn(),
+}));
+jest.mock("../Looks/lookSuggestionApi", () => ({
+  fetchPendingSuggestions: jest.fn(() => Promise.resolve([])),
+  fetchSentSuggestions: jest.fn(() => Promise.resolve([])),
+  acceptSuggestion: jest.fn(() => Promise.resolve({ id: "42" })),
+  declineSuggestion: jest.fn(() => Promise.resolve({ success: true })),
+}));
+jest.mock("../Looks/looksStore", () => ({
+  looksStore: { setIsOutOfDate: jest.fn() },
 }));
 jest.mock("../../helpers/picture/postPicture", () => ({
   postPicture: jest.fn(() => Promise.resolve({ path: "1/uuid" })),
@@ -133,6 +148,7 @@ const renderProfile = (path = "/user/jdoe") =>
           path="/moodboard/:userName"
           element={<div data-testid="full-page">moodboard page</div>}
         />
+        <Route path="/user/:username/style" element={<div>style page</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -227,12 +243,143 @@ describe("Profile page", () => {
     expect(await screen.findByText("profile.noFollowers")).toBeInTheDocument();
   });
 
-  it("shows the style them placeholder on another user's profile", () => {
+  it("lets visitors create a look for another user", async () => {
     renderProfile();
     expect(screen.getByText("profile.styleThem")).toBeInTheDocument();
-    expect(
+    await waitFor(() =>
+      expect(fetchSentSuggestions).toHaveBeenCalledWith("jdoe"),
+    );
+    fireEvent.click(
       screen.getByRole("button", { name: "profile.createLookFor" }),
-    ).toBeDisabled();
+    );
+    expect(await screen.findByText("style page")).toBeInTheDocument();
+  });
+
+  it("shows the card of the new profile only, after visiting another one", () => {
+    // A new element each time, so that the profile renders again
+    const tree = () => (
+      <MemoryRouter initialEntries={["/user/jdoe"]}>
+        <Routes>
+          <Route path="/user/:username" element={<Profile />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    const { rerender } = render(tree());
+    expect(screen.getByText("profile.styleThem")).toBeInTheDocument();
+    profileStore.id = 4;
+    rerender(tree());
+    expect(screen.getAllByText("profile.styleThem")).toHaveLength(1);
+    expect(screen.getAllByText("profile.inspireThem")).toHaveLength(1);
+  });
+
+  it("shows no empty placeholder before the visitor created a look", async () => {
+    const { container } = renderProfile();
+    await waitFor(() => expect(fetchSentSuggestions).toHaveBeenCalled());
+    expect(container.querySelector(".profileStylist__preview")).toBeNull();
+    expect(screen.queryByTestId("sent-suggestion")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [4, 4, null],
+    [5, 3, "+2"],
+  ])(
+    "previews a look of %i items on one line: %i pictures, the rest counted",
+    async (count, pictures, counter) => {
+      (fetchSentSuggestions as jest.Mock).mockResolvedValueOnce([
+        {
+          id: "5",
+          title: "Stroll in Berlin",
+          status: "pending",
+          lookId: null,
+          createdAt: 0,
+          stylist: null,
+          items: Array.from({ length: count }, (_, i) => ({
+            id: String(i + 1),
+            title: `Item ${i + 1}`,
+            mediaId: `${i + 1}.jpg`,
+          })),
+        },
+      ]);
+      renderProfile();
+      const preview = await screen.findByTestId("suggestion-preview");
+      expect(preview.children).toHaveLength(4);
+      expect(within(preview).queryAllByTestId("suggestion-item")).toHaveLength(
+        pictures,
+      );
+      if (counter) {
+        expect(within(preview).getByText(counter)).toBeInTheDocument();
+      }
+    },
+  );
+
+  it("shows all the items of a look on a click on the counter, and folds them back", async () => {
+    (fetchSentSuggestions as jest.Mock).mockResolvedValueOnce([
+      {
+        id: "5",
+        title: "Stroll in Berlin",
+        status: "pending",
+        lookId: null,
+        createdAt: 0,
+        stylist: null,
+        items: Array.from({ length: 5 }, (_, i) => ({
+          id: String(i + 1),
+          title: `Item ${i + 1}`,
+          mediaId: `${i + 1}.jpg`,
+        })),
+      },
+    ]);
+    renderProfile();
+    const preview = await screen.findByTestId("suggestion-preview");
+    const pictures = () => within(preview).queryAllByTestId("suggestion-item");
+
+    fireEvent.click(within(preview).getByText("+2"));
+    expect(pictures()).toHaveLength(5);
+    expect(
+      within(preview).getByRole("button", { name: "profile.showFewerItems" }),
+    ).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(within(preview).getByText("profile.less"));
+    expect(pictures()).toHaveLength(3);
+    expect(within(preview).getByText("+2")).toBeInTheDocument();
+  });
+
+  it("shows a picture bigger on hover", async () => {
+    (fetchSentSuggestions as jest.Mock).mockResolvedValueOnce([
+      {
+        id: "5",
+        title: "Stroll in Berlin",
+        status: "pending",
+        lookId: null,
+        createdAt: 0,
+        stylist: null,
+        items: [{ id: "1", title: "Pleated skirt", mediaId: "1.jpg" }],
+      },
+    ]);
+    renderProfile();
+    fireEvent.mouseEnter(await screen.findByTestId("suggestion-item"));
+    const zoom = await screen.findByTestId("item-zoom");
+    expect(zoom).toHaveTextContent("Pleated skirt");
+  });
+
+  it("shows the visitor the looks they created for the user, and their status", async () => {
+    (fetchSentSuggestions as jest.Mock).mockResolvedValueOnce([
+      {
+        id: "5",
+        title: "Sunday",
+        status: "pending",
+        lookId: null,
+        createdAt: 0,
+        stylist: null,
+        items: [{ id: "20", title: "Red shoes", mediaId: "item.jpg" }],
+      },
+    ]);
+    renderProfile();
+    expect(await screen.findByTestId("sent-suggestion")).toHaveTextContent(
+      "Sunday",
+    );
+    expect(
+      screen.getByText("profile.suggestionStatus.pending"),
+    ).toBeInTheDocument();
   });
 
   it("collapses and expands the side panel, and remembers the choice", () => {
@@ -305,11 +452,61 @@ describe("Profile page", () => {
     );
   });
 
+  it("lets the user accept or decline the looks created for them", async () => {
+    profileStore.id = 1;
+    const suggestion = (id: string, title: string) => ({
+      id,
+      title,
+      status: "pending",
+      lookId: null,
+      createdAt: 0,
+      stylist: { id: "3", userName: "friend", avatar: null },
+      items: [{ id: "20", title: "Red shoes", mediaId: "item.jpg" }],
+    });
+    (fetchPendingSuggestions as jest.Mock).mockResolvedValueOnce([
+      { ...suggestion("5", "Sunday"), season: "S1", note: "With sneakers" },
+      suggestion("6", "Monday"),
+    ]);
+    renderProfile("/user/me");
+    expect(await screen.findAllByTestId("pending-suggestion")).toHaveLength(2);
+    // The note of the stylist, and the season of the look
+    expect(screen.getByText("With sneakers")).toBeInTheDocument();
+    expect(screen.getByText("Summer")).toBeInTheDocument();
+
+    const [sunday] = screen.getAllByTestId("pending-suggestion");
+    // Accepting asks whether the look is public or private
+    fireEvent.click(
+      within(sunday).getByRole("button", { name: "profile.acceptLook" }),
+    );
+    expect(acceptSuggestion).not.toHaveBeenCalled();
+    const visibility = await screen.findByTestId("accept-visibility");
+    fireEvent.click(
+      within(visibility).getByRole("button", { name: /profile.privateLook/ }),
+    );
+    await waitFor(() =>
+      expect(acceptSuggestion).toHaveBeenCalledWith("5", true),
+    );
+    await waitFor(() =>
+      expect(screen.getAllByTestId("pending-suggestion")).toHaveLength(1),
+    );
+
+    const [monday] = screen.getAllByTestId("pending-suggestion");
+    fireEvent.click(
+      within(monday).getByRole("button", { name: "profile.declineLook" }),
+    );
+    await waitFor(() => expect(declineSuggestion).toHaveBeenCalledWith("6"));
+    expect(
+      await screen.findByText("profile.noSuggestedLooks"),
+    ).toBeInTheDocument();
+  });
+
   it("shows what visitors suggested on one's own profile", async () => {
     profileStore.id = 1;
     renderProfile("/user/me");
     expect(screen.getByText("profile.styledForYou")).toBeInTheDocument();
-    expect(screen.getByText("profile.noSuggestedLooks")).toBeInTheDocument();
+    expect(
+      await screen.findByText("profile.noSuggestedLooks"),
+    ).toBeInTheDocument();
     expect(screen.getByText("profile.inspiredForYou")).toBeInTheDocument();
     expect(
       await screen.findByText("profile.noInspirations"),

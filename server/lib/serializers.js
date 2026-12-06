@@ -75,6 +75,8 @@ const LOOK_FIELDS = [
   "private",
   "likes",
   "dislikes",
+  // Only sent to the owner: the public serializers leave it out
+  "stylistNote",
 ];
 
 const serializeElement = (fields) => (row) => {
@@ -88,6 +90,9 @@ const serializeElement = (fields) => (row) => {
   };
   if ("user" in element) {
     result.user = serializeUserSummary(element.user);
+  }
+  if ("stylist" in element) {
+    result.stylist = serializeUserSummary(element.stylist) ?? null;
   }
   return result;
 };

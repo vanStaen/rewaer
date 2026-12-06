@@ -9,6 +9,15 @@ export const ADDED_COLUMNS = {
     repostOfId: { type: DataTypes.INTEGER, allowNull: true },
     repostOfUserId: { type: DataTypes.INTEGER, allowNull: true },
   },
+  looks: {
+    stylistId: { type: DataTypes.INTEGER, allowNull: true },
+    stylistNote: { type: DataTypes.TEXT, allowNull: true },
+  },
+  suggestedlooks: {
+    category: { type: DataTypes.STRING, allowNull: true },
+    season: { type: DataTypes.STRING, allowNull: true },
+    note: { type: DataTypes.TEXT, allowNull: true },
+  },
 };
 
 /**

@@ -9,12 +9,16 @@ type Language = "en" | "de" | "fr";
 
 interface LookDetailsCardProps {
   title: string;
-  category: string | null;
-  season: string | null;
+  category?: string | null;
+  season?: string | null;
   language: Language;
   onTitleChange: (value: string) => void;
-  onCategoryChange: (value: string | null) => void;
-  onSeasonChange: (value: string | null) => void;
+  onCategoryChange?: (value: string | null) => void;
+  onSeasonChange?: (value: string | null) => void;
+  /** Description under the title of the card (default: lookDetailsDesc) */
+  description?: string;
+  /** More fields, after the others */
+  children?: React.ReactNode;
 }
 
 const toOptions = (
@@ -34,13 +38,17 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
   onTitleChange,
   onCategoryChange,
   onSeasonChange,
+  description,
+  children,
 }) => {
   const { t } = useTranslation();
 
   return (
     <section className="createLook__card createLook__details">
       <h2 className="createLook__cardTitle">{t("createLook.lookDetails")}</h2>
-      <p className="createLook__cardText">{t("createLook.lookDetailsDesc")}</p>
+      <p className="createLook__cardText">
+        {description ?? t("createLook.lookDetailsDesc")}
+      </p>
 
       <div className="createLook__field">
         <label htmlFor="create-look-title" className="createLook__label">
@@ -68,7 +76,7 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
           value={category ?? undefined}
           placeholder={t("looks.selectCategory")}
           options={toOptions(lookCategory, language)}
-          onChange={(value) => onCategoryChange(value ?? null)}
+          onChange={(value) => onCategoryChange?.(value ?? null)}
           className="createLook__select"
         />
       </div>
@@ -84,10 +92,11 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
           value={season ?? undefined}
           placeholder={t("looks.selectSeason")}
           options={toOptions(seasons, language)}
-          onChange={(value) => onSeasonChange(value ?? null)}
+          onChange={(value) => onSeasonChange?.(value ?? null)}
           className="createLook__select"
         />
       </div>
+      {children}
     </section>
   );
 };

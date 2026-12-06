@@ -245,9 +245,14 @@ export const Profile: React.FC = observer(() => {
             <aside id="profile-aside" className="profile__aside">
               <div className="profile__asideInner">
                 <ProfileStylist
+                  // Start again on another profile (a key of its own: the
+                  // inspiration card next to it is keyed by the id too)
+                  key={`stylist-${profileStore.id ?? "none"}`}
                   name={profileStore.firstName ?? profileStore.userName ?? ""}
+                  userName={profileStore.userName}
                   isMe={isMe}
                   friendsOnly={looksFriendsOnly}
+                  canStyle={Boolean(authStore.hasAccess && userStore.id)}
                 />
                 {(isMe || authStore.hasAccess) && (
                   <ProfileInspiration

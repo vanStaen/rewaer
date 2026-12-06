@@ -228,11 +228,10 @@
       "items": "Items ganzseitig öffnen",
       "moodboard": "Moodboard ganzseitig öffnen"
     },
-    "comingSoon": "Demnächst verfügbar",
     "noFriends": "Noch keine Freunde",
     "noFollowers": "Noch keine Follower",
     "styleThem": "{{name}} stylen",
-    "styleThemDescription": "Bald kannst du für {{name}} einen Look mit Teilen aus dem Kleiderschrank von {{name}} zusammenstellen.",
+    "styleThemDescription": "Stelle für {{name}} einen Look mit Teilen aus dem Kleiderschrank von {{name}} zusammen. {{name}} bestätigt ihn, bevor er zu den eigenen Looks kommt.",
     "createLookFor": "Look für {{name}} erstellen",
     "inspireThem": "{{name}} inspirieren",
     "inspireThemDescription": "Schicke {{name}} ein Bild von einem Look, der dir gefällt, mit einem Link oder einer Notiz. Nur {{name}} sieht es.",
@@ -240,7 +239,7 @@
     "inspirationPicture": "Bild auswählen oder hierher ziehen",
     "sendInspiration": "An {{name}} senden",
     "styledForYou": "Für dich gestylte Looks",
-    "styledForYouDescription": "Looks, die deine Besucher aus deinem Kleiderschrank für dich zusammenstellen, erscheinen hier.",
+    "styledForYouDescription": "Looks, die deine Besucher aus deinem Kleiderschrank für dich zusammengestellt haben. Nimm sie an, um sie zu deinen Looks hinzuzufügen.",
     "noSuggestedLooks": "Noch keine vorgeschlagenen Looks",
     "inspiredForYou": "Inspiration für dich",
     "inspiredForYouDescription": "Bilder von Looks, die dir deine Besucher schicken, landen auf deinem Moodboard.",
@@ -266,7 +265,28 @@
     "inspirationSent": "Inspiration an {{name}} geschickt",
     "inspirationSendFailed": "Die Inspiration konnte nicht geschickt werden",
     "seeMoodboard_one": "Auf deinem Moodboard ansehen",
-    "seeMoodboard_other": "Alle {{count}} auf deinem Moodboard ansehen"
+    "seeMoodboard_other": "Alle {{count}} auf deinem Moodboard ansehen",
+    "styledBy": "Gestylt von",
+    "acceptLook": "Annehmen",
+    "declineLook": "Ablehnen",
+    "openLook": "Look öffnen",
+    "suggestionAccepted": "Der Look wurde zu deinen Looks hinzugefügt",
+    "suggestionDeclined": "Der Look wurde abgelehnt",
+    "suggestionModerationFailed": "Der Look konnte nicht aktualisiert werden. Bitte versuche es erneut.",
+    "suggestionStatus": {
+      "pending": "Wartet auf Bestätigung",
+      "accepted": "Angenommen",
+      "declined": "Abgelehnt"
+    },
+    "showAllItems_one": "Das {{count}} Teil zeigen",
+    "showAllItems_other": "Alle {{count}} Teile zeigen",
+    "showFewerItems": "Weniger Teile zeigen",
+    "less": "Weniger",
+    "acceptLookAs": "Zu deinen Looks hinzufügen als…",
+    "acceptLookAsDescription": "Ein öffentlicher Look erscheint auf deinem Profil. Ein privater bleibt bei dir.",
+    "privateLook": "Privat",
+    "publicLook": "Öffentlich",
+    "suggestionAcceptedPrivate": "Der Look wurde zu deinen privaten Looks hinzugefügt"
   },
   "items": {
     "yourItems": "Deine Teile",
@@ -658,6 +678,25 @@
     "creating": "Wird erstellt…",
     "createFailed": "Dein Look konnte nicht erstellt werden. Bitte versuche es erneut."
   },
+  "styleLook": {
+    "tagline": "Wähle Teile aus dem Kleiderschrank von {{name}} und gib dem Look einen Namen.",
+    "noItemsYetDesc": "Wähle Teile aus dem Kleiderschrank von {{name}} für diesen Look.",
+    "itemsTip": "Kombiniere Teile, an die {{name}} vielleicht nie zusammen gedacht hat.",
+    "pickerTitle": "Teile aus dem Kleiderschrank von {{name}} hinzufügen",
+    "searchItems": "Teile von {{name}} durchsuchen",
+    "noItemsInWardrobe": "{{name}} hat noch keine Teile, die du sehen kannst.",
+    "lookDetailsDesc": "Gib deinem Look einen Namen, der {{name}} gefällt, und ein wenig Kontext.",
+    "moderationTitle": "{{name}} hat das letzte Wort",
+    "moderationText": "Dein Look wartet auf die Bestätigung von {{name}}. Sobald er angenommen ist, kommt er zu den Looks von {{name}}.",
+    "statusReady": "Alles bereit. Du kannst ihn an {{name}} senden.",
+    "send": "An {{name}} senden",
+    "sending": "Wird gesendet…",
+    "sent": "Dein Look wurde an {{name}} gesendet",
+    "sentDescription": "Er wartet auf die Bestätigung von {{name}}.",
+    "sendFailed": "Dein Look konnte nicht gesendet werden. Bitte versuche es erneut.",
+    "note": "Eine Notiz für {{name}} (optional)",
+    "notePlaceholder": "Warum dieser Look, wie man ihn trägt…"
+  },
   "lookDetail": {
     "editLook": "Look bearbeiten",
     "editPhoto": "Foto bearbeiten",
@@ -668,7 +707,6 @@
     "category": "Kategorie",
     "season": "Saison",
     "created": "Erstellt am",
-    "statusVisibility": "Status & Sichtbarkeit",
     "visibility": "Sichtbarkeit",
     "organisation": "Organisation",
     "public": "Öffentlich",
@@ -686,7 +724,11 @@
     "save": "Speichern",
     "cancel": "Abbrechen",
     "titleRequired": "Bitte gib diesem Look einen Titel",
-    "sharedBy": "Von {{userName}} mit dir geteilt"
+    "sharedBy": "Von {{userName}} mit dir geteilt",
+    "styledBy": "Gestylt von",
+    "formerMember": "Ein ehemaliges Mitglied",
+    "aboutLook": "Über diesen Look",
+    "stylistNote": "Notiz"
   },
   "settings": {
     "title": "Einstellungen",
@@ -819,7 +861,9 @@
       "friendAccepted": "hat deine Freundschaftsanfrage angenommen",
       "default": "hat etwas Neues für dich",
       "inspirationReceived": "hat dir eine Inspiration geschickt",
-      "inspirationReposted": "hat deine Inspiration auf das eigene Moodboard übernommen"
+      "inspirationReposted": "hat deine Inspiration auf das eigene Moodboard übernommen",
+      "lookSuggested": "hat einen Look für dich erstellt",
+      "lookSuggestionAccepted": "hat deinen Look angenommen"
     }
   },
   "errors": {

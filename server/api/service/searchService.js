@@ -149,6 +149,7 @@ const searchLooks = async (searchText, userId, contains) => {
         visibleLooksFor(userId, hiddenOwners),
       ],
     },
+    // Never the note a stylist left the owner (private), nor who styled it
     attributes: LOOK_ATTRIBUTES,
     include: { model: User, attributes: OWNER_ATTRIBUTES },
     order: [["id", "DESC"]],

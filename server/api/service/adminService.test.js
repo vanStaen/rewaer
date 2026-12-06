@@ -21,6 +21,7 @@ jest.mock("../../models/User.js", () => ({ User: model() }));
 jest.mock("../../models/Item.js", () => ({ Item: model() }));
 jest.mock("../../models/Look.js", () => ({ Look: model() }));
 jest.mock("../../models/Inspiration.js", () => ({ Inspiration: model() }));
+jest.mock("../../models/Suggestedlook.js", () => ({ Suggestedlook: model() }));
 jest.mock("../../models/Usersfriend.js", () => ({ Usersfriend: model() }));
 jest.mock("../../models/Usersfollower.js", () => ({ Usersfollower: model() }));
 jest.mock("../../models/Notification.js", () => ({ Notification: model() }));
@@ -151,9 +152,14 @@ describe("adminService.deleteUser", () => {
     expect(Usersfollower.destroy).toHaveBeenCalledTimes(1);
     expect(Message.destroy).toHaveBeenCalledTimes(1);
     expect(Conversation.destroy).toHaveBeenCalledTimes(1);
-    // likes, dislikes, sharedWith on items; likes, dislikes, items on looks
+    // likes, dislikes, sharedWith on items; likes, dislikes, items on
+    // looks, and their name on the looks they styled for others
     expect(Item.update).toHaveBeenCalledTimes(3);
-    expect(Look.update).toHaveBeenCalledTimes(4);
+    expect(Look.update).toHaveBeenCalledTimes(5);
+    expect(Look.update).toHaveBeenCalledWith(
+      { stylistId: null },
+      { where: { stylistId: 4 }, transaction: "tx" },
+    );
     expect(Item.destroy).toHaveBeenCalledWith({
       where: { userId: 4 },
       transaction: "tx",

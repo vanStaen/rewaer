@@ -4,17 +4,22 @@ import {
   ContainerOutlined,
   GlobalOutlined,
   LockOutlined,
+  MessageOutlined,
+  SkinOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import { Look } from "@type/lookTypes";
 import {
   DetailCard,
   DetailRow,
 } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
+import { getProfilePath } from "@helpers/routes";
 import { LookChanges } from "../../helpers/saveLookChanges";
 
 import "@pages/Items/ItemDetail/components/ItemStatusCard/ItemStatusCard.less";
+import "./LookStatusCard.less";
 
 interface LookStatusCardProps {
   look: Look;
@@ -22,6 +27,10 @@ interface LookStatusCardProps {
   onChange: (changes: LookChanges) => void;
 }
 
+/**
+ * Status, visibility and origin of a look: for a look another user created
+ * for its owner, who styled it and the note they left.
+ */
 export const LookStatusCard: React.FC<LookStatusCardProps> = ({
   look,
   isSharedLook,
@@ -36,7 +45,7 @@ export const LookStatusCard: React.FC<LookStatusCardProps> = ({
   };
 
   return (
-    <DetailCard title={t("lookDetail.statusVisibility")}>
+    <DetailCard title={t("lookDetail.aboutLook")}>
       <div className="itemStatusCard__rows">
         <DetailRow
           icon={look.private ? <LockOutlined /> : <GlobalOutlined />}
@@ -74,6 +83,40 @@ export const LookStatusCard: React.FC<LookStatusCardProps> = ({
             ]}
           />
         </DetailRow>
+        {look.stylist !== undefined && (
+          <DetailRow icon={<SkinOutlined />} label={t("lookDetail.styledBy")}>
+            <span className="lookStatusCard__value">
+              {look.stylist ? (
+                <Link
+                  to={getProfilePath(look.stylist.userName)}
+                  className="lookStatusCard__stylist"
+                  data-testid="look-stylist"
+                >
+                  {look.stylist.userName}
+                </Link>
+              ) : (
+                t("lookDetail.formerMember")
+              )}
+            </span>
+          </DetailRow>
+        )}
+        {look.stylistNote && (
+          // The note is text of any length: under its label, full width
+          <div className="detailRow lookStatusCard__note">
+            <div className="detailRow__label">
+              <span className="detailRow__icon" aria-hidden="true">
+                <MessageOutlined />
+              </span>
+              {t("lookDetail.stylistNote")}
+            </div>
+            <blockquote
+              className="lookStatusCard__noteText"
+              data-testid="look-stylist-note"
+            >
+              {look.stylistNote}
+            </blockquote>
+          </div>
+        )}
       </div>
     </DetailCard>
   );

@@ -46,6 +46,14 @@ describe("searchService: owners hiding their elements", () => {
     expect(ownLooks).toEqual({ userId: VIEWER });
   });
 
+  it("never sends the note a stylist left the owner of a look", async () => {
+    usersHidingFrom.mockResolvedValue([]);
+    await searchService.searchLooksAll("red", VIEWER);
+    const columns = Look.findAll.mock.calls[0][0].attributes;
+    expect(columns).not.toContain("stylistNote");
+    expect(columns).not.toContain("stylistId");
+  });
+
   it("leaves out the items of the users hiding them from the viewer", async () => {
     usersHidingFrom.mockResolvedValue([5]);
     await searchService.searchItemsStartingWith("red", VIEWER);

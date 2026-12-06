@@ -19,6 +19,13 @@ export interface Look {
   createdAt: string;
   user: User;
   items?: Item[];
+  /**
+   * The user who created the look for its owner (a suggested look, accepted):
+   * null when their account is gone, missing for one's own looks.
+   */
+  stylist?: { id: string; userName: string; avatar: string | null } | null;
+  /** The note the stylist left the owner with the look */
+  stylistNote?: string | null;
 }
 
 export interface LookInput {

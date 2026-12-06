@@ -41,6 +41,20 @@ describe("getNotificationLink", () => {
     expect(getNotificationLink(type, "clem", 712)).toBe(path);
   });
 
+  it("opens our profile to validate a look created for us", () => {
+    expect(getNotificationLink(8, "clem", 5)).toBe("/profile");
+  });
+
+  it("opens the look we created, once accepted, on the profile of its owner", () => {
+    expect(getNotificationLink(20, "theresa", 42)).toBe(
+      "/user/theresa?look=42",
+    );
+  });
+
+  it("opens the profile of the owner of the look we created, made private", () => {
+    expect(getNotificationLink(20, "theresa", 0)).toBe("/user/theresa");
+  });
+
   it("opens an inspiration added to our moodboard in its viewer", () => {
     expect(getNotificationLink(18, "clem", 33)).toBe(
       "/moodboard?inspiration=33",
