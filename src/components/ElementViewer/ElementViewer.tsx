@@ -29,6 +29,7 @@ import type {
   ProfileElement,
 } from "@pages/Profile/ProfileGallery/ProfileGallery";
 import { WardrobeLinks } from "./WardrobeLinks";
+import { InspirationLinks, useVisibleMoodboard } from "./InspirationLinks";
 
 import "./ElementViewer.less";
 
@@ -141,8 +142,9 @@ interface ElementViewerProps {
 /**
  * A look or an item of another user opened full screen, like an
  * inspiration of the moodboard: the picture, who it belongs to, its title,
- * likes and data, and the items of the look (or the looks of the item).
- * No comments and no repost.
+ * likes and data, and the items of the look (or the looks of the item and
+ * the inspirations of the moodboard it is linked to). No comments and no
+ * repost.
  */
 export const ElementViewer: React.FC<ElementViewerProps> = observer(
   ({
@@ -159,6 +161,11 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
     onClose,
   }) => {
     const { t } = useTranslation();
+    // The moodboard of the owner, for the inspirations linked to the items
+    const moodboard = useVisibleMoodboard(
+      owner.userName,
+      Boolean(linkTo) && bucket === "items",
+    );
     // Width / height of the pictures: the post takes the shape of the picture
     const [ratios, setRatios] = useState<Record<string, number>>({});
     const index = Math.max(
@@ -276,6 +283,13 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
                 bucket={bucket}
                 userName={owner.userName}
                 linkTo={linkTo}
+              />
+            )}
+            {linkTo && !isLook && (
+              <InspirationLinks
+                inspirations={moodboard}
+                itemId={active.id}
+                userName={owner.userName}
               />
             )}
             <section

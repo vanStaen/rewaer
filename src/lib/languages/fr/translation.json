@@ -981,6 +981,8 @@
     "previousItem": "Pièce précédente",
     "nextItem": "Pièce suivante",
     "itemsOfLook": "Pièces de ce look",
-    "looksOfItem": "Dans ces looks"
+    "looksOfItem": "Dans ces looks",
+    "inspirationsOfItem": "Inspirations liées",
+    "untitledInspiration": "Inspiration"
   }
 }

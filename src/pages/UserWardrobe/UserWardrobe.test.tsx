@@ -10,6 +10,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { UserItems, UserLooks } from "./UserWardrobe";
 import { fetchUserWardrobe, fetchWardrobeLinks } from "./userWardrobeApi";
+import { fetchUserMoodboard } from "@pages/Moodboard/moodboardApi";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -30,6 +31,9 @@ jest.mock("@components/LikeDislikeButton/LikeDislikeButton", () => ({
   LikeDislikeButton: ({ readOnly }: { readOnly?: boolean }) => (
     <div data-testid="like-dislike">{readOnly ? "read only" : "can like"}</div>
   ),
+}));
+jest.mock("@pages/Moodboard/moodboardApi", () => ({
+  fetchUserMoodboard: jest.fn(),
 }));
 jest.mock("./userWardrobeApi", () => ({
   fetchUserWardrobe: jest.fn(),
@@ -56,6 +60,7 @@ describe("UserWardrobe", () => {
       { id: "2", title: "Chinos", mediaId: "2/b" },
     ]);
     (fetchWardrobeLinks as jest.Mock).mockResolvedValue([]);
+    (fetchUserMoodboard as jest.Mock).mockResolvedValue([]);
   });
 
   it.each([
@@ -159,5 +164,39 @@ describe("UserWardrobe", () => {
     await screen.findByTestId("element-viewer");
     await waitFor(() => expect(fetchWardrobeLinks).toHaveBeenCalled());
     expect(screen.queryByTestId("element-viewer-links")).toBeNull();
+  });
+
+  it("shows the inspirations an item is linked to, which open on the moodboard", async () => {
+    (fetchUserMoodboard as jest.Mock).mockResolvedValue([
+      {
+        id: 31,
+        text: "Paris street",
+        mediaId: "2/a",
+        linkedItems: [{ id: 1 }],
+      },
+      { id: 32, text: "Other", mediaId: "2/b", linkedItems: [{ id: 9 }] },
+    ]);
+    renderPage("/items/olga?item=1");
+    const viewer = await screen.findByTestId("element-viewer");
+    const tile = await within(viewer).findByRole("link", {
+      name: "Paris street",
+    });
+    expect(fetchUserMoodboard).toHaveBeenCalledWith("olga");
+    expect(tile).toHaveAttribute("href", "/moodboard/olga?inspiration=31");
+    expect(within(viewer).queryByRole("link", { name: "Other" })).toBeNull();
+    expect(viewer).toHaveTextContent("elementViewer.inspirationsOfItem");
+  });
+
+  it("hides the inspirations when the item is linked to none", async () => {
+    renderPage("/items/olga?item=1");
+    await screen.findByTestId("element-viewer");
+    await waitFor(() => expect(fetchUserMoodboard).toHaveBeenCalled());
+    expect(screen.queryByTestId("element-viewer-inspirations")).toBeNull();
+  });
+
+  it("does not load the moodboard for a look", async () => {
+    renderPage("/looks/olga?look=2");
+    await screen.findByTestId("element-viewer");
+    expect(fetchUserMoodboard).not.toHaveBeenCalled();
   });
 });
