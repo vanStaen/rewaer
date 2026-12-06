@@ -123,7 +123,14 @@
     "updatePassword": "Passwort aktualisieren",
     "linkNotValidAnymore": "Link ist nicht mehr gültig",
     "usernameShouldNotBeAnEmail": "Der Benutzername darf kein email sein",
-    "forbiddenUsername": "Der Benutzername is nicht verfügbar"
+    "forbiddenUsername": "Der Benutzername is nicht verfügbar",
+    "welcomeBack": "Willkommen zurück",
+    "loginSubtitle": "Melde dich an, um zu deinem Kleiderschrank, deinen Looks und deinem Moodboard zu gelangen.",
+    "forgotPassword": "Passwort vergessen?",
+    "signupTitle": "Konto erstellen",
+    "signupSubtitle": "Werde Teil von rewaer und schenke deiner Kleidung ein längeres Leben.",
+    "recoverSubtitle": "Gib deine E-Mail-Adresse ein und wir senden dir einen Link, um dein Passwort zurückzusetzen.",
+    "tagline": "Trag, was du hast. Lieb es länger."
   },
   "menu": {
     "profile": "Profile",

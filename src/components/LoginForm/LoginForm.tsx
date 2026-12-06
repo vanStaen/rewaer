@@ -1,11 +1,6 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { Form, Input, Button, Checkbox, notification } from "antd";
-import {
-  UserOutlined,
-  LockOutlined,
-  SyncOutlined,
-  LinkOutlined,
-} from "@ant-design/icons";
+import { UserOutlined, LockOutlined, MailOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { PasswordRecover } from "../PasswordRecover/PasswordRecover";
@@ -13,7 +8,7 @@ import { authStore } from "@stores/authStore/authStore.js";
 import { postVerifyEmailLink } from "./postVerifyEmailLink";
 import { validateEmail } from "@helpers/validateEmail";
 
-import "./LoginForm.less";
+import "../AuthForm/AuthForm.less";
 
 interface LoginFormValues {
   emailOrUsername: string;
@@ -21,180 +16,171 @@ interface LoginFormValues {
   remember?: boolean;
 }
 
+const ERROR_EMAIL_NOT_VERIFIED = "Error: Email is not verified!";
+const ERROR_PASSWORD_INCORRECT = "Error: Password is incorrect!";
+
 export const LoginForm: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isRecovery, setIsRecovery] = useState<boolean>(false);
-  const isEmail = useRef<string | undefined>(undefined);
+  // Last email typed in: prefills the recovery form, and the login form
+  // when coming back from it.
+  const [email, setEmail] = useState<string | undefined>(undefined);
   const { t } = useTranslation();
 
-  const submitHandler = async (values: LoginFormValues) => {
-    setIsLoading(true);
-    const emailOrUsername = values.emailOrUsername;
-    const isValidEmail = validateEmail(emailOrUsername);
-    if (isValidEmail) {
-      isEmail.current = values.emailOrUsername.toLowerCase();
+  const showEmailNotVerified = (address: string | undefined) => {
+    notification.error({
+      className: "authForm__notification",
+      duration: 0,
+      placement: "topLeft",
+      message: (
+        <>
+          <strong>{t("login.emailNotVerifyYet")}!</strong>{" "}
+          {t("login.checkPostBoxForVerificationLink")}.
+          <div>
+            <button
+              type="button"
+              className="authForm__link authForm__notificationAction"
+              onClick={() => {
+                postVerifyEmailLink(address);
+                notification.success({
+                  duration: 0,
+                  message: t("login.checkPostBoxForVerificationLink"),
+                  placement: "topLeft",
+                });
+              }}
+            >
+              <MailOutlined /> {t("login.clickToGetNewVerificationLink")}{" "}
+              {t("login.verifyYourEmail")}
+            </button>
+          </div>
+        </>
+      ),
+    });
+  };
+
+  const showPasswordIncorrect = () => {
+    notification.error({
+      className: "authForm__notification",
+      placement: "topLeft",
+      message: (
+        <>
+          <strong>{t("login.passwordIsIncorrect")}!</strong>
+          <br />
+          {t("login.pleaseCheckPasswordOrUse")}{" "}
+          <button
+            type="button"
+            className="authForm__link"
+            onClick={() => setIsRecovery(true)}
+          >
+            {t("login.recoverPassword")}
+          </button>{" "}
+          {t("login.feature")}.
+        </>
+      ),
+    });
+  };
+
+  const submitHandler = async ({
+    emailOrUsername,
+    password,
+    remember,
+  }: LoginFormValues) => {
+    const isEmail = validateEmail(emailOrUsername);
+    const typedEmail = isEmail ? emailOrUsername.toLowerCase() : undefined;
+    if (typedEmail) {
+      setEmail(typedEmail);
     }
-    const password = values.password;
-    const remember = values.remember;
+
+    setIsLoading(true);
     try {
-      let error: string | null = null;
-      if (isValidEmail) {
-        error = await authStore.login(
-          emailOrUsername,
-          null,
-          password,
-          remember,
-        );
-      } else {
-        error = await authStore.login(
-          null,
-          emailOrUsername,
-          password,
-          remember,
-        );
-      }
-      if (error) {
-        if (error === "Error: Email is not verified!") {
-          const errorMessage = (
-            <>
-              <strong>{t("login.emailNotVerifyYet")}!</strong>{" "}
-              {t("login.checkPostBoxForVerificationLink")}.
-              <div
-                className="login__verifyEmailLink"
-                onClick={() => {
-                  postVerifyEmailLink(isEmail.current);
-                  notification.success({
-                    duration: 0,
-                    message: t("login.checkPostBoxForVerificationLink"),
-                    placement: "topLeft",
-                  });
-                }}
-              >
-                <LinkOutlined /> {t("login.clickToGetNewVerificationLink")}
-                <span className="link"> {t("login.verifyYourEmail")}</span>.
-              </div>
-            </>
-          );
-          notification.error({
-            duration: 0,
-            message: errorMessage,
-            placement: "topLeft",
-          });
-        } else if (error === "Error: Password is incorrect!") {
-          const errorMessage = (
-            <>
-              <strong>{t("login.passwordIsIncorrect")}!</strong> <br />
-              {t("login.pleaseCheckPasswordOrUse")}
-              <span className="link" onClick={() => setIsRecovery(!isRecovery)}>
-                {" "}
-                {t("login.recoverPassword")}{" "}
-              </span>{" "}
-              {t("login.feature")}.
-            </>
-          );
-          notification.error({
-            message: errorMessage,
-            placement: "topLeft",
-          });
-        } else {
-          notification.error({
-            message: error,
-            placement: "topLeft",
-          });
-        }
+      const error: string | null = isEmail
+        ? await authStore.login(emailOrUsername, null, password, remember)
+        : await authStore.login(null, emailOrUsername, password, remember);
+
+      if (error === ERROR_EMAIL_NOT_VERIFIED) {
+        showEmailNotVerified(typedEmail);
+      } else if (error === ERROR_PASSWORD_INCORRECT) {
+        showPasswordIncorrect();
+      } else if (error) {
+        notification.error({ message: error, placement: "topLeft" });
       }
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error(error);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
-  return isRecovery ? (
-    <PasswordRecover setIsRecovery={setIsRecovery} email={isEmail.current} />
-  ) : (
-    <div className="login__full">
-      <div className="login__header">
-        {t("login.loginto")} <b>rewaer</b>
-        .com {t("login.logintoAfter")}
-      </div>
+  if (isRecovery) {
+    return <PasswordRecover setIsRecovery={setIsRecovery} email={email} />;
+  }
 
-      <Form
+  return (
+    <div className="authForm">
+      <header className="authForm__header">
+        <h1 className="authForm__title">{t("login.welcomeBack")}</h1>
+        <p className="authForm__subtitle">{t("login.loginSubtitle")}</p>
+      </header>
+
+      <Form<LoginFormValues>
         name="form_login"
-        className="login__form"
-        initialValues={{
-          email: isEmail.current,
-        }}
+        size="large"
+        initialValues={{ emailOrUsername: email, remember: false }}
         onFinish={submitHandler}
+        requiredMark={false}
       >
         <Form.Item
           name="emailOrUsername"
           rules={[
             {
               required: true,
+              whitespace: true,
               message: t("login.pleaseInputEmailOrUsername"),
             },
           ]}
         >
           <Input
-            prefix={<UserOutlined className="site-form-item-icon" />}
+            prefix={<UserOutlined />}
             placeholder={t("login.emailOrUsername")}
+            autoComplete="username"
+            autoCapitalize="none"
+            autoFocus
           />
         </Form.Item>
 
         <Form.Item
           name="password"
-          rules={[
-            {
-              required: true,
-              message: t("login.pleaseInputPassword"),
-            },
-          ]}
+          rules={[{ required: true, message: t("login.pleaseInputPassword") }]}
         >
           <Input.Password
-            prefix={<LockOutlined className="site-form-item-icon" />}
+            prefix={<LockOutlined />}
             placeholder={t("login.password")}
+            autoComplete="current-password"
           />
         </Form.Item>
 
-        <Form.Item
-          name="remember"
-          valuePropName="checked"
-          style={{ display: "inline-block", width: "calc(50%)" }}
-          // @ts-expect-error - defaultChecked is not in the type definition but is valid
-          defaultChecked={false}
-          className="login__checkBoxRemember"
-        >
-          <Checkbox className="login__remember">
-            {t("login.rememberMe")}
-          </Checkbox>
-        </Form.Item>
-
-        <Form.Item
-          name="passwordRecover"
-          className="login__passwordRecover"
-          style={{
-            display: "inline-block",
-            width: "calc(50%)",
-            textAlign: "right",
-          }}
-        >
-          <span className="link" onClick={() => setIsRecovery(!isRecovery)}>
-            {t("login.recoverPassword").replace(/^\w/, (c: string) =>
-              c.toUpperCase(),
-            )}
-          </span>
-        </Form.Item>
-
-        <Form.Item>
-          <Button
-            type="primary"
-            htmlType="submit"
-            className="login__formbutton"
+        <div className="authForm__options">
+          <Form.Item name="remember" valuePropName="checked" noStyle>
+            <Checkbox>{t("login.rememberMe")}</Checkbox>
+          </Form.Item>
+          <button
+            type="button"
+            className="authForm__link"
+            onClick={() => setIsRecovery(true)}
           >
-            {isLoading ? <SyncOutlined spin /> : t("login.logMeIn")}
-          </Button>
-        </Form.Item>
+            {t("login.forgotPassword")}
+          </button>
+        </div>
+
+        <Button
+          type="primary"
+          htmlType="submit"
+          className="authForm__submit"
+          loading={isLoading}
+        >
+          {t("login.logMeIn")}
+        </Button>
       </Form>
     </div>
   );

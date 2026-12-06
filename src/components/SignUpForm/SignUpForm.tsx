@@ -1,11 +1,10 @@
 import React, { useState } from "react";
-import { Form, Input, Button, Checkbox, notification, Tooltip } from "antd";
+import { Form, Input, Button, Checkbox, notification } from "antd";
 import {
   UserOutlined,
   MailOutlined,
   LockOutlined,
-  SyncOutlined,
-  SmileOutlined,
+  IdcardOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -13,22 +12,14 @@ import { postUsernameTaken } from "./postUsernameTaken";
 import { checkUsernameforbidden } from "./checkUsernameforbidden";
 import { postVerifyEmailLink } from "../LoginForm/postVerifyEmailLink";
 import { postAddUser } from "./postAddUser";
-import { AlreadyMember } from "./AlreadyMember";
 
-import "./SignUpForm.less";
+import "../AuthForm/AuthForm.less";
 
 export interface SignUpFormProps {
   setShowLogin: (show: boolean) => void;
 }
 
 // TODO create service/privacy/settings pages
-
-type ValidateStatus =
-  | "success"
-  | "warning"
-  | "error"
-  | "validating"
-  | undefined;
 
 interface SignUpFormValues {
   firstname: string;
@@ -41,77 +32,52 @@ interface SignUpFormValues {
   honeypot?: string;
 }
 
-export const SignUpForm: React.FC<SignUpFormProps> = (props) => {
+// eslint-disable-next-line no-useless-escape
+const REGEX_EMAIL = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+
+// Wait for the user to stop typing before checking the username
+const USERNAME_VALIDATE_DEBOUNCE_MS = 300;
+
+export const SignUpForm: React.FC<SignUpFormProps> = ({ setShowLogin }) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isValidUsername, setIsValidUsername] =
-    useState<ValidateStatus>(undefined);
-  const [errorMsgUsername, setErrorMsgUsername] = useState<
-    string | null | undefined
-  >(undefined);
   const { t, i18n } = useTranslation();
   const language = i18n.language.slice(0, 2);
 
-  const changeUserNameHandler = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const username = e.target.value;
-    if (username === "") {
-      setIsValidUsername("error");
-      setErrorMsgUsername(null);
-    } else {
-      setIsValidUsername("validating");
-      setErrorMsgUsername(null);
-      const isUsernameTaken = await postUsernameTaken(username);
-      if (isUsernameTaken === true) {
-        setIsValidUsername("error");
-        setErrorMsgUsername(t("login.usernameIsAlreadyTaken"));
-      } else if (isUsernameTaken === false) {
-        if (username.includes(" ")) {
-          setIsValidUsername("error");
-          setErrorMsgUsername(t("login.spacesinUsername"));
-        } else {
-          // eslint-disable-next-line
-          const regexEmail = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-          if (username.match(regexEmail)) {
-            setIsValidUsername("error");
-            setErrorMsgUsername(t("login.usernameShouldNotBeAnEmail"));
-          } else {
-            const isUsernameForbidden = await checkUsernameforbidden(username);
-            if (isUsernameForbidden === true) {
-              setIsValidUsername("error");
-              setErrorMsgUsername(t("login.forbiddenUsername"));
-            } else {
-              setIsValidUsername("success");
-              setErrorMsgUsername(null);
-            }
-          }
-        }
-      }
+  // Returns the reason why a username can't be used, or null if it can.
+  // The checks done locally come first, so the server is only asked about
+  // usernames that could be valid.
+  const usernameError = async (username: string): Promise<string | null> => {
+    if (username.includes(" ")) {
+      return t("login.spacesinUsername");
     }
+    if (REGEX_EMAIL.test(username)) {
+      return t("login.usernameShouldNotBeAnEmail");
+    }
+    if (await checkUsernameforbidden(username)) {
+      return t("login.forbiddenUsername");
+    }
+    if (await postUsernameTaken(username)) {
+      return t("login.usernameIsAlreadyTaken");
+    }
+    return null;
   };
 
   const submitHandler = async (values: SignUpFormValues) => {
-    const honeypot = values.honeypot || "";
-
     // Honeypot check: if this hidden field is filled, a bot submitted the form
+    const honeypot = values.honeypot || "";
     if (honeypot) {
       return;
     }
 
-    setIsLoading(true);
-    const firstname = values.firstname;
-    const lastname = values.lastname;
-    const username = values.username;
     const email = values.email.toLowerCase();
-    const password = values.password;
-
+    setIsLoading(true);
     try {
       await postAddUser(
-        firstname,
-        lastname,
-        username,
+        values.firstname,
+        values.lastname,
+        values.username,
         email,
-        password,
+        values.password,
         language,
         honeypot,
       );
@@ -121,27 +87,29 @@ export const SignUpForm: React.FC<SignUpFormProps> = (props) => {
         placement: "topLeft",
         duration: 0,
       });
-      props.setShowLogin(true);
+      setShowLogin(true);
     } catch (error: any) {
       notification.error({
         message: error.message,
         placement: "topLeft",
       });
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   return (
-    <div className="signup__full">
-      <div className="signup__header">
-        {t("login.signinto")} <b>rewaer</b>
-        .com {t("login.signintoAfter")}
-      </div>
+    <div className="authForm">
+      <header className="authForm__header">
+        <h1 className="authForm__title">{t("login.signupTitle")}</h1>
+        <p className="authForm__subtitle">{t("login.signupSubtitle")}</p>
+      </header>
 
-      <Form
+      <Form<SignUpFormValues>
         name="form_signup"
-        className="signup__form"
+        size="large"
         onFinish={submitHandler}
+        requiredMark={false}
       >
         {/* Honeypot field: hidden from real users, bots will fill this */}
         <div
@@ -157,82 +125,70 @@ export const SignUpForm: React.FC<SignUpFormProps> = (props) => {
             />
           </Form.Item>
         </div>
-        <Form.Item
-          name="firstname"
-          style={{ display: "inline-block", width: "calc(50% - 12px)" }}
-          rules={[
-            {
-              required: true,
-              message: t("login.firstNameMissing"),
-            },
-          ]}
-        >
-          <Input
-            prefix={<UserOutlined className="site-form-item-icon" />}
-            placeholder={t("login.firstName")}
-          />
-        </Form.Item>
-        <span
-          style={{
-            display: "inline-block",
-            width: "24px",
-            lineHeight: "32px",
-            textAlign: "center",
-          }}
-        ></span>
-        <Form.Item
-          name="lastname"
-          style={{ display: "inline-block", width: "calc(50% - 12px)" }}
-          rules={[
-            {
-              required: true,
-              message: t("login.lastNameMissing"),
-            },
-          ]}
-        >
-          <Input
-            prefix={<SmileOutlined className="site-form-item-icon" />}
-            placeholder={t("login.lastName")}
-          />
-        </Form.Item>
 
-        <Tooltip
-          trigger={["hover"]}
-          title={
-            errorMsgUsername
-              ? errorMsgUsername === t("login.usernameIsAlreadyTaken")
-                ? t("login.alreadyTaken")
-                : t("login.doNotUseSpaces")
-              : null
-          }
-          placement="left"
-        >
+        <div className="authForm__row">
           <Form.Item
-            name="username"
-            validateStatus={isValidUsername}
-            hasFeedback
+            name="firstname"
             rules={[
               {
                 required: true,
-                message: t("login.howShouldWeCallYou"),
-              },
-              {
-                validator(_, value) {
-                  if (value && isValidUsername === "error") {
-                    return Promise.reject(new Error(errorMsgUsername || ""));
-                  }
-                  return Promise.resolve();
-                },
+                whitespace: true,
+                message: t("login.firstNameMissing"),
               },
             ]}
           >
             <Input
-              prefix={<UserOutlined className="site-form-item-icon" />}
-              placeholder={t("login.pickUsername")}
-              onChange={changeUserNameHandler}
+              prefix={<IdcardOutlined />}
+              placeholder={t("login.firstName")}
+              autoComplete="given-name"
+              autoFocus
             />
           </Form.Item>
-        </Tooltip>
+          <Form.Item
+            name="lastname"
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: t("login.lastNameMissing"),
+              },
+            ]}
+          >
+            <Input
+              placeholder={t("login.lastName")}
+              autoComplete="family-name"
+            />
+          </Form.Item>
+        </div>
+
+        <Form.Item
+          name="username"
+          hasFeedback
+          validateDebounce={USERNAME_VALIDATE_DEBOUNCE_MS}
+          rules={[
+            { required: true, message: t("login.howShouldWeCallYou") },
+            {
+              async validator(_, value?: string) {
+                if (!value) {
+                  return;
+                }
+                const error = await usernameError(value);
+                if (error) {
+                  throw new Error(error);
+                }
+              },
+            },
+          ]}
+        >
+          <Input
+            prefix={<UserOutlined />}
+            placeholder={t("login.pickUsername")}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+          />
+        </Form.Item>
+
         <Form.Item
           name="email"
           rules={[
@@ -244,23 +200,24 @@ export const SignUpForm: React.FC<SignUpFormProps> = (props) => {
           ]}
         >
           <Input
-            prefix={<MailOutlined className="site-form-item-icon" />}
+            prefix={<MailOutlined />}
             placeholder="Email"
+            type="email"
+            autoComplete="email"
+            autoCapitalize="none"
           />
         </Form.Item>
 
         <Form.Item
           name="password"
           rules={[
-            {
-              required: true,
-              message: t("login.pleaseInputYourPassword"),
-            },
+            { required: true, message: t("login.pleaseInputYourPassword") },
           ]}
         >
           <Input.Password
-            prefix={<LockOutlined className="site-form-item-icon" />}
+            prefix={<LockOutlined />}
             placeholder={t("login.choosePassword")}
+            autoComplete="new-password"
           />
         </Form.Item>
 
@@ -269,12 +226,9 @@ export const SignUpForm: React.FC<SignUpFormProps> = (props) => {
           dependencies={["password"]}
           hasFeedback
           rules={[
-            {
-              required: true,
-              message: t("login.pleaseConfirmYourPassword"),
-            },
+            { required: true, message: t("login.pleaseConfirmYourPassword") },
             ({ getFieldValue }) => ({
-              validator(_: any, value: string) {
+              validator(_, value?: string) {
                 if (!value || getFieldValue("password") === value) {
                   return Promise.resolve();
                 }
@@ -286,8 +240,9 @@ export const SignUpForm: React.FC<SignUpFormProps> = (props) => {
           ]}
         >
           <Input.Password
-            prefix={<LockOutlined className="site-form-item-icon" />}
+            prefix={<LockOutlined />}
             placeholder={t("login.confirmYourPassword")}
+            autoComplete="new-password"
           />
         </Form.Item>
 
@@ -296,12 +251,14 @@ export const SignUpForm: React.FC<SignUpFormProps> = (props) => {
           valuePropName="checked"
           rules={[
             {
-              required: true,
-              message: t("login.pleaseAcceptTerms"),
+              validator: (_, value?: boolean) =>
+                value
+                  ? Promise.resolve()
+                  : Promise.reject(new Error(t("login.pleaseAcceptTerms"))),
             },
           ]}
         >
-          <Checkbox className="signup__terms">
+          <Checkbox className="authForm__terms">
             {t("login.creatingAccountMeans")}{" "}
             <a href="/service">{t("login.termsService")}</a>,{" "}
             <a href="/privacy">{t("login.privacyPolicy")}</a>
@@ -311,21 +268,14 @@ export const SignUpForm: React.FC<SignUpFormProps> = (props) => {
           </Checkbox>
         </Form.Item>
 
-        <Form.Item>
-          <Button
-            type="primary"
-            htmlType="submit"
-            className="signup__formbutton"
-          >
-            {isLoading ? <SyncOutlined spin /> : t("login.createAccount")}
-          </Button>
-          <div className="signup__showAlreadyMember">
-            <AlreadyMember
-              setShowLogin={props.setShowLogin}
-              showLogin={false}
-            />
-          </div>
-        </Form.Item>
+        <Button
+          type="primary"
+          htmlType="submit"
+          className="authForm__submit"
+          loading={isLoading}
+        >
+          {t("login.createAccount")}
+        </Button>
       </Form>
     </div>
   );

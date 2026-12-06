@@ -27,8 +27,8 @@ jest.mock("../../components/LanguageDropDown/LanguageDropDown", () => ({
   LanguageDropDown: () => <div>LanguageDropDown</div>,
 }));
 
-jest.mock("../../helpers/dev/checkMobileTablet.js", () => ({
-  isMobileCheck: jest.fn(() => false),
+jest.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
 }));
 
 describe("Welcome", () => {
@@ -37,6 +37,7 @@ describe("Welcome", () => {
     expect(screen.getByText("LoginForm")).toBeInTheDocument();
     expect(screen.getByText("Go to Sign Up")).toBeInTheDocument();
     expect(screen.getByText("LanguageDropDown")).toBeInTheDocument();
+    expect(screen.getByText("login.tagline")).toBeInTheDocument();
   });
 
   it("toggles to SignUpForm when AlreadyMember button is clicked", () => {
@@ -44,6 +45,17 @@ describe("Welcome", () => {
     fireEvent.click(screen.getByText("Go to Sign Up"));
     expect(screen.getByText("SignUpForm")).toBeInTheDocument();
     expect(screen.getByText("Go to Login")).toBeInTheDocument();
+  });
+
+  it("renders SignUpForm when showLogin is false", () => {
+    render(<Welcome showLogin={false} />);
+    expect(screen.getByText("SignUpForm")).toBeInTheDocument();
+  });
+
+  it("goes back to LoginForm once signed up", () => {
+    render(<Welcome showLogin={false} />);
+    fireEvent.click(screen.getByText("Back to Login"));
+    expect(screen.getByText("LoginForm")).toBeInTheDocument();
   });
 
   it("toggles back to LoginForm from SignUpForm", () => {

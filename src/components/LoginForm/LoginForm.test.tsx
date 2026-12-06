@@ -69,7 +69,7 @@ describe("LoginForm", () => {
         "test@example.com",
         null,
         "password123",
-        undefined,
+        false,
       ),
     );
   });
@@ -117,9 +117,35 @@ describe("LoginForm", () => {
 
   it("switches to recovery mode and back", () => {
     render(<LoginForm />);
-    fireEvent.click(screen.getByText(/login.recoverPassword/i));
+    fireEvent.click(screen.getByText("login.forgotPassword"));
     expect(screen.getByText(/PasswordRecover/)).toBeInTheDocument();
     fireEvent.click(screen.getByText("Back"));
     expect(screen.getByText("login.logMeIn")).toBeInTheDocument();
+  });
+
+  it("prefills the recovery form with the email typed in", async () => {
+    mockLogin.mockResolvedValue("Error: Password is incorrect!");
+    render(<LoginForm />);
+    fireEvent.change(screen.getByPlaceholderText("login.emailOrUsername"), {
+      target: { value: "Test@Example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("login.password"), {
+      target: { value: "wrongpass" },
+    });
+    fireEvent.click(screen.getByText("login.logMeIn"));
+    await waitFor(() => expect(mockLogin).toHaveBeenCalled());
+    fireEvent.click(screen.getByText("login.forgotPassword"));
+    expect(
+      screen.getByText(/PasswordRecover test@example.com/),
+    ).toBeInTheDocument();
+  });
+
+  it("does not submit when fields are empty", async () => {
+    render(<LoginForm />);
+    fireEvent.click(screen.getByText("login.logMeIn"));
+    expect(
+      await screen.findByText("login.pleaseInputEmailOrUsername"),
+    ).toBeInTheDocument();
+    expect(mockLogin).not.toHaveBeenCalled();
   });
 });
