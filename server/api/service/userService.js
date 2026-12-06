@@ -11,6 +11,7 @@ import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import {
+  hidesProfileFrom,
   lookPictureVisibility,
   showsPrivateToFriend,
 } from "../../lib/privateSharing.js";
@@ -59,8 +60,9 @@ const clampInt = (value, fallback, min, max) => {
 };
 
 /**
- * Who owns the profile `userName`, whether they blocked `viewer`, and the
- * visibility condition of the looks and items `viewer` may see.
+ * Who owns the profile `userName`, whether they blocked `viewer`, whether
+ * they hide their profile from `viewer` (not a friend), and the visibility
+ * condition of the looks and items `viewer` may see.
  * `lookPictures`: the condition on the pictures of the looks shown.
  */
 const profileAccess = async (userName, viewer) => {
@@ -76,17 +78,20 @@ const profileAccess = async (userName, viewer) => {
     return {
       owner,
       isBlocked: false,
+      isHidden: await hidesProfileFrom(owner, undefined),
       visibility: notPrivate,
       lookPictures,
     };
   }
-  const [isBlocked, withPrivate] = await Promise.all([
+  const [isBlocked, isHidden, withPrivate] = await Promise.all([
     moderationService.hasBlocked(owner.id, viewer.userId),
+    hidesProfileFrom(owner, viewer.userId),
     showsPrivateToFriend(owner, viewer.userId),
   ]);
   return {
     owner,
     isBlocked,
+    isHidden,
     visibility: withPrivate ? {} : notPrivate,
     lookPictures,
   };
@@ -156,9 +161,10 @@ export const userService = {
    */
   async getProfileByName(userName, viewer = {}) {
     const access = await profileAccess(userName, viewer);
-    const { owner, isBlocked } = access;
-    // A user who blocked the visitor only shows their name and avatar
-    if (isBlocked) {
+    const { owner, isBlocked, isHidden } = access;
+    // A user who blocked the visitor, or who hides their profile from the
+    // people who are not their friends, only shows their name and avatar
+    if (isBlocked || isHidden) {
       const user = await User.findOne({
         where: { id: owner.id },
         attributes: PROFILE_USER_ATTRIBUTES,
@@ -235,7 +241,8 @@ export const userService = {
   /**
    * A page of the active looks or items (`kind`) of a user, newest first, as
    * `viewer` may see them (see getProfileByName), with their total count.
-   * Nothing is shown to a visitor the user blocked.
+   * Nothing is shown to a visitor the user blocked, nor to the people who are
+   * not their friends if the user hides their profile from them.
    */
   async getProfileElements(userName, kind, viewer = {}, page = {}) {
     if (!PROFILE_ELEMENT_KINDS.includes(kind)) {
@@ -249,7 +256,7 @@ export const userService = {
       PROFILE_ELEMENTS_MAX_LIMIT,
     );
     const access = await profileAccess(userName, viewer);
-    if (access.isBlocked) {
+    if (access.isBlocked || access.isHidden) {
       return { elements: [], total: 0 };
     }
     const Model = kind === "items" ? Item : Look;

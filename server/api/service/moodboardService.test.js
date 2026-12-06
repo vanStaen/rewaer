@@ -60,6 +60,7 @@ jest.mock("../../lib/privateSharing.js", () => ({
   showsPrivateToFriendById: jest.fn(),
   acceptsFromVisitor: jest.fn(),
   INSPIRATIONS_FROM_FRIENDS_ONLY: "inspirationsFromFriendsOnly",
+  hidesProfileFrom: jest.fn(() => Promise.resolve(false)),
 }));
 
 const OWNER = 1;

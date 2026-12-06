@@ -21,6 +21,7 @@ jest.mock("./moderationService.js", () => ({
 }));
 jest.mock("../../lib/privateSharing.js", () => ({
   privateVisibility: jest.fn(),
+  hidesProfileFrom: jest.fn(() => Promise.resolve(false)),
   lookPictureVisibility: jest.fn(() => ({})),
 }));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({

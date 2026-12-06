@@ -1,6 +1,10 @@
 import {
   acceptsFromVisitor,
   areFriends,
+  HIDE_LOOKS_FROM_SEARCH,
+  HIDE_PROFILE_TO_STRANGERS,
+  hidesProfileFrom,
+  usersHidingFrom,
   INSPIRATIONS_FROM_FRIENDS_ONLY,
   LOOKS_FROM_FRIENDS_ONLY,
   LOOKS_WITH_PICTURE_ONLY,
@@ -14,9 +18,11 @@ import { Op } from "sequelize";
 import { User } from "../models/User.js";
 import { Usersfriend } from "../models/Usersfriend.js";
 
-jest.mock("../models/User.js", () => ({ User: { findOne: jest.fn() } }));
+jest.mock("../models/User.js", () => ({
+  User: { findOne: jest.fn(), findAll: jest.fn() },
+}));
 jest.mock("../models/Usersfriend.js", () => ({
-  Usersfriend: { findOne: jest.fn() },
+  Usersfriend: { findOne: jest.fn(), findAll: jest.fn() },
 }));
 
 const owner = (settings) => ({
@@ -206,6 +212,72 @@ describe("privateSharing", () => {
           INSPIRATIONS_FROM_FRIENDS_ONLY,
         ),
       ).resolves.toBe(false);
+    });
+  });
+
+  describe("hidesProfileFrom", () => {
+    const hidden = owner({ [HIDE_PROFILE_TO_STRANGERS]: true });
+
+    it("hides the profile from someone who is not a friend", async () => {
+      Usersfriend.findOne.mockResolvedValue(null);
+      await expect(hidesProfileFrom(hidden, 2)).resolves.toBe(true);
+    });
+
+    it("hides it from visitors who are not logged in", async () => {
+      await expect(hidesProfileFrom(hidden, undefined)).resolves.toBe(true);
+    });
+
+    it("shows it to friends and to the owner", async () => {
+      Usersfriend.findOne.mockResolvedValue({ id: 3 });
+      await expect(hidesProfileFrom(hidden, 2)).resolves.toBe(false);
+      await expect(hidesProfileFrom(hidden, 1)).resolves.toBe(false);
+      await expect(hidesProfileFrom(hidden, "1")).resolves.toBe(false);
+    });
+
+    it("shows it to everyone when the setting is off", async () => {
+      await expect(hidesProfileFrom(owner({}), undefined)).resolves.toBe(false);
+      await expect(hidesProfileFrom(owner({}), 2)).resolves.toBe(false);
+      expect(Usersfriend.findOne).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("usersHidingFrom", () => {
+    const user = (id, settings) => ({
+      id,
+      profilSettings: JSON.stringify(settings),
+    });
+    const KEYS = [HIDE_LOOKS_FROM_SEARCH, HIDE_PROFILE_TO_STRANGERS];
+
+    beforeEach(() => {
+      User.findAll.mockResolvedValue([
+        user(1, { [HIDE_LOOKS_FROM_SEARCH]: true }),
+        user(3, { [HIDE_PROFILE_TO_STRANGERS]: true }),
+        user(4, { [HIDE_LOOKS_FROM_SEARCH]: true }),
+        // Preselected by the regexp, but the setting is off
+        user(5, { other: '"hideLooksToStrangers":true' }),
+      ]);
+    });
+
+    it("leaves out the viewer and their friends", async () => {
+      Usersfriend.findAll.mockResolvedValue([{ userId: 4 }]);
+      await expect(usersHidingFrom(KEYS, 1)).resolves.toEqual([3]);
+      expect(Usersfriend.findAll.mock.calls[0][0].where).toMatchObject({
+        friendId: 1,
+        pending: false,
+      });
+    });
+
+    it("hides all of them from visitors not logged in", async () => {
+      await expect(usersHidingFrom(KEYS, undefined)).resolves.toEqual([
+        1, 3, 4,
+      ]);
+      expect(Usersfriend.findAll).not.toHaveBeenCalled();
+    });
+
+    it("asks nothing more when nobody hides anything", async () => {
+      User.findAll.mockResolvedValue([]);
+      await expect(usersHidingFrom(KEYS, 2)).resolves.toEqual([]);
+      expect(Usersfriend.findAll).not.toHaveBeenCalled();
     });
   });
 });

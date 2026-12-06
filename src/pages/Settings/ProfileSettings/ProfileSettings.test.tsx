@@ -93,7 +93,7 @@ describe("ProfileSettings", () => {
     render(<ProfileSettings />);
 
     expect(screen.getAllByRole("img", { name: "settings.help" })).toHaveLength(
-      6,
+      8,
     );
   });
 });

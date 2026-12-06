@@ -47,11 +47,13 @@ const PRIVACY_SETTINGS: {
     key: "hideLooksToStrangers",
     label: "profile.hideLooksToStrangers",
     icon: <SearchOutlined />,
+    hasTooltip: true,
   },
   {
     key: "hideItemsToStrangers",
     label: "profile.hideItemsToStrangers",
     icon: <SkinOutlined />,
+    hasTooltip: true,
   },
   {
     key: "showPrivateToFriends",
