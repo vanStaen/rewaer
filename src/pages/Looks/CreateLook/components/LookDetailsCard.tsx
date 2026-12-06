@@ -9,12 +9,16 @@ type Language = "en" | "de" | "fr";
 
 interface LookDetailsCardProps {
   title: string;
-  category: string | null;
-  season: string | null;
+  category?: string | null;
+  season?: string | null;
   language: Language;
   onTitleChange: (value: string) => void;
-  onCategoryChange: (value: string | null) => void;
-  onSeasonChange: (value: string | null) => void;
+  onCategoryChange?: (value: string | null) => void;
+  onSeasonChange?: (value: string | null) => void;
+  /** Description under the title of the card (default: lookDetailsDesc) */
+  description?: string;
+  /** Only the title: no category nor season (a look for someone else) */
+  titleOnly?: boolean;
 }
 
 const toOptions = (
@@ -34,13 +38,17 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
   onTitleChange,
   onCategoryChange,
   onSeasonChange,
+  description,
+  titleOnly = false,
 }) => {
   const { t } = useTranslation();
 
   return (
     <section className="createLook__card createLook__details">
       <h2 className="createLook__cardTitle">{t("createLook.lookDetails")}</h2>
-      <p className="createLook__cardText">{t("createLook.lookDetailsDesc")}</p>
+      <p className="createLook__cardText">
+        {description ?? t("createLook.lookDetailsDesc")}
+      </p>
 
       <div className="createLook__field">
         <label htmlFor="create-look-title" className="createLook__label">
@@ -57,37 +65,41 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
         />
       </div>
 
-      <div className="createLook__field">
-        <label htmlFor="create-look-category" className="createLook__label">
-          {t("createLook.category")}
-        </label>
-        <Select
-          id="create-look-category"
-          size="large"
-          allowClear
-          value={category ?? undefined}
-          placeholder={t("looks.selectCategory")}
-          options={toOptions(lookCategory, language)}
-          onChange={(value) => onCategoryChange(value ?? null)}
-          className="createLook__select"
-        />
-      </div>
+      {!titleOnly && (
+        <>
+          <div className="createLook__field">
+            <label htmlFor="create-look-category" className="createLook__label">
+              {t("createLook.category")}
+            </label>
+            <Select
+              id="create-look-category"
+              size="large"
+              allowClear
+              value={category ?? undefined}
+              placeholder={t("looks.selectCategory")}
+              options={toOptions(lookCategory, language)}
+              onChange={(value) => onCategoryChange?.(value ?? null)}
+              className="createLook__select"
+            />
+          </div>
 
-      <div className="createLook__field">
-        <label htmlFor="create-look-season" className="createLook__label">
-          {t("createLook.season")}
-        </label>
-        <Select
-          id="create-look-season"
-          size="large"
-          allowClear
-          value={season ?? undefined}
-          placeholder={t("looks.selectSeason")}
-          options={toOptions(seasons, language)}
-          onChange={(value) => onSeasonChange(value ?? null)}
-          className="createLook__select"
-        />
-      </div>
+          <div className="createLook__field">
+            <label htmlFor="create-look-season" className="createLook__label">
+              {t("createLook.season")}
+            </label>
+            <Select
+              id="create-look-season"
+              size="large"
+              allowClear
+              value={season ?? undefined}
+              placeholder={t("looks.selectSeason")}
+              options={toOptions(seasons, language)}
+              onChange={(value) => onSeasonChange?.(value ?? null)}
+              className="createLook__select"
+            />
+          </div>
+        </>
+      )}
     </section>
   );
 };

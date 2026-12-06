@@ -57,3 +57,7 @@ export const getProfileElementPath = (
 /** Own moodboard with one inspiration open in the viewer */
 export const getMoodboardInspirationPath = (id: number | string): string =>
   `${MOODBOARD_PATH}?inspiration=${encodeURIComponent(String(id))}`;
+
+/** Page to create a look for another user, out of their items */
+export const getStyleLookPath = (userName: string): string =>
+  `${getProfilePath(userName)}/style`;

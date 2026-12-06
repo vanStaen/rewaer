@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { Looks } from "./pages/Looks/Looks";
 import { CreateLook } from "./pages/Looks/CreateLook/CreateLook";
+import { StyleLook } from "./pages/Looks/StyleLook/StyleLook";
 import { Items } from "./pages/Items/Items";
 import { QuickEdit } from "./pages/Items/QuickEdit/QuickEdit";
 import { LookQuickEdit } from "./pages/Looks/QuickEdit/LookQuickEdit";
@@ -190,6 +191,7 @@ const App: React.FC = observer(() => {
               <Route path="search/" element={<SearchPage />} />
               <Route path="admin/" element={<Admin />} />
               <Route path="user/:username" element={<Profile />} />
+              <Route path="user/:username/style" element={<StyleLook />} />
               {authStore.hasAccess ? (
                 <Route path="/" element={<Looks />} />
               ) : (

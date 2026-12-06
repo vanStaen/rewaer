@@ -21,6 +21,7 @@ jest.mock("../../models/User.js", () => ({ User: model() }));
 jest.mock("../../models/Item.js", () => ({ Item: model() }));
 jest.mock("../../models/Look.js", () => ({ Look: model() }));
 jest.mock("../../models/Inspiration.js", () => ({ Inspiration: model() }));
+jest.mock("../../models/Suggestedlook.js", () => ({ Suggestedlook: model() }));
 jest.mock("../../models/Usersfriend.js", () => ({ Usersfriend: model() }));
 jest.mock("../../models/Usersfollower.js", () => ({ Usersfollower: model() }));
 jest.mock("../../models/Notification.js", () => ({ Notification: model() }));

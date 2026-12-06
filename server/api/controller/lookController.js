@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { lookService } from "../service/lookService.js";
 import { wardrobeLinkService } from "../service/wardrobeLinkService.js";
+import { lookSuggestionService } from "../service/lookSuggestionService.js";
 import requireAuth from "../../middleware/requireAuth.js";
 import { sendError } from "../../lib/httpError.js";
 
@@ -42,6 +43,70 @@ router.get("/user/:userName/:id/items", async (req, res) => {
           req.params.id,
         ),
       );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// The looks visitors created for the user, waiting for their validation:
+// GET /look/suggestion
+router.get("/suggestion", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(await lookSuggestionService.getPendingSuggestions(req.userId));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// The looks the user created for another user, and their status:
+// GET /look/suggestion/sent/:userName
+router.get("/suggestion/sent/:userName", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(
+        await lookSuggestionService.getSentSuggestions(
+          req.userId,
+          req.params.userName,
+        ),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Create a look for another user (`userName` in the body), out of their
+// items: it waits for their validation
+router.post("/suggestion", async (req, res) => {
+  try {
+    res
+      .status(201)
+      .json(await lookSuggestionService.addSuggestion(req.userId, req.body));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Accept a look created for the user: it becomes one of their looks
+router.post("/suggestion/:id/accept", async (req, res) => {
+  try {
+    res
+      .status(201)
+      .json(
+        await lookSuggestionService.acceptSuggestion(req.userId, req.params.id),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Decline a look created for the user
+router.post("/suggestion/:id/decline", async (req, res) => {
+  try {
+    await lookSuggestionService.declineSuggestion(req.userId, req.params.id);
+    res.status(200).json({ success: true });
   } catch (err) {
     sendError(res, err);
   }

@@ -229,11 +229,10 @@
       "items": "Ouvrir les pièces en pleine page",
       "moodboard": "Ouvrir le moodboard en pleine page"
     },
-    "comingSoon": "Bientôt disponible",
     "noFriends": "Pas encore d'amis",
     "noFollowers": "Personne ne suit ce profil pour l'instant",
     "styleThem": "Habiller {{name}}",
-    "styleThemDescription": "Bientôt, tu pourras composer un look pour {{name}} avec les pièces de sa garde-robe.",
+    "styleThemDescription": "Compose un look pour {{name}} avec les pièces de sa garde-robe. {{name}} le valide avant qu'il rejoigne ses looks.",
     "createLookFor": "Créer un look pour {{name}}",
     "inspireThem": "Inspirer {{name}}",
     "inspireThemDescription": "Envoie à {{name}} une image d'un look qui te plaît, avec un lien ou une note. Elle ne sera visible que par {{name}}.",
@@ -241,7 +240,7 @@
     "inspirationPicture": "Choisis ou glisse une image",
     "sendInspiration": "Envoyer à {{name}}",
     "styledForYou": "Looks composés pour toi",
-    "styledForYouDescription": "Les looks que tes visiteurs composent pour toi, avec ta garde-robe, apparaîtront ici.",
+    "styledForYouDescription": "Les looks que tes visiteurs ont composés pour toi, avec ta garde-robe. Accepte-les pour les ajouter à tes looks.",
     "noSuggestedLooks": "Pas encore de look suggéré",
     "inspiredForYou": "Inspirations pour toi",
     "inspiredForYouDescription": "Les images de looks que tes visiteurs t'envoient arrivent sur ton moodboard.",
@@ -267,7 +266,19 @@
     "inspirationSent": "Inspiration envoyée à {{name}}",
     "inspirationSendFailed": "L'inspiration n'a pas pu être envoyée",
     "seeMoodboard_one": "La voir sur ton moodboard",
-    "seeMoodboard_other": "Voir les {{count}} sur ton moodboard"
+    "seeMoodboard_other": "Voir les {{count}} sur ton moodboard",
+    "styledBy": "Composé par",
+    "acceptLook": "Accepter",
+    "declineLook": "Refuser",
+    "openLook": "Ouvrir le look",
+    "suggestionAccepted": "Le look a été ajouté à tes looks",
+    "suggestionDeclined": "Le look a été refusé",
+    "suggestionModerationFailed": "Le look n'a pas pu être mis à jour. Réessaie.",
+    "suggestionStatus": {
+      "pending": "En attente de validation",
+      "accepted": "Accepté",
+      "declined": "Refusé"
+    }
   },
   "items": {
     "yourItems": "Vos pièces",
@@ -662,6 +673,23 @@
     "creating": "Création…",
     "createFailed": "Votre look n'a pas pu être créé. Veuillez réessayer."
   },
+  "styleLook": {
+    "tagline": "Choisis des pièces dans la garde-robe de {{name}} et donne un nom au look.",
+    "noItemsYetDesc": "Choisis des pièces dans la garde-robe de {{name}} pour composer ce look.",
+    "itemsTip": "Associe des pièces que {{name}} n'aurait peut-être jamais portées ensemble.",
+    "pickerTitle": "Ajouter des pièces de la garde-robe de {{name}}",
+    "searchItems": "Rechercher dans les pièces de {{name}}",
+    "noItemsInWardrobe": "{{name}} n'a encore aucune pièce que tu peux voir.",
+    "lookDetailsDesc": "Donne à ton look un nom qui plaira à {{name}}.",
+    "moderationTitle": "{{name}} a le dernier mot",
+    "moderationText": "Ton look attend la validation de {{name}}. Une fois accepté, il rejoint ses looks.",
+    "statusReady": "Tout est prêt. Tu peux l'envoyer à {{name}}.",
+    "send": "Envoyer à {{name}}",
+    "sending": "Envoi…",
+    "sent": "Ton look a été envoyé à {{name}}",
+    "sentDescription": "Il attend la validation de {{name}}.",
+    "sendFailed": "Ton look n'a pas pu être envoyé. Réessaie."
+  },
   "lookDetail": {
     "editLook": "Modifier le look",
     "editPhoto": "Modifier la photo",
@@ -823,7 +851,9 @@
       "friendAccepted": "a accepté votre demande d'ami",
       "default": "a du nouveau pour vous",
       "inspirationReceived": "t'a envoyé une inspiration",
-      "inspirationReposted": "a ajouté ton inspiration à son moodboard"
+      "inspirationReposted": "a ajouté ton inspiration à son moodboard",
+      "lookSuggested": "a composé un look pour toi",
+      "lookSuggestionAccepted": "a accepté le look que tu as composé"
     }
   },
   "errors": {
