@@ -55,6 +55,8 @@ interface MediaViewerProps {
   /** Labels of the dialog and of its arrows */
   labels: { dialog: string; previous: string; next: string };
   testId?: string;
+  /** Extra class of the picture area, e.g. to change its background */
+  mediaClassName?: string;
   /** The picture, and what goes over it */
   media: React.ReactNode;
   /** The side panel, next to the picture */
@@ -75,6 +77,7 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
   ratio = DEFAULT_RATIO,
   labels,
   testId,
+  mediaClassName,
   media,
   panel,
 }) => {
@@ -171,7 +174,11 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
 
       <div className="inspirationViewer__post">
         <div
-          className="inspirationViewer__media"
+          className={
+            mediaClassName
+              ? `inspirationViewer__media ${mediaClassName}`
+              : "inspirationViewer__media"
+          }
           style={{ "--ratio": ratio } as React.CSSProperties}
           onTouchStart={(event) => {
             const touch = event.touches[0];
