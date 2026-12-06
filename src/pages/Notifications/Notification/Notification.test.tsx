@@ -38,7 +38,8 @@ jest.mock("../../../stores/userStore/userStore.js", () => ({
 jest.mock("../../../stores/pageStore/pageStore", () => ({
   pageStore: {
     notifications: [],
-    setNotifications: jest.fn(),
+    removeNotification: jest.fn(),
+    markNotificationSeen: jest.fn(),
   },
 }));
 
@@ -103,6 +104,45 @@ describe("Notification", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/item/456");
   });
 
+  it("marks an unseen notification as seen when clicked", () => {
+    renderRow(friendRequest);
+
+    fireEvent.click(screen.getByTestId("notification-row-1"));
+    expect(pageStore.markNotificationSeen).toHaveBeenCalledWith("1");
+  });
+
+  it("marks it as seen when the user name link is clicked", () => {
+    renderRow(friendRequest);
+
+    fireEvent.click(screen.getByText("testuser"));
+    expect(pageStore.markNotificationSeen).toHaveBeenCalledWith("1");
+    expect(pageStore.markNotificationSeen).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens a new item of another user on their profile", () => {
+    renderRow({ ...itemLiked, id: "3", type: 4, actionData: 712 });
+
+    fireEvent.click(screen.getByTestId("notification-row-3"));
+    expect(mockNavigate).toHaveBeenCalledWith("/user/testuser?item=712");
+  });
+
+  it("does not mark it as seen again once seen", () => {
+    renderRow(itemLiked);
+
+    fireEvent.click(screen.getByTestId("notification-row-2"));
+    expect(pageStore.markNotificationSeen).not.toHaveBeenCalled();
+  });
+
+  it("does not mark it as seen on accept or delete", async () => {
+    mockDelete.mockResolvedValue(true);
+    renderRow(friendRequest);
+
+    fireEvent.click(screen.getByText("notifications.accept"));
+    fireEvent.click(screen.getByLabelText("notifications.delete"));
+    await waitFor(() => expect(mockDelete).toHaveBeenCalled());
+    expect(pageStore.markNotificationSeen).not.toHaveBeenCalled();
+  });
+
   it("opens the profile of the user for a friend request", () => {
     renderRow(friendRequest);
 
@@ -124,7 +164,7 @@ describe("Notification", () => {
 
     fireEvent.click(screen.getByLabelText("notifications.delete"));
     await waitFor(() =>
-      expect(pageStore.setNotifications).toHaveBeenCalledWith([friendRequest]),
+      expect(pageStore.removeNotification).toHaveBeenCalledWith("2"),
     );
     expect(mockDelete).toHaveBeenCalledWith("2");
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -136,6 +176,6 @@ describe("Notification", () => {
 
     fireEvent.click(screen.getByLabelText("notifications.delete"));
     await waitFor(() => expect(mockDelete).toHaveBeenCalled());
-    expect(pageStore.setNotifications).not.toHaveBeenCalled();
+    expect(pageStore.removeNotification).not.toHaveBeenCalled();
   });
 });

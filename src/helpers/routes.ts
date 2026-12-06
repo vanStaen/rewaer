@@ -42,3 +42,18 @@ export const ADD_ITEM_PATH = "/items/add";
 /** Path of the public profile of a user: /user/:userName */
 export const getProfilePath = (userName: string): string =>
   `/user/${encodeURIComponent(userName)}`;
+
+/**
+ * Public profile of a user with one of their elements open in the viewer:
+ * /user/:userName?item=<id> (or ?look=<id>, ?inspiration=<id>)
+ */
+export const getProfileElementPath = (
+  userName: string,
+  param: "item" | "look" | "inspiration",
+  id: number | string,
+): string =>
+  `${getProfilePath(userName)}?${param}=${encodeURIComponent(String(id))}`;
+
+/** Own moodboard with one inspiration open in the viewer */
+export const getMoodboardInspirationPath = (id: number | string): string =>
+  `${MOODBOARD_PATH}?inspiration=${encodeURIComponent(String(id))}`;

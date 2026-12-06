@@ -70,7 +70,13 @@ export const Notification: React.FC<NotificationProps> = observer(
       (friend: { userName: string }) => friend.userName === title,
     );
 
+    // A notification becomes seen once the user clicked it, or a link in it
+    const markSeen = (): void => {
+      if (!seen) pageStore.markNotificationSeen(id);
+    };
+
     const openHandler = (): void => {
+      markSeen();
       if (link) navigate(link);
     };
 
@@ -89,11 +95,7 @@ export const Notification: React.FC<NotificationProps> = observer(
       setIsRemoving(true);
       const result = await deleteNotification(id);
       if (result) {
-        pageStore.setNotifications(
-          pageStore.notifications.filter(
-            (notif: NotificationData) => notif.id !== id,
-          ),
-        );
+        pageStore.removeNotification(id);
       } else {
         setIsRemoving(false);
         toast.error({
@@ -123,7 +125,7 @@ export const Notification: React.FC<NotificationProps> = observer(
     const className = [
       "notification",
       seen ? "notification--seen" : "notification--new",
-      link ? "notification--clickable" : "",
+      link || !seen ? "notification--clickable" : "",
       isRemoving ? "notification--removing" : "",
     ]
       .filter(Boolean)
@@ -134,7 +136,7 @@ export const Notification: React.FC<NotificationProps> = observer(
         className={className}
         onClick={openHandler}
         onKeyDown={keyDownHandler}
-        tabIndex={link ? 0 : undefined}
+        tabIndex={link || !seen ? 0 : undefined}
         data-testid={`notification-row-${id}`}
       >
         <div
@@ -161,7 +163,11 @@ export const Notification: React.FC<NotificationProps> = observer(
         </div>
 
         <div className="notification__body">
-          <NotificationMessage type={type} title={title} />
+          <NotificationMessage
+            type={type}
+            title={title}
+            onLinkClick={markSeen}
+          />
           <time className="notification__date" dateTime={createdAt}>
             {!seen && <span className="notification__dot" aria-hidden="true" />}
             {dayjs(createdAt).fromNow()}

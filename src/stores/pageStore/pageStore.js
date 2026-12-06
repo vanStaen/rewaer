@@ -1,6 +1,20 @@
-import { action, makeObservable, observable } from "mobx";
-import { getNotifications } from "./getNotifications.js";
+import { action, makeObservable, observable, runInAction } from "mobx";
+import { getNotifications, getSeenNotifications } from "./getNotifications.js";
+import {
+  postNotificationSeen,
+  postNotificationsSeen,
+} from "../../pages/Notifications/postNotificationsSeen.ts";
 import { getUnreadMessagesCount } from "../../pages/Inbox/messageApi.ts";
+
+export const SEEN_NOTIFICATIONS_PAGE_SIZE = 10;
+
+const normalizeNotification = (notif) => ({
+  ...notif,
+  mediaUrl: notif.media_url,
+  actionData: notif.action_data,
+});
+
+const byIdDesc = (a, b) => Number(b.id) - Number(a.id);
 
 export class PageStore {
   showFloatingUploadForm = null;
@@ -9,7 +23,14 @@ export class PageStore {
   windowInnerWidth = null;
   quickEdit = false;
   showFilter = false;
+  // Notifications not clicked yet (all of them, refreshed periodically)
   notifications = [];
+  // Notifications already clicked, loaded page by page on the notifications page
+  seenNotifications = [];
+  seenNotificationsHasMore = true;
+  isLoadingSeenNotifications = false;
+  // Id of the last notification received from the server, to get the next page
+  seenNotificationsCursor = null;
   messages = [];
   unseenNotificationsCount = 0;
   unreadMessagesCount = 0;
@@ -32,6 +53,13 @@ export class PageStore {
       setShowFilter: action,
       notifications: observable,
       setNotifications: action,
+      seenNotifications: observable,
+      seenNotificationsHasMore: observable,
+      isLoadingSeenNotifications: observable,
+      resetSeenNotifications: action,
+      markNotificationSeen: action,
+      markAllNotificationsSeen: action,
+      removeNotification: action,
       messages: observable,
       setMessages: action,
       unseenNotificationsCount: observable,
@@ -94,22 +122,96 @@ export class PageStore {
     localStorage.setItem("darkMode", darkMode.toString());
   };
 
+  /** Refreshes the unseen notifications (and the badge of the bell) */
   fetchNotifications = async () => {
     try {
       const result = await getNotifications();
-      const cleanedResult = result.map((notif) => ({
-        ...notif,
-        mediaUrl: notif.media_url,
-        actionData: notif.action_data,
-      }));
-      this.setNotifications(cleanedResult);
-      const unSeenCount = cleanedResult.filter(
-        (notif) => notif.seen === false,
-      ).length;
-      this.setUnseenNotificationsCount(unSeenCount);
+      // Marked as seen here while the request was running: keep them seen
+      const seenIds = new Set(this.seenNotifications.map((notif) => notif.id));
+      const unseen = result
+        .map(normalizeNotification)
+        .filter((notif) => !notif.seen && !seenIds.has(notif.id));
+      this.setNotifications(unseen);
+      this.setUnseenNotificationsCount(unseen.length);
     } catch (e) {
       console.error("error loading notification: ", e);
     }
+  };
+
+  resetSeenNotifications = () => {
+    this.seenNotifications = [];
+    this.seenNotificationsHasMore = true;
+    this.seenNotificationsCursor = null;
+  };
+
+  /** Loads the next page of seen notifications (lazy loading) */
+  fetchMoreSeenNotifications = async () => {
+    if (this.isLoadingSeenNotifications || !this.seenNotificationsHasMore) {
+      return;
+    }
+    runInAction(() => {
+      this.isLoadingSeenNotifications = true;
+    });
+    try {
+      const { notifications, hasMore } = await getSeenNotifications(
+        SEEN_NOTIFICATIONS_PAGE_SIZE,
+        this.seenNotificationsCursor,
+      );
+      runInAction(() => {
+        const knownIds = new Set(
+          this.seenNotifications.map((notif) => notif.id),
+        );
+        const page = notifications.map(normalizeNotification);
+        this.seenNotifications = [
+          ...this.seenNotifications,
+          ...page.filter((notif) => !knownIds.has(notif.id)),
+        ].sort(byIdDesc);
+        if (page.length > 0) {
+          this.seenNotificationsCursor = page[page.length - 1].id;
+        }
+        this.seenNotificationsHasMore = hasMore;
+      });
+    } catch (e) {
+      console.error("error loading seen notifications: ", e);
+      runInAction(() => {
+        this.seenNotificationsHasMore = false;
+      });
+    } finally {
+      runInAction(() => {
+        this.isLoadingSeenNotifications = false;
+      });
+    }
+  };
+
+  /** Moves one notification from unseen to seen (after a click on it) */
+  markNotificationSeen = (id) => {
+    const notif = this.notifications.find((n) => n.id === id);
+    if (!notif) return;
+    this.notifications = this.notifications.filter((n) => n.id !== id);
+    this.unseenNotificationsCount = this.notifications.length;
+    this.seenNotifications = [
+      { ...notif, seen: true },
+      ...this.seenNotifications.filter((n) => n.id !== id),
+    ].sort(byIdDesc);
+    postNotificationSeen(id);
+  };
+
+  markAllNotificationsSeen = async () => {
+    const ids = new Set(this.notifications.map((n) => n.id));
+    if (ids.size === 0) return;
+    this.seenNotifications = [
+      ...this.notifications.map((n) => ({ ...n, seen: true })),
+      ...this.seenNotifications.filter((n) => !ids.has(n.id)),
+    ].sort(byIdDesc);
+    this.notifications = [];
+    this.unseenNotificationsCount = 0;
+    await postNotificationsSeen();
+  };
+
+  removeNotification = (id) => {
+    this.notifications = this.notifications.filter((n) => n.id !== id);
+    this.unseenNotificationsCount = this.notifications.length;
+    this.seenNotifications = this.seenNotifications.filter((n) => n.id !== id);
   };
 
   fetchUnreadMessagesCount = async () => {

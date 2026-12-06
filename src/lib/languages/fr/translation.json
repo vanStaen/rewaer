@@ -775,8 +775,10 @@
   "notifications": {
     "title": "Notifications",
     "subtitle": "Demandes d'ami, abonnés et ce qui se passe autour de vos vêtements et looks.",
-    "new": "Nouvelles",
-    "earlier": "Plus anciennes",
+    "unseen": "Non vues",
+    "seen": "Vues",
+    "markAllSeen": "Tout marquer comme vu",
+    "loading": "Chargement…",
     "emptyTitle": "Vous êtes à jour",
     "emptyDescription": "Les nouvelles demandes d'ami, abonnés, j'aime et partages apparaîtront ici.",
     "delete": "Supprimer la notification",

@@ -771,8 +771,10 @@
   "notifications": {
     "title": "Benachrichtigungen",
     "subtitle": "Freundschaftsanfragen, Follower und was mit deinen Teilen und Looks passiert.",
-    "new": "Neu",
-    "earlier": "Früher",
+    "unseen": "Ungesehen",
+    "seen": "Gesehen",
+    "markAllSeen": "Alle als gesehen markieren",
+    "loading": "Wird geladen…",
     "emptyTitle": "Du bist auf dem neuesten Stand",
     "emptyDescription": "Neue Freundschaftsanfragen, Follower, Likes und geteilte Teile erscheinen hier.",
     "delete": "Benachrichtigung löschen",
