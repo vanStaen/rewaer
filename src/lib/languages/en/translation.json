@@ -276,6 +276,10 @@
     "suggestionModerationFailed": "The look could not be updated. Please try again.",
     "loadMoreLooks": "Load more",
     "hideLook": "Hide this look",
+    "hideLookForever": "Hide this look forever?",
+    "hideLookForeverDescription": "It won't show here anymore. It stays in {{name}}'s looks.",
+    "hideLookConfirm": "Hide",
+    "keepLook": "Keep",
     "hideLookFailed": "The look could not be hidden. Please try again.",
     "suggestionStatus": {
       "pending": "Waiting for approval",

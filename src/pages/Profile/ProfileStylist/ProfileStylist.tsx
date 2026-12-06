@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button, Popover, Spin, Tag, Tooltip, notification } from "antd";
 import {
-  EyeInvisibleOutlined,
+  DeleteOutlined,
   GlobalOutlined,
   LockOutlined,
   SkinOutlined,
@@ -390,13 +390,19 @@ const PendingSuggestions: React.FC = () => {
 };
 
 /** On someone else's profile: the looks the visitor created for them */
-const SentSuggestions: React.FC<{ userName: string }> = ({ userName }) => {
+const SentSuggestions: React.FC<{ userName: string; name: string }> = ({
+  userName,
+  name,
+}) => {
   const { t } = useTranslation();
   const [load] = useState(() => () => fetchSentSuggestions(userName));
   const [suggestions, setSuggestions] = useSuggestions(load);
+  // The look whose trash can asks whether to hide it forever
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   /** Hides an accepted look, for good: it goes away at once */
   const hide = async (suggestion: LookSuggestion) => {
+    setConfirmingId(null);
     setSuggestions(
       (current) => current?.filter((s) => s.id !== suggestion.id) ?? null,
     );
@@ -437,17 +443,53 @@ const SentSuggestions: React.FC<{ userName: string }> = ({ userName }) => {
                 {t(`profile.suggestionStatus.${suggestion.status}`)}
               </Tag>
               {suggestion.status === "accepted" && (
-                <Tooltip title={t("profile.hideLook")} mouseEnterDelay={0.3}>
+                <Popover
+                  trigger="click"
+                  placement="topRight"
+                  open={confirmingId === suggestion.id}
+                  onOpenChange={(open) =>
+                    setConfirmingId(open ? suggestion.id : null)
+                  }
+                  title={t("profile.hideLookForever")}
+                  content={
+                    <div
+                      className="profileStylist__visibility"
+                      data-testid="hide-confirm"
+                    >
+                      <p className="profileStylist__visibilityText">
+                        {t("profile.hideLookForeverDescription", { name })}
+                      </p>
+                      <div className="profileStylist__visibilityActions">
+                        <Button
+                          size="small"
+                          className="profileStylist__decline"
+                          onClick={() => setConfirmingId(null)}
+                        >
+                          {t("profile.keepLook")}
+                        </Button>
+                        <Button
+                          size="small"
+                          type="primary"
+                          danger
+                          onClick={() => hide(suggestion)}
+                        >
+                          {t("profile.hideLookConfirm")}
+                        </Button>
+                      </div>
+                    </div>
+                  }
+                >
                   <button
                     type="button"
                     className="profileStylist__hide"
-                    onClick={() => hide(suggestion)}
                     aria-label={t("profile.hideLook")}
+                    aria-haspopup="dialog"
+                    aria-expanded={confirmingId === suggestion.id}
                     data-testid="hide-suggestion"
                   >
-                    <EyeInvisibleOutlined />
+                    <DeleteOutlined />
                   </button>
-                </Tooltip>
+                </Popover>
               )}
             </span>
           </div>
@@ -493,7 +535,7 @@ export const ProfileStylist: React.FC<ProfileStylistProps> = ({
       ) : (
         <>
           {mayStyle && userName && (
-            <SentSuggestions key={userName} userName={userName} />
+            <SentSuggestions key={userName} userName={userName} name={name} />
           )}
           {friendsOnly ? (
             <p className="profileStylist__empty">

@@ -94,8 +94,20 @@ describe("ProfileStylist, the looks sent", () => {
     renderStylist();
     await screen.findByText("Look 2");
     fireEvent.click(screen.getByTestId("hide-suggestion"));
+    expect(hideSentSuggestion).not.toHaveBeenCalled();
+    expect(await screen.findByText("profile.hideLookForever")).toBeTruthy();
+    fireEvent.click(screen.getByText("profile.hideLookConfirm"));
     expect(screen.queryByText("Look 2")).toBeNull();
     expect(hideSentSuggestion).toHaveBeenCalledWith("2");
+  });
+
+  it("keeps the look when the hiding is not confirmed", async () => {
+    renderStylist();
+    await screen.findByText("Look 2");
+    fireEvent.click(screen.getByTestId("hide-suggestion"));
+    fireEvent.click(await screen.findByText("profile.keepLook"));
+    expect(hideSentSuggestion).not.toHaveBeenCalled();
+    expect(screen.getByText("Look 2")).toBeTruthy();
   });
 
   it("shows the look again when it could not be hidden", async () => {
@@ -103,6 +115,7 @@ describe("ProfileStylist, the looks sent", () => {
     renderStylist();
     await screen.findByText("Look 2");
     fireEvent.click(screen.getByTestId("hide-suggestion"));
+    fireEvent.click(await screen.findByText("profile.hideLookConfirm"));
     await waitFor(() => expect(screen.getByText("Look 2")).toBeTruthy());
   });
 });
