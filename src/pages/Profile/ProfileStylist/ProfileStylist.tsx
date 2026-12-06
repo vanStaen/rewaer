@@ -218,13 +218,7 @@ const SentSuggestions: React.FC<{ userName: string }> = ({ userName }) => {
   const [suggestions] = useSuggestions(load);
 
   if (!suggestions?.length) {
-    return (
-      <div className="profileStylist__preview" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
-    );
+    return null;
   }
   return (
     <ul className="profileStylist__list">
@@ -287,14 +281,8 @@ export const ProfileStylist: React.FC<ProfileStylistProps> = ({
         <PendingSuggestions />
       ) : (
         <>
-          {mayStyle && userName ? (
+          {mayStyle && userName && (
             <SentSuggestions key={userName} userName={userName} />
-          ) : (
-            <div className="profileStylist__preview" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
           )}
           {friendsOnly ? (
             <p className="profileStylist__empty">

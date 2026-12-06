@@ -24,21 +24,6 @@
     font-size: 13px;
   }
 
-  // Empty slots hinting at the outfit the visitor will compose
-  &__preview {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 14px;
-
-    span {
-      aspect-ratio: 1;
-      border: 1px dashed @items-border-strong;
-      border-radius: @items-radius;
-      background: @items-bg;
-    }
-  }
-
   &__empty {
     margin: 0;
     color: @items-text-muted;

@@ -255,6 +255,30 @@ describe("Profile page", () => {
     expect(await screen.findByText("style page")).toBeInTheDocument();
   });
 
+  it("shows the card of the new profile only, after visiting another one", () => {
+    // A new element each time, so that the profile renders again
+    const tree = () => (
+      <MemoryRouter initialEntries={["/user/jdoe"]}>
+        <Routes>
+          <Route path="/user/:username" element={<Profile />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    const { rerender } = render(tree());
+    expect(screen.getByText("profile.styleThem")).toBeInTheDocument();
+    profileStore.id = 4;
+    rerender(tree());
+    expect(screen.getAllByText("profile.styleThem")).toHaveLength(1);
+    expect(screen.getAllByText("profile.inspireThem")).toHaveLength(1);
+  });
+
+  it("shows no empty placeholder before the visitor created a look", async () => {
+    const { container } = renderProfile();
+    await waitFor(() => expect(fetchSentSuggestions).toHaveBeenCalled());
+    expect(container.querySelector(".profileStylist__preview")).toBeNull();
+    expect(screen.queryByTestId("sent-suggestion")).not.toBeInTheDocument();
+  });
+
   it("shows the visitor the looks they created for the user, and their status", async () => {
     (fetchSentSuggestions as jest.Mock).mockResolvedValueOnce([
       {
