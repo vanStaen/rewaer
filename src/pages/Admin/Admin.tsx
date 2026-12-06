@@ -239,6 +239,15 @@ export const Admin: React.FC = observer(() => {
                 setSearchParams({ tab: key }, { replace: true })
               }
               items={[
+                ...(devMode
+                  ? [
+                      {
+                        key: "dev",
+                        label: <span className="admin__devLabel">Dev</span>,
+                        children: <DevTab />,
+                      },
+                    ]
+                  : []),
                 ...(isAdmin && stats
                   ? [
                       {
@@ -306,15 +315,6 @@ export const Admin: React.FC = observer(() => {
                           <span className="admin__dangerLabel">Danger</span>
                         ),
                         children: <DangerTab />,
-                      },
-                    ]
-                  : []),
-                ...(devMode
-                  ? [
-                      {
-                        key: "dev",
-                        label: <span className="admin__devLabel">Dev</span>,
-                        children: <DevTab />,
                       },
                     ]
                   : []),
