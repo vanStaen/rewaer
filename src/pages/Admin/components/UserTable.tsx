@@ -28,6 +28,7 @@ import {
 import { genderLabel, languageLabel } from "../helpers/labels";
 import { isAdminUser } from "../helpers/isAdmin";
 
+import { getProfilePath } from "@helpers/routes";
 type Filter = "all" | "unverified" | "archived" | "inactive" | "noContent";
 
 const FILTERS: { label: string; value: Filter }[] = [
@@ -130,7 +131,7 @@ export const UserTable: React.FC<UserTableProps> = ({
       sorter: (a, b) => a.userName.localeCompare(b.userName),
       render: (_, u) => (
         <div className="userTable__user">
-          <Link to={`/${u.userName}`}>{u.userName}</Link>
+          <Link to={getProfilePath(u.userName)}>{u.userName}</Link>
           <span className="userTable__muted">
             {[u.firstName, u.lastName].filter(Boolean).join(" ")}
           </span>

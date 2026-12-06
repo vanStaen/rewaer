@@ -38,7 +38,7 @@ const sendFriendRequestEmail = async (userId, friendId) => {
     return await mailService.sendTemplate("friendRequest", recipient.email, {
       firstName: recipient.firstName,
       userName: sender.userName,
-      link: `https://${MAIN_DOMAIN}/${encodeURIComponent(sender.userName)}`,
+      link: `https://${MAIN_DOMAIN}/user/${encodeURIComponent(sender.userName)}`,
       settingsLink: `https://${MAIN_DOMAIN}/editsettings`,
     });
   } catch (err) {

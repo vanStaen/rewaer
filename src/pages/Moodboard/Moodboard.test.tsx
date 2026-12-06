@@ -198,7 +198,7 @@ describe("Moodboard", () => {
     expect(cards()).toHaveLength(1);
     expect(
       within(cards()[0]).getByRole("link", { name: "vic" }),
-    ).toHaveAttribute("href", "/vic");
+    ).toHaveAttribute("href", "/user/vic");
   });
 
   it("counts the linked items and looks, shows the text and the link", async () => {
@@ -347,7 +347,7 @@ describe("Moodboard", () => {
       ).toBeInTheDocument();
       expect(
         within(viewer()).getAllByRole("link", { name: "vic" })[0],
-      ).toHaveAttribute("href", "/vic");
+      ).toHaveAttribute("href", "/user/vic");
       expect(fetchComments).toHaveBeenCalledWith("1");
       expect(document.body.style.overflow).toBe("hidden");
 

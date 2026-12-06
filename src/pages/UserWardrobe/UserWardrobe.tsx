@@ -9,7 +9,7 @@ import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
-import { ITEMS_PATH, LOOKS_PATH } from "@helpers/routes";
+import { ITEMS_PATH, LOOKS_PATH, getProfilePath } from "@helpers/routes";
 import {
   ElementCard,
   ProfileElement,
@@ -143,7 +143,10 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
               </div>
               <p className="moodboard__tagline">
                 {t(texts.tagline)}{" "}
-                <Link to={`/${userName}`} className="moodboard__uploader">
+                <Link
+                  to={getProfilePath(userName)}
+                  className="moodboard__uploader"
+                >
                   {t("moodboard.seeProfile", { name: userName })}
                 </Link>
               </p>

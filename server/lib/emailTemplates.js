@@ -149,7 +149,7 @@ leaves every years.</i>`,
       userName: { description: "Username of the sender", sample: "alice" },
       link: {
         description: "Profile of the sender",
-        sample: `https://${MAIN_DOMAIN}/alice`,
+        sample: `https://${MAIN_DOMAIN}/user/alice`,
       },
       settingsLink: {
         description: "Settings page, to turn these emails off",

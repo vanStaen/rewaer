@@ -3,6 +3,7 @@ import {
   getItemPath,
   getLookPath,
   getUserMoodboardPath,
+  getProfilePath,
 } from "@helpers/routes";
 
 export const NOTIFICATION_TYPE_TO_BUCKET: Record<number, string> = {
@@ -58,7 +59,7 @@ export const getNotificationLink = (
   title: string,
   actionData: number,
 ): string | null => {
-  if ([1, 2, 3, 14, 17].includes(type)) return `/${title}`;
+  if ([1, 2, 3, 14, 17].includes(type)) return getProfilePath(title);
   if ([4, 6, 12, 15].includes(type)) return getItemPath(actionData);
   if ([5, 13, 16].includes(type)) return getLookPath(actionData);
   if (type === 18) return MOODBOARD_PATH;

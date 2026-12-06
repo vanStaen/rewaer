@@ -104,12 +104,12 @@ jest.mock("../../stores/profileStore/profileStore", () => ({
 const profileStore = profileStoreModule as any;
 const userStore = userStoreModule as any;
 
-const renderProfile = (path = "/jdoe") =>
+const renderProfile = (path = "/user/jdoe") =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/profile" element={<Profile />} />
-        <Route path="/:username" element={<Profile />} />
+        <Route path="/user/:username" element={<Profile />} />
         <Route
           path="/looks/:userName"
           element={<div data-testid="full-page">looks page</div>}
@@ -204,7 +204,7 @@ describe("Profile page", () => {
     fireEvent.mouseEnter(friends);
     expect(await screen.findByRole("link", { name: /friend/ })).toHaveAttribute(
       "href",
-      "/friend",
+      "/user/friend",
     );
   });
 
@@ -296,7 +296,7 @@ describe("Profile page", () => {
 
   it("shows what visitors suggested on one's own profile", async () => {
     profileStore.id = 1;
-    renderProfile("/me");
+    renderProfile("/user/me");
     expect(screen.getByText("profile.styledForYou")).toBeInTheDocument();
     expect(screen.getByText("profile.noSuggestedLooks")).toBeInTheDocument();
     expect(screen.getByText("profile.inspiredForYou")).toBeInTheDocument();
@@ -378,7 +378,7 @@ describe("Profile page", () => {
       },
     ]);
     profileStore.id = 1;
-    renderProfile("/me");
+    renderProfile("/user/me");
     expect(await screen.findAllByTestId("received-inspiration")).toHaveLength(
       1,
     );

@@ -5,6 +5,7 @@ import { Tooltip } from "antd";
 import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard/FriendAvatar";
 import { AdminUserRow } from "../adminTypes";
 
+import { getProfilePath } from "@helpers/routes";
 interface UserAvatarWallProps {
   users: AdminUserRow[];
 }
@@ -40,7 +41,7 @@ export const UserAvatarWall: React.FC<UserAvatarWallProps> = ({ users }) => {
                 }
               >
                 <Link
-                  to={`/${encodeURIComponent(user.userName)}`}
+                  to={getProfilePath(user.userName)}
                   className="avatarWall__link"
                   aria-label={`Profile of ${user.userName}`}
                 >

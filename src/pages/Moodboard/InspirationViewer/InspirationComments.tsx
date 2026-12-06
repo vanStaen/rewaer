@@ -17,7 +17,7 @@ import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { formatLookDate } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { notifyError } from "@helpers/notifyError";
-import { getUserMoodboardPath } from "@helpers/routes";
+import { getUserMoodboardPath, getProfilePath } from "@helpers/routes";
 import {
   COMMENT_MAX_LENGTH,
   Inspiration,
@@ -63,7 +63,7 @@ const UserName: React.FC<{ userName?: string | null; className: string }> = ({
   className,
 }) =>
   userName ? (
-    <Link to={`/${encodeURIComponent(userName)}`} className={className}>
+    <Link to={getProfilePath(userName)} className={className}>
       {userName}
     </Link>
   ) : (

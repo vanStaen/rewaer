@@ -52,7 +52,7 @@ describe("emailTemplateService.render", () => {
   const vars = {
     firstName: "Bob",
     userName: "alice",
-    link: "https://rewaer.com/alice",
+    link: "https://rewaer.com/user/alice",
     settingsLink: "https://rewaer.com/editsettings",
   };
 
@@ -63,7 +63,7 @@ describe("emailTemplateService.render", () => {
     );
     expect(subject).toBe("Rewaer.app | New friend request from alice");
     expect(body).toContain("<b>alice</b> sent you a friend request");
-    expect(body).toContain("https://rewaer.com/alice");
+    expect(body).toContain("https://rewaer.com/user/alice");
     expect(body).toContain("info@rewaer.com");
   });
 
