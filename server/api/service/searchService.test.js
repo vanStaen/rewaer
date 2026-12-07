@@ -7,6 +7,9 @@ import { usersHidingFrom } from "../../lib/privateSharing.js";
 jest.mock("../../models/User.js", () => ({ User: { findAll: jest.fn() } }));
 jest.mock("../../models/Item.js", () => ({ Item: { findAll: jest.fn() } }));
 jest.mock("../../models/Look.js", () => ({ Look: { findAll: jest.fn() } }));
+jest.mock("../../lib/attachLookRepostCounts.js", () => ({
+  attachLookRepostCounts: jest.fn(),
+}));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn((looks) => Promise.resolve(looks)),
 }));

@@ -30,6 +30,9 @@ jest.mock("./mailService.js", () => ({ mailService: {} }));
 jest.mock("./notificationService.js", () => ({
   notificationService: { createNotificationBasic: jest.fn() },
 }));
+jest.mock("../../lib/attachLookRepostCounts.js", () => ({
+  attachLookRepostCounts: jest.fn(),
+}));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
 }));

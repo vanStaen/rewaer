@@ -8,6 +8,8 @@ export const ADDED_COLUMNS = {
     looks: { type: DataTypes.ARRAY(DataTypes.INTEGER), defaultValue: [] },
     repostOfId: { type: DataTypes.INTEGER, allowNull: true },
     repostOfUserId: { type: DataTypes.INTEGER, allowNull: true },
+    savedFromLookId: { type: DataTypes.INTEGER, allowNull: true },
+    savedFromUserId: { type: DataTypes.INTEGER, allowNull: true },
   },
   messages: {
     hiddenLinkPreviews: {

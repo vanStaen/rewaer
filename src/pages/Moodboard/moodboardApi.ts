@@ -3,6 +3,7 @@ import {
   Inspiration,
   InspirationComment,
   InspirationInput,
+  LookRepost,
 } from "@type/inspirationTypes";
 
 /** The moodboard of the user: theirs and the ones visitors sent them */
@@ -21,6 +22,26 @@ export const fetchUserMoodboard = (userName: string) =>
  */
 export const repostInspiration = (id: number | string) =>
   apiJson<Inspiration>(`/inspiration/${encodeURIComponent(id)}/repost`, "POST");
+
+/**
+ * Saves a look of another user on the user's own moodboard: a new
+ * inspiration with a copy of its picture, with a reference to the look
+ */
+export const saveLookToMoodboard = (lookId: number | string) =>
+  apiJson<Inspiration>(
+    `/inspiration/look/${encodeURIComponent(lookId)}`,
+    "POST",
+  );
+
+/** Who reposted a look of the user on their moodboard, newest first */
+export const fetchLookReposts = (lookId: number | string) =>
+  apiJson<LookRepost[]>(
+    `/inspiration/look/${encodeURIComponent(lookId)}/reposts`,
+  );
+
+/** Ids of the looks of other users the user saved on their moodboard */
+export const fetchSavedLookIds = () =>
+  apiJson<string[]>("/inspiration/saved-looks");
 
 /**
  * Adds an inspiration: to the user's own moodboard, or to the moodboard of

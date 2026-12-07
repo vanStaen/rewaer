@@ -18,6 +18,9 @@ jest.mock("../../models/Look.js", () => ({
 jest.mock("../../api/service/notificationService.js", () => ({
   notificationService: {},
 }));
+jest.mock("../../lib/attachLookRepostCounts.js", () => ({
+  attachLookRepostCounts: jest.fn(),
+}));
 jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
   deleteFileFromS3: jest.fn(),
 }));

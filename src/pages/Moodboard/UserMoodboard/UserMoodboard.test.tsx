@@ -81,6 +81,29 @@ describe("UserMoodboard", () => {
     (repostInspiration as jest.Mock).mockResolvedValue({ id: "10" });
   });
 
+  it("credits the owner of a look reposted from another moodboard, and can't repost one's own look", async () => {
+    const fromLook = (lookOwner: { id: string; userName: string }) => ({
+      ...INSPIRATIONS[0],
+      linkedItems: [],
+      commentCount: 0,
+      repostOf: { id: "9", user: { id: "3", userName: "zoe" } },
+      savedFromLook: { id: "12", user: lookOwner },
+    });
+    (fetchUserMoodboard as jest.Mock).mockResolvedValue([
+      fromLook({ id: "4", userName: "ann" }),
+      { ...fromLook({ id: "1", userName: "me" }), id: "3" },
+    ]);
+    renderPage();
+    await screen.findAllByTestId("inspiration-card");
+    const [theirs, mine] = cards();
+    expect(
+      within(theirs).getByTestId("inspiration-saved-from-look"),
+    ).toHaveTextContent("ann");
+    expect(within(theirs).queryByTestId("inspiration-repost-of")).toBeNull();
+    expect(within(theirs).getByTestId("inspiration-repost")).toBeEnabled();
+    expect(within(mine).queryByTestId("inspiration-repost")).toBeNull();
+  });
+
   it("shows the public inspirations of the user", async () => {
     renderPage();
     expect(await screen.findAllByTestId("inspiration-card")).toHaveLength(2);

@@ -78,6 +78,7 @@ export const UserMoodboard: React.FC = observer(() => {
             inspiration={inspiration}
             isBusy={busyId === inspiration.id}
             onRepost={repost}
+            viewerId={userStore.id}
             onOpen={viewer.open}
             language={language}
           />

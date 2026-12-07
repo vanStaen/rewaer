@@ -16,6 +16,9 @@ jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
   deleteFileFromS3: jest.fn(),
 }));
 jest.mock("../../lib/elementAccess.js", () => ({}));
+jest.mock("../../lib/attachLookRepostCounts.js", () => ({
+  attachLookRepostCounts: jest.fn(),
+}));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
 }));

@@ -27,6 +27,9 @@ jest.mock("../../lib/privateSharing.js", () => ({
   hidesProfileFrom: jest.fn(() => Promise.resolve(false)),
   lookPictureVisibility: jest.fn(() => ({})),
 }));
+jest.mock("../../lib/attachLookRepostCounts.js", () => ({
+  attachLookRepostCounts: jest.fn(),
+}));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
 }));

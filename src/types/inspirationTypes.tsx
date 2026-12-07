@@ -62,6 +62,8 @@ export interface Inspiration {
   commentCount?: number;
   /** A repost: the inspiration of another moodboard it was taken from */
   repostOf?: { id: number | string; user?: UserSummary | null } | null;
+  /** Saved from a look of another user: that look and its owner */
+  savedFromLook?: { id: number | string; user?: UserSummary | null } | null;
   /** On another user's moodboard: the viewer already reposted it */
   reposted?: boolean;
   createdAt?: number;
@@ -78,6 +80,13 @@ export interface InspirationComment {
   author?: UserSummary | null;
   text: string;
   createdAt?: number;
+}
+
+/** An inspiration saved from one's look, on the moodboard of `user` */
+export interface LookRepost {
+  id: number | string;
+  private: boolean;
+  user: UserSummary;
 }
 
 /** Longest comment the API accepts */

@@ -20,7 +20,11 @@ import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { formatLookDate } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { notifyError } from "@helpers/notifyError";
 import { confirmDialog } from "@helpers/confirmAction";
-import { getUserMoodboardPath, getProfilePath } from "@helpers/routes";
+import {
+  getProfileElementPath,
+  getUserMoodboardPath,
+  getProfilePath,
+} from "@helpers/routes";
 import {
   COMMENT_MAX_LENGTH,
   Inspiration,
@@ -119,6 +123,8 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
     avatar: inspiration.uploader.avatar,
   };
   const repostSourceName = inspiration.repostOf?.user?.userName;
+  const savedFromLook = inspiration.savedFromLook;
+  const lookOwnerName = savedFromLook?.user?.userName;
   const isPrivate = inspiration.private;
   const text = inspiration.text?.trim();
   const link = getSafeInspirationLink(inspiration.link);
@@ -415,6 +421,25 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
             <LinkOutlined />
             <span>{getInspirationLinkLabel(link)}</span>
           </a>
+        )}
+
+        {savedFromLook && lookOwnerName && (
+          <p
+            className="inspirationPanel__sender"
+            data-testid="inspiration-viewer-saved-from-look"
+          >
+            {t("moodboard.savedFromLookOf")}{" "}
+            <Link
+              to={getProfileElementPath(
+                lookOwnerName,
+                "look",
+                savedFromLook.id,
+              )}
+              className="inspirationPanel__name"
+            >
+              {lookOwnerName}
+            </Link>
+          </p>
         )}
 
         {repostSourceName && (

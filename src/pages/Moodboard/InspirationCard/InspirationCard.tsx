@@ -18,7 +18,11 @@ import { Link } from "react-router-dom";
 import { Confirm } from "@components/Confirm/Confirm";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
-import { getUserMoodboardPath, getProfilePath } from "@helpers/routes";
+import {
+  getProfileElementPath,
+  getUserMoodboardPath,
+  getProfilePath,
+} from "@helpers/routes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { formatLookDate } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
@@ -40,6 +44,8 @@ interface InspirationCardProps {
   onRepost?: (inspiration: Inspiration) => void;
   /** Language the creation date is written in */
   language?: Language;
+  /** The logged-in user: their own looks, saved by others, can't be reposted */
+  viewerId?: number | string | null;
 }
 
 export const InspirationCard: React.FC<InspirationCardProps> = ({
@@ -50,6 +56,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   onOpen,
   onRepost,
   language = "en",
+  viewerId,
 }) => {
   const { t } = useTranslation();
   const [mediaUrl, isLoading, error] = useMediaUrl(
@@ -67,12 +74,20 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   const lookCount = inspiration.linkedLooks?.length ?? 0;
   const isReposted = Boolean(inspiration.reposted);
   const createdOn = formatLookDate(inspiration.createdAt, language);
-  // A private inspiration (shown to friends) can't be reposted
-  const canRepost = Boolean(onRepost) && !isPrivate;
+  const isMyLook =
+    viewerId !== null &&
+    viewerId !== undefined &&
+    inspiration.savedFromLook?.user?.id !== undefined &&
+    String(inspiration.savedFromLook.user.id) === String(viewerId);
+  // A private inspiration (shown to friends) can't be reposted, nor one's
+  // own look
+  const canRepost = Boolean(onRepost) && !isPrivate && !isMyLook;
   const hasStats =
     commentCount > 0 || itemCount > 0 || lookCount > 0 || canRepost;
   const isSentByVisitor = inspiration.source === "visitors";
   const isRepost = Boolean(inspiration.repostOf);
+  const savedFromLook = inspiration.savedFromLook;
+  const lookOwnerName = savedFromLook?.user?.userName;
 
   const renderOrigin = () => {
     if (isSentByVisitor) {
@@ -88,6 +103,34 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
               {uploaderName}
             </Link>
           </span>
+        </span>
+      );
+    }
+    // A look (saved, or reposted from another moodboard) credits its owner
+    if (savedFromLook) {
+      return (
+        <span
+          className="moodboard__origin"
+          data-testid="inspiration-saved-from-look"
+        >
+          <CameraOutlined />
+          {lookOwnerName ? (
+            <span>
+              {t("moodboard.savedFromLookOf")}{" "}
+              <Link
+                to={getProfileElementPath(
+                  lookOwnerName,
+                  "look",
+                  savedFromLook.id,
+                )}
+                className="moodboard__uploader"
+              >
+                {lookOwnerName}
+              </Link>
+            </span>
+          ) : (
+            <span>{t("moodboard.savedFromLookUnknown")}</span>
+          )}
         </span>
       );
     }

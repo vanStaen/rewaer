@@ -5,6 +5,7 @@ import {
   GlobalOutlined,
   LockOutlined,
   MessageOutlined,
+  RetweetOutlined,
   SkinOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -17,6 +18,7 @@ import {
 } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { getProfilePath } from "@helpers/routes";
 import { LookChanges } from "../../helpers/saveLookChanges";
+import { LookReposts } from "./LookReposts";
 
 import "@pages/Items/ItemDetail/components/ItemStatusCard/ItemStatusCard.less";
 import "./LookStatusCard.less";
@@ -29,7 +31,8 @@ interface LookStatusCardProps {
 
 /**
  * Status, visibility and origin of a look: for a look another user created
- * for its owner, who styled it and the note they left.
+ * for its owner, who styled it and the note they left. For one's own look,
+ * once reposted, the moodboards it was reposted on.
  */
 export const LookStatusCard: React.FC<LookStatusCardProps> = ({
   look,
@@ -98,6 +101,11 @@ export const LookStatusCard: React.FC<LookStatusCardProps> = ({
                 t("lookDetail.formerMember")
               )}
             </span>
+          </DetailRow>
+        )}
+        {!isSharedLook && Boolean(look.repostCount) && (
+          <DetailRow icon={<RetweetOutlined />} label={t("lookDetail.reposts")}>
+            <LookReposts lookId={look.id} count={look.repostCount ?? 0} />
           </DetailRow>
         )}
         {look.stylistNote && (

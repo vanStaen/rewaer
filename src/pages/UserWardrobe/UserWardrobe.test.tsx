@@ -10,7 +10,12 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { UserItems, UserLooks } from "./UserWardrobe";
 import { fetchUserWardrobe, fetchWardrobeLinks } from "./userWardrobeApi";
-import { fetchUserMoodboard } from "@pages/Moodboard/moodboardApi";
+import {
+  fetchSavedLookIds,
+  fetchUserMoodboard,
+  saveLookToMoodboard,
+} from "@pages/Moodboard/moodboardApi";
+import { ApiError } from "@helpers/errors";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -34,6 +39,8 @@ jest.mock("@components/LikeDislikeButton/LikeDislikeButton", () => ({
 }));
 jest.mock("@pages/Moodboard/moodboardApi", () => ({
   fetchUserMoodboard: jest.fn(),
+  fetchSavedLookIds: jest.fn(),
+  saveLookToMoodboard: jest.fn(),
 }));
 jest.mock("./userWardrobeApi", () => ({
   fetchUserWardrobe: jest.fn(),
@@ -61,6 +68,84 @@ describe("UserWardrobe", () => {
     ]);
     (fetchWardrobeLinks as jest.Mock).mockResolvedValue([]);
     (fetchUserMoodboard as jest.Mock).mockResolvedValue([]);
+    (fetchSavedLookIds as jest.Mock).mockResolvedValue([]);
+    (saveLookToMoodboard as jest.Mock).mockResolvedValue({ id: "30" });
+  });
+
+  describe("saving a look on one's moodboard", () => {
+    it("saves the look shown, then shows it as saved", async () => {
+      renderPage("/looks/olga?look=2");
+      const save = await screen.findByTestId("element-viewer-save");
+      expect(save).toHaveAttribute("aria-label", "elementViewer.saveLook");
+      fireEvent.click(save);
+      await waitFor(() =>
+        expect(screen.getByTestId("element-viewer-save")).toHaveAttribute(
+          "aria-label",
+          "elementViewer.lookSaved",
+        ),
+      );
+      expect(saveLookToMoodboard).toHaveBeenCalledWith("2");
+      expect(screen.getByTestId("element-viewer-save")).toBeDisabled();
+    });
+
+    it("shows how many moodboards the look is on, one more once saved", async () => {
+      (fetchUserWardrobe as jest.Mock).mockResolvedValue([
+        { id: "2", title: "Chinos", mediaId: "2/b", repostCount: 2 },
+      ]);
+      renderPage("/looks/olga?look=2");
+      expect(
+        await screen.findByTestId("element-viewer-repost-count"),
+      ).toHaveTextContent("2");
+      // Only in the viewer, not on the card
+      expect(screen.queryByTestId("look-repost-count")).toBeNull();
+      fireEvent.click(screen.getByTestId("element-viewer-save"));
+      await waitFor(() =>
+        expect(
+          screen.getByTestId("element-viewer-repost-count"),
+        ).toHaveTextContent("3"),
+      );
+    });
+
+    it("shows the looks saved before as saved", async () => {
+      (fetchSavedLookIds as jest.Mock).mockResolvedValue(["1"]);
+      renderPage("/looks/olga?look=1");
+      await waitFor(() =>
+        expect(screen.getByTestId("element-viewer-save")).toHaveAttribute(
+          "aria-label",
+          "elementViewer.lookSaved",
+        ),
+      );
+    });
+
+    it("shows a look already saved elsewhere as saved", async () => {
+      (saveLookToMoodboard as jest.Mock).mockRejectedValue(
+        new ApiError("unknown", "Already saved!", 409),
+      );
+      renderPage("/looks/olga?look=2");
+      fireEvent.click(await screen.findByTestId("element-viewer-save"));
+      await waitFor(() =>
+        expect(screen.getByTestId("element-viewer-save")).toHaveAttribute(
+          "aria-label",
+          "elementViewer.lookSaved",
+        ),
+      );
+    });
+
+    it("can't save a look without a picture, nor an item", async () => {
+      (fetchUserWardrobe as jest.Mock).mockResolvedValue([
+        { id: "1", title: "Patchwork", mediaId: null, itemMediaIds: ["2/x"] },
+      ]);
+      renderPage("/looks/olga?look=1");
+      await screen.findByTestId("element-viewer");
+      expect(screen.queryByTestId("element-viewer-save")).toBeNull();
+    });
+
+    it("is not offered on an item", async () => {
+      renderPage("/items/olga?item=2");
+      await screen.findByTestId("element-viewer");
+      expect(screen.queryByTestId("element-viewer-save")).toBeNull();
+      expect(fetchSavedLookIds).not.toHaveBeenCalled();
+    });
   });
 
   it.each([
@@ -112,7 +197,7 @@ describe("UserWardrobe", () => {
       "moodboard.viewer.position",
     );
     expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.queryByText("moodboard.repost")).toBeNull();
+    expect(screen.queryByText("elementViewer.saveLook")).toBeNull();
 
     // The arrows go through the looks of the page
     fireEvent.click(screen.getByLabelText("elementViewer.previousLook"));

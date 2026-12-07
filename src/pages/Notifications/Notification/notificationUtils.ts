@@ -30,6 +30,7 @@ export const NOTIFICATION_TYPE_TO_BUCKET: Record<number, string> = {
   18: "moodboard", // Someone sent you an inspiration
   19: "moodboard", // Someone reposted your inspiration
   20: "items", // Someone accepted the Look you made them
+  21: "moodboard", // Someone saved your look on their moodboard
 };
 
 export const getNotificationBucket = (type: number): string => {
@@ -54,6 +55,7 @@ export const NOTIFICATION_TYPE_TO_MESSAGE: Record<number, string> = {
   18: "inspirationReceived",
   19: "inspirationReposted",
   20: "lookSuggestionAccepted",
+  21: "lookSavedToMoodboard",
 };
 
 export const getNotificationMessageKey = (type: number): string =>
@@ -88,8 +90,9 @@ export const getNotificationLink = (
       ? getProfileElementPath(title, "look", actionData)
       : getProfilePath(title);
   }
-  // Our inspiration reposted: the repost, on the moodboard of that user
-  if (type === 19) {
+  // Our inspiration reposted, or our look saved: the inspiration, on the
+  // moodboard of that user
+  if (type === 19 || type === 21) {
     return getProfileElementPath(title, "inspiration", actionData);
   }
   return null;

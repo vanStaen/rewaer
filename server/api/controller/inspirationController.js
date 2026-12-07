@@ -33,6 +33,39 @@ router.get("/user/:userName", async (req, res) => {
   }
 });
 
+// Ids of the looks of other users the user saved on their moodboard
+router.get("/saved-looks", async (req, res) => {
+  try {
+    res.status(200).json(await moodboardService.getSavedLookIds(req.userId));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Who reposted a look of the user: GET /inspiration/look/:lookId/reposts
+router.get("/look/:lookId/reposts", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(
+        await moodboardService.getLookReposts(req.userId, req.params.lookId),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Save a look of another user on the user's moodboard
+router.post("/look/:lookId", async (req, res) => {
+  try {
+    res
+      .status(201)
+      .json(await moodboardService.saveLook(req.userId, req.params.lookId));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // Repost an inspiration of another user's moodboard on the user's own
 router.post("/:id/repost", async (req, res) => {
   try {

@@ -16,6 +16,8 @@ export interface Look {
   itemMediaIds?: string[] | null;
   likes: number[];
   dislikes: number[];
+  /** Number of moodboards the look was reposted on */
+  repostCount?: number;
   createdAt: string;
   user: User;
   items?: Item[];

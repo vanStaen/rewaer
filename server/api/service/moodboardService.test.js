@@ -5,6 +5,7 @@ import { InspirationComment } from "../../models/InspirationComment.js";
 import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
+import { copyFileFromS3 } from "../../lib/S3/copyFileFromS3.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import {
@@ -46,11 +47,18 @@ jest.mock("./moderationService.js", () => ({
 jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
   deleteFileFromS3: jest.fn(),
 }));
+jest.mock("../../lib/S3/copyFileFromS3.js", () => ({
+  copyFileFromS3: jest.fn(),
+}));
+jest.mock("uuid", () => ({ v4: () => "new-uuid" }));
 jest.mock("../../models/Item.js", () => ({
   Item: { count: jest.fn(), findAll: jest.fn() },
 }));
 jest.mock("../../models/Look.js", () => ({
-  Look: { count: jest.fn(), findAll: jest.fn() },
+  Look: { count: jest.fn(), findAll: jest.fn(), findOne: jest.fn() },
+}));
+jest.mock("../../lib/attachLookRepostCounts.js", () => ({
+  attachLookRepostCounts: jest.fn(),
 }));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
@@ -791,6 +799,75 @@ describe("moodboardService", () => {
       expect(Inspiration.create).not.toHaveBeenCalled();
     });
 
+    it("keeps referring to the look of a saved look, and notifies its owner too", async () => {
+      const THIRD = 3;
+      Inspiration.findOne
+        .mockResolvedValueOnce(
+          row({
+            ...SOURCE,
+            userId: VISITOR,
+            uploaderId: VISITOR,
+            mediaId: "2/copy",
+            savedFromLookId: 12,
+            savedFromUserId: OWNER,
+          }),
+        )
+        .mockResolvedValueOnce(null);
+      User.findAll.mockResolvedValue([
+        { id: OWNER, userName: "olga", avatar: null },
+        { id: VISITOR, userName: "vic", avatar: null },
+      ]);
+      const result = await moodboardService.repostInspiration(THIRD, 5);
+      expect(Inspiration.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          repostOfId: 5,
+          repostOfUserId: VISITOR,
+          savedFromLookId: 12,
+          savedFromUserId: OWNER,
+        }),
+      );
+      // The owner of the inspiration, and the owner of the look
+      expect(notificationService.createNotificationSingle).toHaveBeenCalledWith(
+        THIRD,
+        VISITOR,
+        "2/copy",
+        19,
+        7,
+      );
+      expect(notificationService.createNotificationSingle).toHaveBeenCalledWith(
+        THIRD,
+        OWNER,
+        "2/copy",
+        21,
+        7,
+      );
+      expect(result).toMatchObject({
+        repostOf: { id: "5", user: { userName: "vic" } },
+        savedFromLook: { id: "12", user: { userName: "olga" } },
+      });
+    });
+
+    it("refuses to repost one's own look, or a look already on one's moodboard", async () => {
+      const fromLook = {
+        ...SOURCE,
+        userId: VISITOR,
+        uploaderId: VISITOR,
+        savedFromLookId: 12,
+        savedFromUserId: OWNER,
+      };
+      Inspiration.findOne.mockResolvedValueOnce(row(fromLook));
+      await expect(
+        moodboardService.repostInspiration(OWNER, 5),
+      ).rejects.toMatchObject({ status: 400 });
+      Inspiration.findOne
+        .mockResolvedValueOnce(row(fromLook))
+        .mockResolvedValueOnce(row({ id: 9, savedFromLookId: 12 }));
+      await expect(
+        moodboardService.repostInspiration(3, 5),
+      ).rejects.toMatchObject({ status: 409 });
+      expect(Inspiration.create).not.toHaveBeenCalled();
+    });
+
     it("keeps the picture a repost still shows when deleting", async () => {
       Inspiration.findOne.mockResolvedValue(
         row({ id: 5, userId: OWNER, uploaderId: OWNER, mediaId: "1/pic" }),
@@ -799,6 +876,181 @@ describe("moodboardService", () => {
       await moodboardService.deleteInspiration(OWNER, 5);
       expect(Inspiration.destroy).toHaveBeenCalledWith({ where: { id: 5 } });
       expect(deleteFileFromS3).not.toHaveBeenCalled();
+    });
+  });
+  describe("saveLook", () => {
+    const LOOK = {
+      id: 12,
+      userId: OWNER,
+      title: " Summer outfit ",
+      mediaId: "1/look-pic",
+      private: false,
+    };
+    const OLGA = { id: OWNER, userName: "olga", avatar: null };
+
+    beforeEach(() => {
+      copyFileFromS3.mockResolvedValue(true);
+      User.findOne.mockImplementation(async ({ where }) =>
+        sameUser(where.id, OWNER) || where.userName === "olga"
+          ? OLGA
+          : UPLOADER,
+      );
+      User.findAll.mockResolvedValue([OLGA]);
+    });
+
+    const sameUser = (a, b) => String(a) === String(b);
+
+    it("copies the picture of the look to a new inspiration and notifies its owner", async () => {
+      Look.findOne.mockResolvedValue(LOOK);
+      Inspiration.findOne.mockResolvedValue(null);
+      const result = await moodboardService.saveLook(VISITOR, 12);
+      expect(copyFileFromS3).toHaveBeenCalledWith(
+        "1/look-pic",
+        "looks",
+        "moodboard",
+        "2/new-uuid",
+      );
+      expect(Inspiration.create).toHaveBeenCalledWith({
+        mediaId: "2/new-uuid",
+        text: "Summer outfit",
+        link: null,
+        items: [],
+        looks: [],
+        private: false,
+        userId: VISITOR,
+        uploaderId: VISITOR,
+        savedFromLookId: 12,
+        savedFromUserId: OWNER,
+      });
+      expect(notificationService.createNotificationSingle).toHaveBeenCalledWith(
+        VISITOR,
+        OWNER,
+        "2/new-uuid",
+        21,
+        7,
+      );
+      expect(result).toMatchObject({
+        source: "mine",
+        repostOf: null,
+        savedFromLook: { id: "12", user: { userName: "olga" } },
+      });
+    });
+
+    it("saves a private look shown to a friend as private, without notification", async () => {
+      Look.findOne.mockResolvedValue({ ...LOOK, private: true });
+      Inspiration.findOne.mockResolvedValue(null);
+      showsPrivateToFriend.mockResolvedValue(true);
+      await moodboardService.saveLook(VISITOR, 12);
+      expect(Inspiration.create).toHaveBeenCalledWith(
+        expect.objectContaining({ private: true }),
+      );
+      expect(
+        notificationService.createNotificationSingle,
+      ).not.toHaveBeenCalled();
+    });
+
+    it("refuses unknown, picture-less, own, private, blocked and already saved looks", async () => {
+      Look.findOne.mockResolvedValueOnce(null);
+      await expect(
+        moodboardService.saveLook(VISITOR, 12),
+      ).rejects.toMatchObject({ status: 404 });
+      Look.findOne.mockResolvedValueOnce({ ...LOOK, mediaId: null });
+      await expect(
+        moodboardService.saveLook(VISITOR, 12),
+      ).rejects.toMatchObject({ status: 404 });
+      Look.findOne.mockResolvedValueOnce(LOOK);
+      await expect(moodboardService.saveLook(OWNER, 12)).rejects.toMatchObject({
+        status: 400,
+      });
+      Look.findOne.mockResolvedValueOnce({ ...LOOK, private: true });
+      await expect(
+        moodboardService.saveLook(VISITOR, 12),
+      ).rejects.toMatchObject({ status: 404 });
+      Look.findOne.mockResolvedValueOnce(LOOK);
+      moderationService.isBlockedBetween.mockResolvedValueOnce(true);
+      await expect(
+        moodboardService.saveLook(VISITOR, 12),
+      ).rejects.toMatchObject({ status: 404 });
+      Look.findOne.mockResolvedValueOnce(LOOK);
+      Inspiration.findOne.mockResolvedValueOnce(row({ id: 8 }));
+      await expect(
+        moodboardService.saveLook(VISITOR, 12),
+      ).rejects.toMatchObject({ status: 409 });
+      expect(copyFileFromS3).not.toHaveBeenCalled();
+      expect(Inspiration.create).not.toHaveBeenCalled();
+    });
+
+    it("fails without creating the inspiration when the copy fails", async () => {
+      Look.findOne.mockResolvedValue(LOOK);
+      Inspiration.findOne.mockResolvedValue(null);
+      copyFileFromS3.mockResolvedValue({ e: new Error("S3") });
+      await expect(
+        moodboardService.saveLook(VISITOR, 12),
+      ).rejects.toMatchObject({ status: 500 });
+      expect(Inspiration.create).not.toHaveBeenCalled();
+    });
+
+    it("lists the ids of the saved looks", async () => {
+      Inspiration.findAll.mockResolvedValue([
+        { savedFromLookId: 12 },
+        { savedFromLookId: 3 },
+      ]);
+      expect(await moodboardService.getSavedLookIds(VISITOR)).toEqual([
+        "12",
+        "3",
+      ]);
+    });
+  });
+  describe("getLookReposts", () => {
+    it("lists who reposted one's look, without the archived accounts", async () => {
+      Look.findOne.mockResolvedValue({ id: 12 });
+      Inspiration.findAll.mockResolvedValue([
+        row({
+          id: 31,
+          userId: 3,
+          private: false,
+          user: { id: 3, userName: "zoe", avatar: "3/a", archived: false },
+        }),
+        row({
+          id: 30,
+          userId: VISITOR,
+          private: true,
+          user: { id: VISITOR, userName: "vic", avatar: null, archived: false },
+        }),
+        row({
+          id: 29,
+          userId: 4,
+          private: false,
+          user: { id: 4, userName: "gone", avatar: null, archived: true },
+        }),
+      ]);
+      const result = await moodboardService.getLookReposts(OWNER, 12);
+      expect(Look.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: 12, userId: OWNER } }),
+      );
+      expect(Inspiration.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { savedFromLookId: 12 } }),
+      );
+      expect(result).toEqual([
+        {
+          id: "31",
+          private: false,
+          user: { id: "3", userName: "zoe", avatar: "3/a" },
+        },
+        {
+          id: "30",
+          private: true,
+          user: { id: "2", userName: "vic", avatar: null },
+        },
+      ]);
+    });
+
+    it("is only for the owner of the look", async () => {
+      Look.findOne.mockResolvedValue(null);
+      await expect(
+        moodboardService.getLookReposts(VISITOR, 12),
+      ).rejects.toMatchObject({ status: 404 });
+      expect(Inspiration.findAll).not.toHaveBeenCalled();
     });
   });
 });

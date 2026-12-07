@@ -33,3 +33,38 @@
 .inspirationViewer__media.elementViewer__media--item {
   background: var(--rw-image-bg-strong);
 }
+
+// Saves the look on one's own moodboard: the repost icon of the moodboard,
+// at the right end of the likes
+.elementViewer__repost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  color: var(--rw-text-muted);
+  font-size: 20px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--rw-accent);
+  }
+
+  &--done,
+  &--done:disabled {
+    color: var(--rw-accent);
+    cursor: default;
+  }
+
+  &Count {
+    font-size: 14px;
+  }
+
+  &:disabled:not(&--done) {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}

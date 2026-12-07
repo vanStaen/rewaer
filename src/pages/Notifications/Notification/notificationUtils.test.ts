@@ -28,6 +28,12 @@ describe("getNotificationLink", () => {
     );
   });
 
+  it("opens the inspiration our saved look became, on the profile of that user", () => {
+    expect(getNotificationLink(21, "clementvanstaen", 34)).toBe(
+      "/user/clementvanstaen?inspiration=34",
+    );
+  });
+
   it("keeps the detail page for an item shared with us", () => {
     expect(getNotificationLink(6, "clem", 712)).toBe("/item/712");
   });
