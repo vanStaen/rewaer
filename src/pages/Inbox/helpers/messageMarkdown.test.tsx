@@ -19,6 +19,16 @@ describe("renderMessageMarkdown", () => {
     );
   });
 
+  it("puts each emoji in a span, to show it bigger", () => {
+    const emoji = (e: string) =>
+      `<span class="inboxMessage__emoji">${e}</span>`;
+    expect(html("Nice 😍👍🏽 **so 🔥**")).toBe(
+      `Nice ${emoji("😍")}${emoji("👍🏽")} <strong>so ${emoji("🔥")}</strong>`,
+    );
+    // Symbols shown as text stay text
+    expect(html("© 2026 ™")).toBe("© 2026 ™");
+  });
+
   it("leaves lone or spaced asterisks alone", () => {
     expect(html("2 * 3 * 4")).toBe("2 * 3 * 4");
     expect(html("a ** b")).toBe("a ** b");

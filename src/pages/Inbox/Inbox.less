@@ -567,6 +567,13 @@
     color: @items-text;
   }
 
+  // Emojis 50% bigger than the text, without spreading the lines apart
+  &__emoji {
+    font-size: 1.5em;
+    line-height: 1;
+    vertical-align: -0.1em;
+  }
+
   // Grey bar on the left, a light tint behind: both follow the bubble's text
   // colour, so the quote reads on either bubble
   &__quote {
