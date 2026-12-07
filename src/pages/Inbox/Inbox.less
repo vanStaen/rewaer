@@ -513,6 +513,72 @@
   }
 }
 
+// Preview of a link sent in a message, under its bubble
+.inboxLinkPreview {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  width: 280px;
+  max-width: 100%;
+  margin-top: 4px;
+  border: 1px solid @items-border;
+  border-radius: 12px;
+  background: @items-surface;
+  color: @items-text;
+  text-decoration: none;
+  transition: border-color 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: @items-accent;
+    color: @items-text;
+  }
+
+  &__image {
+    width: 100%;
+    max-height: 150px;
+    object-fit: cover;
+    background: @items-border;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px 10px;
+    min-width: 0;
+  }
+
+  &__site {
+    overflow: hidden;
+    color: @items-text-muted;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  &__description {
+    display: -webkit-box;
+    overflow: hidden;
+    color: @items-text-muted;
+    font-size: 12px;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
 @media (width <= 1100px) {
   .inbox {
     padding: 20px 32px 48px;

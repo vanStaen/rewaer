@@ -35,6 +35,8 @@ import {
 } from "../messageApi";
 import { formatMessageTime } from "../helpers/formatMessageDate";
 import { renderMessageMarkdown } from "../helpers/messageMarkdown";
+import { extractUrls } from "../helpers/messageLinks";
+import { LinkPreview } from "./LinkPreview";
 
 import { getProfilePath } from "@helpers/routes";
 /** New messages are looked for this often, while a conversation is open */
@@ -240,6 +242,9 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
                   <div className="inboxMessage__bubble">
                     {renderMessageMarkdown(message.text)}
                   </div>
+                  {extractUrls(message.text).map((url) => (
+                    <LinkPreview key={url} url={url} />
+                  ))}
                   <time
                     className="inboxMessage__date"
                     dateTime={String(message.createdAt)}

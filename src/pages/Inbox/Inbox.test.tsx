@@ -6,6 +6,7 @@ import { Inbox } from "./Inbox";
 import {
   getConversations,
   getConversationWith,
+  getLinkPreview,
   postAcceptRequest,
   postMessage,
   postMessagesRead,
@@ -40,6 +41,7 @@ jest.mock("./messageApi", () => ({
   postMessagesRead: jest.fn(),
   postAcceptRequest: jest.fn(),
   postRefuseRequest: jest.fn(),
+  getLinkPreview: jest.fn(() => Promise.resolve(null)),
 }));
 
 const bob = { id: 2, userName: "bob", firstName: "Bob", avatar: null };
@@ -127,6 +129,36 @@ describe("Inbox", () => {
     expect(getConversationWith).toHaveBeenCalledWith("bob");
     expect(screen.getByText("Hello Alice")).toBeInTheDocument();
     expect(postMessagesRead).toHaveBeenCalledWith(2);
+  });
+
+  it("shows a preview of the links of a message", async () => {
+    (getLinkPreview as jest.Mock).mockImplementation((url: string) =>
+      Promise.resolve(
+        url === "https://example.com/coat"
+          ? {
+              url,
+              title: "A green coat",
+              description: "Second hand, like new",
+              image: null,
+              siteName: "Example",
+            }
+          : null,
+      ),
+    );
+    (getConversationWith as jest.Mock).mockResolvedValue(
+      thread({
+        messages: [
+          message(1, 2, "Look: https://example.com/coat. Or https://none.org"),
+        ],
+      }),
+    );
+    await renderAt("/inbox/bob");
+    expect(getLinkPreview).toHaveBeenCalledWith("https://example.com/coat");
+    expect(getLinkPreview).toHaveBeenCalledWith("https://none.org");
+    const card = screen.getByText("A green coat").closest("a");
+    expect(card).toHaveAttribute("href", "https://example.com/coat");
+    expect(screen.getByText("Second hand, like new")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Example/ })).toHaveLength(1);
   });
 
   it("sends a message", async () => {

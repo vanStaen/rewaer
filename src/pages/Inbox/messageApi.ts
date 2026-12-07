@@ -106,3 +106,37 @@ export const postAcceptRequest = async (userId: number): Promise<void> => {
 export const postRefuseRequest = async (userId: number): Promise<void> => {
   await apiRequest("/message/refuse", "POST", { userId });
 };
+
+export interface LinkPreviewData {
+  url: string;
+  title: string | null;
+  description: string | null;
+  image: string | null;
+  siteName: string | null;
+}
+
+// One request per link, however many times it is shown
+const linkPreviews = new Map<string, Promise<LinkPreviewData | null>>();
+
+/** Preview of a link (title, description, picture), null when there's none */
+export const getLinkPreview = (
+  url: string,
+): Promise<LinkPreviewData | null> => {
+  let promise = linkPreviews.get(url);
+  if (!promise) {
+    promise = apiFetch(
+      `/message/link-preview?url=${encodeURIComponent(url)}`,
+      "GET",
+    )
+      .then(async (response) =>
+        isOk(response) ? ((await response.json()).preview ?? null) : null,
+      )
+      .catch(() => {
+        // offline: try again next time
+        linkPreviews.delete(url);
+        return null;
+      });
+    linkPreviews.set(url, promise);
+  }
+  return promise;
+};
