@@ -496,6 +496,15 @@
     color: @items-text;
   }
 
+  // Grey bar on the left, a light tint behind: both follow the bubble's text
+  // colour, so the quote reads on either bubble
+  &__quote {
+    margin: 4px 0;
+    padding: 6px 10px;
+    border-left: 4px solid color-mix(in srgb, currentcolor 30%, transparent);
+    background: color-mix(in srgb, currentcolor 6%, transparent);
+  }
+
   &__date {
     margin-top: 3px;
     padding: 0 4px;

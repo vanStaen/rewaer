@@ -34,6 +34,7 @@ import {
   postRefuseRequest,
 } from "../messageApi";
 import { formatMessageTime } from "../helpers/formatMessageDate";
+import { renderMessageMarkdown } from "../helpers/messageMarkdown";
 
 import { getProfilePath } from "@helpers/routes";
 /** New messages are looked for this often, while a conversation is open */
@@ -236,7 +237,9 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
                     mine ? "inboxMessage--mine" : "inboxMessage--theirs"
                   }`}
                 >
-                  <div className="inboxMessage__bubble">{message.text}</div>
+                  <div className="inboxMessage__bubble">
+                    {renderMessageMarkdown(message.text)}
+                  </div>
                   <time
                     className="inboxMessage__date"
                     dateTime={String(message.createdAt)}
