@@ -96,8 +96,8 @@ describe("UserWardrobe", () => {
       expect(
         await screen.findByTestId("element-viewer-repost-count"),
       ).toHaveTextContent("2");
-      // On the card of the look too
-      expect(screen.getByTestId("look-repost-count")).toHaveTextContent("2");
+      // Only in the viewer, not on the card
+      expect(screen.queryByTestId("look-repost-count")).toBeNull();
       fireEvent.click(screen.getByTestId("element-viewer-save"));
       await waitFor(() =>
         expect(

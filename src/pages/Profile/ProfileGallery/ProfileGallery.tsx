@@ -14,7 +14,6 @@ import { useTranslation } from "react-i18next";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
 import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButton";
-import { RepostCount } from "@components/RepostCount/RepostCount";
 import { pageStore } from "@stores/pageStore/pageStore";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
@@ -172,9 +171,6 @@ export const ElementCard: React.FC<ElementCardProps> = observer(
                   })
                 }
               />
-              {bucket === "looks" && (
-                <RepostCount count={element.repostCount} />
-              )}
             </div>
           )}
         </div>
