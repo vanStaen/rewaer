@@ -21,6 +21,8 @@ export interface MessageData {
   recipientId: number;
   text: string;
   read: boolean;
+  /** Links whose preview the sender removed */
+  hiddenLinkPreviews?: string[];
   createdAt: string;
 }
 
@@ -105,6 +107,22 @@ export const postAcceptRequest = async (userId: number): Promise<void> => {
 /** Refuses the message request of a user, and blocks them */
 export const postRefuseRequest = async (userId: number): Promise<void> => {
   await apiRequest("/message/refuse", "POST", { userId });
+};
+
+/** Removes the preview of a link of a message you sent */
+export const postHideLinkPreview = async (
+  messageId: number,
+  url: string,
+): Promise<MessageData> => {
+  const response = await apiFetch(
+    `/message/${messageId}/hide-preview`,
+    "POST",
+    {
+      url,
+    },
+  );
+  if (!isOk(response)) await throwWithServerMessage(response);
+  return (await response.json()).message;
 };
 
 export interface LinkPreviewData {

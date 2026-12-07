@@ -95,6 +95,20 @@ router.post("/read", async (req, res) => {
   }
 });
 
+// Remove the preview of a link of a message you sent: { url }
+router.post("/:id/hide-preview", async (req, res) => {
+  try {
+    const message = await messageService.hideLinkPreview(
+      req.userId,
+      req.params.id,
+      req.body?.url,
+    );
+    res.status(200).json({ message });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // Accept the message request of a user who is not a friend: { userId }
 router.post("/accept", async (req, res) => {
   try {

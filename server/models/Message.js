@@ -28,4 +28,10 @@ export const Message = sequelize.sequelize.define("message", {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
   },
+  // Links of the text whose preview the sender removed
+  hiddenLinkPreviews: {
+    type: DataTypes.ARRAY(DataTypes.TEXT),
+    allowNull: false,
+    defaultValue: [],
+  },
 });

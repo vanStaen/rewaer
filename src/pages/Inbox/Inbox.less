@@ -513,40 +513,53 @@
   }
 }
 
-// Preview of a link sent in a message, under its bubble
+// Preview of a link sent in a message, under its bubble: a small picture on
+// the side, the text next to it
 .inboxLinkPreview {
-  display: flex;
-  overflow: hidden;
-  flex-direction: column;
-  width: 280px;
+  position: relative;
+  width: 340px;
   max-width: 100%;
   margin-top: 4px;
-  border: 1px solid @items-border;
-  border-radius: 12px;
-  background: @items-surface;
-  color: @items-text;
-  text-decoration: none;
-  transition: border-color 0.2s;
 
-  &:hover,
-  &:focus-visible {
-    border-color: @items-accent;
+  &__link {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid @items-border;
+    border-radius: 12px;
+    background: @items-surface;
     color: @items-text;
+    text-decoration: none;
+    transition: border-color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      border-color: @items-accent;
+      color: @items-text;
+    }
   }
 
   &__image {
-    width: 100%;
-    max-height: 150px;
+    flex: 0 0 88px;
+    align-self: stretch;
+    width: 88px;
+    min-height: 88px;
     object-fit: cover;
     background: @items-border;
   }
 
   &__body {
     display: flex;
+    flex: 1;
     flex-direction: column;
+    justify-content: center;
     gap: 2px;
-    padding: 8px 12px 10px;
+    padding: 8px 12px;
     min-width: 0;
+  }
+
+  // Room for the remove button
+  &:has(&__remove) &__body {
+    padding-right: 30px;
   }
 
   &__site {
@@ -581,6 +594,33 @@
     line-height: 1.4;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+  }
+
+  &__remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: @items-text-muted;
+    font-size: 11px;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      background: @items-border;
+      color: @items-text;
+    }
   }
 }
 

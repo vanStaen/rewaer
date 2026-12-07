@@ -934,6 +934,7 @@
     "waitingShort": "Waiting to be accepted",
     "back": "Back to the conversations",
     "startConversation": "Say hello to @{{userName}}!",
+    "removePreview": "Remove the preview",
     "placeholder": "Write a message…",
     "send": "Send",
     "accept": "Accept",

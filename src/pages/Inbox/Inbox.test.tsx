@@ -7,6 +7,7 @@ import {
   getConversations,
   getConversationWith,
   getLinkPreview,
+  postHideLinkPreview,
   postAcceptRequest,
   postMessage,
   postMessagesRead,
@@ -42,6 +43,7 @@ jest.mock("./messageApi", () => ({
   postAcceptRequest: jest.fn(),
   postRefuseRequest: jest.fn(),
   getLinkPreview: jest.fn(() => Promise.resolve(null)),
+  postHideLinkPreview: jest.fn(),
 }));
 
 const bob = { id: 2, userName: "bob", firstName: "Bob", avatar: null };
@@ -163,6 +165,33 @@ describe("Inbox", () => {
       "href",
       "https://none.org",
     );
+  });
+
+  it("lets the sender remove the preview of a link", async () => {
+    (postHideLinkPreview as jest.Mock).mockResolvedValue({});
+    (getConversationWith as jest.Mock).mockResolvedValue(
+      thread({
+        messages: [
+          message(1, 2, "From Bob: https://bob.com"),
+          message(2, 1, "From me: https://me.com"),
+          {
+            ...message(3, 1, "Hidden: https://gone.com"),
+            hiddenLinkPreviews: ["https://gone.com"],
+          },
+        ],
+      }),
+    );
+    await renderAt("/inbox/bob");
+    expect(screen.getByText("bob.com")).toBeInTheDocument();
+    expect(screen.queryByText("gone.com")).toBeNull();
+    // Only on my own message
+    const remove = screen.getAllByLabelText("inbox.removePreview");
+    expect(remove).toHaveLength(1);
+    await act(async () => {
+      fireEvent.click(remove[0]);
+    });
+    expect(postHideLinkPreview).toHaveBeenCalledWith(2, "https://me.com");
+    expect(screen.queryByText("me.com")).toBeNull();
   });
 
   it("sends a message", async () => {
