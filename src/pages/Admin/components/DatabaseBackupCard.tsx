@@ -114,7 +114,7 @@ export const DatabaseBackupCard: React.FC = () => {
 
   return (
     <section
-      className="danger__card danger__card--wide"
+      className="danger__card"
       aria-labelledby="danger-backup-title"
       // Focusable, so that a click anywhere on it turns it red
       tabIndex={-1}
@@ -153,7 +153,7 @@ export const DatabaseBackupCard: React.FC = () => {
         />
       )}
 
-      <div className="danger__actions danger__actions--spaced">
+      <div className="danger__actions">
         <Button
           type="primary"
           icon={<CloudUploadOutlined />}
@@ -165,16 +165,14 @@ export const DatabaseBackupCard: React.FC = () => {
         </Button>
       </div>
 
-      <span className="danger__label" id="danger-backup-select">
-        Backup to restore
-        {backups && ` (${backups.length} saved)`}
-      </span>
-      {/* The list takes all the width left by the button, on one row */}
-      <div className="danger__restore">
+      <label className="danger__field">
+        <span className="danger__label">
+          Backup to restore
+          {backups && ` (${backups.length} saved)`}
+        </span>
         {backups ? (
           <Select<string>
-            className="danger__select"
-            aria-labelledby="danger-backup-select"
+            aria-label="Backup to restore"
             placeholder={
               backups.length ? "Choose a backup" : "No backup saved yet"
             }
@@ -187,10 +185,11 @@ export const DatabaseBackupCard: React.FC = () => {
             }))}
           />
         ) : (
-          <div className="danger__select">
-            {!error && <Spin size="small" />}
-          </div>
+          !error && <Spin size="small" />
         )}
+      </label>
+
+      <div className="danger__actions">
         <Confirm
           icon={<HistoryOutlined />}
           title="Restore this backup?"
