@@ -11,6 +11,7 @@ import {
 } from "../service/emailTemplateService.js";
 import { mailService } from "../service/mailService.js";
 import { maintenanceService } from "../service/maintenanceService.js";
+import { backupService, BackupError } from "../service/backupService.js";
 import { User } from "../../models/User.js";
 const router = Router();
 
@@ -183,6 +184,47 @@ router.post("/maintenance", isAdmin, async (req, res) => {
     res.status(200).json(await maintenanceService.set(req.body));
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+const sendBackupError = (res, err) =>
+  res.status(err instanceof BackupError ? err.status : 500).json({
+    error: err.message,
+  });
+
+// Danger zone: the backups of the database (S3, cvs-database-backups/rewaer)
+router.get("/backups", isAdmin, async (req, res) => {
+  try {
+    res.status(200).json({ backups: await backupService.list() });
+  } catch (err) {
+    sendBackupError(res, err);
+  }
+});
+
+// Save every table of the database in a new backup
+router.post("/backups", isAdmin, async (req, res) => {
+  try {
+    res.status(201).json(await backupService.create());
+  } catch (err) {
+    sendBackupError(res, err);
+  }
+});
+
+// Replace the content of the database with a backup: { key }
+router.post("/backups/restore", isAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await backupService.restore(req.body?.key));
+  } catch (err) {
+    sendBackupError(res, err);
+  }
+});
+
+// Delete a backup from S3, for good: { key }
+router.delete("/backups", isAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await backupService.remove(req.body?.key));
+  } catch (err) {
+    sendBackupError(res, err);
   }
 });
 

@@ -8,6 +8,7 @@ import { setMaintenance } from "@stores/maintenanceStore/maintenanceApi";
 import { Confirm } from "@components/Confirm/Confirm";
 import { formatDate } from "../helpers/format";
 import { DeleteArchivedCard } from "./DeleteArchivedCard";
+import { DatabaseBackupCard } from "./DatabaseBackupCard";
 
 // Matches MAINTENANCE_MESSAGE_MAX_LENGTH on the server
 const MESSAGE_MAX_LENGTH = 500;
@@ -18,7 +19,7 @@ const errorMessage = (e: unknown) =>
 /**
  * Actions that affect every user of the app, in red: put the app offline for
  * maintenance (the admin keeps access), and back online; delete for good the
- * accounts archived for a long time.
+ * accounts archived for a long time; back up and restore the database.
  */
 export const DangerTab: React.FC = observer(() => {
   const [message, setMessage] = useState<string>(maintenanceStore.message);
@@ -155,6 +156,8 @@ export const DangerTab: React.FC = observer(() => {
       </section>
 
       <DeleteArchivedCard />
+
+      <DatabaseBackupCard />
     </div>
   );
 });
