@@ -27,14 +27,18 @@ import { confirmDialog } from "@helpers/confirmAction";
 import {
   ConversationThread,
   MESSAGE_MAX_LENGTH,
+  MessageData,
   getConversationWith,
   postAcceptRequest,
+  postHideLinkPreview,
   postMessage,
   postMessagesRead,
   postRefuseRequest,
 } from "../messageApi";
 import { formatMessageTime } from "../helpers/formatMessageDate";
 import { renderMessageMarkdown } from "../helpers/messageMarkdown";
+import { extractUrls } from "../helpers/messageLinks";
+import { LinkPreview } from "./LinkPreview";
 
 import { getProfilePath } from "@helpers/routes";
 /** New messages are looked for this often, while a conversation is open */
@@ -148,6 +152,24 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
     }
   };
 
+  const removePreview = async (messageId: number, url: string) => {
+    const hide = (m: MessageData) =>
+      m.id === messageId
+        ? { ...m, hiddenLinkPreviews: [...(m.hiddenLinkPreviews ?? []), url] }
+        : m;
+    // Gone at once; back if the server refused
+    setThread((current) =>
+      current ? { ...current, messages: current.messages.map(hide) } : current,
+    );
+    try {
+      await postHideLinkPreview(messageId, url);
+    } catch (err) {
+      console.error(err);
+      notifyError(err);
+      await load();
+    }
+  };
+
   const accept = async () => {
     setBusy("accept");
     try {
@@ -240,6 +262,19 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
                   <div className="inboxMessage__bubble">
                     {renderMessageMarkdown(message.text)}
                   </div>
+                  {extractUrls(message.text)
+                    .filter((url) => !message.hiddenLinkPreviews?.includes(url))
+                    .map((url) => (
+                      <LinkPreview
+                        key={url}
+                        url={url}
+                        onRemove={
+                          mine
+                            ? () => removePreview(message.id, url)
+                            : undefined
+                        }
+                      />
+                    ))}
                   <time
                     className="inboxMessage__date"
                     dateTime={String(message.createdAt)}

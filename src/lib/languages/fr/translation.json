@@ -936,6 +936,7 @@
     "waitingShort": "En attente d'acceptation",
     "back": "Retour aux conversations",
     "startConversation": "Dis bonjour à @{{userName}} !",
+    "removePreview": "Retirer l'aperçu",
     "placeholder": "Écris un message…",
     "send": "Envoyer",
     "accept": "Accepter",

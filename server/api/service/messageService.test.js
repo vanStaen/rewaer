@@ -307,3 +307,58 @@ describe("wantsMessageEmail", () => {
     expect(wantsMessageEmail('{"sendEmailNewMessage":false}')).toBe(false);
   });
 });
+
+describe("messageService.hideLinkPreview", () => {
+  const stored = (overrides = {}) => {
+    const message = {
+      id: 10,
+      conversationId: 7,
+      senderId: 1,
+      recipientId: 2,
+      text: "Look https://a.com/x",
+      read: false,
+      hiddenLinkPreviews: [],
+      createdAt: "2026-12-01",
+      ...overrides,
+    };
+    message.update = jest.fn(async (data) => Object.assign(message, data));
+    return message;
+  };
+
+  it("removes the preview of a link, for the sender", async () => {
+    const message = stored();
+    Message.findOne.mockResolvedValue(message);
+    const result = await messageService.hideLinkPreview(
+      1,
+      10,
+      "https://a.com/x",
+    );
+    expect(message.update).toHaveBeenCalledWith({
+      hiddenLinkPreviews: ["https://a.com/x"],
+    });
+    expect(result.hiddenLinkPreviews).toEqual(["https://a.com/x"]);
+  });
+
+  it("refuses the recipient", async () => {
+    Message.findOne.mockResolvedValue(stored());
+    await expect(
+      messageService.hideLinkPreview(2, 10, "https://a.com/x"),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("refuses a link that is not in the message", async () => {
+    const message = stored();
+    Message.findOne.mockResolvedValue(message);
+    await expect(
+      messageService.hideLinkPreview(1, 10, "https://b.com"),
+    ).rejects.toBeInstanceOf(MessageError);
+    expect(message.update).not.toHaveBeenCalled();
+  });
+
+  it("is a 404 for a missing message", async () => {
+    Message.findOne.mockResolvedValue(null);
+    await expect(
+      messageService.hideLinkPreview(1, 99, "https://a.com/x"),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});

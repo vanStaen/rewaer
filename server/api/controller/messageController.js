@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { messageService, MessageError } from "../service/messageService.js";
 import { ModerationError } from "../service/moderationService.js";
+import { getLinkPreview, LinkPreviewError } from "../../lib/linkPreview.js";
 const router = Router();
 
 // Messages are only for logged-in users
@@ -35,6 +36,21 @@ router.get("/unread", async (req, res) => {
     const count = await messageService.getUnreadCount(req.userId);
     res.status(200).json({ count });
   } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Short preview of a link sent in a message: ?url=
+// Answers { preview }, null when the page has none.
+router.get("/link-preview", async (req, res) => {
+  try {
+    const preview = await getLinkPreview(req.query?.url);
+    res.set("Cache-Control", "private, max-age=3600");
+    res.status(200).json({ preview });
+  } catch (err) {
+    if (err instanceof LinkPreviewError) {
+      return res.status(err.status).json({ error: err.message });
+    }
     sendError(res, err);
   }
 });
@@ -74,6 +90,20 @@ router.post("/read", async (req, res) => {
       req.body?.userId,
     );
     res.status(200).json({ success });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Remove the preview of a link of a message you sent: { url }
+router.post("/:id/hide-preview", async (req, res) => {
+  try {
+    const message = await messageService.hideLinkPreview(
+      req.userId,
+      req.params.id,
+      req.body?.url,
+    );
+    res.status(200).json({ message });
   } catch (err) {
     sendError(res, err);
   }

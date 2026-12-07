@@ -932,6 +932,7 @@
     "waitingShort": "Wartet auf Annahme",
     "back": "Zurück zu den Unterhaltungen",
     "startConversation": "Sag @{{userName}} Hallo!",
+    "removePreview": "Vorschau entfernen",
     "placeholder": "Schreib eine Nachricht…",
     "send": "Senden",
     "accept": "Annehmen",

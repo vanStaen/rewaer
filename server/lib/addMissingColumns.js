@@ -9,6 +9,13 @@ export const ADDED_COLUMNS = {
     repostOfId: { type: DataTypes.INTEGER, allowNull: true },
     repostOfUserId: { type: DataTypes.INTEGER, allowNull: true },
   },
+  messages: {
+    hiddenLinkPreviews: {
+      type: DataTypes.ARRAY(DataTypes.TEXT),
+      allowNull: false,
+      defaultValue: [],
+    },
+  },
   looks: {
     stylistId: { type: DataTypes.INTEGER, allowNull: true },
     stylistNote: { type: DataTypes.TEXT, allowNull: true },

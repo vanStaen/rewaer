@@ -56,8 +56,12 @@ const messageSummary = (message) => ({
   recipientId: Number(message.recipientId),
   text: message.text,
   read: !!message.read,
+  hiddenLinkPreviews: message.hiddenLinkPreviews ?? [],
   createdAt: message.createdAt,
 });
+
+/** Most links of one message whose preview can be removed */
+const MAX_HIDDEN_LINK_PREVIEWS = 10;
 
 const conversationSummary = (conversation) =>
   conversation
@@ -336,6 +340,34 @@ export const messageService = {
       { where: { senderId: other, recipientId: me, read: false } },
     );
     return true;
+  },
+
+  /** Removes the preview of a link of a message `userId` sent */
+  async hideLinkPreview(userId, messageId, url) {
+    const me = toId(userId);
+    const id = Number(messageId);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new MessageError("Invalid message id");
+    }
+    if (typeof url !== "string" || !url || url.length > 2048) {
+      throw new MessageError("Invalid url");
+    }
+    const message = await Message.findOne({ where: { id } });
+    if (!message) throw new MessageError("Message not found", 404);
+    if (Number(message.senderId) !== me) {
+      throw new MessageError("Only the sender can remove a preview", 403);
+    }
+    if (!message.text.includes(url)) {
+      throw new MessageError("This link is not in the message");
+    }
+    const hidden = message.hiddenLinkPreviews ?? [];
+    if (!hidden.includes(url)) {
+      if (hidden.length >= MAX_HIDDEN_LINK_PREVIEWS) {
+        throw new MessageError("Too many removed previews");
+      }
+      await message.update({ hiddenLinkPreviews: [...hidden, url] });
+    }
+    return messageSummary(message);
   },
 
   /** Accepts the request of `otherId` to talk with `userId` */
