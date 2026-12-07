@@ -31,8 +31,8 @@ interface LookStatusCardProps {
 
 /**
  * Status, visibility and origin of a look: for a look another user created
- * for its owner, who styled it and the note they left. For one's own look
- * with a picture, the moodboards it was reposted on.
+ * for its owner, who styled it and the note they left. For one's own look,
+ * once reposted, the moodboards it was reposted on.
  */
 export const LookStatusCard: React.FC<LookStatusCardProps> = ({
   look,
@@ -103,7 +103,7 @@ export const LookStatusCard: React.FC<LookStatusCardProps> = ({
             </span>
           </DetailRow>
         )}
-        {!isSharedLook && look.mediaId && (
+        {!isSharedLook && Boolean(look.repostCount) && (
           <DetailRow icon={<RetweetOutlined />} label={t("lookDetail.reposts")}>
             <LookReposts lookId={look.id} count={look.repostCount ?? 0} />
           </DetailRow>

@@ -741,7 +741,6 @@
     "reposts": "Übernommen auf",
     "repostsCount_one": "{{count}} Moodboard",
     "repostsCount_other": "{{count}} Moodboards",
-    "notReposted": "Noch keinem Moodboard",
     "repostsFailed": "Wer ihn übernommen hat, konnte nicht geladen werden"
   },
   "settings": {

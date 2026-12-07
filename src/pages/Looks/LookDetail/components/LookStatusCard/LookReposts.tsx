@@ -81,13 +81,6 @@ export const LookReposts: React.FC<LookRepostsProps> = ({ lookId, count }) => {
   const { t } = useTranslation();
   const label = t("lookDetail.repostsCount", { count });
 
-  if (count === 0) {
-    return (
-      <span className="lookStatusCard__value" data-testid="look-detail-reposts">
-        {t("lookDetail.notReposted")}
-      </span>
-    );
-  }
   return (
     <Tooltip
       title={<LookRepostsList lookId={lookId} />}

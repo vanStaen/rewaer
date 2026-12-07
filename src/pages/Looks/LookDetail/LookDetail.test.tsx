@@ -165,21 +165,17 @@ describe("LookDetail", () => {
     expect(users[1]).toHaveAttribute("href", "/moodboard/vic");
   });
 
-  it("says when one's look was never reposted", () => {
-    looksStore.selectedLook = look({ mediaId: "2/a" });
+  it("leaves the reposts out when one's look was never reposted", () => {
+    looksStore.selectedLook = look({ mediaId: "2/a", repostCount: 0 });
     renderDetail();
-    expect(screen.getByTestId("look-detail-reposts")).toHaveTextContent(
-      "lookDetail.notReposted",
-    );
+    expect(screen.queryByText("lookDetail.reposts")).toBeNull();
+    expect(screen.queryByTestId("look-detail-reposts")).toBeNull();
   });
 
-  it("leaves the reposts out for a look without picture, or someone else's", () => {
-    looksStore.selectedLook = look();
-    const { unmount } = renderDetail();
-    expect(screen.queryByTestId("look-detail-reposts")).toBeNull();
-    unmount();
+  it("leaves the reposts out on someone else's look", () => {
     looksStore.selectedLook = look({
       mediaId: "3/a",
+      repostCount: 2,
       user: { id: 3, userName: "zoe" },
     });
     renderDetail();
