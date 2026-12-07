@@ -158,9 +158,17 @@ describe("getLinkPreview", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
-  it("is null when the page can't be read", async () => {
+  it("is null when the page can't be read, and tries again later", async () => {
+    jest.spyOn(console, "warn").mockImplementation(() => {});
+    const now = jest.spyOn(Date, "now").mockReturnValue(0);
     const request = jest.fn().mockRejectedValue(new Error("ECONNREFUSED"));
     expect(await getLinkPreview("https://down.com", request)).toBeNull();
+    await getLinkPreview("https://down.com", request);
+    expect(request).toHaveBeenCalledTimes(1);
+    now.mockReturnValue(11 * 60 * 1000);
+    await getLinkPreview("https://down.com", request);
+    expect(request).toHaveBeenCalledTimes(2);
+    now.mockRestore();
   });
 
   it("throws on an invalid url", async () => {

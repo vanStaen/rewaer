@@ -158,7 +158,11 @@ describe("Inbox", () => {
     const card = screen.getByText("A green coat").closest("a");
     expect(card).toHaveAttribute("href", "https://example.com/coat");
     expect(screen.getByText("Second hand, like new")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /Example/ })).toHaveLength(1);
+    // No preview for the other page: its address is shown instead
+    expect(screen.getByText("none.org").closest("a")).toHaveAttribute(
+      "href",
+      "https://none.org",
+    );
   });
 
   it("sends a message", async () => {

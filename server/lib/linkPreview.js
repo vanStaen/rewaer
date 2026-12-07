@@ -13,6 +13,8 @@ const MAX_REDIRECTS = 3;
 /** The head of a page is enough: the rest isn't read */
 const MAX_BYTES = 512 * 1024;
 const CACHE_IN_MILLISECONDS = 6 * 60 * 60 * 1000;
+/** A page that had no preview may be up again soon: it is tried again sooner */
+const FAILURE_CACHE_IN_MILLISECONDS = 10 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 500;
 const TITLE_MAX_LENGTH = 200;
 const DESCRIPTION_MAX_LENGTH = 300;
@@ -298,10 +300,15 @@ export const getLinkPreview = async (value, request) => {
   const key = url.href;
   const cached = cache.get(key);
   if (cached && cached.expires > Date.now()) return cached.promise;
-  const promise = fetchLinkPreview(key, request).catch(() => null);
+  const entry = { expires: Date.now() + CACHE_IN_MILLISECONDS };
+  entry.promise = fetchLinkPreview(key, request).catch((err) => {
+    console.warn(`No link preview for ${key}: ${err.message}`);
+    entry.expires = Date.now() + FAILURE_CACHE_IN_MILLISECONDS;
+    return null;
+  });
   if (cache.size >= CACHE_MAX_ENTRIES) {
     cache.delete(cache.keys().next().value);
   }
-  cache.set(key, { promise, expires: Date.now() + CACHE_IN_MILLISECONDS });
-  return promise;
+  cache.set(key, entry);
+  return entry.promise;
 };
