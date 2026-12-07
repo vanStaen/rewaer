@@ -3,6 +3,7 @@ import {
   BEFORE_RESTORE_SUFFIX,
   BackupError,
   backupKey,
+  castArrays,
   buildBackupDocument,
   countRows,
   keepColumns,
@@ -44,6 +45,12 @@ const exclusive = async (task) => {
 
 // Every model of the app (with the join tables), parents before children
 const models = () => orderModels(Object.values(db.sequelize.models));
+
+// An array as a typed literal, ARRAY[...]::INTEGER[]: an empty one has no type
+const castArray = (value, type) =>
+  db.sequelize.literal(
+    `${db.sequelize.getQueryInterface().queryGenerator.escape(value)}::${type}`,
+  );
 
 // The attributes of a model, by column name (what bulkInsert expects)
 const attributesByField = (model) =>
@@ -143,13 +150,18 @@ export const backupService = {
         );
         for (const model of ordered) {
           const table = modelTableName(model);
-          const rows = keepColumns(tables[table] ?? [], columns[table]);
+          const attributes = attributesByField(model);
+          const rows = castArrays(
+            keepColumns(tables[table] ?? [], columns[table]),
+            attributes,
+            castArray,
+          );
           for (let i = 0; i < rows.length; i += INSERT_CHUNK_SIZE) {
             await queryInterface.bulkInsert(
               table,
               rows.slice(i, i + INSERT_CHUNK_SIZE),
               { transaction },
-              attributesByField(model),
+              attributes,
             );
           }
           await resetSequences(model, transaction);

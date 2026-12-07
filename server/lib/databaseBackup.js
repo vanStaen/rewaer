@@ -120,3 +120,25 @@ export const countRows = (tables) =>
   Object.fromEntries(
     Object.entries(tables).map(([table, rows]) => [table, rows.length]),
   );
+
+/**
+ * The values of the array columns, cast to the column's type: Postgres can't
+ * insert an empty ARRAY[] it doesn't know the type of ("cannot determine type
+ * of empty array"). `attributes` are the model's attributes by column name,
+ * `castArray(value, type)` gives the cast value (a Sequelize literal).
+ */
+export const castArrays = (rows, attributes, castArray) => {
+  const arrayTypes = Object.entries(attributes)
+    .filter(([, attribute]) => attribute?.type?.key === "ARRAY")
+    .map(([column, attribute]) => [column, attribute.type.toSql()]);
+  if (arrayTypes.length === 0) return rows;
+  return rows.map((row) => {
+    const cast = { ...row };
+    for (const [column, type] of arrayTypes) {
+      if (Array.isArray(cast[column])) {
+        cast[column] = castArray(cast[column], type);
+      }
+    }
+    return cast;
+  });
+};
