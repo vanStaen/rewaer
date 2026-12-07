@@ -11,6 +11,7 @@ import {
   parseBackupDocument,
 } from "../../lib/databaseBackup.js";
 import {
+  deleteBackup,
   getBackup,
   isBackupKey,
   listBackups,
@@ -100,6 +101,16 @@ export const backupService = {
 
   // Saves every table of the database in a new backup file on S3
   create: () => exclusive(() => saveBackup()),
+
+  // Deletes a backup file from S3, for good
+  remove: (key) =>
+    exclusive(async () => {
+      if (!isBackupKey(key)) {
+        throw new BackupError(`${key} is not a backup of the app`);
+      }
+      await deleteBackup(key);
+      return { key };
+    }),
 
   /**
    * Replaces all the content of the database with a backup: in a single

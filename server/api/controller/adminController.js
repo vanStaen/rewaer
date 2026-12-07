@@ -219,4 +219,13 @@ router.post("/backups/restore", isAdmin, async (req, res) => {
   }
 });
 
+// Delete a backup from S3, for good: { key }
+router.delete("/backups", isAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await backupService.remove(req.body?.key));
+  } catch (err) {
+    sendBackupError(res, err);
+  }
+});
+
 export { router };

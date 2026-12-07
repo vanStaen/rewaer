@@ -1,5 +1,6 @@
 import {
   S3Client,
+  DeleteObjectCommand,
   GetObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
@@ -71,4 +72,10 @@ export const getBackup = async (key) => {
     new GetObjectCommand({ Bucket: getBackupBucket(), Key: key }),
   );
   return response.Body.transformToString("utf-8");
+};
+
+export const deleteBackup = async (key) => {
+  await s3.send(
+    new DeleteObjectCommand({ Bucket: getBackupBucket(), Key: key }),
+  );
 };

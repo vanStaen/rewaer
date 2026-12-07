@@ -1,12 +1,17 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, Button, Select, Spin } from "antd";
-import { CloudUploadOutlined, HistoryOutlined } from "@ant-design/icons";
+import { Alert, Button, Popconfirm, Select, Spin } from "antd";
+import {
+  CloudUploadOutlined,
+  DeleteOutlined,
+  HistoryOutlined,
+} from "@ant-design/icons";
 
 import { Confirm } from "@components/Confirm/Confirm";
 import { formatNumber } from "../helpers/format";
 import {
   Backup,
   createBackup,
+  deleteBackup,
   fetchBackups,
   isBeforeRestore,
   restoreBackup,
@@ -31,6 +36,8 @@ export const backupLabel = (backup: Backup): string =>
 const totalRows = (rows: Record<string, number>) =>
   Object.values(rows).reduce((sum, n) => sum + n, 0);
 
+type Running = "backup" | "restore" | "delete" | null;
+
 type Outcome = {
   type: "success" | "warning";
   message: string;
@@ -39,12 +46,13 @@ type Outcome = {
 
 /**
  * Saves the whole database in a JSON file on S3 (cvs-database-backups/rewaer),
- * lists those backups, and restores the chosen one after a confirmation.
+ * lists those backups, and restores or deletes the chosen one after a
+ * confirmation.
  */
 export const DatabaseBackupCard: React.FC = () => {
   const [backups, setBackups] = useState<Backup[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [running, setRunning] = useState<"backup" | "restore" | null>(null);
+  const [running, setRunning] = useState<Running>(null);
   const [error, setError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
@@ -61,7 +69,7 @@ export const DatabaseBackupCard: React.FC = () => {
   }, [load]);
 
   const run = async (
-    kind: "backup" | "restore",
+    kind: Exclude<Running, null>,
     action: () => Promise<Outcome>,
   ) => {
     setRunning(kind);
@@ -110,6 +118,17 @@ export const DatabaseBackupCard: React.FC = () => {
       };
     });
 
+  const remove = (backup: Backup) =>
+    run("delete", async () => {
+      await deleteBackup(backup.key);
+      setSelected(null);
+      return {
+        type: "success",
+        message: "Backup deleted",
+        description: `The backup of ${backupLabel(backup)} is deleted.`,
+      };
+    });
+
   const chosen = backups?.find((b) => b.key === selected) ?? null;
 
   return (
@@ -139,7 +158,7 @@ export const DatabaseBackupCard: React.FC = () => {
           className="danger__error"
           type="error"
           showIcon
-          message="The backups could not be loaded, saved or restored"
+          message="The backups could not be loaded, saved, restored or deleted"
           description={error}
         />
       )}
@@ -166,7 +185,7 @@ export const DatabaseBackupCard: React.FC = () => {
       </div>
 
       <span className="danger__label" id="danger-backup-select">
-        Backup to restore
+        Backup to restore or delete
         {backups && ` (${backups.length} saved)`}
       </span>
       {/* The list takes all the width left by the button, on one row */}
@@ -214,6 +233,25 @@ export const DatabaseBackupCard: React.FC = () => {
             Restore the backup
           </Button>
         </Confirm>
+        <Popconfirm
+          icon={<DeleteOutlined />}
+          title="Delete this backup?"
+          description="The file is deleted from S3, for good."
+          okText="Delete"
+          okButtonProps={{ danger: true }}
+          cancelText="Cancel"
+          onConfirm={() => chosen && remove(chosen)}
+          disabled={!chosen || running !== null}
+        >
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            loading={running === "delete"}
+            disabled={!chosen || running !== null}
+          >
+            Delete
+          </Button>
+        </Popconfirm>
       </div>
     </section>
   );

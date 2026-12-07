@@ -40,3 +40,7 @@ export const createBackup = (): Promise<CreatedBackup> =>
 // Replaces all the content of the database with the backup. Admin only.
 export const restoreBackup = (key: string): Promise<RestoreResult> =>
   apiJson<RestoreResult>("/admin/backups/restore", "POST", { key });
+
+// Deletes a backup from S3, for good. Admin only.
+export const deleteBackup = (key: string): Promise<{ key: string }> =>
+  apiJson<{ key: string }>("/admin/backups", "DELETE", { key });

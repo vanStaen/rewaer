@@ -2,6 +2,7 @@ import { backupService } from "./backupService.js";
 import { sequelize } from "../../lib/sequelizedb.js";
 import { buildBackupDocument } from "../../lib/databaseBackup.js";
 import {
+  deleteBackup,
   getBackup,
   listBackups,
   putBackup,
@@ -10,6 +11,7 @@ import { maintenanceService } from "./maintenanceService.js";
 
 jest.mock("../../lib/S3/backupStorage.js", () => ({
   ...jest.requireActual("../../lib/S3/backupStorage.js"),
+  deleteBackup: jest.fn(),
   getBackup: jest.fn(),
   listBackups: jest.fn(),
   putBackup: jest.fn(),
@@ -151,6 +153,20 @@ describe("backupService", () => {
     );
     expect(putBackup).not.toHaveBeenCalled();
     expect(db.transaction).not.toHaveBeenCalled();
+  });
+
+  it("deletes a backup", async () => {
+    expect(await backupService.remove("rewaer/a.json")).toEqual({
+      key: "rewaer/a.json",
+    });
+    expect(deleteBackup).toHaveBeenCalledWith("rewaer/a.json");
+  });
+
+  it("refuses to delete a file outside the backups", async () => {
+    await expect(backupService.remove("items/1/photo")).rejects.toThrow(
+      /not a backup/,
+    );
+    expect(deleteBackup).not.toHaveBeenCalled();
   });
 
   it("runs one backup or restore at a time", async () => {

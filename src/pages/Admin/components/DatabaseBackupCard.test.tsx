@@ -8,17 +8,24 @@ import {
 } from "@testing-library/react";
 
 import { DatabaseBackupCard, backupLabel } from "./DatabaseBackupCard";
-import { createBackup, fetchBackups, restoreBackup } from "../backups";
+import {
+  createBackup,
+  deleteBackup,
+  fetchBackups,
+  restoreBackup,
+} from "../backups";
 
 jest.mock("../backups", () => ({
   ...jest.requireActual("../backups"),
   fetchBackups: jest.fn(),
   createBackup: jest.fn(),
   restoreBackup: jest.fn(),
+  deleteBackup: jest.fn(),
 }));
 
 const mockFetch = fetchBackups as jest.MockedFunction<typeof fetchBackups>;
 const mockCreate = createBackup as jest.MockedFunction<typeof createBackup>;
+const mockDelete = deleteBackup as jest.MockedFunction<typeof deleteBackup>;
 const mockRestore = restoreBackup as jest.MockedFunction<typeof restoreBackup>;
 
 const NEWEST = {
@@ -98,6 +105,32 @@ describe("DatabaseBackupCard", () => {
     expect(
       screen.getByText(/saved in rewaer\/safety\.json/),
     ).toBeInTheDocument();
+  });
+
+  it("deletes the chosen backup once confirmed in the popover", async () => {
+    mockDelete.mockResolvedValue({ key: NEWEST.key });
+    render(<DatabaseBackupCard />);
+    const deleteButton = await screen.findByRole("button", {
+      name: /^delete Delete$/i,
+    });
+    expect(deleteButton).toBeDisabled();
+
+    await chooseBackup(backupLabel(NEWEST));
+    expect(deleteButton).toBeEnabled();
+    fireEvent.click(deleteButton);
+
+    // Nothing happens before the confirmation
+    expect(await screen.findByText("Delete this backup?")).toBeInTheDocument();
+    expect(mockDelete).not.toHaveBeenCalled();
+    const popover = screen
+      .getByText("Delete this backup?")
+      .closest(".ant-popover") as HTMLElement;
+    fireEvent.click(within(popover).getByRole("button", { name: "Delete" }));
+
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledWith(NEWEST.key));
+    expect(await screen.findByText("Backup deleted")).toBeInTheDocument();
+    // The list is loaded again
+    expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 
   it("shows why the backups can't be loaded", async () => {
