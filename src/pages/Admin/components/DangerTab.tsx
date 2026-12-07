@@ -53,6 +53,8 @@ export const DangerTab: React.FC = observer(() => {
       <section
         className={`danger__card${enabled ? " danger__card--active" : ""}`}
         aria-labelledby="danger-maintenance-title"
+        // Focusable, so that a click anywhere on it turns it red
+        tabIndex={-1}
       >
         <div className="danger__header">
           <WarningOutlined className="danger__icon" />

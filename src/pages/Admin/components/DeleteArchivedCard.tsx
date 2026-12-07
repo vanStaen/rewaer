@@ -57,7 +57,12 @@ export const DeleteArchivedCard: React.FC = () => {
   };
 
   return (
-    <section className="danger__card" aria-labelledby="danger-archived-title">
+    <section
+      className="danger__card"
+      aria-labelledby="danger-archived-title"
+      // Focusable, so that a click anywhere on it turns it red
+      tabIndex={-1}
+    >
       <div className="danger__header">
         <DeleteOutlined className="danger__icon" />
         <div>
