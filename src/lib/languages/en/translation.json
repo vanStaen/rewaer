@@ -739,7 +739,11 @@
     "styledBy": "Styled by",
     "formerMember": "A former member",
     "aboutLook": "About this look",
-    "stylistNote": "Note"
+    "stylistNote": "Note",
+    "reposts": "Reposted on",
+    "repostsCount_one": "{{count}} moodboard",
+    "repostsCount_other": "{{count}} moodboards",
+    "notReposted": "No moodboard yet"
   },
   "settings": {
     "title": "Settings",

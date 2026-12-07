@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { RetweetOutlined } from "@ant-design/icons";
 
 import { looksStore } from "../looksStore";
 import { itemsStore } from "@pages/Items/itemsStore";
@@ -109,6 +110,29 @@ export const LookDetail: React.FC = observer(() => {
 
   const saveItems = (ids: number[]) => updateLook({ items: ids });
 
+  // Number of moodboards one's look (with a picture) was reposted on
+  const repostCount = look.repostCount ?? 0;
+  const repostsField =
+    !isSharedLook && look.mediaId
+      ? [
+          {
+            key: "reposts",
+            label: t("lookDetail.reposts"),
+            value: (
+              <span
+                className="lookDetail__reposts"
+                data-testid="look-detail-reposts"
+              >
+                <RetweetOutlined aria-hidden="true" />
+                {repostCount > 0
+                  ? t("lookDetail.repostsCount", { count: repostCount })
+                  : t("lookDetail.notReposted")}
+              </span>
+            ),
+          },
+        ]
+      : [];
+
   return (
     <div className="lookDetail" {...navigationHandlers}>
       <ItemBreadcrumb
@@ -149,6 +173,7 @@ export const LookDetail: React.FC = observer(() => {
                 label: t("lookDetail.created"),
                 value: formatLookDate(look.createdAt, language),
               },
+              ...repostsField,
             ]}
           />
           <LookItemsCard

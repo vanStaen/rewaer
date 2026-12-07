@@ -737,7 +737,11 @@
     "styledBy": "Gestylt von",
     "formerMember": "Ein ehemaliges Mitglied",
     "aboutLook": "Über diesen Look",
-    "stylistNote": "Notiz"
+    "stylistNote": "Notiz",
+    "reposts": "Übernommen auf",
+    "repostsCount_one": "{{count}} Moodboard",
+    "repostsCount_other": "{{count}} Moodboards",
+    "notReposted": "Noch keinem Moodboard"
   },
   "settings": {
     "title": "Einstellungen",

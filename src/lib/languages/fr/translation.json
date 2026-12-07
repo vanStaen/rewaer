@@ -741,7 +741,11 @@
     "styledBy": "Composé par",
     "formerMember": "Un ancien membre",
     "aboutLook": "À propos de ce look",
-    "stylistNote": "Note"
+    "stylistNote": "Note",
+    "reposts": "Reposté sur",
+    "repostsCount_one": "{{count}} moodboard",
+    "repostsCount_other": "{{count}} moodboards",
+    "notReposted": "Aucun moodboard pour l'instant"
   },
   "settings": {
     "title": "Paramètres",

@@ -136,4 +136,33 @@ describe("LookDetail", () => {
     renderDetail();
     expect(screen.queryByText("lookDetail.styledBy")).not.toBeInTheDocument();
   });
+  it("shows on how many moodboards one's look was reposted", () => {
+    looksStore.selectedLook = look({ mediaId: "2/a", repostCount: 2 });
+    renderDetail();
+    expect(screen.getByText("lookDetail.reposts")).toBeInTheDocument();
+    expect(screen.getByTestId("look-detail-reposts")).toHaveTextContent(
+      "lookDetail.repostsCount",
+    );
+  });
+
+  it("says when one's look was never reposted", () => {
+    looksStore.selectedLook = look({ mediaId: "2/a" });
+    renderDetail();
+    expect(screen.getByTestId("look-detail-reposts")).toHaveTextContent(
+      "lookDetail.notReposted",
+    );
+  });
+
+  it("leaves the reposts out for a look without picture, or someone else's", () => {
+    looksStore.selectedLook = look();
+    const { unmount } = renderDetail();
+    expect(screen.queryByTestId("look-detail-reposts")).toBeNull();
+    unmount();
+    looksStore.selectedLook = look({
+      mediaId: "3/a",
+      user: { id: 3, userName: "zoe" },
+    });
+    renderDetail();
+    expect(screen.queryByTestId("look-detail-reposts")).toBeNull();
+  });
 });
