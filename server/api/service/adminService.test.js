@@ -225,3 +225,76 @@ describe("adminService.deleteUser", () => {
     expect(deleteFileFromS3).not.toHaveBeenCalled();
   });
 });
+
+describe("adminService archived accounts", () => {
+  const NOW = new Date("2026-12-07T12:00:00Z").getTime();
+  const daysAgo = (days) => new Date(NOW - days * 24 * 60 * 60 * 1000);
+
+  beforeEach(() => {
+    resetModels();
+    deleteFileFromS3.mockReset();
+  });
+
+  it("counts the archived accounts per age", async () => {
+    User.findAll.mockResolvedValue([
+      { id: 2, updatedAt: daysAgo(10) },
+      { id: 3, updatedAt: daysAgo(30) },
+      { id: 4, updatedAt: daysAgo(90) },
+      { id: 5, updatedAt: daysAgo(400) },
+    ]);
+    await expect(adminService.countArchived(NOW)).resolves.toEqual({
+      total: 4,
+      counts: { 30: 3, 60: 2, 120: 1, 365: 1 },
+    });
+    const { where } = User.findAll.mock.calls[0][0];
+    expect(where.archived).toBe(true);
+    expect(where.id).toEqual({ [Op.ne]: 1 });
+  });
+
+  it("only finds the accounts archived before the cutoff", async () => {
+    User.findAll.mockResolvedValue([]);
+    await adminService.findArchivedOlderThan(60, NOW);
+    const { where } = User.findAll.mock.calls[0][0];
+    expect(where).toEqual({
+      archived: true,
+      id: { [Op.ne]: 1 },
+      updatedAt: { [Op.lte]: daysAgo(60) },
+    });
+  });
+
+  it.each([0, 7, NaN, undefined])("rejects the age %p", async (days) => {
+    await expect(
+      adminService.deleteArchivedOlderThan(days, NOW),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(User.findAll).not.toHaveBeenCalled();
+  });
+
+  it("deletes each account, and reports the ones that failed", async () => {
+    User.findAll.mockResolvedValue([
+      { id: 4, userName: "dora" },
+      { id: 6, userName: "eve" },
+    ]);
+    User.findOne.mockImplementation(({ where }) =>
+      Promise.resolve(
+        where.id === 4
+          ? { id: 4, userName: "dora", avatar: null, archived: true }
+          : null,
+      ),
+    );
+    Item.findAll.mockResolvedValue([]);
+    Look.findAll.mockResolvedValue([]);
+    Inspiration.findAll.mockResolvedValue([]);
+
+    await expect(
+      adminService.deleteArchivedOlderThan(30, NOW),
+    ).resolves.toEqual({
+      days: 30,
+      deleted: 1,
+      failed: [{ id: 6, userName: "eve", error: "User not found" }],
+    });
+    expect(User.destroy).toHaveBeenCalledWith({
+      where: { id: 4 },
+      transaction: "tx",
+    });
+  });
+});
