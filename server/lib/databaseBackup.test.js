@@ -121,32 +121,35 @@ describe("keepColumns", () => {
 });
 
 describe("castArrays", () => {
-  const arrayOf = (sql) => ({ type: { key: "ARRAY", toSql: () => sql } });
   const cast = (value, type) => ({ value, type });
 
   it("casts the arrays of the array columns, empty ones included", () => {
-    const attributes = {
-      id: { type: { key: "INTEGER", toSql: () => "INTEGER" } },
-      items: arrayOf("INTEGER[]"),
-      tags: arrayOf("VARCHAR(255)[]"),
+    const types = {
+      id: "integer",
+      items: "integer[]",
+      tags: "character varying(255)[]",
     };
     const rows = [
       { id: 1, items: [], tags: ["a"] },
       { id: 2, items: null, tags: [] },
     ];
-    expect(castArrays(rows, attributes, cast)).toEqual([
+    expect(castArrays(rows, types, cast)).toEqual([
       {
         id: 1,
-        items: { value: [], type: "INTEGER[]" },
-        tags: { value: ["a"], type: "VARCHAR(255)[]" },
+        items: { value: [], type: "integer[]" },
+        tags: { value: ["a"], type: "character varying(255)[]" },
       },
-      { id: 2, items: null, tags: { value: [], type: "VARCHAR(255)[]" } },
+      {
+        id: 2,
+        items: null,
+        tags: { value: [], type: "character varying(255)[]" },
+      },
     ]);
     expect(rows[0].items).toEqual([]); // the rows are not changed
   });
 
   it("leaves the rows of a table without array columns as they are", () => {
     const rows = [{ id: 1, data: [1] }];
-    expect(castArrays(rows, { id: {}, data: {} }, cast)).toBe(rows);
+    expect(castArrays(rows, { id: "integer", data: "jsonb" }, cast)).toBe(rows);
   });
 });
