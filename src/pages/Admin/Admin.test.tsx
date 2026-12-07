@@ -164,6 +164,23 @@ describe("Admin page", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows the time range only on the tabs with monthly charts", async () => {
+    mockFetch.mockResolvedValue(stats as never);
+    renderPage();
+    const range = () =>
+      screen.queryByRole("radiogroup", {
+        name: "Time range of the monthly charts",
+      }) ?? screen.queryByText("All time");
+    await screen.findByRole("tab", { name: "Users" });
+    expect(range()).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Emails" }));
+    expect(range()).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Users" }));
+    expect(range()).toBeInTheDocument();
+  });
+
   it("lists the users in the users tab", async () => {
     mockFetch.mockResolvedValue(stats as never);
     renderPage();
