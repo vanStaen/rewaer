@@ -37,8 +37,8 @@ const items = model("items", {
 });
 
 const queryInterface = {
-  describeTable: jest.fn(),
   bulkInsert: jest.fn(),
+  queryGenerator: { escape: (value) => `ARRAY[${value.join(",")}]` },
 };
 
 jest.mock("../../lib/sequelizedb.js", () => ({
@@ -46,6 +46,7 @@ jest.mock("../../lib/sequelizedb.js", () => ({
     sequelize: {
       models: {},
       QueryTypes: { SELECT: "SELECT" },
+      literal: jest.fn((sql) => ({ literal: sql })),
       query: jest.fn(),
       transaction: jest.fn((run) => run("tx")),
       getQueryInterface: jest.fn(),
@@ -54,6 +55,18 @@ jest.mock("../../lib/sequelizedb.js", () => ({
 }));
 
 const db = sequelize.sequelize;
+// The columns of the tables in the database, as pg_attribute gives them
+const COLUMNS = {
+  '"users"': [
+    { column: "id", type: "integer" },
+    { column: "userName", type: "character varying(255)" },
+  ],
+  '"items"': [
+    { column: "id", type: "integer" },
+    { column: "userId", type: "integer" },
+    { column: "lookIds", type: "integer[]" },
+  ],
+};
 const ROWS = {
   users: [{ id: 1, userName: "admin" }],
   items: [{ id: 4, userId: 1 }],
@@ -65,7 +78,10 @@ describe("backupService", () => {
     // items first: the service must order them after users
     db.models = { item: items, user: users };
     db.getQueryInterface.mockReturnValue(queryInterface);
-    db.query.mockImplementation(async (sql) => {
+    db.query.mockImplementation(async (sql, options) => {
+      if (sql.includes("pg_attribute")) {
+        return COLUMNS[options.replacements.table] ?? [];
+      }
       const table = sql.match(/^SELECT \* FROM "(\w+)"/)?.[1];
       return table ? ROWS[table] : [];
     });
@@ -98,16 +114,12 @@ describe("backupService", () => {
     getBackup.mockResolvedValue(
       JSON.stringify(
         buildBackupDocument({
-          items: [{ id: 7, userId: 1, removedColumn: "x" }],
+          items: [{ id: 7, userId: 1, lookIds: [], removedColumn: "x" }],
           users: [{ id: 1, userName: "admin" }],
           oldtable: [],
         }),
       ),
     );
-    queryInterface.describeTable.mockImplementation(async (table) =>
-      table === "users" ? { id: {}, userName: {} } : { id: {}, userId: {} },
-    );
-
     const result = await backupService.restore("rewaer/a.json");
 
     // The safety backup is saved before anything is changed
@@ -117,12 +129,17 @@ describe("backupService", () => {
       'TRUNCATE "users", "items" RESTART IDENTITY CASCADE',
       { transaction: "tx" },
     );
-    // Users before items, without the columns the table doesn't have
+    // Users before items, without the columns the table doesn't have, and
+    // the arrays cast to the type of their column (even one the model lacks)
     expect(
       queryInterface.bulkInsert.mock.calls.map((c) => c.slice(0, 3)),
     ).toEqual([
       ["users", [{ id: 1, userName: "admin" }], { transaction: "tx" }],
-      ["items", [{ id: 7, userId: 1 }], { transaction: "tx" }],
+      [
+        "items",
+        [{ id: 7, userId: 1, lookIds: { literal: "ARRAY[]::integer[]" } }],
+        { transaction: "tx" },
+      ],
     ]);
     expect(db.query).toHaveBeenCalledWith(
       expect.stringContaining("setval(pg_get_serial_sequence"),

@@ -46,7 +46,21 @@ const exclusive = async (task) => {
 // Every model of the app (with the join tables), parents before children
 const models = () => orderModels(Object.values(db.sequelize.models));
 
-// An array as a typed literal, ARRAY[...]::INTEGER[]: an empty one has no type
+// The columns of a table and their SQL types, as the database has them
+const columnTypes = async (table) => {
+  const columns = await db.sequelize.query(
+    `SELECT a.attname AS "column", format_type(a.atttypid, a.atttypmod) AS "type"
+     FROM pg_attribute a
+     WHERE a.attrelid = to_regclass(:table) AND a.attnum > 0 AND NOT a.attisdropped`,
+    {
+      replacements: { table: quote(table) },
+      type: db.sequelize.QueryTypes.SELECT,
+    },
+  );
+  return Object.fromEntries(columns.map(({ column, type }) => [column, type]));
+};
+
+// An array as a typed literal, ARRAY[...]::integer[]: an empty one has no type
 const castArray = (value, type) =>
   db.sequelize.literal(
     `${db.sequelize.getQueryInterface().queryGenerator.escape(value)}::${type}`,
@@ -134,10 +148,10 @@ export const backupService = {
 
       const ordered = models();
       const queryInterface = db.sequelize.getQueryInterface();
-      const columns = {};
+      const types = {};
       for (const model of ordered) {
         const table = modelTableName(model);
-        columns[table] = Object.keys(await queryInterface.describeTable(table));
+        types[table] = await columnTypes(table);
       }
 
       const restored = {};
@@ -150,10 +164,9 @@ export const backupService = {
         );
         for (const model of ordered) {
           const table = modelTableName(model);
-          const attributes = attributesByField(model);
           const rows = castArrays(
-            keepColumns(tables[table] ?? [], columns[table]),
-            attributes,
+            keepColumns(tables[table] ?? [], Object.keys(types[table])),
+            types[table],
             castArray,
           );
           for (let i = 0; i < rows.length; i += INSERT_CHUNK_SIZE) {
@@ -161,7 +174,7 @@ export const backupService = {
               table,
               rows.slice(i, i + INSERT_CHUNK_SIZE),
               { transaction },
-              attributes,
+              attributesByField(model),
             );
           }
           await resetSequences(model, transaction);
