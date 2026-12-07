@@ -56,6 +56,15 @@ Each file is saved in a folder named after the id of the user who uploaded it (`
 
 To generate the image's thumbnail, the library _JIMP_ ("JavaScript Image Manipulation Program") is being used. It can also be used to crop, rotate, flip and mirror images. See documentation for more: https://www.npmjs.com/package/jimp.
 
+## DATABASE BACKUPS
+
+In the admin page, under **Danger zone > Database backups**:
+
+- **Back up the database now** saves every table of the database in one JSON file, in the `rewaer` folder of the S3 bucket `cvs-database-backups` (`rewaer/<date>T<time>Z.json`, in UTC). Every backup is kept, as a history.
+- **Restore the backup** replaces all the content of the database with the chosen backup, in a single transaction (nothing changes if it fails). The current content is saved first, in a backup of its own (`..._before-restore.json`).
+
+The AWS user of `AWS_ACCESS_KEY` needs `s3:ListBucket`, `s3:GetObject` and `s3:PutObject` on that bucket. Optional: `S3_BUCKET_BACKUPS` (another bucket) and `S3_BACKUP_REGION` (default `eu-central-1`).
+
 ## Email
 
 ### Email API : SendGrid
