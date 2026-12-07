@@ -221,6 +221,7 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
     // A look made of items has no picture of its own to save
     const canSaveActive = canSave && isLook && Boolean(active.mediaId);
     const isSaved = canSaveActive && savedLooks.isSaved(active.id);
+    const repostCount = savedLooks.repostCount(active.id, active.repostCount);
     const saveLabel = isSaved
       ? t("elementViewer.lookSaved")
       : t("elementViewer.saveLook");
@@ -345,6 +346,12 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
                       data-testid="element-viewer-save"
                     >
                       <RetweetOutlined />
+                      <span
+                        className="elementViewer__repostCount"
+                        data-testid="element-viewer-repost-count"
+                      >
+                        {repostCount}
+                      </span>
                     </button>
                   </Tooltip>
                 )}

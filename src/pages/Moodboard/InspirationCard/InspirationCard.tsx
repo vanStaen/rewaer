@@ -44,6 +44,8 @@ interface InspirationCardProps {
   onRepost?: (inspiration: Inspiration) => void;
   /** Language the creation date is written in */
   language?: Language;
+  /** The logged-in user: their own looks, saved by others, can't be reposted */
+  viewerId?: number | string | null;
 }
 
 export const InspirationCard: React.FC<InspirationCardProps> = ({
@@ -54,6 +56,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   onOpen,
   onRepost,
   language = "en",
+  viewerId,
 }) => {
   const { t } = useTranslation();
   const [mediaUrl, isLoading, error] = useMediaUrl(
@@ -71,8 +74,14 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   const lookCount = inspiration.linkedLooks?.length ?? 0;
   const isReposted = Boolean(inspiration.reposted);
   const createdOn = formatLookDate(inspiration.createdAt, language);
-  // A private inspiration (shown to friends) can't be reposted
-  const canRepost = Boolean(onRepost) && !isPrivate;
+  const isMyLook =
+    viewerId !== null &&
+    viewerId !== undefined &&
+    inspiration.savedFromLook?.user?.id !== undefined &&
+    String(inspiration.savedFromLook.user.id) === String(viewerId);
+  // A private inspiration (shown to friends) can't be reposted, nor one's
+  // own look
+  const canRepost = Boolean(onRepost) && !isPrivate && !isMyLook;
   const hasStats =
     commentCount > 0 || itemCount > 0 || lookCount > 0 || canRepost;
   const isSentByVisitor = inspiration.source === "visitors";
@@ -97,26 +106,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
         </span>
       );
     }
-    if (isRepost) {
-      return (
-        <span className="moodboard__origin" data-testid="inspiration-repost-of">
-          <RetweetOutlined />
-          {repostSourceName ? (
-            <span>
-              {t("moodboard.repostedFrom")}{" "}
-              <Link
-                to={getUserMoodboardPath(repostSourceName)}
-                className="moodboard__uploader"
-              >
-                {repostSourceName}
-              </Link>
-            </span>
-          ) : (
-            <span>{t("moodboard.repostedFromUnknown")}</span>
-          )}
-        </span>
-      );
-    }
+    // A look (saved, or reposted from another moodboard) credits its owner
     if (savedFromLook) {
       return (
         <span
@@ -140,6 +130,26 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
             </span>
           ) : (
             <span>{t("moodboard.savedFromLookUnknown")}</span>
+          )}
+        </span>
+      );
+    }
+    if (isRepost) {
+      return (
+        <span className="moodboard__origin" data-testid="inspiration-repost-of">
+          <RetweetOutlined />
+          {repostSourceName ? (
+            <span>
+              {t("moodboard.repostedFrom")}{" "}
+              <Link
+                to={getUserMoodboardPath(repostSourceName)}
+                className="moodboard__uploader"
+              >
+                {repostSourceName}
+              </Link>
+            </span>
+          ) : (
+            <span>{t("moodboard.repostedFromUnknown")}</span>
           )}
         </span>
       );

@@ -27,6 +27,9 @@ jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
 jest.mock("../../lib/privateSharing.js", () => ({
   showsPrivateToFriendById: jest.fn().mockResolvedValue(false),
 }));
+jest.mock("../../lib/attachLookRepostCounts.js", () => ({
+  attachLookRepostCounts: jest.fn(),
+}));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
 }));

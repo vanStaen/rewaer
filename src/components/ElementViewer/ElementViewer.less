@@ -39,6 +39,7 @@
 .elementViewer__repost {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   margin-left: auto;
   padding: 0 8px;
   border: none;
@@ -56,6 +57,10 @@
   &--done:disabled {
     color: var(--rw-accent);
     cursor: default;
+  }
+
+  &Count {
+    font-size: 14px;
   }
 
   &:disabled:not(&--done) {

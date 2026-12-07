@@ -423,21 +423,6 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
           </a>
         )}
 
-        {repostSourceName && (
-          <p
-            className="inspirationPanel__sender"
-            data-testid="inspiration-viewer-repost-of"
-          >
-            {t("moodboard.repostedFrom")}{" "}
-            <Link
-              to={getUserMoodboardPath(repostSourceName)}
-              className="inspirationPanel__name"
-            >
-              {repostSourceName}
-            </Link>
-          </p>
-        )}
-
         {savedFromLook && lookOwnerName && (
           <p
             className="inspirationPanel__sender"
@@ -453,6 +438,21 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
               className="inspirationPanel__name"
             >
               {lookOwnerName}
+            </Link>
+          </p>
+        )}
+
+        {repostSourceName && (
+          <p
+            className="inspirationPanel__sender"
+            data-testid="inspiration-viewer-repost-of"
+          >
+            {t("moodboard.repostedFrom")}{" "}
+            <Link
+              to={getUserMoodboardPath(repostSourceName)}
+              className="inspirationPanel__name"
+            >
+              {repostSourceName}
             </Link>
           </p>
         )}

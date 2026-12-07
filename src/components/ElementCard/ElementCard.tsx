@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { LikeDislikeButton } from "../LikeDislikeButton/LikeDislikeButton";
+import { RepostCount } from "../RepostCount/RepostCount";
 import { itemsStore } from "../../pages/Items/itemsStore";
 import { looksStore } from "../../pages/Looks/looksStore";
 import { userStore } from "@stores/userStore/userStore.js";
@@ -27,6 +28,7 @@ import { UserAvatar } from "../UserAvatar/UserAvatar.jsx";
 import { LookPatchwork } from "../LookPatchwork/LookPatchwork";
 import { ElementCardMenu } from "./ElementCardMenu";
 import { ElementCardProps } from "./ElementCardTypes";
+import { Look } from "@type/lookTypes";
 import {
   FIELD_LABEL_KEYS,
   getMissingInfo,
@@ -380,6 +382,9 @@ export const ElementCard: React.FC<ElementCardProps> = ({
                 type={likeDislikeType}
                 readOnly
               />
+              {type === "looks" && (
+                <RepostCount count={(element as Look).repostCount} />
+              )}
             </div>
           )}
         </div>

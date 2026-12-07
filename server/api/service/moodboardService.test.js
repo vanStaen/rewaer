@@ -57,6 +57,9 @@ jest.mock("../../models/Item.js", () => ({
 jest.mock("../../models/Look.js", () => ({
   Look: { count: jest.fn(), findAll: jest.fn(), findOne: jest.fn() },
 }));
+jest.mock("../../lib/attachLookRepostCounts.js", () => ({
+  attachLookRepostCounts: jest.fn(),
+}));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({
   attachItemMediaIds: jest.fn(),
 }));
@@ -792,6 +795,75 @@ describe("moodboardService", () => {
         .mockResolvedValueOnce(row({ id: 8 }));
       await expect(
         moodboardService.repostInspiration(VISITOR, 5),
+      ).rejects.toMatchObject({ status: 409 });
+      expect(Inspiration.create).not.toHaveBeenCalled();
+    });
+
+    it("keeps referring to the look of a saved look, and notifies its owner too", async () => {
+      const THIRD = 3;
+      Inspiration.findOne
+        .mockResolvedValueOnce(
+          row({
+            ...SOURCE,
+            userId: VISITOR,
+            uploaderId: VISITOR,
+            mediaId: "2/copy",
+            savedFromLookId: 12,
+            savedFromUserId: OWNER,
+          }),
+        )
+        .mockResolvedValueOnce(null);
+      User.findAll.mockResolvedValue([
+        { id: OWNER, userName: "olga", avatar: null },
+        { id: VISITOR, userName: "vic", avatar: null },
+      ]);
+      const result = await moodboardService.repostInspiration(THIRD, 5);
+      expect(Inspiration.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          repostOfId: 5,
+          repostOfUserId: VISITOR,
+          savedFromLookId: 12,
+          savedFromUserId: OWNER,
+        }),
+      );
+      // The owner of the inspiration, and the owner of the look
+      expect(notificationService.createNotificationSingle).toHaveBeenCalledWith(
+        THIRD,
+        VISITOR,
+        "2/copy",
+        19,
+        7,
+      );
+      expect(notificationService.createNotificationSingle).toHaveBeenCalledWith(
+        THIRD,
+        OWNER,
+        "2/copy",
+        21,
+        7,
+      );
+      expect(result).toMatchObject({
+        repostOf: { id: "5", user: { userName: "vic" } },
+        savedFromLook: { id: "12", user: { userName: "olga" } },
+      });
+    });
+
+    it("refuses to repost one's own look, or a look already on one's moodboard", async () => {
+      const fromLook = {
+        ...SOURCE,
+        userId: VISITOR,
+        uploaderId: VISITOR,
+        savedFromLookId: 12,
+        savedFromUserId: OWNER,
+      };
+      Inspiration.findOne.mockResolvedValueOnce(row(fromLook));
+      await expect(
+        moodboardService.repostInspiration(OWNER, 5),
+      ).rejects.toMatchObject({ status: 400 });
+      Inspiration.findOne
+        .mockResolvedValueOnce(row(fromLook))
+        .mockResolvedValueOnce(row({ id: 9, savedFromLookId: 12 }));
+      await expect(
+        moodboardService.repostInspiration(3, 5),
       ).rejects.toMatchObject({ status: 409 });
       expect(Inspiration.create).not.toHaveBeenCalled();
     });

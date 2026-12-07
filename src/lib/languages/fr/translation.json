@@ -1084,6 +1084,8 @@
     "saveLookDoneSuffix": "",
     "saveLookFailed": "Le look n'a pas pu être enregistré dans ton moodboard",
     "saveLook": "Enregistrer dans mon moodboard",
-    "lookSaved": "Sur ton moodboard"
+    "lookSaved": "Sur ton moodboard",
+    "repostCount_one": "Reposté sur {{count}} moodboard",
+    "repostCount_other": "Reposté sur {{count}} moodboards"
   }
 }

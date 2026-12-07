@@ -14,7 +14,9 @@ import { useTranslation } from "react-i18next";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
 import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButton";
+import { RepostCount } from "@components/RepostCount/RepostCount";
 import { pageStore } from "@stores/pageStore/pageStore";
+import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import {
   ElementOwner,
@@ -44,6 +46,8 @@ export interface ProfileElement {
   itemMediaIds?: string[] | null;
   likes?: number[] | null;
   dislikes?: number[] | null;
+  /** A look: number of moodboards it was reposted on */
+  repostCount?: number | null;
   /** Data shown in the viewer, when the API sends them */
   category?: string | null;
   season?: string | null;
@@ -168,6 +172,9 @@ export const ElementCard: React.FC<ElementCardProps> = observer(
                   })
                 }
               />
+              {bucket === "looks" && (
+                <RepostCount count={element.repostCount} />
+              )}
             </div>
           )}
         </div>
@@ -434,6 +441,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                   isBusy={moodboard.busyId === inspiration.id}
                   // One can't repost one's own inspirations
                   onRepost={isMe ? undefined : moodboard.repost}
+                  viewerId={userStore.id}
                   onOpen={viewer.open}
                 />
               ))}

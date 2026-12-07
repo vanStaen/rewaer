@@ -304,21 +304,47 @@ export const moodboardService = {
     });
     const ids = inspirations.map(({ id }) => id);
     const counts = await countComments(ids);
+    const lookIds = [
+      ...new Set(
+        inspirations
+          .map(({ savedFromLookId }) => savedFromLookId)
+          .filter((id) => id !== null && id !== undefined)
+          .map(Number),
+      ),
+    ];
     const reposts =
       !isOwner && ids.length > 0
         ? await Inspiration.findAll({
-            where: { userId: viewerId, repostOfId: ids },
-            attributes: ["repostOfId"],
+            where: {
+              userId: viewerId,
+              [Op.or]: [
+                { repostOfId: ids },
+                ...(lookIds.length > 0 ? [{ savedFromLookId: lookIds }] : []),
+              ],
+            },
+            attributes: ["repostOfId", "savedFromLookId"],
           })
         : [];
     const repostedIds = new Set(
       (reposts ?? []).map(({ repostOfId }) => String(repostOfId)),
     );
+    // The looks already on the viewer's moodboard
+    const savedLookIds = new Set(
+      (reposts ?? [])
+        .map(({ savedFromLookId }) => savedFromLookId)
+        .filter((id) => id !== null && id !== undefined)
+        .map(String),
+    );
+    const isReposted = (inspiration) =>
+      repostedIds.has(String(inspiration.id)) ||
+      (inspiration.savedFromLookId !== null &&
+        inspiration.savedFromLookId !== undefined &&
+        savedLookIds.has(String(inspiration.savedFromLookId)));
     const withLinks = await attachLinkedElements(
       inspirations.map((inspiration) => ({
         ...plain(inspiration),
         commentCount: counts[String(inspiration.id)] ?? 0,
-        reposted: repostedIds.has(String(inspiration.id)),
+        reposted: isReposted(inspiration),
       })),
       { hidePrivate: !withPrivate },
     );
@@ -330,6 +356,10 @@ export const moodboardService = {
    * own moodboard: a new public inspiration with the same picture, text and
    * link, which refers to the one it was taken from. The owner of that
    * moodboard is notified. An inspiration is reposted once at most.
+   *
+   * An inspiration saved from a look keeps referring to that look and its
+   * owner, who is notified too: the look counts one more repost. A look is
+   * on a moodboard once at most, and never on the moodboard of its owner.
    */
   async repostInspiration(userId, id) {
     const source = await Inspiration.findOne({ where: { id } });
@@ -342,8 +372,18 @@ export const moodboardService = {
     if (await moderationService.isBlockedBetween(source.userId, userId)) {
       throw new HttpError(404, "Not found!");
     }
+    const lookId = source.savedFromLookId ?? null;
+    const lookOwnerId = source.savedFromUserId ?? null;
+    if (lookId && sameId(lookOwnerId, userId)) {
+      throw new HttpError(400, "This look is already yours!");
+    }
     const existing = await Inspiration.findOne({
-      where: { userId, repostOfId: source.id },
+      where: lookId
+        ? {
+            userId,
+            [Op.or]: [{ repostOfId: source.id }, { savedFromLookId: lookId }],
+          }
+        : { userId, repostOfId: source.id },
     });
     if (existing) {
       throw new HttpError(409, "Already reposted!");
@@ -359,6 +399,10 @@ export const moodboardService = {
       uploaderId: Number(userId),
       repostOfId: Number(source.id),
       repostOfUserId: Number(source.userId),
+      ...(lookId && {
+        savedFromLookId: Number(lookId),
+        savedFromUserId: Number(lookOwnerId),
+      }),
     });
     await notificationService.createNotificationSingle(
       userId,
@@ -367,6 +411,16 @@ export const moodboardService = {
       NOTIFICATION_INSPIRATION_REPOSTED,
       repost.id,
     );
+    // The owner of the look, unless they are the one reposted
+    if (lookId && lookOwnerId && !sameId(lookOwnerId, source.userId)) {
+      await notificationService.createNotificationSingle(
+        userId,
+        lookOwnerId,
+        repost.mediaId,
+        NOTIFICATION_LOOK_SAVED,
+        repost.id,
+      );
+    }
     const uploader = await User.findOne({
       where: { id: userId },
       attributes: ["id", "userName", "avatar"],

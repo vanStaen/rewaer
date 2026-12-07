@@ -88,6 +88,24 @@ describe("UserWardrobe", () => {
       expect(screen.getByTestId("element-viewer-save")).toBeDisabled();
     });
 
+    it("shows how many moodboards the look is on, one more once saved", async () => {
+      (fetchUserWardrobe as jest.Mock).mockResolvedValue([
+        { id: "2", title: "Chinos", mediaId: "2/b", repostCount: 2 },
+      ]);
+      renderPage("/looks/olga?look=2");
+      expect(
+        await screen.findByTestId("element-viewer-repost-count"),
+      ).toHaveTextContent("2");
+      // On the card of the look too
+      expect(screen.getByTestId("look-repost-count")).toHaveTextContent("2");
+      fireEvent.click(screen.getByTestId("element-viewer-save"));
+      await waitFor(() =>
+        expect(
+          screen.getByTestId("element-viewer-repost-count"),
+        ).toHaveTextContent("3"),
+      );
+    });
+
     it("shows the looks saved before as saved", async () => {
       (fetchSavedLookIds as jest.Mock).mockResolvedValue(["1"]);
       renderPage("/looks/olga?look=1");

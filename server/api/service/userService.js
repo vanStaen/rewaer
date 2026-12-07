@@ -10,6 +10,7 @@ import { mailService } from "./mailService.js";
 import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
+import { attachLookRepostCounts } from "../../lib/attachLookRepostCounts.js";
 import {
   hidesProfileFrom,
   lookPictureVisibility,
@@ -225,6 +226,7 @@ export const userService = {
       throw new HttpError(404, "Not found!");
     }
     await attachItemMediaIds(looks);
+    await attachLookRepostCounts(looks);
     return serializeProfile({
       ...plain(user),
       items,
@@ -266,6 +268,7 @@ export const userService = {
     ]);
     if (kind === "looks") {
       await attachItemMediaIds(elements);
+      await attachLookRepostCounts(elements);
     }
     return {
       elements: serializeProfileElements(kind, elements),

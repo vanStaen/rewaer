@@ -4,6 +4,7 @@ import { notificationService } from "./notificationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { findOwnElement, reactToElement } from "../../lib/elementAccess.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
+import { attachLookRepostCounts } from "../../lib/attachLookRepostCounts.js";
 import { HttpError } from "../../lib/httpError.js";
 import { serializeLook, serializePublicLook } from "../../lib/serializers.js";
 import { findVisibleUser } from "../../lib/visibleUser.js";
@@ -66,6 +67,7 @@ export const lookService = {
     });
     await attachItemMediaIds(looks);
     await attachStylists(looks);
+    await attachLookRepostCounts(looks);
     return looks.map(serializeLook);
   },
 
@@ -88,6 +90,7 @@ export const lookService = {
       order: [["id", "DESC"]],
     });
     await attachItemMediaIds(looks);
+    await attachLookRepostCounts(looks);
     return looks.map(serializePublicLook);
   },
 

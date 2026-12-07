@@ -77,6 +77,8 @@ const LOOK_FIELDS = [
   "private",
   "likes",
   "dislikes",
+  // Number of moodboards the look was reposted on
+  "repostCount",
   // Only sent to the owner: the public serializers leave it out
   "stylistNote",
 ];
@@ -140,6 +142,7 @@ export const serializePublicLook = (row) => {
       "season",
       "likes",
       "dislikes",
+      "repostCount",
     ]),
     id: toId(look.id),
   };
@@ -248,7 +251,14 @@ const serializeProfileElement = (fields) => (row) => {
 
 const PROFILE_ELEMENT_FIELDS = {
   items: ["title", "mediaId", "likes", "dislikes"],
-  looks: ["title", "mediaId", "itemMediaIds", "likes", "dislikes"],
+  looks: [
+    "title",
+    "mediaId",
+    "itemMediaIds",
+    "likes",
+    "dislikes",
+    "repostCount",
+  ],
 };
 
 /** The looks or items (`kind`) of a profile, as anyone may see them. */

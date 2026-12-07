@@ -19,6 +19,8 @@ export const useSavedLooks = (enabled: boolean) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  // Saved here: one more repost than the look was loaded with
+  const [savedHere, setSavedHere] = useState<Set<string>>(new Set());
   // Look being saved
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -49,6 +51,7 @@ export const useSavedLooks = (enabled: boolean) => {
       try {
         await saveLookToMoodboard(id);
         markSaved(id);
+        setSavedHere((previous) => new Set(previous).add(id));
         const key = `save-look-${id}`;
         notification.success({
           key,
@@ -86,6 +89,9 @@ export const useSavedLooks = (enabled: boolean) => {
   return {
     isSaved: (lookId: number | string) => savedIds.has(String(lookId)),
     isBusy: (lookId: number | string) => busyId === String(lookId),
+    /** Reposts of the look: `loaded`, plus the save made here */
+    repostCount: (lookId: number | string, loaded?: number | null) =>
+      (loaded ?? 0) + (savedHere.has(String(lookId)) ? 1 : 0),
     save,
   };
 };
