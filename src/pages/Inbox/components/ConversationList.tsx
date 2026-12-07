@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard/FriendAvatar";
 import { ConversationListEntry } from "../messageApi";
 import { formatMessageDate } from "../helpers/formatMessageDate";
+import { stripMessageMarkdown } from "../helpers/messageMarkdown";
 
 interface ConversationListProps {
   conversations: ConversationListEntry[];
@@ -61,7 +62,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             <span className="inboxEntry__bottom">
               <span className="inboxEntry__preview">
                 {fromMe && `${t("inbox.you")}: `}
-                {lastMessage.text}
+                {stripMessageMarkdown(lastMessage.text)}
               </span>
               {unreadCount > 0 && (
                 <span
