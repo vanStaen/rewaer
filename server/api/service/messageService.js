@@ -7,6 +7,12 @@ import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
 import { wantsEmail } from "../../lib/emailSettings.js";
 import { parseProfilSettings } from "../../lib/privateSharing.js";
+import {
+  addEmojiUsage,
+  extractEmojis,
+  favoriteEmojis,
+  parseEmojiUsage,
+} from "../../lib/emojiUsage.js";
 
 export const MESSAGE_MAX_LENGTH = 2000;
 
@@ -134,6 +140,32 @@ const sendNewMessageEmail = async (sender, recipientId, isRequest) => {
   } catch (err) {
     console.error("Could not send the new message email:", err);
     return false;
+  }
+};
+
+/**
+ * Counts the emojis `userId` used in a message. Returns their favorite
+ * emojis once updated, or undefined when the message has none. A failure is
+ * only logged: the message was sent all the same.
+ */
+const recordEmojiUsage = async (userId, text) => {
+  const emojis = extractEmojis(text);
+  if (emojis.length === 0) return undefined;
+  try {
+    const user = await User.findOne({
+      where: { id: userId },
+      attributes: ["id", "emojiUsage"],
+    });
+    if (!user) return undefined;
+    const usage = addEmojiUsage(parseEmojiUsage(user.emojiUsage), emojis);
+    await User.update(
+      { emojiUsage: JSON.stringify(usage) },
+      { where: { id: userId } },
+    );
+    return favoriteEmojis(usage);
+  } catch (err) {
+    console.error(err);
+    return undefined;
   }
 };
 
@@ -311,6 +343,8 @@ export const messageService = {
       text: content,
     });
 
+    const favorites = await recordEmojiUsage(me, content);
+
     if (alreadyUnread === 0) {
       const sender = await User.findOne({
         where: { id: me },
@@ -328,6 +362,8 @@ export const messageService = {
     return {
       message: messageSummary(message),
       conversation: conversationSummary(conversation),
+      // The favorites of the sender, when the message changed them
+      ...(favorites && { favoriteEmojis: favorites }),
     };
   },
 

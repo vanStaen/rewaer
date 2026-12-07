@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Input, Modal, Spin } from "antd";
+import type { TextAreaRef } from "antd/es/input/TextArea";
 import {
   ArrowLeftOutlined,
   CheckOutlined,
@@ -23,6 +24,7 @@ import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { getDisplayName } from "@pages/Profile/helpers/profileHelpers";
 import { notifyError } from "@helpers/notifyError";
+import { userStore } from "@stores/userStore/userStore.js";
 import { confirmDialog } from "@helpers/confirmAction";
 import {
   ConversationThread,
@@ -39,6 +41,7 @@ import { formatMessageTime } from "../helpers/formatMessageDate";
 import { renderMessageMarkdown } from "../helpers/messageMarkdown";
 import { extractUrls } from "../helpers/messageLinks";
 import { LinkPreview } from "./LinkPreview";
+import { EmojiPicker } from "./EmojiPicker";
 
 import { getProfilePath } from "@helpers/routes";
 /** New messages are looked for this often, while a conversation is open */
@@ -68,6 +71,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
   const [busy, setBusy] = useState<"send" | "accept" | "refuse" | null>(null);
   const [modal, contextHolder] = Modal.useModal();
   const messagesRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<TextAreaRef>(null);
   // Once the conversation is shown, a failed refresh keeps it on screen
   const loadedRef = useRef(false);
 
@@ -132,7 +136,10 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
     if (!content || busy) return;
     setBusy("send");
     try {
-      await postMessage(user.id, content);
+      const result = await postMessage(user.id, content);
+      if (result?.favoriteEmojis) {
+        userStore.setFavoriteEmojis(result.favoriteEmojis);
+      }
       setText("");
       await load();
       onChange();
@@ -150,6 +157,21 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
       e.preventDefault();
       send();
     }
+  };
+
+  /** Puts the emoji where the cursor is, and the cursor after it */
+  const insertEmoji = (emoji: string) => {
+    const textarea = inputRef.current?.resizableTextArea?.textArea;
+    const start = textarea?.selectionStart ?? text.length;
+    const end = textarea?.selectionEnd ?? text.length;
+    const next = text.slice(0, start) + emoji + text.slice(end);
+    if (next.length > MESSAGE_MAX_LENGTH) return;
+    setText(next);
+    requestAnimationFrame(() => {
+      const position = start + emoji.length;
+      textarea?.focus();
+      textarea?.setSelectionRange(position, position);
+    });
   };
 
   const removePreview = async (messageId: number, url: string) => {
@@ -324,7 +346,9 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
           )}
           {canWrite && (
             <form className="inboxThread__composer" onSubmit={send}>
+              <EmojiPicker onPick={insertEmoji} disabled={busy === "send"} />
               <Input.TextArea
+                ref={inputRef}
                 className="inboxThread__input"
                 value={text}
                 onChange={(e) => setText(e.target.value)}

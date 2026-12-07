@@ -945,7 +945,17 @@
     "waiting": "@{{userName}} is not your friend: your message will be delivered once they accept it.",
     "firstMessageIsRequest": "@{{userName}} is not your friend: your first message will be sent as a request they have to accept.",
     "cantWrite": "You can't write to this user.",
-    "cantWriteToYourself": "You can't write to yourself."
+    "cantWriteToYourself": "You can't write to yourself.",
+    "emojis": {
+      "open": "Emojis",
+      "favorites": "Your favorites",
+      "smileys": "Smileys",
+      "gestures": "Gestures",
+      "hearts": "Hearts",
+      "fashion": "Fashion",
+      "nature": "Nature",
+      "celebration": "Celebration"
+    }
   },
   "info": {
     "title": "About Rewaer",

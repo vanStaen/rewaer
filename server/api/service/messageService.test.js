@@ -102,6 +102,33 @@ describe("messageService.sendMessage", () => {
     );
   });
 
+  it("counts the emojis of the message and sends the favorites", async () => {
+    Message.count.mockResolvedValue(1); // No mail: one unread already
+    User.findOne
+      .mockResolvedValueOnce(bob)
+      .mockResolvedValueOnce({ id: 1, emojiUsage: '{"🔥":1,"😍":1}' });
+    Conversation.findOne.mockResolvedValue({ id: 7, status: "accepted" });
+
+    const result = await messageService.sendMessage(1, 2, "Wow 😍😍 👍");
+
+    expect(User.update).toHaveBeenCalledWith(
+      { emojiUsage: JSON.stringify({ "😍": 3, "👍": 1, "🔥": 1 }) },
+      { where: { id: 1 } },
+    );
+    expect(result.favoriteEmojis).toEqual(["😍", "👍", "🔥"]);
+  });
+
+  it("leaves the emojis alone for a message without any", async () => {
+    Message.count.mockResolvedValue(1);
+    User.findOne.mockResolvedValueOnce(bob);
+    Conversation.findOne.mockResolvedValue({ id: 7, status: "accepted" });
+
+    const result = await messageService.sendMessage(1, 2, "Hello");
+
+    expect(User.update).not.toHaveBeenCalled();
+    expect(result).not.toHaveProperty("favoriteEmojis");
+  });
+
   it("makes a request when the users are not friends", async () => {
     mockUsers();
     Conversation.findOne.mockResolvedValue(null);

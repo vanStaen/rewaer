@@ -1,8 +1,9 @@
 import React from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { Inbox } from "./Inbox";
+import { userStore } from "../../stores/userStore/userStore.js";
 import {
   getConversations,
   getConversationWith,
@@ -26,7 +27,13 @@ jest.mock("../../stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
 }));
 jest.mock("../../stores/userStore/userStore.js", () => ({
-  userStore: { id: 1, userName: "alice", fetchBlockedUsers: jest.fn() },
+  userStore: {
+    id: 1,
+    userName: "alice",
+    fetchBlockedUsers: jest.fn(),
+    favoriteEmojis: ["🔥", "😍"],
+    setFavoriteEmojis: jest.fn(),
+  },
 }));
 jest.mock("../../stores/pageStore/pageStore", () => ({
   pageStore: {
@@ -204,6 +211,54 @@ describe("Inbox", () => {
       fireEvent.click(screen.getByLabelText("inbox.send"));
     });
     expect(postMessage).toHaveBeenCalledWith(2, "How are you?");
+  });
+
+  it("shows two rows of favorites at most", async () => {
+    const many = Array.from({ length: 20 }, (_, i) =>
+      String.fromCodePoint(0x1f600 + i),
+    );
+    const store = userStore as unknown as { favoriteEmojis: string[] };
+    const before = store.favoriteEmojis;
+    store.favoriteEmojis = many;
+    try {
+      await renderAt("/inbox/bob");
+      fireEvent.click(screen.getByLabelText("inbox.emojis.open"));
+      const favorites = screen.getByRole("region", {
+        name: "inbox.emojis.favorites",
+      });
+      expect(within(favorites).getAllByRole("button")).toHaveLength(16);
+    } finally {
+      store.favoriteEmojis = before;
+    }
+  });
+
+  it("adds emojis to the message, the favorites first", async () => {
+    (postMessage as jest.Mock).mockResolvedValue({
+      favoriteEmojis: ["😍", "🔥"],
+    });
+    await renderAt("/inbox/bob");
+    const input = screen.getByLabelText("inbox.placeholder");
+    fireEvent.change(input, { target: { value: "Nice" } });
+    fireEvent.click(screen.getByLabelText("inbox.emojis.open"));
+
+    const favorites = screen.getByRole("region", {
+      name: "inbox.emojis.favorites",
+    });
+    const picked = within(favorites).getAllByRole("button");
+    expect(picked.map((b) => b.textContent)).toEqual(["🔥", "😍"]);
+    expect(
+      screen.getByRole("region", { name: "inbox.emojis.fashion" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(picked[1]);
+    expect(input).toHaveValue("Nice😍");
+
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText("inbox.send"));
+    });
+    expect(postMessage).toHaveBeenCalledWith(2, "Nice😍");
+    // The new favorites are kept
+    expect(userStore.setFavoriteEmojis).toHaveBeenCalledWith(["😍", "🔥"]);
   });
 
   it("asks to accept a message from someone who is not a friend", async () => {

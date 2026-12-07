@@ -90,7 +90,12 @@ export const getUnreadMessagesCount = async (): Promise<number> => {
 export const postMessage = async (
   recipientId: number,
   text: string,
-): Promise<{ message: MessageData; conversation: ConversationSummary }> => {
+): Promise<{
+  message: MessageData;
+  conversation: ConversationSummary;
+  /** The favorite emojis of the sender, when the message changed them */
+  favoriteEmojis?: string[];
+}> => {
   const response = await apiFetch("/message", "POST", { recipientId, text });
   if (!isOk(response)) await throwWithServerMessage(response);
   return response.json();

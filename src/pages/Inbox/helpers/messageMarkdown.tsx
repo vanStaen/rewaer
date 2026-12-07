@@ -1,5 +1,7 @@
 import React, { ReactNode } from "react";
 
+import { wrapEmojis } from "./messageEmojis";
+
 // The little Markdown a message may use: ***bold italic***, **bold**,
 // *italic*, and "> " lines for a blockquote. Everything is built as React
 // elements, never as HTML, so a message can't inject markup.
@@ -18,23 +20,27 @@ export const renderInline = (text: string, keyPrefix = ""): ReactNode[] => {
   let index = 0;
   for (const match of text.matchAll(INLINE)) {
     const start = match.index ?? 0;
-    if (start > last) nodes.push(text.slice(last, start));
     const key = `${keyPrefix}${index++}`;
+    if (start > last) {
+      nodes.push(...wrapEmojis(text.slice(last, start), `${key}t`));
+    }
     const [, boldItalic, bold, italic] = match;
     if (boldItalic !== undefined) {
       nodes.push(
         <strong key={key}>
-          <em>{boldItalic}</em>
+          <em>{wrapEmojis(boldItalic, key)}</em>
         </strong>,
       );
     } else if (bold !== undefined) {
-      nodes.push(<strong key={key}>{bold}</strong>);
+      nodes.push(<strong key={key}>{wrapEmojis(bold, key)}</strong>);
     } else {
-      nodes.push(<em key={key}>{italic}</em>);
+      nodes.push(<em key={key}>{wrapEmojis(italic, key)}</em>);
     }
     last = start + match[0].length;
   }
-  if (last < text.length) nodes.push(text.slice(last));
+  if (last < text.length) {
+    nodes.push(...wrapEmojis(text.slice(last), `${keyPrefix}end`));
+  }
   return nodes;
 };
 
