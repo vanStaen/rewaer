@@ -36,3 +36,51 @@
     text-decoration: underline;
   }
 }
+
+// The number of moodboards the look was reposted on: who reposted it shows
+// on hover
+.lookReposts__count {
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.lookReposts__loading {
+  display: flex;
+  justify-content: center;
+  padding: 4px 12px;
+}
+
+.lookReposts__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 0;
+  list-style: none;
+}
+
+// In the dark tooltip: white, like the users of the likes. The global link
+// styles (#root .App a…) are more specific than a class.
+#root .App a.lookReposts__user,
+a.lookReposts__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &,
+  &:link,
+  &:visited {
+    color: #fff;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+    text-decoration: underline;
+  }
+}

@@ -743,7 +743,8 @@
     "reposts": "Reposted on",
     "repostsCount_one": "{{count}} moodboard",
     "repostsCount_other": "{{count}} moodboards",
-    "notReposted": "No moodboard yet"
+    "notReposted": "No moodboard yet",
+    "repostsFailed": "Who reposted it could not be loaded"
   },
   "settings": {
     "title": "Settings",

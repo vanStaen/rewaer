@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { LookDetail } from "./LookDetail";
@@ -10,6 +10,14 @@ jest.mock("react-i18next", () => ({
     t: (key: string) => key,
     i18n: { language: "en" },
   }),
+}));
+jest.mock("@pages/Moodboard/moodboardApi", () => ({
+  fetchLookReposts: jest.fn(() =>
+    Promise.resolve([
+      { id: "31", private: false, user: { id: "3", userName: "zoe" } },
+      { id: "30", private: true, user: { id: "4", userName: "vic" } },
+    ]),
+  ),
 }));
 jest.mock("../looksStore", () => ({
   looksStore: {
@@ -143,6 +151,18 @@ describe("LookDetail", () => {
     expect(screen.getByTestId("look-detail-reposts")).toHaveTextContent(
       "lookDetail.repostsCount",
     );
+  });
+
+  it("shows who reposted one's look on hover, linked to their moodboard", async () => {
+    looksStore.selectedLook = look({ mediaId: "2/a", repostCount: 2 });
+    renderDetail();
+    fireEvent.mouseEnter(screen.getByTestId("look-detail-reposts"));
+    const users = await screen.findAllByTestId("look-repost-user");
+    expect(users[0]).toHaveTextContent("zoe");
+    expect(users[1]).toHaveTextContent("vic");
+    expect(users[0]).toHaveAttribute("href", "/moodboard/zoe?inspiration=31");
+    // A private repost: the moodboard only
+    expect(users[1]).toHaveAttribute("href", "/moodboard/vic");
   });
 
   it("says when one's look was never reposted", () => {

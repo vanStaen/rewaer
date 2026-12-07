@@ -1001,4 +1001,56 @@ describe("moodboardService", () => {
       ]);
     });
   });
+  describe("getLookReposts", () => {
+    it("lists who reposted one's look, without the archived accounts", async () => {
+      Look.findOne.mockResolvedValue({ id: 12 });
+      Inspiration.findAll.mockResolvedValue([
+        row({
+          id: 31,
+          userId: 3,
+          private: false,
+          user: { id: 3, userName: "zoe", avatar: "3/a", archived: false },
+        }),
+        row({
+          id: 30,
+          userId: VISITOR,
+          private: true,
+          user: { id: VISITOR, userName: "vic", avatar: null, archived: false },
+        }),
+        row({
+          id: 29,
+          userId: 4,
+          private: false,
+          user: { id: 4, userName: "gone", avatar: null, archived: true },
+        }),
+      ]);
+      const result = await moodboardService.getLookReposts(OWNER, 12);
+      expect(Look.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: 12, userId: OWNER } }),
+      );
+      expect(Inspiration.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { savedFromLookId: 12 } }),
+      );
+      expect(result).toEqual([
+        {
+          id: "31",
+          private: false,
+          user: { id: "3", userName: "zoe", avatar: "3/a" },
+        },
+        {
+          id: "30",
+          private: true,
+          user: { id: "2", userName: "vic", avatar: null },
+        },
+      ]);
+    });
+
+    it("is only for the owner of the look", async () => {
+      Look.findOne.mockResolvedValue(null);
+      await expect(
+        moodboardService.getLookReposts(VISITOR, 12),
+      ).rejects.toMatchObject({ status: 404 });
+      expect(Inspiration.findAll).not.toHaveBeenCalled();
+    });
+  });
 });

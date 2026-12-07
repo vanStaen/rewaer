@@ -42,6 +42,19 @@ router.get("/saved-looks", async (req, res) => {
   }
 });
 
+// Who reposted a look of the user: GET /inspiration/look/:lookId/reposts
+router.get("/look/:lookId/reposts", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(
+        await moodboardService.getLookReposts(req.userId, req.params.lookId),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // Save a look of another user on the user's moodboard
 router.post("/look/:lookId", async (req, res) => {
   try {

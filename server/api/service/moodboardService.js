@@ -510,6 +510,45 @@ export const moodboardService = {
     return serializeWithLinks(inspiration, uploader);
   },
 
+  /**
+   * Who reposted a look of the user (`lookId`) on their moodboard, newest
+   * first: each inspiration saved from the look (its id, whether it is
+   * private) with the public card of the owner of that moodboard. The
+   * archived accounts are left out. Only the owner of the look may know.
+   */
+  async getLookReposts(userId, lookId) {
+    const look = await Look.findOne({
+      where: { id: lookId, userId },
+      attributes: ["id"],
+    });
+    if (!look) {
+      throw new HttpError(404, "Not found!");
+    }
+    const reposts = await Inspiration.findAll({
+      where: { savedFromLookId: look.id },
+      attributes: ["id", "userId", "private"],
+      include: [
+        {
+          model: User,
+          attributes: ["id", "userName", "avatar", "archived"],
+        },
+      ],
+      order: [["id", "DESC"]],
+    });
+    return (reposts ?? [])
+      .map(plain)
+      .filter(({ user }) => user && !user.archived)
+      .map(({ id, private: isPrivate, user }) => ({
+        id: String(id),
+        private: Boolean(isPrivate),
+        user: {
+          id: String(user.id),
+          userName: user.userName,
+          avatar: user.avatar ?? null,
+        },
+      }));
+  },
+
   /** Ids of the looks of other users the user saved on their moodboard */
   async getSavedLookIds(userId) {
     const saved = await Inspiration.findAll({

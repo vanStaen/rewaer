@@ -3,6 +3,7 @@ import {
   Inspiration,
   InspirationComment,
   InspirationInput,
+  LookRepost,
 } from "@type/inspirationTypes";
 
 /** The moodboard of the user: theirs and the ones visitors sent them */
@@ -30,6 +31,12 @@ export const saveLookToMoodboard = (lookId: number | string) =>
   apiJson<Inspiration>(
     `/inspiration/look/${encodeURIComponent(lookId)}`,
     "POST",
+  );
+
+/** Who reposted a look of the user on their moodboard, newest first */
+export const fetchLookReposts = (lookId: number | string) =>
+  apiJson<LookRepost[]>(
+    `/inspiration/look/${encodeURIComponent(lookId)}/reposts`,
   );
 
 /** Ids of the looks of other users the user saved on their moodboard */

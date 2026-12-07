@@ -82,6 +82,13 @@ export interface InspirationComment {
   createdAt?: number;
 }
 
+/** An inspiration saved from one's look, on the moodboard of `user` */
+export interface LookRepost {
+  id: number | string;
+  private: boolean;
+  user: UserSummary;
+}
+
 /** Longest comment the API accepts */
 export const COMMENT_MAX_LENGTH = 1000;
 

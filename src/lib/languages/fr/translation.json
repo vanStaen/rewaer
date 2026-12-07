@@ -745,7 +745,8 @@
     "reposts": "Reposté sur",
     "repostsCount_one": "{{count}} moodboard",
     "repostsCount_other": "{{count}} moodboards",
-    "notReposted": "Aucun moodboard pour l'instant"
+    "notReposted": "Aucun moodboard pour l'instant",
+    "repostsFailed": "Impossible de charger qui l'a reposté"
   },
   "settings": {
     "title": "Paramètres",
