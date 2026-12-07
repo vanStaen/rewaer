@@ -9,6 +9,10 @@ import {
 } from "@stores/maintenanceStore/maintenanceApi";
 
 jest.mock("@stores/maintenanceStore/maintenanceApi");
+jest.mock("../archivedUsers", () => ({
+  ...jest.requireActual("../archivedUsers"),
+  fetchArchivedCounts: jest.fn(() => new Promise(() => {})),
+}));
 
 const mockFetch = fetchMaintenance as jest.MockedFunction<
   typeof fetchMaintenance

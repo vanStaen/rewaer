@@ -39,6 +39,15 @@ const RANGES: { label: string; value: Range }[] = [
   { label: "All time", value: "all" },
 ];
 
+// The tabs with the monthly charts, the ones the time range applies to
+const TIMELINE_TABS = [
+  "overview",
+  "users",
+  "wardrobe",
+  "engagement",
+  "messages",
+];
+
 export const Admin: React.FC = observer(() => {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +87,10 @@ export const Admin: React.FC = observer(() => {
   useEffect(() => {
     if (isAdmin) load();
   }, [isAdmin, load]);
+
+  // The time range only applies to the tabs with monthly charts
+  const activeTab = tabParam ?? (isAdmin ? "overview" : "dev");
+  const showRange = TIMELINE_TABS.includes(activeTab);
 
   const timeline = useMemo(() => {
     if (!stats) return [];
@@ -186,13 +199,15 @@ export const Admin: React.FC = observer(() => {
             </div>
             {isAdmin && (
               <div className="admin__controls">
-                <Segmented
-                  className="admin__range"
-                  options={RANGES}
-                  value={range}
-                  onChange={(value) => setRange(value as Range)}
-                  aria-label="Time range of the monthly charts"
-                />
+                {showRange && (
+                  <Segmented
+                    className="admin__range"
+                    options={RANGES}
+                    value={range}
+                    onChange={(value) => setRange(value as Range)}
+                    aria-label="Time range of the monthly charts"
+                  />
+                )}
                 <Button
                   className="admin__refresh"
                   icon={<ReloadOutlined />}

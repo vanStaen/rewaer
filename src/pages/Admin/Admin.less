@@ -1194,23 +1194,49 @@
   font-weight: 500;
 }
 
+// Grey cards, red once one is clicked (focused) or while its action is on
 .danger {
-  --danger-strong: #b42318;
-  --danger-text: #7a271a;
-  --danger-border: #fda29b;
-  --danger-surface: #fef3f2;
-  --danger-surface-active: #fee4e2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+
+  --red-strong: #b42318;
+  --red-text: #7a271a;
+  --red-border: #fda29b;
+  --red-surface: #fef3f2;
+  --red-surface-active: #fee4e2;
+
+  @media (width >= 1400px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   &__card {
-    max-width: 640px;
+    --danger-strong: var(--rw-text-muted);
+    --danger-text: var(--rw-text);
+    --danger-border: var(--rw-border-strong);
+    --danger-surface: var(--rw-surface-muted);
+
     padding: 20px;
     border: 1px solid var(--danger-border);
     border-left: 4px solid var(--danger-strong);
     border-radius: @items-radius;
     background: var(--danger-surface);
+    outline: none;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+
+    &:focus-within,
+    &--active {
+      --danger-strong: var(--red-strong);
+      --danger-text: var(--red-text);
+      --danger-border: var(--red-border);
+      --danger-surface: var(--red-surface);
+    }
 
     &--active {
-      background: var(--danger-surface-active);
+      --danger-surface: var(--red-surface-active);
     }
   }
 
@@ -1282,9 +1308,9 @@
 }
 
 [data-theme="dark"] .danger {
-  --danger-strong: #ff8a73;
-  --danger-text: #fecdca;
-  --danger-border: #7a271a;
-  --danger-surface: #3a2420;
-  --danger-surface-active: #4a2520;
+  --red-strong: #ff8a73;
+  --red-text: #fecdca;
+  --red-border: #7a271a;
+  --red-surface: #3a2420;
+  --red-surface-active: #4a2520;
 }
