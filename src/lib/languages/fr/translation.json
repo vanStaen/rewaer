@@ -947,7 +947,17 @@
     "waiting": "@{{userName}} n'est pas ton ami : ton message sera remis une fois qu'il l'aura accepté.",
     "firstMessageIsRequest": "@{{userName}} n'est pas ton ami : ton premier message sera envoyé comme une demande qu'il devra accepter.",
     "cantWrite": "Tu ne peux pas écrire à cet utilisateur.",
-    "cantWriteToYourself": "Tu ne peux pas t'écrire à toi-même."
+    "cantWriteToYourself": "Tu ne peux pas t'écrire à toi-même.",
+    "emojis": {
+      "open": "Émojis",
+      "favorites": "Tes favoris",
+      "smileys": "Smileys",
+      "gestures": "Gestes",
+      "hearts": "Cœurs",
+      "fashion": "Mode",
+      "nature": "Nature",
+      "celebration": "Fête"
+    }
   },
   "info": {
     "title": "À propos de Rewaer",

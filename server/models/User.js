@@ -50,6 +50,12 @@ export const User = sequelize.sequelize.define("user", {
     allowNull: true,
     defaultValue: "{}",
   },
+  // JSON { emoji: count } of the emojis used in messages
+  emojiUsage: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+    defaultValue: "{}",
+  },
   language: {
     type: DataTypes.STRING,
     allowNull: false,

@@ -25,6 +25,8 @@ export class UserStore {
   followers = [];
   followed = [];
   blockedUsers = [];
+  /** @type {string[]} The emojis used the most in messages, most used first */
+  favoriteEmojis = [];
   lastActive = null;
   archived = null;
   /** @type {number | null} */
@@ -47,6 +49,7 @@ export class UserStore {
       friends: observable,
       friendsPending: observable,
       blockedUsers: observable,
+      favoriteEmojis: observable,
       lastActive: observable,
       archived: observable,
       usernameChange: observable,
@@ -69,6 +72,7 @@ export class UserStore {
       setLastActive: action,
       setArchived: action,
       setUsernameChange: action,
+      setFavoriteEmojis: action,
       fetchUserData: action,
       setBlockedUsers: action,
       fetchBlockedUsers: action,
@@ -143,6 +147,10 @@ export class UserStore {
     this.usernameChange = usernameChange;
   };
 
+  setFavoriteEmojis = (favoriteEmojis) => {
+    this.favoriteEmojis = favoriteEmojis;
+  };
+
   setFollowers = (followers) => {
     this.followers = followers;
   };
@@ -203,6 +211,7 @@ export class UserStore {
         this.setGender(userData.gender);
         this.setUsernameChange(userData.usernameChange);
         this.setArchived(userData.archived);
+        this.setFavoriteEmojis(userData.favoriteEmojis ?? []);
         this.fetchBlockedUsers();
 
         if (

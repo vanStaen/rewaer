@@ -16,6 +16,9 @@ export const ADDED_COLUMNS = {
       defaultValue: [],
     },
   },
+  users: {
+    emojiUsage: { type: DataTypes.TEXT, allowNull: true, defaultValue: "{}" },
+  },
   looks: {
     stylistId: { type: DataTypes.INTEGER, allowNull: true },
     stylistNote: { type: DataTypes.TEXT, allowNull: true },

@@ -8,6 +8,8 @@
  * milliseconds, and the dates of users are those timestamps as strings.
  */
 
+import { favoriteEmojis } from "./emojiUsage.js";
+
 const plain = (row) => (row?.get ? row.get({ plain: true }) : row);
 
 const toId = (id) => (id === null || id === undefined ? id : String(id));
@@ -226,6 +228,7 @@ export const serializeOwnUser = (row) => {
       "usernameChange",
     ]),
     id: toId(user.id),
+    favoriteEmojis: favoriteEmojis(user.emojiUsage),
     lastActive: toTimestampString(user.lastActive),
     createdAt: toTimestampString(user.createdAt),
     ...relations(user),
