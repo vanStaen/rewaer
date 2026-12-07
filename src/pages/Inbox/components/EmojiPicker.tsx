@@ -7,6 +7,9 @@ import { useTranslation } from "react-i18next";
 import { userStore } from "@stores/userStore/userStore.js";
 import { EMOJI_CATEGORIES } from "../helpers/emojis";
 
+/** Most favorites shown: two rows of the grid */
+export const FAVORITE_EMOJIS_MAX = 16;
+
 interface EmojiPickerProps {
   /** Called with the emoji picked: the picker stays open for more */
   onPick: (emoji: string) => void;
@@ -44,7 +47,10 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = observer(
   ({ onPick, disabled }) => {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
-    const favorites: string[] = userStore.favoriteEmojis ?? [];
+    const favorites: string[] = (userStore.favoriteEmojis ?? []).slice(
+      0,
+      FAVORITE_EMOJIS_MAX,
+    );
 
     const content = (
       <div className="emojiPicker">

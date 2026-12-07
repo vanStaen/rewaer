@@ -213,6 +213,25 @@ describe("Inbox", () => {
     expect(postMessage).toHaveBeenCalledWith(2, "How are you?");
   });
 
+  it("shows two rows of favorites at most", async () => {
+    const many = Array.from({ length: 20 }, (_, i) =>
+      String.fromCodePoint(0x1f600 + i),
+    );
+    const store = userStore as unknown as { favoriteEmojis: string[] };
+    const before = store.favoriteEmojis;
+    store.favoriteEmojis = many;
+    try {
+      await renderAt("/inbox/bob");
+      fireEvent.click(screen.getByLabelText("inbox.emojis.open"));
+      const favorites = screen.getByRole("region", {
+        name: "inbox.emojis.favorites",
+      });
+      expect(within(favorites).getAllByRole("button")).toHaveLength(16);
+    } finally {
+      store.favoriteEmojis = before;
+    }
+  });
+
   it("adds emojis to the message, the favorites first", async () => {
     (postMessage as jest.Mock).mockResolvedValue({
       favoriteEmojis: ["😍", "🔥"],

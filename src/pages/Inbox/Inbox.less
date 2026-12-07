@@ -491,8 +491,9 @@
 
 // Emojis of the composer (in a popover, outside of .inboxThread)
 .emojiPicker {
-  width: 296px;
-  max-height: 320px;
+  // 8 emojis a row, narrower on small phones
+  width: min(384px, calc(100vw - 48px));
+  max-height: 420px;
   overflow-y: auto;
 
   &__group + &__group {
@@ -512,12 +513,12 @@
   }
 
   &__emoji {
-    height: 34px;
+    height: 46px;
     padding: 0;
     border: none;
     border-radius: 6px;
     background: transparent;
-    font-size: 20px;
+    font-size: 30px;
     line-height: 1;
     cursor: pointer;
 
