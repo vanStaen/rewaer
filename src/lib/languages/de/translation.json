@@ -1075,11 +1075,11 @@
     "looksOfItem": "In diesen Looks",
     "inspirationsOfItem": "Verknüpfte Inspirationen",
     "untitledInspiration": "Inspiration",
-    "saveLook": "In meinem Moodboard speichern",
-    "lookSaved": "Auf deinem Moodboard",
     "saveLookDonePrefix": "In ",
     "saveLookDoneLink": "deinem Moodboard",
     "saveLookDoneSuffix": " gespeichert",
-    "saveLookFailed": "Der Look konnte nicht in deinem Moodboard gespeichert werden"
+    "saveLookFailed": "Der Look konnte nicht in deinem Moodboard gespeichert werden",
+    "saveLook": "In meinem Moodboard speichern",
+    "lookSaved": "Auf deinem Moodboard"
   }
 }

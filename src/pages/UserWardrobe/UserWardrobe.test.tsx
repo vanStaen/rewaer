@@ -76,10 +76,11 @@ describe("UserWardrobe", () => {
     it("saves the look shown, then shows it as saved", async () => {
       renderPage("/looks/olga?look=2");
       const save = await screen.findByTestId("element-viewer-save");
-      expect(save).toHaveTextContent("elementViewer.saveLook");
+      expect(save).toHaveAttribute("aria-label", "elementViewer.saveLook");
       fireEvent.click(save);
       await waitFor(() =>
-        expect(screen.getByTestId("element-viewer-save")).toHaveTextContent(
+        expect(screen.getByTestId("element-viewer-save")).toHaveAttribute(
+          "aria-label",
           "elementViewer.lookSaved",
         ),
       );
@@ -91,7 +92,8 @@ describe("UserWardrobe", () => {
       (fetchSavedLookIds as jest.Mock).mockResolvedValue(["1"]);
       renderPage("/looks/olga?look=1");
       await waitFor(() =>
-        expect(screen.getByTestId("element-viewer-save")).toHaveTextContent(
+        expect(screen.getByTestId("element-viewer-save")).toHaveAttribute(
+          "aria-label",
           "elementViewer.lookSaved",
         ),
       );
@@ -104,7 +106,8 @@ describe("UserWardrobe", () => {
       renderPage("/looks/olga?look=2");
       fireEvent.click(await screen.findByTestId("element-viewer-save"));
       await waitFor(() =>
-        expect(screen.getByTestId("element-viewer-save")).toHaveTextContent(
+        expect(screen.getByTestId("element-viewer-save")).toHaveAttribute(
+          "aria-label",
           "elementViewer.lookSaved",
         ),
       );
@@ -176,7 +179,7 @@ describe("UserWardrobe", () => {
       "moodboard.viewer.position",
     );
     expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.queryByText("moodboard.repost")).toBeNull();
+    expect(screen.queryByText("elementViewer.saveLook")).toBeNull();
 
     // The arrows go through the looks of the page
     fireEvent.click(screen.getByLabelText("elementViewer.previousLook"));

@@ -1077,11 +1077,11 @@
     "looksOfItem": "In these looks",
     "inspirationsOfItem": "Linked inspirations",
     "untitledInspiration": "Inspiration",
-    "saveLook": "Save to my moodboard",
-    "lookSaved": "On your moodboard",
     "saveLookDonePrefix": "Saved to ",
     "saveLookDoneLink": "your moodboard",
     "saveLookDoneSuffix": "",
-    "saveLookFailed": "The look could not be saved to your moodboard"
+    "saveLookFailed": "The look could not be saved to your moodboard",
+    "saveLook": "Save to my moodboard",
+    "lookSaved": "On your moodboard"
   }
 }

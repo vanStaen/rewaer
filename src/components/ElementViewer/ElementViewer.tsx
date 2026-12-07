@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Spin } from "antd";
-import { BulbOutlined, CheckOutlined, SkinOutlined } from "@ant-design/icons";
+import { Spin, Tooltip } from "antd";
+import { RetweetOutlined, SkinOutlined } from "@ant-design/icons";
 import { runInAction } from "mobx";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
@@ -221,6 +221,9 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
     // A look made of items has no picture of its own to save
     const canSaveActive = canSave && isLook && Boolean(active.mediaId);
     const isSaved = canSaveActive && savedLooks.isSaved(active.id);
+    const saveLabel = isSaved
+      ? t("elementViewer.lookSaved")
+      : t("elementViewer.saveLook");
     const ratio =
       ratios[String(active.id)] ??
       // The patchwork of a look is square
@@ -328,21 +331,24 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
                     })
                   }
                 />
+                {canSaveActive && (
+                  <Tooltip title={saveLabel}>
+                    <button
+                      type="button"
+                      className={`elementViewer__repost${
+                        isSaved ? " elementViewer__repost--done" : ""
+                      }`}
+                      onClick={() => savedLooks.save(active.id)}
+                      disabled={isSaved || savedLooks.isBusy(active.id)}
+                      aria-label={saveLabel}
+                      aria-pressed={isSaved}
+                      data-testid="element-viewer-save"
+                    >
+                      <RetweetOutlined />
+                    </button>
+                  </Tooltip>
+                )}
               </div>
-              {canSaveActive && (
-                <Button
-                  className="elementViewer__save"
-                  icon={isSaved ? <CheckOutlined /> : <BulbOutlined />}
-                  disabled={isSaved}
-                  loading={savedLooks.isBusy(active.id)}
-                  onClick={() => savedLooks.save(active.id)}
-                  data-testid="element-viewer-save"
-                >
-                  {isSaved
-                    ? t("elementViewer.lookSaved")
-                    : t("elementViewer.saveLook")}
-                </Button>
-              )}
               {details.map((detail) => (
                 <p key={detail} className="inspirationPanel__sender">
                   {detail}
