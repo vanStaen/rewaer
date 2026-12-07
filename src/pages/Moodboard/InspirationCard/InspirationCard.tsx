@@ -18,7 +18,11 @@ import { Link } from "react-router-dom";
 import { Confirm } from "@components/Confirm/Confirm";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
-import { getUserMoodboardPath, getProfilePath } from "@helpers/routes";
+import {
+  getProfileElementPath,
+  getUserMoodboardPath,
+  getProfilePath,
+} from "@helpers/routes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { formatLookDate } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { Inspiration, MOODBOARD_BUCKET } from "@type/inspirationTypes";
@@ -73,6 +77,8 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
     commentCount > 0 || itemCount > 0 || lookCount > 0 || canRepost;
   const isSentByVisitor = inspiration.source === "visitors";
   const isRepost = Boolean(inspiration.repostOf);
+  const savedFromLook = inspiration.savedFromLook;
+  const lookOwnerName = savedFromLook?.user?.userName;
 
   const renderOrigin = () => {
     if (isSentByVisitor) {
@@ -107,6 +113,33 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
             </span>
           ) : (
             <span>{t("moodboard.repostedFromUnknown")}</span>
+          )}
+        </span>
+      );
+    }
+    if (savedFromLook) {
+      return (
+        <span
+          className="moodboard__origin"
+          data-testid="inspiration-saved-from-look"
+        >
+          <CameraOutlined />
+          {lookOwnerName ? (
+            <span>
+              {t("moodboard.savedFromLookOf")}{" "}
+              <Link
+                to={getProfileElementPath(
+                  lookOwnerName,
+                  "look",
+                  savedFromLook.id,
+                )}
+                className="moodboard__uploader"
+              >
+                {lookOwnerName}
+              </Link>
+            </span>
+          ) : (
+            <span>{t("moodboard.savedFromLookUnknown")}</span>
           )}
         </span>
       );

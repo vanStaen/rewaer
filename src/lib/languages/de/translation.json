@@ -444,7 +444,9 @@
       "comments": "Kommentare",
       "editPicture": "Foto bearbeiten",
       "done": "Fertig"
-    }
+    },
+    "savedFromLookOf": "Look von",
+    "savedFromLookUnknown": "Gespeicherter Look"
   },
   "addInspiration": {
     "tagline": "Speichere ein Bild oder einen Link, der deinen Stil inspiriert.",
@@ -870,7 +872,8 @@
       "inspirationReceived": "hat dir eine Inspiration geschickt",
       "inspirationReposted": "hat deine Inspiration auf das eigene Moodboard übernommen",
       "lookSuggested": "hat einen Look für dich erstellt",
-      "lookSuggestionAccepted": "hat deinen Look angenommen"
+      "lookSuggestionAccepted": "hat deinen Look angenommen",
+      "lookSavedToMoodboard": "hat deinen Look auf dem eigenen Moodboard gespeichert"
     }
   },
   "errors": {
@@ -1071,6 +1074,12 @@
     "itemsOfLook": "Items dieses Looks",
     "looksOfItem": "In diesen Looks",
     "inspirationsOfItem": "Verknüpfte Inspirationen",
-    "untitledInspiration": "Inspiration"
+    "untitledInspiration": "Inspiration",
+    "saveLook": "In meinem Moodboard speichern",
+    "lookSaved": "Auf deinem Moodboard",
+    "saveLookDonePrefix": "In ",
+    "saveLookDoneLink": "deinem Moodboard",
+    "saveLookDoneSuffix": " gespeichert",
+    "saveLookFailed": "Der Look konnte nicht in deinem Moodboard gespeichert werden"
   }
 }

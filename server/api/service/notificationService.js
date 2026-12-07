@@ -230,7 +230,7 @@ export const notificationService = {
   async deleteNotificationInspiration(inspirationId) {
     try {
       return await Notification.destroy({
-        where: { action_data: inspirationId, type: [18, 19] },
+        where: { action_data: inspirationId, type: [18, 19, 21] },
       });
     } catch (err) {
       console.error(err);

@@ -197,6 +197,12 @@ export const serializeInspiration = (row) => {
           user: serializeUserSummary(inspiration.repostOfUser) ?? null,
         }
       : null,
+    savedFromLook: inspiration.savedFromLookId
+      ? {
+          id: toId(inspiration.savedFromLookId),
+          user: serializeUserSummary(inspiration.savedFromUser) ?? null,
+        }
+      : null,
     reposted: Boolean(inspiration.reposted),
     createdAt: toTimestamp(inspiration.createdAt),
     updatedAt: toTimestamp(inspiration.updatedAt),

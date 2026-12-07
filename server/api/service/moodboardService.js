@@ -1,4 +1,5 @@
 import { Op } from "sequelize";
+import { v4 as uuid } from "uuid";
 import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
@@ -7,6 +8,7 @@ import { InspirationComment } from "../../models/InspirationComment.js";
 import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
+import { copyFileFromS3 } from "../../lib/S3/copyFileFromS3.js";
 import { parseInspirationFields } from "../../lib/inspirationInput.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import {
@@ -28,6 +30,9 @@ export const COMMENT_MAX_LENGTH = 1000;
 export const NOTIFICATION_NEW_INSPIRATION = 18;
 // Notification: someone reposted your inspiration on their moodboard
 export const NOTIFICATION_INSPIRATION_REPOSTED = 19;
+// Notification: someone saved your look on their moodboard
+export const NOTIFICATION_LOOK_SAVED = 21;
+const LOOKS_BUCKET = "looks";
 
 const sameId = (a, b) => String(a) === String(b);
 
@@ -177,13 +182,15 @@ const attachLinkedElements = async (inspirations, { hidePrivate } = {}) => {
 
 /**
  * Adds to each repost (plain objects) the public card of the owner of the
- * moodboard it was taken from: `repostOfUser`.
+ * moodboard it was taken from (`repostOfUser`), and to each inspiration
+ * saved from a look the public card of the owner of the look
+ * (`savedFromUser`).
  */
 const attachRepostSources = async (inspirations) => {
   const userIds = [
     ...new Set(
       inspirations
-        .map((i) => i.repostOfUserId)
+        .flatMap((i) => [i.repostOfUserId, i.savedFromUserId])
         .filter((id) => id !== null && id !== undefined)
         .map(Number),
     ),
@@ -196,11 +203,14 @@ const attachRepostSources = async (inspirations) => {
   const userById = new Map(
     (users ?? []).map((user) => [Number(user.id), plain(user)]),
   );
+  const userOf = (id) =>
+    id === null || id === undefined ? undefined : userById.get(Number(id));
   return inspirations.map((inspiration) =>
-    inspiration.repostOfUserId
+    inspiration.repostOfUserId || inspiration.savedFromUserId
       ? {
           ...inspiration,
-          repostOfUser: userById.get(Number(inspiration.repostOfUserId)),
+          repostOfUser: userOf(inspiration.repostOfUserId),
+          savedFromUser: userOf(inspiration.savedFromUserId),
         }
       : inspiration,
   );
@@ -362,6 +372,97 @@ export const moodboardService = {
       attributes: ["id", "userName", "avatar"],
     });
     return serializeWithLinks(repost, uploader);
+  },
+
+  /**
+   * Saves a look of another user (`lookId`) on the user's own moodboard: a
+   * new inspiration with a copy of the picture of the look and its title,
+   * which refers to the look and its owner. Only a look with a picture the
+   * user may see: an active look of a user whose profile they may see, a
+   * public one, or a private one when the owner shows their private looks
+   * to their friends and the user is one (the inspiration is then private
+   * too). The owner of a public look is notified. A look is saved once at
+   * most.
+   */
+  async saveLook(userId, lookId) {
+    const look = await Look.findOne({
+      where: { id: lookId, active: true },
+      attributes: ["id", "userId", "title", "mediaId", "private"],
+    });
+    if (!look || !look.mediaId) {
+      throw new HttpError(404, "Not found!");
+    }
+    if (sameId(look.userId, userId)) {
+      throw new HttpError(400, "This look is already yours!");
+    }
+    const lookOwner = await User.findOne({
+      where: { id: look.userId },
+      attributes: ["id", "userName"],
+    });
+    if (!lookOwner) {
+      throw new HttpError(404, "Not found!");
+    }
+    // Archived, blocked or hidden profile: not found
+    const owner = await findVisibleUser(userId, lookOwner.userName);
+    if (look.private && !(await showsPrivateToFriend(owner, userId))) {
+      throw new HttpError(404, "Not found!");
+    }
+    const existing = await Inspiration.findOne({
+      where: { userId, savedFromLookId: look.id },
+    });
+    if (existing) {
+      throw new HttpError(409, "Already saved!");
+    }
+    // A copy of the picture, owned by the user: it stays on the moodboard
+    // when the look is deleted, and is deleted with the inspiration
+    const mediaId = `${userId}/${uuid()}`;
+    const copied = await copyFileFromS3(
+      look.mediaId,
+      LOOKS_BUCKET,
+      MOODBOARD_BUCKET,
+      mediaId,
+    );
+    if (copied !== true) {
+      throw new HttpError(500, "The picture could not be copied!");
+    }
+    const isPrivate = Boolean(look.private);
+    const title = typeof look.title === "string" ? look.title.trim() : "";
+    const inspiration = await Inspiration.create({
+      mediaId,
+      text: title || null,
+      link: null,
+      items: [],
+      looks: [],
+      private: isPrivate,
+      userId: Number(userId),
+      uploaderId: Number(userId),
+      savedFromLookId: Number(look.id),
+      savedFromUserId: Number(look.userId),
+    });
+    // The owner of a private look could not see the inspiration
+    if (!isPrivate) {
+      await notificationService.createNotificationSingle(
+        userId,
+        look.userId,
+        mediaId,
+        NOTIFICATION_LOOK_SAVED,
+        inspiration.id,
+      );
+    }
+    const uploader = await User.findOne({
+      where: { id: userId },
+      attributes: ["id", "userName", "avatar"],
+    });
+    return serializeWithLinks(inspiration, uploader);
+  },
+
+  /** Ids of the looks of other users the user saved on their moodboard */
+  async getSavedLookIds(userId) {
+    const saved = await Inspiration.findAll({
+      where: { userId, savedFromLookId: { [Op.ne]: null } },
+      attributes: ["savedFromLookId"],
+    });
+    return (saved ?? []).map(({ savedFromLookId }) => String(savedFromLookId));
   },
 
   /**

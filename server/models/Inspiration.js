@@ -60,6 +60,16 @@ export const Inspiration = sequelize.sequelize.define("inspiration", {
     type: DataTypes.INTEGER,
     defaultValue: null,
   },
+  // Saved from a look of another user: that look and its owner. Plain ids
+  // too: the picture is a copy, which stays when the look is deleted.
+  savedFromLookId: {
+    type: DataTypes.INTEGER,
+    defaultValue: null,
+  },
+  savedFromUserId: {
+    type: DataTypes.INTEGER,
+    defaultValue: null,
+  },
 });
 
 User.hasMany(Inspiration, { foreignKey: "userId", onDelete: "CASCADE" });

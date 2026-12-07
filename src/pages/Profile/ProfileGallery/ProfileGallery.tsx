@@ -505,6 +505,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 owner={owner}
                 language={language}
                 canLike={canLike}
+                canSave={canLike}
                 linkTo={linkTo}
                 onActiveChange={(id) => {
                   kindViewer.show(id);

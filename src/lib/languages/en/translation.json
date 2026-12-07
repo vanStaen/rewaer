@@ -447,7 +447,9 @@
       "comments": "Comments",
       "editPicture": "Edit picture",
       "done": "Done"
-    }
+    },
+    "savedFromLookOf": "Look of",
+    "savedFromLookUnknown": "Saved look"
   },
   "addInspiration": {
     "tagline": "Save a picture or a link that inspires your style.",
@@ -872,7 +874,8 @@
       "inspirationReceived": "sent you an inspiration",
       "inspirationReposted": "added your inspiration to their moodboard",
       "lookSuggested": "created a look for you",
-      "lookSuggestionAccepted": "accepted the look you created"
+      "lookSuggestionAccepted": "accepted the look you created",
+      "lookSavedToMoodboard": "saved your look to their moodboard"
     }
   },
   "errors": {
@@ -1073,6 +1076,12 @@
     "itemsOfLook": "Items of this look",
     "looksOfItem": "In these looks",
     "inspirationsOfItem": "Linked inspirations",
-    "untitledInspiration": "Inspiration"
+    "untitledInspiration": "Inspiration",
+    "saveLook": "Save to my moodboard",
+    "lookSaved": "On your moodboard",
+    "saveLookDonePrefix": "Saved to ",
+    "saveLookDoneLink": "your moodboard",
+    "saveLookDoneSuffix": "",
+    "saveLookFailed": "The look could not be saved to your moodboard"
   }
 }

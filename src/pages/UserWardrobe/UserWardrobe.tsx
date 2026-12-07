@@ -183,6 +183,7 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
               owner={{ userName }}
               language={(userStore.language ?? "en") as Language}
               canLike={canLike}
+              canSave
               linkTo={(bucket, id) => ({
                 pathname: `${OWN_PAGE[bucket]}/${encodeURIComponent(userName)}`,
                 search: `?${VIEWER_PARAM[bucket]}=${encodeURIComponent(

@@ -62,6 +62,8 @@ export interface Inspiration {
   commentCount?: number;
   /** A repost: the inspiration of another moodboard it was taken from */
   repostOf?: { id: number | string; user?: UserSummary | null } | null;
+  /** Saved from a look of another user: that look and its owner */
+  savedFromLook?: { id: number | string; user?: UserSummary | null } | null;
   /** On another user's moodboard: the viewer already reposted it */
   reposted?: boolean;
   createdAt?: number;

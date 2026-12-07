@@ -58,6 +58,8 @@ jest.mock("../Moodboard/moodboardApi", () => ({
   addInspiration: jest.fn(() => Promise.resolve({ id: "9" })),
   fetchUserMoodboard: jest.fn(() => Promise.resolve([])),
   repostInspiration: jest.fn(() => Promise.resolve({ id: "11" })),
+  fetchSavedLookIds: jest.fn(() => Promise.resolve([])),
+  saveLookToMoodboard: jest.fn(() => Promise.resolve({ id: "12" })),
   fetchComments: jest.fn(() => Promise.resolve([])),
   addComment: jest.fn(),
   deleteComment: jest.fn(),
