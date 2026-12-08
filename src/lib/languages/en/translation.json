@@ -169,7 +169,6 @@
     "settingShowLookItemGrid": "Show the item grid of a look per default (instead of the look photo)",
     "settingShowMissingInfo": "Show missing info indicators (badge on cards and reminder banner)",
     "settingShowLastName": "Display your lastname in your Profile/Messages",
-    "settingDarkMode": "Enable dark mode",
     "changeAvatar": "Change your avatar",
     "avatarUpdateSuccess": "Avatar updated successfully",
     "avatarUpdateFail": "File upload failed",
@@ -760,6 +759,7 @@
     "display": "Display",
     "help": "Help",
     "tooltips": {
+      "theme": "Light or dark display. With System, Rewaer follows the setting of your computer or phone, and switches automatically when it changes.",
       "username": "Your username is your public name on Rewaer: it is part of the address of your profile (/user/your-username) and of your public looks and items pages, so changing it changes these links. You can only change it a limited number of times.",
       "name": "Your first name is shown on your profile and in your messages. Your last name is only shown if you turn on the matching setting in the Privacy section.",
       "wardrobe": "The clothing categories offered when you add or edit an item, and their names, depend on this choice.",
@@ -778,6 +778,10 @@
       "profileLooksWithPictureOnly": "When this is on, looks that have no photo of their own (for example looks put together only from your items, shown as a patchwork of their pictures) are no longer shown on your profile and on your public looks page. They are also left out of the list of looks an item belongs to, and out of the number of looks on your profile. This applies to everyone who visits your profile, you included. The looks are not deleted: you still find all of them in your own Looks. Your items are not affected."
     },
     "wardrobe": "Wardrobe",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
     "language": "Language",
     "privacy": "Privacy",
     "privacyDescription": "Choose what other people can see about you",

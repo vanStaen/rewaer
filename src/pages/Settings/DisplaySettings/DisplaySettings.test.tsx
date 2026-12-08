@@ -21,6 +21,9 @@ jest.mock("react-i18next", () => ({
         "profile.male": "Male",
         "profile.female": "Female",
         "profile.nonbinary": "Non-binary",
+        "settings.themeLight": "Light",
+        "settings.themeDark": "Dark",
+        "settings.themeSystem": "System",
       })[key] || key,
     i18n: mockI18n,
   }),
@@ -42,8 +45,8 @@ jest.mock("../../../stores/userStore/userStore.js", () => ({
 
 jest.mock("../../../stores/pageStore/pageStore.js", () => ({
   pageStore: {
-    darkMode: false,
-    setDarkMode: jest.fn(),
+    themeMode: "system",
+    setThemeMode: jest.fn(),
   },
 }));
 
@@ -87,15 +90,13 @@ describe("DisplaySettings", () => {
 
     expect(screen.getByTitle("Male")).toBeInTheDocument();
     expect(screen.getByTitle("English")).toBeInTheDocument();
+    expect(screen.getByTitle("System")).toBeInTheDocument();
   });
 
   it("renders switches with their current value", () => {
     render(<DisplaySettings />);
 
-    expect(screen.getAllByRole("switch")).toHaveLength(6);
-    expect(
-      screen.getByRole("switch", { name: "profile.settingDarkMode" }),
-    ).not.toBeChecked();
+    expect(screen.getAllByRole("switch")).toHaveLength(5);
     expect(
       screen.getByRole("switch", { name: "profile.settingShowArchived" }),
     ).not.toBeChecked();
@@ -129,14 +130,12 @@ describe("DisplaySettings", () => {
     expect(updateLanguage).toHaveBeenCalledWith("de");
   });
 
-  it("toggles dark mode", () => {
+  it("changes the theme", () => {
     render(<DisplaySettings />);
 
-    fireEvent.click(
-      screen.getByRole("switch", { name: "profile.settingDarkMode" }),
-    );
+    pickOption("settings.theme", "Dark");
 
-    expect(pageStore.setDarkMode).toHaveBeenCalledWith(true);
+    expect(pageStore.setThemeMode).toHaveBeenCalledWith("dark");
   });
 
   it("toggles the archived and private display settings", () => {
@@ -191,9 +190,9 @@ describe("DisplaySettings", () => {
   it("toggles hiding the looks without a picture, with a (?) explaining it", () => {
     render(<DisplaySettings />);
 
-    // Wardrobe, archived, private, item grid, missing info, looks with picture
+    // Wardrobe, theme, archived, private, item grid, missing info, looks with picture
     expect(screen.getAllByRole("img", { name: "settings.help" })).toHaveLength(
-      6,
+      7,
     );
     fireEvent.click(
       screen.getByRole("switch", {
