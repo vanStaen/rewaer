@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 Instructions for AI coding agents (Claude Code, Codex, Cursor, …) working in this repository.
 
