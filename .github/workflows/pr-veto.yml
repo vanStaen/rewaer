@@ -28,7 +28,7 @@ jobs:
     name: Check for thumbs-down
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@v8
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -52,8 +52,8 @@ jobs:
               const vetoedBy = reactions.map((r) => r.user?.login).filter(Boolean);
               const blocked = vetoedBy.length > 0;
               const description = blocked
-                ? `Blocked by 👎 from ${vetoedBy.join(", ")}`.slice(0, 140)
-                : "No 👎 on this pull request";
+                ? `Blocked by a thumbs-down from ${vetoedBy.join(", ")}`.slice(0, 140)
+                : "No thumbs-down on this pull request";
 
               await github.rest.repos.createCommitStatus({
                 owner,
