@@ -130,8 +130,8 @@
     height: 52px;
     margin: 0 0 16px !important;
     border-radius: 50%;
-    background: var(--rw-danger-soft);
-    color: var(--rw-danger) !important;
+    background: var(--rw-danger);
+    color: #fff !important;
     font-size: 22px !important;
   }
 
@@ -167,13 +167,37 @@
         outline-offset: 2px;
       }
     }
+
+    /* Cancel: neutral on hover / focus, instead of antd's default blue */
+    .ant-btn-default:not(:disabled) {
+      &:hover,
+      &:focus,
+      &:active {
+        border-color: var(--rw-border-strong) !important;
+        background: var(--rw-surface-hover) !important;
+        color: var(--rw-text) !important;
+        box-shadow: none;
+      }
+
+      .ant-wave {
+        --wave-color: var(--rw-border-strong) !important;
+      }
+    }
   }
+}
+
+/* Dark theme: a deeper red badge (--rw-danger is too light for a white icon) */
+[data-theme="dark"] .rwConfirm .ant-modal-confirm-body > .anticon {
+  background: #a8322a;
 }
 
 /* Non-destructive variant (restore): green icon, green confirm button */
 .rwConfirm--neutral .ant-modal-confirm-body > .anticon {
+  background: var(--rw-accent);
+}
+
+[data-theme="dark"] .rwConfirm--neutral .ant-modal-confirm-body > .anticon {
   background: var(--rw-accent-soft);
-  color: var(--rw-accent) !important;
 }
 
 /* Notification custom: compact card matching the app surfaces */
