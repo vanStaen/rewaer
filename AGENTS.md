@@ -39,17 +39,17 @@ production.
 
 ## 3. Commands
 
-| Command                       | Purpose                                              |
-| ----------------------------- | ---------------------------------------------------- |
-| `npm ci`                      | Install dependencies exactly as locked               |
-| `npm run dev`                 | Frontend (webpack dev server) + backend (nodemon)    |
-| `npm run build`               | Production build of the frontend into `build/`       |
-| `npm start`                   | Run the production server                            |
-| `npm test`                    | Run all Jest tests                                   |
-| `npx jest path/to/file`       | Run a single test file                               |
-| `npm run lint`                | Lint and **auto-fix** JS/TS and Less/CSS             |
-| `npm run lint:check`          | Lint without fixing (what CI runs)                   |
-| `npm run prettier:check`      | Formatting check (what CI runs)                      |
+| Command                  | Purpose                                           |
+| ------------------------ | ------------------------------------------------- |
+| `npm ci`                 | Install dependencies exactly as locked            |
+| `npm run dev`            | Frontend (webpack dev server) + backend (nodemon) |
+| `npm run build`          | Production build of the frontend into `build/`    |
+| `npm start`              | Run the production server                         |
+| `npm test`               | Run all Jest tests                                |
+| `npx jest path/to/file`  | Run a single test file                            |
+| `npm run lint`           | Lint and **auto-fix** JS/TS and Less/CSS          |
+| `npm run lint:check`     | Lint without fixing (what CI runs)                |
+| `npm run prettier:check` | Formatting check (what CI runs)                   |
 
 Use Node 22 (same as CI).
 
