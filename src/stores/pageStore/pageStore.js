@@ -1,4 +1,10 @@
-import { action, makeObservable, observable, runInAction } from "mobx";
+import {
+  action,
+  computed,
+  makeObservable,
+  observable,
+  runInAction,
+} from "mobx";
 import { getNotifications, getSeenNotifications } from "./getNotifications.js";
 import {
   postNotificationSeen,
@@ -15,6 +21,32 @@ const normalizeNotification = (notif) => ({
 });
 
 const byIdDesc = (a, b) => Number(b.id) - Number(a.id);
+
+export const THEME_MODES = ["light", "dark", "system"];
+
+const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
+
+/** The theme chosen by the user: light, dark, or the one of their system */
+const readThemeMode = () => {
+  const stored = localStorage.getItem("themeMode");
+  if (THEME_MODES.includes(stored)) {
+    return stored;
+  }
+  // Dark mode used to be an on/off switch: keep the choice made back then
+  const legacyDarkMode = localStorage.getItem("darkMode");
+  if (legacyDarkMode === "true") {
+    return "dark";
+  }
+  if (legacyDarkMode === "false") {
+    return "light";
+  }
+  return "system";
+};
+
+const getDarkSchemeMediaQuery = () =>
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia(DARK_SCHEME_QUERY)
+    : null;
 
 export class PageStore {
   showFloatingUploadForm = null;
@@ -35,7 +67,9 @@ export class PageStore {
   unseenNotificationsCount = 0;
   unreadMessagesCount = 0;
   menuSelected = null;
-  darkMode = localStorage.getItem("darkMode") === "true";
+  themeMode = readThemeMode();
+  // Whether the computer (or phone) of the user is set to dark mode
+  systemPrefersDark = !!getDarkSchemeMediaQuery()?.matches;
 
   constructor() {
     makeObservable(this, {
@@ -68,9 +102,30 @@ export class PageStore {
       setUnreadMessagesCount: action,
       menuSelected: observable,
       setMenuSelected: action,
-      darkMode: observable,
-      setDarkMode: action,
+      themeMode: observable,
+      setThemeMode: action,
+      systemPrefersDark: observable,
+      setSystemPrefersDark: action,
+      darkMode: computed,
     });
+
+    // Follow the system when it switches between light and dark
+    const mediaQuery = getDarkSchemeMediaQuery();
+    const onSystemSchemeChange = (event) =>
+      this.setSystemPrefersDark(event.matches);
+    if (mediaQuery?.addEventListener) {
+      mediaQuery.addEventListener("change", onSystemSchemeChange);
+    } else if (mediaQuery?.addListener) {
+      mediaQuery.addListener(onSystemSchemeChange);
+    }
+  }
+
+  /** Whether the app is shown in dark mode, given the theme chosen */
+  get darkMode() {
+    if (this.themeMode === "system") {
+      return this.systemPrefersDark;
+    }
+    return this.themeMode === "dark";
   }
 
   setShowFloatingUploadForm = (showFloatingUploadForm) => {
@@ -117,9 +172,17 @@ export class PageStore {
     this.menuSelected = menuSelected;
   };
 
-  setDarkMode = (darkMode) => {
-    this.darkMode = darkMode;
-    localStorage.setItem("darkMode", darkMode.toString());
+  setThemeMode = (themeMode) => {
+    if (!THEME_MODES.includes(themeMode)) {
+      return;
+    }
+    this.themeMode = themeMode;
+    localStorage.setItem("themeMode", themeMode);
+    localStorage.removeItem("darkMode");
+  };
+
+  setSystemPrefersDark = (systemPrefersDark) => {
+    this.systemPrefersDark = systemPrefersDark;
   };
 
   /** Refreshes the unseen notifications (and the badge of the bell) */

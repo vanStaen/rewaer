@@ -170,7 +170,6 @@
     "settingShowLookItemGrid": "Das Raster der Items eines Looks per default anzeigen (statt des Look-Fotos)",
     "settingShowMissingInfo": "Hinweise auf fehlende Informationen anzeigen (Badge auf Karten und Erinnerungsbanner)",
     "settingShowLastName": "Nachname in deinem Profil/Nachrichten anzeigen",
-    "settingDarkMode": "Dunkelmodus aktivieren",
     "avatarUpdateFail": "File upload fehlgeschlagen",
     "men": "Herren",
     "women": "Damen",
@@ -758,6 +757,7 @@
     "display": "Anzeige",
     "help": "Hilfe",
     "tooltips": {
+      "theme": "Helle oder dunkle Anzeige. Mit System folgt Rewaer der Einstellung deines Computers oder Handys und wechselt automatisch, wenn sie sich ändert.",
       "username": "Dein Benutzername ist dein öffentlicher Name auf Rewaer: Er ist Teil der Adresse deines Profils (/user/dein-benutzername) und deiner öffentlichen Looks- und Items-Seiten. Wenn du ihn änderst, ändern sich auch diese Links. Du kannst ihn nur begrenzt oft ändern.",
       "name": "Dein Vorname wird in deinem Profil und in deinen Nachrichten angezeigt. Dein Nachname wird nur angezeigt, wenn du die entsprechende Einstellung im Bereich Privatsphäre aktivierst.",
       "wardrobe": "Welche Kleidungskategorien beim Hinzufügen oder Bearbeiten eines Items angeboten werden, und wie sie heißen, hängt von dieser Wahl ab.",
@@ -776,6 +776,10 @@
       "profileLooksWithPictureOnly": "Wenn diese Option aktiv ist, werden Looks ohne eigenes Foto (zum Beispiel Looks, die nur aus deinen Items zusammengestellt sind und als Collage ihrer Bilder angezeigt werden) nicht mehr in deinem Profil und auf deiner öffentlichen Looks-Seite angezeigt. Sie erscheinen auch nicht mehr in der Liste der Looks, zu denen ein Item gehört, und zählen nicht zur Anzahl der Looks in deinem Profil. Das gilt für alle, die dein Profil besuchen, auch für dich. Die Looks werden nicht gelöscht: Du findest sie weiterhin alle unter deinen Looks. Deine Items sind nicht betroffen."
     },
     "wardrobe": "Kleiderschrank",
+    "theme": "Design",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "themeSystem": "System",
     "language": "Sprache",
     "privacy": "Privatsphäre",
     "privacyDescription": "Lege fest, was andere von dir sehen können",

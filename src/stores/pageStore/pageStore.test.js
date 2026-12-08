@@ -113,3 +113,68 @@ describe("PageStore notifications", () => {
     expect(store.unseenNotificationsCount).toBe(0);
   });
 });
+
+describe("PageStore theme", () => {
+  let changeListener;
+  let systemDark;
+
+  beforeEach(() => {
+    localStorage.clear();
+    changeListener = null;
+    systemDark = false;
+    window.matchMedia = jest.fn().mockImplementation((query) => ({
+      matches: systemDark,
+      media: query,
+      addEventListener: (_event, listener) => {
+        changeListener = listener;
+      },
+      removeEventListener: jest.fn(),
+    }));
+  });
+
+  it("follows the system by default", () => {
+    systemDark = true;
+    const store = new PageStore();
+
+    expect(store.themeMode).toBe("system");
+    expect(store.darkMode).toBe(true);
+  });
+
+  it("switches with the system while on system mode", () => {
+    const store = new PageStore();
+    expect(store.darkMode).toBe(false);
+
+    changeListener({ matches: true });
+    expect(store.darkMode).toBe(true);
+
+    store.setThemeMode("light");
+    expect(store.darkMode).toBe(false);
+  });
+
+  it("stores the chosen theme", () => {
+    systemDark = true;
+    const store = new PageStore();
+
+    store.setThemeMode("light");
+    expect(store.darkMode).toBe(false);
+    expect(localStorage.getItem("themeMode")).toBe("light");
+
+    store.setThemeMode("dark");
+    expect(store.darkMode).toBe(true);
+    expect(new PageStore().themeMode).toBe("dark");
+  });
+
+  it("ignores unknown themes", () => {
+    const store = new PageStore();
+    store.setThemeMode("blue");
+    expect(store.themeMode).toBe("system");
+  });
+
+  it("keeps the choice made with the former dark mode switch", () => {
+    localStorage.setItem("darkMode", "true");
+    expect(new PageStore().themeMode).toBe("dark");
+
+    localStorage.setItem("darkMode", "false");
+    expect(new PageStore().themeMode).toBe("light");
+  });
+});

@@ -88,11 +88,22 @@ export const DisplaySettings: React.FC = observer(() => {
           options={LANGUAGES}
         />
       </SettingRow>
-      <SettingRow icon={<BulbOutlined />} label={t("profile.settingDarkMode")}>
-        <Switch
-          aria-label={t("profile.settingDarkMode")}
-          checked={pageStore.darkMode}
-          onChange={(checked) => pageStore.setDarkMode(checked)}
+      <SettingRow
+        icon={<BulbOutlined />}
+        label={t("settings.theme")}
+        tooltip={t("settings.tooltips.theme")}
+        tooltipLabel={t("settings.help")}
+      >
+        <Select
+          {...selectProps}
+          aria-label={t("settings.theme")}
+          value={pageStore.themeMode}
+          onChange={(value: string) => pageStore.setThemeMode(value)}
+          options={[
+            { value: "light", label: t("settings.themeLight") },
+            { value: "dark", label: t("settings.themeDark") },
+            { value: "system", label: t("settings.themeSystem") },
+          ]}
         />
       </SettingRow>
       <SettingRow
