@@ -1122,7 +1122,6 @@
     "favoriteItems_other": "{{count}} favoris",
     "untitledItem": "Article sans nom",
     "titleLabel": "Nom du look",
-    "defaultTitle": "Look avec {{title}}",
     "save": "Enregistrer le look",
     "dismiss": "Passer",
     "saved": "Enregistré",

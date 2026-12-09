@@ -1118,7 +1118,6 @@
     "favoriteItems_other": "{{count}} Favoriten",
     "untitledItem": "Teil ohne Namen",
     "titleLabel": "Name des Looks",
-    "defaultTitle": "Look mit {{title}}",
     "save": "Als Look speichern",
     "dismiss": "Überspringen",
     "saved": "Gespeichert",

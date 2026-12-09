@@ -1120,7 +1120,6 @@
     "favoriteItems_other": "{{count}} favorites",
     "untitledItem": "Untitled item",
     "titleLabel": "Name of the look",
-    "defaultTitle": "Look with {{title}}",
     "save": "Save as look",
     "dismiss": "Skip",
     "saved": "Saved",

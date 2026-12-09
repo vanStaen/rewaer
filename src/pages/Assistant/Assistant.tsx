@@ -28,6 +28,7 @@ import {
 } from "./helpers/generateLooks";
 import { AssistantControls } from "./components/AssistantControls";
 import { ProposalCard } from "./components/ProposalCard";
+import { getDefaultLookTitle } from "./helpers/getDefaultLookTitle";
 
 import "./Assistant.less";
 
@@ -118,15 +119,6 @@ export const Assistant: React.FC = observer(() => {
     [gender, language],
   );
 
-  const getDefaultTitle = (proposal: LookProposal) => {
-    const main =
-      proposal.items.find((item) => Number(item.id) === options.anchorItemId) ??
-      proposal.items[0];
-    return t("assistant.defaultTitle", {
-      title: main.title || t("assistant.untitledItem"),
-    });
-  };
-
   const handleSave = async (proposal: LookProposal, title: string) => {
     try {
       await postNewLook({
@@ -186,7 +178,11 @@ export const Assistant: React.FC = observer(() => {
           <ProposalCard
             key={`${seed}-${proposal.key}`}
             proposal={proposal}
-            defaultTitle={getDefaultTitle(proposal)}
+            defaultTitle={getDefaultLookTitle(
+              proposal.items,
+              options.anchorItemId,
+              t("assistant.untitledItem"),
+            )}
             isSaved={saved.has(proposal.key)}
             getItemSubtitle={getItemSubtitle}
             onSave={(title) => handleSave(proposal, title)}
