@@ -199,11 +199,8 @@ export const Assistant: React.FC = observer(() => {
     <div className="assistant">
       <div className="assistant__page">
         <header className="assistant__header">
-          <RobotOutlined className="assistant__logo" aria-hidden="true" />
-          <div>
-            <h1 className="assistant__title">{t("assistant.title")}</h1>
-            <p className="assistant__tagline">{t("assistant.tagline")}</p>
-          </div>
+          <h1 className="assistant__title">{t("assistant.title")}</h1>
+          <p className="assistant__tagline">{t("assistant.tagline")}</p>
         </header>
 
         {error !== null ? (
