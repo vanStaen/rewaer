@@ -15,7 +15,7 @@ jest.mock("react-i18next", () => ({
 }));
 
 jest.mock("../looksStore", () => ({
-  looksStore: { setIsOutOfDate: jest.fn() },
+  looksStore: { setIsOutOfDate: jest.fn(), loadLooks: jest.fn() },
 }));
 
 jest.mock("@pages/Items/itemsStore", () => ({
@@ -171,6 +171,7 @@ describe("CreateLook", () => {
       expect(screen.getByText("looks list")).toBeInTheDocument(),
     );
     expect(looksStore.setIsOutOfDate).toHaveBeenCalledWith(true);
+    expect(looksStore.loadLooks).toHaveBeenCalled();
   });
 
   it("pre-selects the item passed in the url and creates a look from items", async () => {

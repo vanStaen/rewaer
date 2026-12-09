@@ -17,6 +17,7 @@ import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { postNewLook } from "../lookApi";
+import { SavingOverlay } from "@components/SavingOverlay/SavingOverlay";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { deletePicture } from "@helpers/picture/deletePicture";
 import { getCategoryLabel } from "@pages/Items/ItemDetail/helpers/itemLabels";
@@ -194,6 +195,9 @@ export const CreateLook: React.FC = observer(() => {
         placement: "bottomRight",
       });
       looksStore.setIsOutOfDate(true);
+      // Refresh the list before leaving, so that the new look is already
+      // there when the page opens (the overlay stays up meanwhile)
+      await looksStore.loadLooks();
       navigate("/looks");
     } catch (err) {
       console.error(err);
@@ -204,6 +208,7 @@ export const CreateLook: React.FC = observer(() => {
 
   return (
     <div className="createLook">
+      {isSubmitting && <SavingOverlay label={t("createLook.creating")} />}
       <div className="createLook__page">
         <nav className="createLook__breadcrumb" aria-label="Breadcrumb">
           <button

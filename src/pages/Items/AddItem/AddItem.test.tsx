@@ -28,7 +28,7 @@ jest.mock("@helpers/picture/deletePicture", () => ({
 }));
 jest.mock("../itemApi", () => ({ createItem: jest.fn() }));
 jest.mock("../itemsStore", () => ({
-  itemsStore: { setIsOutOfDate: jest.fn() },
+  itemsStore: { setIsOutOfDate: jest.fn(), loadItems: jest.fn() },
 }));
 
 const renderPage = () =>
@@ -155,8 +155,31 @@ describe("AddItem", () => {
       private: true,
     });
     expect(itemsStore.setIsOutOfDate).toHaveBeenCalledWith(true);
+    // The list is refreshed before the item opens, so no 404 shows up
+    expect(itemsStore.loadItems).toHaveBeenCalled();
     // The picture belongs to the item now
     expect(deletePicture).not.toHaveBeenCalled();
+  });
+
+  it("keeps the form under a loading overlay until the list is refreshed", async () => {
+    let finishReload: () => void = () => undefined;
+    (itemsStore.loadItems as jest.Mock).mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finishReload = resolve;
+      }),
+    );
+    renderPage();
+    await fillRequired();
+    fireEvent.click(submit());
+    expect(await screen.findByTestId("saving-overlay")).toBeInTheDocument();
+    await waitFor(() => expect(itemsStore.loadItems).toHaveBeenCalled());
+    expect(screen.queryByText("item detail page")).toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "items.addAnItem" }),
+    ).toBeInTheDocument();
+
+    finishReload();
+    expect(await screen.findByText("item detail page")).toBeInTheDocument();
   });
 
   it("stays on the page when adding fails", async () => {
