@@ -1,4 +1,5 @@
 import React from "react";
+import { Spin } from "antd";
 import { SkinOutlined } from "@ant-design/icons";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
@@ -19,7 +20,9 @@ export const ItemOption: React.FC<ItemOptionProps> = ({
   untitled,
   compact = false,
 }) => {
-  const [mediaUrl] = useMediaUrl(item.mediaId, "items", "t");
+  const [mediaUrl, , error] = useMediaUrl(item.mediaId, "items", "t");
+  // Loading until the picture is there, unless it can't be loaded
+  const isLoading = !mediaUrl && !error && Boolean(item.mediaId);
 
   return (
     <span
@@ -28,6 +31,8 @@ export const ItemOption: React.FC<ItemOptionProps> = ({
       <span className="assistant__optionThumb">
         {mediaUrl ? (
           <img src={mediaUrl} alt="" draggable={false} loading="lazy" />
+        ) : isLoading ? (
+          <Spin size="small" data-testid="item-option-loading" />
         ) : (
           <SkinOutlined aria-hidden="true" />
         )}

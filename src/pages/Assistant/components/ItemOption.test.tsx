@@ -26,8 +26,17 @@ describe("ItemOption", () => {
     expect(screen.getByText("Veja · Shoes")).toBeInTheDocument();
   });
 
-  it("leaves the details out when compact, and has a fallback icon", () => {
+  it("shows a loader while the picture loads", () => {
     mockUseMediaUrl.mockReturnValue([null, true, false]);
+    const { container } = render(
+      <ItemOption item={item} subtitle="" untitled="Untitled" />,
+    );
+    expect(screen.getByTestId("item-option-loading")).toBeInTheDocument();
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("leaves the details out when compact, and has a fallback icon", () => {
+    mockUseMediaUrl.mockReturnValue([null, false, true]);
     const { container } = render(
       <ItemOption
         item={{ ...item, title: "" }}
@@ -37,6 +46,7 @@ describe("ItemOption", () => {
       />,
     );
     expect(container.querySelector("img")).toBeNull();
+    expect(screen.queryByTestId("item-option-loading")).toBeNull();
     expect(screen.getByText("Untitled")).toBeInTheDocument();
     expect(screen.queryByText("Veja · Shoes")).not.toBeInTheDocument();
   });
