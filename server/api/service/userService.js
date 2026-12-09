@@ -48,10 +48,12 @@ const PROFILE_USER_ATTRIBUTES = [
 /** The columns of the public card of a user */
 const SUMMARY_ATTRIBUTES = ["id", "userName", "avatar"];
 /** The columns of the looks and items the profile shows */
+// "private": the friends the owner shows their private looks and items to
+// see which ones are private
 const ELEMENT_ATTRIBUTES = {
-  items: ["id", "title", "mediaId", "likes", "dislikes"],
+  items: ["id", "title", "mediaId", "likes", "dislikes", "private"],
   // The ids of the items, to build the patchwork of their pictures
-  looks: ["id", "title", "mediaId", "items", "likes", "dislikes"],
+  looks: ["id", "title", "mediaId", "items", "likes", "dislikes", "private"],
 };
 
 const clampInt = (value, fallback, min, max) => {

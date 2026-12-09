@@ -617,6 +617,32 @@ describe("Profile page", () => {
     expect(screen.queryByText("Summer look")).not.toBeInTheDocument();
   });
 
+  it("marks the private looks a friend is shown as private", () => {
+    profileStore.looks = [
+      { id: 10, title: "Summer look", mediaId: "look.jpg", likes: [1] },
+      {
+        id: 11,
+        title: "Secret look",
+        mediaId: "secret.jpg",
+        likes: [],
+        private: true,
+      },
+    ];
+    profileStore.looksCount = 2;
+    renderProfile();
+    const badges = screen.getAllByTestId("profileCard-private");
+    expect(badges).toHaveLength(1);
+    expect(badges[0]).toHaveTextContent("main.private");
+    const [publicCard, privateCard] = screen.getAllByTestId("profileCard");
+    expect(within(publicCard).getByText("Summer look")).toBeInTheDocument();
+    expect(
+      within(publicCard).queryByTestId("profileCard-private"),
+    ).not.toBeInTheDocument();
+    expect(
+      within(privateCard).getByTestId("profileCard-private"),
+    ).toBeInTheDocument();
+  });
+
   it("shows the public moodboard of the user in its own tab", async () => {
     (fetchUserMoodboard as jest.Mock).mockResolvedValue([
       {
