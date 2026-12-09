@@ -67,6 +67,9 @@ describe("MenuBar", () => {
     expect(screen.getByText("menu.items")).toBeInTheDocument();
     expect(screen.getByText("menu.moodboard")).toBeInTheDocument();
     expect(
+      screen.getByRole("link", { name: "menu.assistant" }),
+    ).toHaveAttribute("href", "/assistant");
+    expect(
       screen.getByPlaceholderText("menu.searchPlaceholder"),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("menu.notifications")).toBeInTheDocument();

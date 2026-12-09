@@ -344,3 +344,27 @@
     }
   }
 }
+
+// Narrow phones: tighter spacing, so that the account menu stays on screen
+@media (width <= 480px) {
+  .menu__inner {
+    gap: 8px;
+    padding: 0 10px;
+  }
+
+  .menu__nav {
+    gap: 2px;
+  }
+
+  .menu__main .menu__navLink {
+    padding: 0 9px;
+  }
+
+  .menu__actions {
+    gap: 0;
+  }
+
+  .menu__main .menu__iconButton {
+    width: 36px;
+  }
+}

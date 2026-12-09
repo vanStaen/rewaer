@@ -16,6 +16,7 @@ import {
   CameraOutlined,
   SkinOutlined,
   BulbOutlined,
+  RobotOutlined,
 } from "@ant-design/icons";
 
 import { authStore } from "@stores/authStore/authStore.js";
@@ -96,9 +97,10 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
     looks: <CameraOutlined />,
     items: <SkinOutlined />,
     moodboard: <BulbOutlined />,
+    assistant: <RobotOutlined />,
   };
 
-  const navLink = (key: "looks" | "items" | "moodboard") => (
+  const navLink = (key: "looks" | "items" | "moodboard" | "assistant") => (
     <Link
       to={`/${key}`}
       className={`menu__navLink ${isActive(key) ? "menu__navLink--active" : ""} ${
@@ -134,6 +136,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
             {navLink("looks")}
             {navLink("items")}
             {navLink("moodboard")}
+            {navLink("assistant")}
           </nav>
 
           <div className="menu__actions">
