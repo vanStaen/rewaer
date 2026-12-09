@@ -97,10 +97,9 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
     looks: <CameraOutlined />,
     items: <SkinOutlined />,
     moodboard: <BulbOutlined />,
-    assistant: <RobotOutlined />,
   };
 
-  const navLink = (key: "looks" | "items" | "moodboard" | "assistant") => (
+  const navLink = (key: "looks" | "items" | "moodboard") => (
     <Link
       to={`/${key}`}
       className={`menu__navLink ${isActive(key) ? "menu__navLink--active" : ""} ${
@@ -136,7 +135,6 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
             {navLink("looks")}
             {navLink("items")}
             {navLink("moodboard")}
-            {navLink("assistant")}
           </nav>
 
           <div className="menu__actions">
@@ -261,6 +259,15 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                     >
                       <UserOutlined />
                       {t("menu.profile")}
+                    </Link>
+                    <Link
+                      to="/assistant"
+                      role="menuitem"
+                      className="menu__dropdownItem"
+                      onClick={() => pageStore.setMenuSelected("assistant")}
+                    >
+                      <RobotOutlined />
+                      {t("menu.assistant")}
                     </Link>
                     <Link
                       to="/editsettings/"

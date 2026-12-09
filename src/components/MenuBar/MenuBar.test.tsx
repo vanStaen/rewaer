@@ -67,9 +67,6 @@ describe("MenuBar", () => {
     expect(screen.getByText("menu.items")).toBeInTheDocument();
     expect(screen.getByText("menu.moodboard")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "menu.assistant" }),
-    ).toHaveAttribute("href", "/assistant");
-    expect(
       screen.getByPlaceholderText("menu.searchPlaceholder"),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("menu.notifications")).toBeInTheDocument();
@@ -110,6 +107,18 @@ describe("MenuBar", () => {
     expect(screen.getByRole("menu")).toBeVisible();
     expect(screen.getByText("menu.profile")).toBeInTheDocument();
     expect(screen.getByText("menu.editSetting")).toBeInTheDocument();
+    // The assistant sits between the profile and the settings
+    const entries = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent);
+    expect(entries.slice(0, 3)).toEqual([
+      "menu.profile",
+      "menu.assistant",
+      "menu.editSetting",
+    ]);
+    expect(
+      screen.getByRole("menuitem", { name: /menu.assistant/ }),
+    ).toHaveAttribute("href", "/assistant");
     expect(screen.getByText("AddToHomeScreen")).toBeInTheDocument();
   });
 
