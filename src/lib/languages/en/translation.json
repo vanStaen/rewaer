@@ -1131,6 +1131,105 @@
     "noMoreText": "Try other settings, or ask for new ideas.",
     "uncategorized_one": "{{count}} item has no category: the assistant can't use it.",
     "uncategorized_other": "{{count}} items have no category: the assistant can't use them.",
-    "tagThem": "Tag them"
+    "tagThem": "Tag them",
+    "colorWords": {
+      "C1": "Ivory",
+      "C2": "Midnight",
+      "C3": "Cherry",
+      "C4": "Forest",
+      "C5": "Ocean",
+      "C6": "Sunshine",
+      "C7": "Tangerine",
+      "C8": "Petal",
+      "C9": "Cocoa",
+      "C10": "Smoke",
+      "C11": "Golden",
+      "C12": "Rainbow"
+    },
+    "names": {
+      "casual": {
+        "withColor": [
+          "{{color}} Stroll",
+          "{{color}} Weekend",
+          "{{color}} Getaway",
+          "{{color}} City Walk"
+        ],
+        "plain": [
+          "Easy Sunday",
+          "Off Duty",
+          "Saturday Market",
+          "Everyday Hero"
+        ]
+      },
+      "evening": {
+        "withColor": [
+          "{{color}} Soirée",
+          "{{color}} Night Out",
+          "{{color}} Rendezvous"
+        ],
+        "plain": [
+          "Dinner Date",
+          "After Dark",
+          "Last Dance"
+        ]
+      },
+      "layered": {
+        "withColor": [
+          "{{color}} Layers",
+          "{{color}} Commute",
+          "{{color}} Downtown"
+        ],
+        "plain": [
+          "Urban Explorer",
+          "Layer Up",
+          "Rush Hour"
+        ]
+      },
+      "summer": {
+        "withColor": [
+          "{{color}} Summer",
+          "{{color}} Riviera",
+          "{{color}} Heatwave"
+        ],
+        "plain": [
+          "Golden Hour",
+          "Terrace Season",
+          "Holiday Mood"
+        ]
+      },
+      "winter": {
+        "withColor": [
+          "{{color}} Frost",
+          "{{color}} Fireside",
+          "{{color}} Snowfall"
+        ],
+        "plain": [
+          "Cozy Layers",
+          "Hot Chocolate",
+          "First Snow"
+        ]
+      },
+      "between": {
+        "withColor": [
+          "{{color}} Breeze",
+          "{{color}} Drizzle",
+          "{{color}} Equinox"
+        ],
+        "plain": [
+          "Falling Leaves",
+          "Spring Awakening",
+          "Sunny Spells"
+        ]
+      },
+      "rediscovered": {
+        "withColor": [
+          "{{color}} Comeback"
+        ],
+        "plain": [
+          "Second Chance",
+          "Hidden Gems"
+        ]
+      }
+    }
   }
 }

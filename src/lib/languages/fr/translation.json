@@ -1133,6 +1133,105 @@
     "noMoreText": "Essaie d'autres réglages, ou demande de nouvelles idées.",
     "uncategorized_one": "{{count}} article n'a pas de catégorie : l'assistant ne peut pas l'utiliser.",
     "uncategorized_other": "{{count}} articles n'ont pas de catégorie : l'assistant ne peut pas les utiliser.",
-    "tagThem": "Les catégoriser"
+    "tagThem": "Les catégoriser",
+    "colorWords": {
+      "C1": "ivoire",
+      "C2": "de minuit",
+      "C3": "cerise",
+      "C4": "forêt",
+      "C5": "océan",
+      "C6": "soleil",
+      "C7": "mandarine",
+      "C8": "pétale",
+      "C9": "cacao",
+      "C10": "brume",
+      "C11": "d'or",
+      "C12": "arc-en-ciel"
+    },
+    "names": {
+      "casual": {
+        "withColor": [
+          "Balade {{color}}",
+          "Week-end {{color}}",
+          "Escapade {{color}}",
+          "Flânerie {{color}}"
+        ],
+        "plain": [
+          "Dimanche tranquille",
+          "Jour off",
+          "Marché du samedi",
+          "Héros du quotidien"
+        ]
+      },
+      "evening": {
+        "withColor": [
+          "Soirée {{color}}",
+          "Nuit {{color}}",
+          "Rendez-vous {{color}}"
+        ],
+        "plain": [
+          "Dîner en tête-à-tête",
+          "À la nuit tombée",
+          "Dernière danse"
+        ]
+      },
+      "layered": {
+        "withColor": [
+          "Superpositions {{color}}",
+          "Trajet {{color}}",
+          "Centre-ville {{color}}"
+        ],
+        "plain": [
+          "Explorateur urbain",
+          "Jeu de couches",
+          "Heure de pointe"
+        ]
+      },
+      "summer": {
+        "withColor": [
+          "Été {{color}}",
+          "Riviera {{color}}",
+          "Canicule {{color}}"
+        ],
+        "plain": [
+          "Heure dorée",
+          "Saison des terrasses",
+          "Esprit vacances"
+        ]
+      },
+      "winter": {
+        "withColor": [
+          "Givre {{color}}",
+          "Flocons {{color}}",
+          "Hiver {{color}}"
+        ],
+        "plain": [
+          "Bien emmitouflé",
+          "Chocolat chaud",
+          "Première neige"
+        ]
+      },
+      "between": {
+        "withColor": [
+          "Brise {{color}}",
+          "Bruine {{color}}",
+          "Équinoxe {{color}}"
+        ],
+        "plain": [
+          "Feuilles d'automne",
+          "Éveil du printemps",
+          "Éclaircies"
+        ]
+      },
+      "rediscovered": {
+        "withColor": [
+          "Retour {{color}}"
+        ],
+        "plain": [
+          "Seconde chance",
+          "Trésors cachés"
+        ]
+      }
+    }
   }
 }

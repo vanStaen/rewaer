@@ -28,7 +28,7 @@ import {
 } from "./helpers/generateLooks";
 import { AssistantControls } from "./components/AssistantControls";
 import { ProposalCard } from "./components/ProposalCard";
-import { getDefaultLookTitle } from "./helpers/getDefaultLookTitle";
+import { nameProposals } from "./helpers/getLookName";
 
 import "./Assistant.less";
 
@@ -46,7 +46,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * browser; the user saves the ones they like as looks.
  */
 export const Assistant: React.FC = observer(() => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const language = (userStore.language ?? "en") as Language;
   const gender: number | null = userStore.gender;
 
@@ -102,6 +102,13 @@ export const Assistant: React.FC = observer(() => {
     // The looks saved here are only fetched again on "New ideas": saving one
     // must not reshuffle the proposals on screen
     [ownItems, looksStore.looks, options, seed],
+  );
+
+  // Names for the whole batch, so that they stay put and differ
+  const names = useMemo(
+    () => nameProposals(pool, options.season, t),
+    // Named again in the language the user switches to
+    [pool, options.season, t, i18n.language],
   );
 
   // New settings or new ideas: start from a fresh batch
@@ -176,13 +183,10 @@ export const Assistant: React.FC = observer(() => {
       <div className="assistant__grid">
         {visible.map((proposal) => (
           <ProposalCard
-            key={`${seed}-${proposal.key}`}
+            // A new name (other season or language) resets the card
+            key={`${seed}-${proposal.key}-${names.get(proposal.key)}`}
             proposal={proposal}
-            defaultTitle={getDefaultLookTitle(
-              proposal.items,
-              options.anchorItemId,
-              t("assistant.untitledItem"),
-            )}
+            defaultTitle={names.get(proposal.key) ?? ""}
             isSaved={saved.has(proposal.key)}
             getItemSubtitle={getItemSubtitle}
             onSave={(title) => handleSave(proposal, title)}

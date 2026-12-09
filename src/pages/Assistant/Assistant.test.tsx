@@ -8,6 +8,7 @@ import { looksStore } from "@pages/Looks/looksStore";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
+    i18n: { language: "en" },
     t: (key: string, options?: { count?: number; title?: string }) =>
       options?.count !== undefined
         ? `${key}:${options.count}`
@@ -123,6 +124,19 @@ describe("Assistant", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("names the looks again for another season", () => {
+    // One item in a look: the proposals aren't all "rediscovered" items
+    const mockedLooksStore = looksStore as unknown as { looks: unknown[] };
+    mockedLooksStore.looks = [{ id: 9, items: [1], active: true }];
+    renderAssistant();
+    const title = () =>
+      (screen.getByLabelText("assistant.titleLabel") as HTMLInputElement).value;
+    expect(title()).toMatch(/^assistant\.names\.casual\./);
+    fireEvent.click(screen.getByText("Summer"));
+    expect(title()).toMatch(/^assistant\.names\.summer\./);
+    mockedLooksStore.looks = [];
+  });
+
   it("tells about the items it can't use", () => {
     renderAssistant();
     expect(screen.getByText("assistant.uncategorized:1")).toBeInTheDocument();
@@ -131,7 +145,10 @@ describe("Assistant", () => {
   it("saves a proposal as a look", async () => {
     renderAssistant();
     const input = screen.getByLabelText("assistant.titleLabel");
-    expect(input).toHaveValue("Striped tee & Blue jeans");
+    // Named after its mood: none of its items is in a look yet
+    expect((input as HTMLInputElement).value).toMatch(
+      /^assistant\.names\.(rediscovered|casual)\.plain\./,
+    );
     fireEvent.change(input, { target: { value: "Weekend" } });
     fireEvent.click(screen.getByRole("button", { name: /assistant.save/ }));
     await waitFor(() =>
