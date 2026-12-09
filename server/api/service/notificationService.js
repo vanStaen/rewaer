@@ -1,6 +1,59 @@
 import { Notification } from "../../models/Notification.js";
 import { User } from "../../models/User.js";
+import { Item } from "../../models/Item.js";
+import { Look } from "../../models/Look.js";
+import { Inspiration } from "../../models/Inspiration.js";
 import { Op } from "sequelize";
+
+/**
+ * Where the current picture of the element a notification is about lives,
+ * by notification type: the element (`action_data` is its id) and the field
+ * holding its picture.
+ */
+const CURRENT_MEDIA_SOURCES = [
+  // New item of a friend, item shared, item liked / disliked
+  { types: [4, 6, 12, 15], model: Item, field: "mediaId" },
+  // New look of a friend, look liked / disliked, look suggestion accepted
+  { types: [5, 13, 16, 20], model: Look, field: "mediaId" },
+  // Inspiration received, reposted, look saved to a moodboard
+  { types: [18, 19, 21], model: Inspiration, field: "mediaId" },
+  // Friend request, new follower, new avatar, friend request accepted
+  { types: [1, 2, 14, 17], model: User, field: "avatar" },
+];
+
+/**
+ * Replaces the picture saved with each notification by the current picture
+ * of its element. The picture of an element can be edited or replaced after
+ * the notification was created, and the old file is then deleted: the saved
+ * one would no longer show. Notifications whose element is gone, or has no
+ * picture, keep the saved one.
+ */
+export const withCurrentMedia = async (notifications) => {
+  if (!notifications?.length) return notifications;
+  await Promise.all(
+    CURRENT_MEDIA_SOURCES.map(async ({ types, model, field }) => {
+      const concerned = notifications.filter(
+        (notif) => types.includes(notif.type) && notif.action_data,
+      );
+      if (!concerned.length) return;
+      const ids = [...new Set(concerned.map((notif) => notif.action_data))];
+      const elements = await model.findAll({
+        where: { id: ids },
+        attributes: ["id", field],
+      });
+      const mediaById = new Map(
+        elements.map((element) => [Number(element.id), element[field]]),
+      );
+      concerned.forEach((notif) => {
+        const media = mediaById.get(Number(notif.action_data));
+        if (media && media !== notif.media_url) {
+          notif.setDataValue("media_url", media);
+        }
+      });
+    }),
+  );
+  return notifications;
+};
 
 export const notificationService = {
   async getAllNotifications() {
@@ -15,10 +68,11 @@ export const notificationService = {
 
   async getNotifications(userId) {
     try {
-      return await Notification.findAll({
+      const notifications = await Notification.findAll({
         order: [["id", "DESC"]],
         where: { userId },
       });
+      return await withCurrentMedia(notifications);
     } catch (err) {
       console.error(err);
     }
@@ -26,10 +80,11 @@ export const notificationService = {
 
   /** All the notifications the user has not clicked yet, newest first */
   async getUnseenNotifications(userId) {
-    return await Notification.findAll({
+    const notifications = await Notification.findAll({
       order: [["id", "DESC"]],
       where: { userId, seen: false },
     });
+    return await withCurrentMedia(notifications);
   },
 
   /**
@@ -39,11 +94,12 @@ export const notificationService = {
   async getSeenNotifications(userId, limit, beforeId) {
     const where = { userId, seen: true };
     if (beforeId) where.id = { [Op.lt]: beforeId };
-    return await Notification.findAll({
+    const notifications = await Notification.findAll({
       order: [["id", "DESC"]],
       where,
       limit,
     });
+    return await withCurrentMedia(notifications);
   },
 
   async createNotificationNewFollower(userId, followerId) {
