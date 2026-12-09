@@ -249,8 +249,10 @@ const serializeProfileElement = (fields) => (row) => {
   return { ...pick(element, fields), id: toId(element.id) };
 };
 
+// "private" is only ever true for the friends the owner shows their private
+// looks and items to: the others are not sent private ones at all
 const PROFILE_ELEMENT_FIELDS = {
-  items: ["title", "mediaId", "likes", "dislikes"],
+  items: ["title", "mediaId", "likes", "dislikes", "private"],
   looks: [
     "title",
     "mediaId",
@@ -258,6 +260,7 @@ const PROFILE_ELEMENT_FIELDS = {
     "likes",
     "dislikes",
     "repostCount",
+    "private",
   ],
 };
 

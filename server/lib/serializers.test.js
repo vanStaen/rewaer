@@ -15,6 +15,18 @@ const look = {
   updatedAt: new Date(0),
 };
 
+describe("the looks and items of a profile", () => {
+  it("say whether they are private", () => {
+    expect(
+      serializeProfileElements("looks", [{ ...look, private: true }])[0]
+        .private,
+    ).toBe(true);
+    expect(
+      serializeProfileElements("items", [{ id: 3, private: false }])[0].private,
+    ).toBe(false);
+  });
+});
+
 describe("the note a stylist left with a look", () => {
   it("is sent to the owner of the look", () => {
     expect(serializeLook(look).stylistNote).toBe("With fishnets please");

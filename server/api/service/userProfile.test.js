@@ -171,7 +171,7 @@ describe("getProfileByName", () => {
       { id: "2", userName: "friend", avatar: "a2" },
     ]);
     expect(result.items).toEqual([{ id: "3", title: "item" }]);
-    expect(result.looks).toEqual([{ id: "4", title: "look" }]);
+    expect(result.looks).toEqual([{ id: "4", title: "look", private: true }]);
   });
 
   it("keeps the format the client expects", async () => {
@@ -334,7 +334,7 @@ describe("profile hidden from the people who are not friends", () => {
       isAuth: true,
       userId: 2,
     });
-    expect(user.looks).toEqual([{ id: "4", title: "look" }]);
+    expect(user.looks).toEqual([{ id: "4", title: "look", private: true }]);
   });
 });
 
@@ -360,7 +360,7 @@ describe("getProfileElements", () => {
     expect(Look.findAll.mock.calls[0][0].where).toHaveProperty("private");
     expect(attachItemMediaIds).toHaveBeenCalledWith([look]);
     expect(result).toEqual({
-      elements: [{ id: "4", title: "look" }],
+      elements: [{ id: "4", title: "look", private: true }],
       total: 5,
     });
   });

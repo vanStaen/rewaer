@@ -4,6 +4,7 @@ import { Button, Pagination, Spin, Tooltip } from "antd";
 import {
   BulbOutlined,
   CameraOutlined,
+  EyeInvisibleOutlined,
   FullscreenOutlined,
   SkinOutlined,
 } from "@ant-design/icons";
@@ -45,6 +46,8 @@ export interface ProfileElement {
   itemMediaIds?: string[] | null;
   likes?: number[] | null;
   dislikes?: number[] | null;
+  /** Only sent to friends the owner shows their private ones to */
+  private?: boolean | null;
   /** A look: number of moodboards it was reposted on */
   repostCount?: number | null;
   /** Data shown in the viewer, when the API sends them */
@@ -125,18 +128,35 @@ interface ElementCardProps {
 export const ElementCard: React.FC<ElementCardProps> = observer(
   ({ element, bucket, to, onOpen, canLike }) => {
     const { t } = useTranslation();
-    const picture = <ElementPicture element={element} bucket={bucket} />;
+    const isPrivate = Boolean(element.private);
+    const picture = (
+      <div className="profileGallery__pictureWrapper">
+        <ElementPicture element={element} bucket={bucket} />
+        {isPrivate && (
+          <span
+            className="profileGallery__privateBadge"
+            data-testid="profileCard-private"
+          >
+            <EyeInvisibleOutlined /> {t("main.private")}
+          </span>
+        )}
+      </div>
+    );
     const title = element.title || t("profile.untitled");
+    const label = isPrivate ? `${title} (${t("main.private")})` : title;
 
     return (
       <div
-        className={`profileGallery__card ${
-          to || onOpen ? "" : "profileGallery__card--static"
-        }`.trim()}
+        className={[
+          "profileGallery__card",
+          to || onOpen ? "" : "profileGallery__card--static",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         data-testid="profileCard"
       >
         {to ? (
-          <Link to={to} className="profileGallery__cardLink" aria-label={title}>
+          <Link to={to} className="profileGallery__cardLink" aria-label={label}>
             {picture}
           </Link>
         ) : onOpen ? (
@@ -144,7 +164,7 @@ export const ElementCard: React.FC<ElementCardProps> = observer(
             type="button"
             className="profileGallery__cardLink profileGallery__cardButton"
             onClick={() => onOpen(element)}
-            aria-label={title}
+            aria-label={label}
             data-testid="profileCard-open"
           >
             {picture}
