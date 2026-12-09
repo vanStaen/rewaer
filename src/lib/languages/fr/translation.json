@@ -144,7 +144,7 @@
     "friends": "Amis",
     "notifications": "Notifications",
     "search": "Rechercher",
-    "assistant": "Createur (IA)",
+    "assistant": "Assistant",
     "searchPlaceholder": "Rechercher dans votre garde-robe",
     "myAccount": "Mon compte",
     "help": "Aide",
@@ -1093,5 +1093,46 @@
     "saveLookFailed": "Le look n'a pas pu être enregistré dans ton moodboard",
     "saveLook": "Enregistrer dans mon moodboard",
     "lookSaved": "Sur ton moodboard"
+  },
+  "assistant": {
+    "title": "Assistant",
+    "tagline": "De nouveaux looks composés à la volée, avec ta propre garde-robe. Dis à l'assistant ce que tu cherches.",
+    "settings": "Que doit chercher l'assistant ?",
+    "focusLabel": "Mettre en avant",
+    "focus": {
+      "forgotten": "Articles oubliés",
+      "favorites": "Favoris",
+      "balanced": "Tout"
+    },
+    "seasonLabel": "Saison",
+    "anySeason": "Toutes",
+    "colorLabel": "Couleurs",
+    "colorMood": {
+      "any": "Toutes",
+      "neutral": "Neutres",
+      "colorful": "Colorées"
+    },
+    "anchorLabel": "Construire autour de",
+    "anchorPlaceholder": "N'importe quel article",
+    "newIdeas": "Nouvelles idées",
+    "unusedItems_one": "{{count}} article dans aucun look",
+    "unusedItems_other": "{{count}} articles dans aucun look",
+    "favoriteItems_one": "{{count}} favori",
+    "favoriteItems_other": "{{count}} favoris",
+    "untitledItem": "Article sans nom",
+    "titleLabel": "Nom du look",
+    "defaultTitle": "Look avec {{title}}",
+    "save": "Enregistrer le look",
+    "dismiss": "Passer",
+    "saved": "Enregistré",
+    "viewLooks": "Voir mes looks",
+    "lookSaved": "Le look a été ajouté à tes looks.",
+    "emptyTitle": "Pas encore assez d'articles",
+    "emptyText": "L'assistant a besoin d'au moins un haut et un bas, ou d'une robe, avec une catégorie, pour composer un look.",
+    "noMoreTitle": "Plus d'idées avec ces réglages",
+    "noMoreText": "Essaie d'autres réglages, ou demande de nouvelles idées.",
+    "uncategorized_one": "{{count}} article n'a pas de catégorie : l'assistant ne peut pas l'utiliser.",
+    "uncategorized_other": "{{count}} articles n'ont pas de catégorie : l'assistant ne peut pas les utiliser.",
+    "tagThem": "Les catégoriser"
   }
 }

@@ -143,7 +143,7 @@
     "friends": "Freunde",
     "notifications": "Benachrichtungen",
     "search": "Suchen",
-    "assistant": "Kreator (KI)",
+    "assistant": "Assistent",
     "searchPlaceholder": "Kleiderschrank durchsuchen",
     "myAccount": "Mein Konto",
     "help": "Hilfe",
@@ -1089,5 +1089,46 @@
     "saveLookFailed": "Der Look konnte nicht in deinem Moodboard gespeichert werden",
     "saveLook": "In meinem Moodboard speichern",
     "lookSaved": "Auf deinem Moodboard"
+  },
+  "assistant": {
+    "title": "Assistent",
+    "tagline": "Neue Looks, spontan aus deiner eigenen Garderobe zusammengestellt. Sag dem Assistenten, was du suchst.",
+    "settings": "Wonach soll der Assistent suchen?",
+    "focusLabel": "Hervorheben",
+    "focus": {
+      "forgotten": "Vergessene Teile",
+      "favorites": "Favoriten",
+      "balanced": "Alles"
+    },
+    "seasonLabel": "Saison",
+    "anySeason": "Egal",
+    "colorLabel": "Farben",
+    "colorMood": {
+      "any": "Egal",
+      "neutral": "Neutral",
+      "colorful": "Bunt"
+    },
+    "anchorLabel": "Aufbauen um",
+    "anchorPlaceholder": "Beliebiges Teil",
+    "newIdeas": "Neue Ideen",
+    "unusedItems_one": "{{count}} Teil noch in keinem Look",
+    "unusedItems_other": "{{count}} Teile noch in keinem Look",
+    "favoriteItems_one": "{{count}} Favorit",
+    "favoriteItems_other": "{{count}} Favoriten",
+    "untitledItem": "Teil ohne Namen",
+    "titleLabel": "Name des Looks",
+    "defaultTitle": "Look mit {{title}}",
+    "save": "Als Look speichern",
+    "dismiss": "Überspringen",
+    "saved": "Gespeichert",
+    "viewLooks": "Meine Looks ansehen",
+    "lookSaved": "Der Look wurde zu deinen Looks hinzugefügt.",
+    "emptyTitle": "Noch nicht genug Teile",
+    "emptyText": "Der Assistent braucht mindestens ein Oberteil und ein Unterteil, oder ein Kleid, mit Kategorie, um einen Look zusammenzustellen.",
+    "noMoreTitle": "Keine weiteren Ideen mit diesen Einstellungen",
+    "noMoreText": "Probiere andere Einstellungen oder frag nach neuen Ideen.",
+    "uncategorized_one": "{{count}} Teil hat keine Kategorie: der Assistent kann es nicht verwenden.",
+    "uncategorized_other": "{{count}} Teile haben keine Kategorie: der Assistent kann sie nicht verwenden.",
+    "tagThem": "Jetzt taggen"
   }
 }
