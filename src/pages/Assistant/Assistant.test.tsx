@@ -77,6 +77,10 @@ jest.mock("@stores/userStore/userStore.js", () => ({
   userStore: { id: 1, language: "en", gender: null },
 }));
 
+jest.mock("@hooks/useMediaUrl", () => ({
+  useMediaUrl: (mediaId: string) => [`https://pic/${mediaId}`, false, false],
+}));
+
 jest.mock("@components/LookPatchwork/LookPatchwork", () => ({
   LookPatchwork: () => <div data-testid="patchwork" />,
 }));
@@ -106,6 +110,19 @@ describe("Assistant", () => {
     expect(screen.getByText("assistant.unusedItems:3")).toBeInTheDocument();
   });
 
+  it("lists the items to build around with their pictures", () => {
+    renderAssistant();
+    fireEvent.mouseDown(screen.getByRole("combobox"));
+    expect(
+      document.querySelector('img[src="https://pic/1/2"]'),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Blue jeans").length).toBeGreaterThan(1);
+    // Uncategorized items can't be built around
+    expect(
+      document.querySelector('img[src="https://pic/1/4"]'),
+    ).not.toBeInTheDocument();
+  });
+
   it("tells about the items it can't use", () => {
     renderAssistant();
     expect(screen.getByText("assistant.uncategorized:1")).toBeInTheDocument();
@@ -114,7 +131,7 @@ describe("Assistant", () => {
   it("saves a proposal as a look", async () => {
     renderAssistant();
     const input = screen.getByLabelText("assistant.titleLabel");
-    expect(input).toHaveValue("assistant.defaultTitle:Striped tee");
+    expect(input).toHaveValue("Striped tee & Blue jeans");
     fireEvent.change(input, { target: { value: "Weekend" } });
     fireEvent.click(screen.getByRole("button", { name: /assistant.save/ }));
     await waitFor(() =>

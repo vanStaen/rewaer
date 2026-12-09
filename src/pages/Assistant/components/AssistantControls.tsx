@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Button, Segmented, Select } from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,7 @@ import {
   AssistantOptions,
   AssistantSeason,
 } from "../helpers/generateLooks";
+import { ItemOption } from "./ItemOption";
 
 interface AssistantControlsProps {
   options: AssistantOptions;
@@ -37,6 +38,11 @@ export const AssistantControls: React.FC<AssistantControlsProps> = ({
   onShuffle,
 }) => {
   const { t } = useTranslation();
+
+  const itemsById = useMemo(
+    () => new Map(items.map((item) => [Number(item.id), item])),
+    [items],
+  );
 
   const seasonLabel = (code: AssistantSeason) => {
     const season = seasons.find((entry) => entry.code === code);
@@ -105,14 +111,41 @@ export const AssistantControls: React.FC<AssistantControlsProps> = ({
           allowClear
           showSearch
           optionFilterProp="label"
+          listItemHeight={56}
           placeholder={t("assistant.anchorPlaceholder")}
           value={options.anchorItemId ?? undefined}
           options={items.map((item) => ({
             value: Number(item.id),
+            // Searched through: the title, brand and category
             label: [item.title, getItemSubtitle(item)]
               .filter(Boolean)
               .join(" · "),
           }))}
+          optionRender={(option) => {
+            const item = itemsById.get(Number(option.value));
+            return item ? (
+              <ItemOption
+                item={item}
+                subtitle={getItemSubtitle(item)}
+                untitled={t("assistant.untitledItem")}
+              />
+            ) : (
+              option.label
+            );
+          }}
+          labelRender={(option) => {
+            const item = itemsById.get(Number(option.value));
+            return item ? (
+              <ItemOption
+                item={item}
+                subtitle={getItemSubtitle(item)}
+                untitled={t("assistant.untitledItem")}
+                compact
+              />
+            ) : (
+              option.label
+            );
+          }}
           onChange={(value?: number) =>
             onChange({ anchorItemId: value ?? null })
           }
