@@ -175,6 +175,28 @@
     }
   }
 
+  &__pictureWrapper {
+    position: relative;
+  }
+
+  // Private looks and items (shown to friends only), easy to spot
+  &__privateBadge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 13px;
+    background: var(--rw-private);
+    color: var(--rw-private-text);
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+
   &__picture {
     display: flex;
     align-items: center;

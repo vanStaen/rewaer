@@ -314,8 +314,41 @@ describe("ElementCard", () => {
     const metaDiv = document.querySelector(".card__meta");
     expect(metaDiv).toBeInTheDocument();
     // Verify badges are shown for private and favorite
-    expect(screen.getByRole("img", { hidden: true, name: "eye-invisible" }));
+    expect(
+      screen.getAllByRole("img", { hidden: true, name: "eye-invisible" }),
+    ).not.toHaveLength(0);
     expect(screen.getByRole("img", { hidden: true, name: "heart" }));
+  });
+
+  it("labels private elements on the picture and in the card meta", () => {
+    render(
+      <ElementCard
+        element={{ ...mockItem, private: true }}
+        type="items"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    expect(screen.getByTestId("card-private-badge")).toHaveTextContent(
+      "main.private",
+    );
+    expect(screen.getAllByText("main.private")).toHaveLength(2);
+    expect(
+      screen.queryByText("LikeDislikeButton readOnly"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not label public elements as private", () => {
+    render(
+      <ElementCard
+        element={mockItem}
+        type="items"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    expect(screen.queryByTestId("card-private-badge")).not.toBeInTheDocument();
+    expect(screen.queryByText("main.private")).not.toBeInTheDocument();
   });
 
   it("does not show missing info for shared items", async () => {

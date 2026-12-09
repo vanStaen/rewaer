@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { Spin } from "antd";
 import { CameraOutlined, FileAddOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { ACCEPTED_IMAGE_TYPES_ATTRIBUTE } from "@helpers/picture/acceptedImageTypes";
 
 import { postPicture } from "@helpers/picture/postPicture";
 import { notifyError } from "@helpers/notifyError";
@@ -73,7 +74,7 @@ export const PhotoPanel: React.FC<PhotoPanelProps> = ({
     <input
       ref={inputRef}
       type="file"
-      accept="image/png, image/jpeg"
+      accept={ACCEPTED_IMAGE_TYPES_ATTRIBUTE}
       className="createLook__fileInput"
       onChange={fileSelectHandler}
       data-testid="create-look-file-input"

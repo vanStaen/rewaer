@@ -2,6 +2,10 @@ import React, { useRef, useState } from "react";
 import { Spin } from "antd";
 import { FileAddOutlined, SkinOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import {
+  ACCEPTED_IMAGE_TYPES_ATTRIBUTE,
+  isAcceptedImage,
+} from "@helpers/picture/acceptedImageTypes";
 
 interface ItemPicturePanelProps {
   /** Local preview of the chosen picture, empty when there is none */
@@ -11,8 +15,6 @@ interface ItemPicturePanelProps {
   onPictureChange: (file: File) => void;
   onRemove: () => void;
 }
-
-const ACCEPTED_TYPES = ["image/png", "image/jpeg"];
 
 /**
  * Picture of the item: drop zone, then a preview of the chosen file (with a
@@ -29,7 +31,7 @@ export const ItemPicturePanel: React.FC<ItemPicturePanelProps> = ({
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
   const pickFile = (file?: File) => {
-    if (file && ACCEPTED_TYPES.includes(file.type)) onPictureChange(file);
+    if (isAcceptedImage(file)) onPictureChange(file);
   };
 
   const preventDefaults = (e: React.DragEvent<HTMLElement>) => {
@@ -43,7 +45,7 @@ export const ItemPicturePanel: React.FC<ItemPicturePanelProps> = ({
     <input
       ref={inputRef}
       type="file"
-      accept={ACCEPTED_TYPES.join(", ")}
+      accept={ACCEPTED_IMAGE_TYPES_ATTRIBUTE}
       className="addItem__fileInput"
       onChange={(event) => {
         pickFile(event.target.files?.[0]);

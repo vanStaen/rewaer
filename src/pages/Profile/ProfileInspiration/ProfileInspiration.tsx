@@ -7,6 +7,10 @@ import {
   PictureOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import {
+  ACCEPTED_IMAGE_TYPES_ATTRIBUTE,
+  isAcceptedImage,
+} from "@helpers/picture/acceptedImageTypes";
 import { Link } from "react-router-dom";
 import { observer } from "mobx-react";
 
@@ -46,7 +50,6 @@ interface ProfileInspirationProps {
 // Latest inspirations sent by visitors shown on one's own profile
 const RECEIVED_SHOWN = 4;
 const TEXT_MAX_LENGTH = 280;
-const ACCEPTED_TYPES = ["image/png", "image/jpeg"];
 const NO_LINK: LinkedSelection = { items: [], looks: [] };
 
 const ReceivedThumb: React.FC<{ inspiration: Inspiration }> = ({
@@ -152,7 +155,7 @@ const SendInspiration: React.FC<{
     !isSending;
 
   const pickFile = (file?: File) => {
-    if (file && ACCEPTED_TYPES.includes(file.type)) picture.choose(file);
+    if (isAcceptedImage(file)) picture.choose(file);
   };
 
   const send = async () => {
@@ -186,7 +189,7 @@ const SendInspiration: React.FC<{
       <input
         ref={inputRef}
         type="file"
-        accept={ACCEPTED_TYPES.join(", ")}
+        accept={ACCEPTED_IMAGE_TYPES_ATTRIBUTE}
         className="profileInspiration__fileInput"
         onChange={(event) => {
           pickFile(event.target.files?.[0]);

@@ -1,11 +1,36 @@
 import { Op } from "sequelize";
-import { notificationService } from "./notificationService.js";
+import {
+  notificationService,
+  withCurrentMedia,
+} from "./notificationService.js";
 import { Notification } from "../../models/Notification.js";
+import { User } from "../../models/User.js";
+import { Item } from "../../models/Item.js";
+import { Look } from "../../models/Look.js";
+import { Inspiration } from "../../models/Inspiration.js";
 
 jest.mock("../../models/Notification.js", () => ({
   Notification: { findAll: jest.fn(), update: jest.fn() },
 }));
-jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
+jest.mock("../../models/User.js", () => ({
+  User: { findOne: jest.fn(), findAll: jest.fn() },
+}));
+jest.mock("../../models/Item.js", () => ({ Item: { findAll: jest.fn() } }));
+jest.mock("../../models/Look.js", () => ({ Look: { findAll: jest.fn() } }));
+jest.mock("../../models/Inspiration.js", () => ({
+  Inspiration: { findAll: jest.fn() },
+}));
+
+/** A notification as Sequelize returns it */
+const notif = (id, type, actionData, mediaUrl) => ({
+  id,
+  type,
+  action_data: actionData,
+  media_url: mediaUrl,
+  setDataValue(key, value) {
+    this[key] = value;
+  },
+});
 
 describe("notificationService seen / unseen", () => {
   beforeEach(() => {
@@ -45,5 +70,68 @@ describe("notificationService seen / unseen", () => {
       { seen: true },
       { where: { id: 3, userId: 7 } },
     );
+  });
+});
+
+describe("withCurrentMedia", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    [User, Item, Look, Inspiration].forEach((model) =>
+      model.findAll.mockResolvedValue([]),
+    );
+  });
+
+  it("shows the current picture of an item edited after the notification", async () => {
+    Item.findAll.mockResolvedValue([{ id: 5, mediaId: "2/edited.jpg" }]);
+    const notifications = [notif(1, 4, 5, "2/original.jpg")];
+    await withCurrentMedia(notifications);
+    expect(Item.findAll).toHaveBeenCalledWith({
+      where: { id: [5] },
+      attributes: ["id", "mediaId"],
+    });
+    expect(notifications[0].media_url).toBe("2/edited.jpg");
+  });
+
+  it("takes the picture of looks, inspirations and avatars from their element", async () => {
+    Look.findAll.mockResolvedValue([{ id: 8, mediaId: "2/look-new.jpg" }]);
+    Inspiration.findAll.mockResolvedValue([{ id: 9, mediaId: "2/insp.jpg" }]);
+    User.findAll.mockResolvedValue([{ id: 3, avatar: "3/avatar-new.jpg" }]);
+    const notifications = [
+      notif(1, 13, 8, "2/look-old.jpg"),
+      notif(2, 18, 9, "2/insp-old.jpg"),
+      notif(3, 2, 3, "3/avatar-old.jpg"),
+    ];
+    await withCurrentMedia(notifications);
+    expect(notifications.map((n) => n.media_url)).toEqual([
+      "2/look-new.jpg",
+      "2/insp.jpg",
+      "3/avatar-new.jpg",
+    ]);
+  });
+
+  it("keeps the saved picture when the element is gone or has none", async () => {
+    Look.findAll.mockResolvedValue([{ id: 8, mediaId: null }]);
+    const notifications = [
+      notif(1, 4, 5, "2/item.jpg"),
+      notif(2, 5, 8, "2/look.jpg"),
+      // Suggestion accepted on a private look: no look id
+      notif(3, 20, 0, "2/suggested.jpg"),
+      // Look suggestion: the picture of its first item
+      notif(4, 8, 12, "2/first-item.jpg"),
+    ];
+    await withCurrentMedia(notifications);
+    expect(notifications.map((n) => n.media_url)).toEqual([
+      "2/item.jpg",
+      "2/look.jpg",
+      "2/suggested.jpg",
+      "2/first-item.jpg",
+    ]);
+  });
+
+  it("refreshes the pictures of the unseen notifications it returns", async () => {
+    Notification.findAll.mockResolvedValue([notif(1, 4, 5, "2/old.jpg")]);
+    Item.findAll.mockResolvedValue([{ id: 5, mediaId: "2/new.jpg" }]);
+    const [notification] = await notificationService.getUnseenNotifications(7);
+    expect(notification.media_url).toBe("2/new.jpg");
   });
 });

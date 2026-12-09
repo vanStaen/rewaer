@@ -8,9 +8,10 @@ const router = Router();
 // Limits size of 10MB
 const sizeLimits = { fileSize: 1024 * 1024 * 10 }; // Max 10MB
 
-// Allow only JPG and PNG
+// Pictures are expected as JPG, PNG or WebP
+const IMAGE_MIMETYPES = ["image/jpeg", "image/png", "image/webp"];
 const fileFilter = (req, file, callback) => {
-  if (file.mimetype === "image/jpeg" || file.mimetype === "image/png") {
+  if (IMAGE_MIMETYPES.includes(file.mimetype)) {
     callback(null, true);
   } else {
     console.log("Wrong format!");
