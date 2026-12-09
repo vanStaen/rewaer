@@ -26,9 +26,10 @@ import "./Items.less";
 export const Items: React.FC = observer(() => {
   const { t } = useTranslation();
   // /item/:id shows the detail view of the item, /items the item list
-  const id = useRoutedElement({
+  const { id, isResolving } = useRoutedElement({
     elements: itemsStore.items,
     isLoading: itemsStore.isLoading,
+    isOutOfDate: itemsStore.isOutOfDate,
     setSelected: itemsStore.setSelectedItem,
   });
 
@@ -85,6 +86,12 @@ export const Items: React.FC = observer(() => {
         </div>
       ) : itemsStore.selectedItem ? (
         <ItemDetail />
+      ) : isResolving ? (
+        // The element may not be in the list yet (e.g. right after it was
+        // created): wait for the reload before showing a 404
+        <div className="spinner">
+          <Spin size="large" />
+        </div>
       ) : id ? (
         <NotFound message={t("items.itemNotFound")} />
       ) : (

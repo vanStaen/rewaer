@@ -15,6 +15,7 @@ import { usePendingPicture } from "@helpers/picture/usePendingPicture";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { itemsStore } from "../itemsStore";
 import { createItem } from "../itemApi";
+import { SavingOverlay } from "@components/SavingOverlay/SavingOverlay";
 import { canAddItem, getAddItemStatusKey } from "./helpers/getAddItemStatus";
 import { ItemPicturePanel } from "./components/ItemPicturePanel";
 import {
@@ -84,6 +85,9 @@ export const AddItem: React.FC = observer(() => {
       });
       picture.markSaved();
       itemsStore.setIsOutOfDate(true);
+      // Refresh the list before leaving, so that the new item is already
+      // there when its detail page opens (the overlay stays up meanwhile)
+      await itemsStore.loadItems();
       notification.success({
         message: t("items.itemAdded"),
         placement: "bottomRight",
@@ -98,6 +102,7 @@ export const AddItem: React.FC = observer(() => {
 
   return (
     <div className="addItem">
+      {isSubmitting && <SavingOverlay label={t("addItem.adding")} />}
       <div className="addItem__page">
         <nav className="addItem__breadcrumb" aria-label="Breadcrumb">
           <button
