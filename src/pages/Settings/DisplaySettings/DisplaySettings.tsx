@@ -1,14 +1,17 @@
 import React from "react";
-import { Select, Switch } from "antd";
+import { Segmented, Select, Switch } from "antd";
 import { observer } from "mobx-react";
 import {
   AppstoreOutlined,
   BulbOutlined,
   ContainerOutlined,
+  DesktopOutlined,
   ExclamationCircleOutlined,
   LockOutlined,
+  MoonOutlined,
   PictureOutlined,
   SkinOutlined,
+  SunOutlined,
   TranslationOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -20,6 +23,9 @@ import { updateLanguage, updateGender } from "@stores/userStore/userApi";
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { SettingRow } from "../components/SettingRow/SettingRow";
 import { setProfilSetting } from "../actions/toggleSetting";
+import "./DisplaySettings.less";
+
+type ThemeMode = "light" | "dark" | "system";
 
 const LANGUAGES = [
   { value: "en", label: "English" },
@@ -50,6 +56,28 @@ export const DisplaySettings: React.FC = observer(() => {
     userStore.setGender(value);
     updateGender(value);
   };
+
+  // Icon only; the name is read by screen readers and shown on hover
+  const themeOptions = (
+    [
+      { value: "light", icon: <SunOutlined />, name: t("settings.themeLight") },
+      { value: "dark", icon: <MoonOutlined />, name: t("settings.themeDark") },
+      {
+        value: "system",
+        icon: <DesktopOutlined />,
+        name: t("settings.themeSystem"),
+      },
+    ] as const
+  ).map(({ value, icon, name }) => ({
+    value,
+    title: name,
+    label: (
+      <span className="displaySettings__themeOption">
+        <span aria-hidden="true">{icon}</span>
+        <span className="displaySettings__srOnly">{name}</span>
+      </span>
+    ),
+  }));
 
   return (
     <DetailCard title={t("settings.display")}>
@@ -94,16 +122,12 @@ export const DisplaySettings: React.FC = observer(() => {
         tooltip={t("settings.tooltips.theme")}
         tooltipLabel={t("settings.help")}
       >
-        <Select
-          {...selectProps}
+        <Segmented<ThemeMode>
+          className="displaySettings__theme"
           aria-label={t("settings.theme")}
-          value={pageStore.themeMode}
-          onChange={(value: string) => pageStore.setThemeMode(value)}
-          options={[
-            { value: "light", label: t("settings.themeLight") },
-            { value: "dark", label: t("settings.themeDark") },
-            { value: "system", label: t("settings.themeSystem") },
-          ]}
+          value={pageStore.themeMode as ThemeMode}
+          onChange={(value) => pageStore.setThemeMode(value)}
+          options={themeOptions}
         />
       </SettingRow>
       <SettingRow
