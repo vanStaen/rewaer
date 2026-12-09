@@ -137,6 +137,13 @@
     &--favorite {
       color: #c94f4f;
     }
+
+    // Stands out on any picture, so private elements are easy to spot
+    &--private {
+      background: var(--rw-accent);
+      color: var(--rw-on-accent);
+      font-weight: 500;
+    }
   }
 
   &__missingInfo {
@@ -232,6 +239,15 @@
   }
 
   &__date {
+    white-space: nowrap;
+    color: var(--rw-text-muted);
+    font-size: 13px;
+  }
+
+  &__private {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     white-space: nowrap;
     color: var(--rw-text-muted);
     font-size: 13px;

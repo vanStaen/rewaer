@@ -306,8 +306,11 @@ export const ElementCard: React.FC<ElementCardProps> = ({
           )}
           {isPrivate && (
             <Tooltip title={t("main.isPrivate")}>
-              <span className="card__badge">
-                <EyeInvisibleOutlined />
+              <span
+                className="card__badge card__badge--private"
+                data-testid="card-private-badge"
+              >
+                <EyeInvisibleOutlined /> {t("main.private")}
               </span>
             </Tooltip>
           )}
@@ -370,6 +373,11 @@ export const ElementCard: React.FC<ElementCardProps> = ({
           <div className="card__date">
             {formatDate(element.createdAt, i18n.language)}
           </div>
+          {isPrivate && (
+            <div className="card__private">
+              <EyeInvisibleOutlined /> {t("main.private")}
+            </div>
+          )}
           {element.active && !isPrivate && (
             <div className="card__likes">
               <LikeDislikeButton
