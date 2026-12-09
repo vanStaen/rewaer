@@ -145,7 +145,7 @@
     "friends": "Friends",
     "notifications": "Notifications",
     "search": "Search",
-    "assistant": "Creator (AI)",
+    "assistant": "Assistant",
     "searchPlaceholder": "Search your wardrobe",
     "myAccount": "My account",
     "help": "Help",
@@ -1092,5 +1092,144 @@
     "saveLookFailed": "The look could not be saved to your moodboard",
     "saveLook": "Save to my moodboard",
     "lookSaved": "On your moodboard"
+  },
+  "assistant": {
+    "title": "Assistant",
+    "tagline": "New looks put together on the fly, out of your own wardrobe. Tell the assistant what you are after.",
+    "settings": "What should the assistant look for?",
+    "focusLabel": "Put forward",
+    "focus": {
+      "forgotten": "Forgotten items",
+      "favorites": "Favorites",
+      "balanced": "Everything"
+    },
+    "seasonLabel": "Season",
+    "anySeason": "Any",
+    "colorLabel": "Colors",
+    "colorMood": {
+      "any": "Any",
+      "neutral": "Neutral",
+      "colorful": "Colorful"
+    },
+    "anchorLabel": "Build around",
+    "anchorPlaceholder": "Any item",
+    "newIdeas": "New ideas",
+    "unusedItems_one": "{{count}} item in no look yet",
+    "unusedItems_other": "{{count}} items in no look yet",
+    "favoriteItems_one": "{{count}} favorite",
+    "favoriteItems_other": "{{count}} favorites",
+    "untitledItem": "Untitled item",
+    "titleLabel": "Name of the look",
+    "save": "Save as look",
+    "dismiss": "Skip",
+    "saved": "Saved",
+    "viewLooks": "See my looks",
+    "lookSaved": "The look was added to your looks.",
+    "emptyTitle": "Not enough items yet",
+    "emptyText": "The assistant needs at least a top and a bottom, or a dress, with a category, to put a look together.",
+    "noMoreTitle": "No more ideas with these settings",
+    "noMoreText": "Try other settings, or ask for new ideas.",
+    "uncategorized_one": "{{count}} item has no category: the assistant can't use it.",
+    "uncategorized_other": "{{count}} items have no category: the assistant can't use them.",
+    "tagThem": "Tag them",
+    "colorWords": {
+      "C1": "Ivory",
+      "C2": "Midnight",
+      "C3": "Cherry",
+      "C4": "Forest",
+      "C5": "Ocean",
+      "C6": "Sunshine",
+      "C7": "Tangerine",
+      "C8": "Petal",
+      "C9": "Cocoa",
+      "C10": "Smoke",
+      "C11": "Golden",
+      "C12": "Rainbow"
+    },
+    "names": {
+      "casual": {
+        "withColor": [
+          "{{color}} Stroll",
+          "{{color}} Weekend",
+          "{{color}} Getaway",
+          "{{color}} City Walk"
+        ],
+        "plain": [
+          "Easy Sunday",
+          "Off Duty",
+          "Saturday Market",
+          "Everyday Hero"
+        ]
+      },
+      "evening": {
+        "withColor": [
+          "{{color}} Soirée",
+          "{{color}} Night Out",
+          "{{color}} Rendezvous"
+        ],
+        "plain": [
+          "Dinner Date",
+          "After Dark",
+          "Last Dance"
+        ]
+      },
+      "layered": {
+        "withColor": [
+          "{{color}} Layers",
+          "{{color}} Commute",
+          "{{color}} Downtown"
+        ],
+        "plain": [
+          "Urban Explorer",
+          "Layer Up",
+          "Rush Hour"
+        ]
+      },
+      "summer": {
+        "withColor": [
+          "{{color}} Summer",
+          "{{color}} Riviera",
+          "{{color}} Heatwave"
+        ],
+        "plain": [
+          "Golden Hour",
+          "Terrace Season",
+          "Holiday Mood"
+        ]
+      },
+      "winter": {
+        "withColor": [
+          "{{color}} Frost",
+          "{{color}} Fireside",
+          "{{color}} Snowfall"
+        ],
+        "plain": [
+          "Cozy Layers",
+          "Hot Chocolate",
+          "First Snow"
+        ]
+      },
+      "between": {
+        "withColor": [
+          "{{color}} Breeze",
+          "{{color}} Drizzle",
+          "{{color}} Equinox"
+        ],
+        "plain": [
+          "Falling Leaves",
+          "Spring Awakening",
+          "Sunny Spells"
+        ]
+      },
+      "rediscovered": {
+        "withColor": [
+          "{{color}} Comeback"
+        ],
+        "plain": [
+          "Second Chance",
+          "Hidden Gems"
+        ]
+      }
+    }
   }
 }

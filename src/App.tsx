@@ -31,6 +31,7 @@ import { Notifications } from "./pages/Notifications/Notifications";
 import { Inbox } from "./pages/Inbox/Inbox";
 import { SearchPage } from "./pages/SearchPage/SearchPage";
 import { Admin } from "./pages/Admin/Admin";
+import { Assistant } from "./pages/Assistant/Assistant";
 import { Maintenance } from "./pages/Maintenance/Maintenance";
 import { maintenanceStore } from "./stores/maintenanceStore/maintenanceStore";
 import { MaintenanceBanner } from "./components/MaintenanceBanner/MaintenanceBanner";
@@ -189,6 +190,7 @@ const App: React.FC = observer(() => {
               <Route path="inbox/" element={<Inbox />} />
               <Route path="inbox/:userName" element={<Inbox />} />
               <Route path="search/" element={<SearchPage />} />
+              <Route path="assistant/" element={<Assistant />} />
               <Route path="admin/" element={<Admin />} />
               <Route path="user/:username" element={<Profile />} />
               <Route path="user/:username/style" element={<StyleLook />} />

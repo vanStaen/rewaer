@@ -1,0 +1,303 @@
+@import url("../Looks/looksTokens.less");
+
+.assistant {
+  width: 100vw;
+  min-height: calc(100vh - var(--menuHeight) - var(--footerHeight));
+  background: @looks-bg;
+
+  &__page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 28px 64px 40px;
+    color: @looks-text;
+    font-size: 14px;
+    letter-spacing: normal;
+  }
+
+  /* Header */
+  &__header {
+    margin-bottom: 24px;
+  }
+
+  &__title {
+    margin: 0;
+    color: @looks-text;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  &__tagline {
+    margin: 4px 0 0;
+    color: @looks-text-muted;
+  }
+
+  /* Settings */
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px 24px;
+    margin-bottom: 20px;
+    padding: 18px 20px;
+    border: 1px solid @looks-border;
+    border-radius: @looks-radius;
+    background: @looks-surface;
+  }
+
+  &__control {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+
+    &--wide {
+      flex: 1 1 240px;
+    }
+  }
+
+  &__controlLabel {
+    color: @looks-text-muted;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &__controls .ant-segmented {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  &__anchor {
+    width: 100%;
+  }
+
+  /* An item of the "Build around" select (also in its popup, outside the page) */
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  &__optionThumb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--rw-image-tile);
+    color: @looks-text-muted;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__option--compact &__optionThumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+  }
+
+  &__optionText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__optionTitle,
+  &__optionSubtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__optionSubtitle {
+    color: @looks-text-muted;
+    font-size: 12px;
+  }
+
+  &__shuffle {
+    margin-left: auto;
+  }
+
+  &__hint {
+    margin: 0 0 20px;
+    color: @looks-text-muted;
+  }
+
+  /* Proposals */
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 64px 0;
+  }
+
+  &__empty {
+    padding: 48px 0;
+  }
+
+  &__emptyIcon {
+    color: @looks-text-muted;
+    font-size: 64px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid @looks-border;
+    border-radius: @looks-radius;
+    background: @looks-surface;
+    transition: border-color 0.2s;
+
+    &:hover {
+      border-color: @looks-border-strong;
+    }
+
+    &--saved {
+      border-color: @looks-accent;
+    }
+  }
+
+  /* A square, whatever the number of items in the patchwork */
+  &__coverFrame {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  &__cover {
+    position: absolute;
+    inset: 0;
+  }
+
+  &__cardBody {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px 16px;
+  }
+
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__itemList {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__itemRow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 0;
+  }
+
+  &__itemTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__itemSubtitle {
+    flex-shrink: 0;
+    color: @looks-text-muted;
+    font-size: 12px;
+  }
+
+  &__titleLabel {
+    margin-top: auto;
+    color: @looks-text-muted;
+    font-size: 12px;
+  }
+
+  &__cardActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  &__savedRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+  }
+
+  &__savedLabel {
+    color: @looks-accent;
+    font-weight: 500;
+  }
+
+  @media (width <= 800px) {
+    &__page {
+      padding: 20px 16px 32px;
+    }
+
+    &__title {
+      font-size: 24px;
+    }
+
+    &__shuffle {
+      width: 100%;
+      margin-left: 0;
+    }
+  }
+}
+
+// Links keep the same color once visited. The global link styles
+// (#root .App a, a:visited, a:hover) are more specific than a class.
+#root .App a.assistant__itemTitle {
+  &,
+  &:link,
+  &:visited {
+    color: @looks-text;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: @looks-accent;
+  }
+}
+
+#root .App .assistant__hint a,
+#root .App .assistant__savedRow a {
+  &,
+  &:link,
+  &:visited {
+    color: @looks-accent;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: @looks-accent-hover;
+  }
+}

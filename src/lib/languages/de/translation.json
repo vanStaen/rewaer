@@ -144,7 +144,7 @@
     "friends": "Freunde",
     "notifications": "Benachrichtungen",
     "search": "Suchen",
-    "assistant": "Kreator (KI)",
+    "assistant": "Assistent",
     "searchPlaceholder": "Kleiderschrank durchsuchen",
     "myAccount": "Mein Konto",
     "help": "Hilfe",
@@ -1090,5 +1090,144 @@
     "saveLookFailed": "Der Look konnte nicht in deinem Moodboard gespeichert werden",
     "saveLook": "In meinem Moodboard speichern",
     "lookSaved": "Auf deinem Moodboard"
+  },
+  "assistant": {
+    "title": "Assistent",
+    "tagline": "Neue Looks, spontan aus deiner eigenen Garderobe zusammengestellt. Sag dem Assistenten, was du suchst.",
+    "settings": "Wonach soll der Assistent suchen?",
+    "focusLabel": "Hervorheben",
+    "focus": {
+      "forgotten": "Vergessene Teile",
+      "favorites": "Favoriten",
+      "balanced": "Alles"
+    },
+    "seasonLabel": "Saison",
+    "anySeason": "Egal",
+    "colorLabel": "Farben",
+    "colorMood": {
+      "any": "Egal",
+      "neutral": "Neutral",
+      "colorful": "Bunt"
+    },
+    "anchorLabel": "Aufbauen um",
+    "anchorPlaceholder": "Beliebiges Teil",
+    "newIdeas": "Neue Ideen",
+    "unusedItems_one": "{{count}} Teil noch in keinem Look",
+    "unusedItems_other": "{{count}} Teile noch in keinem Look",
+    "favoriteItems_one": "{{count}} Favorit",
+    "favoriteItems_other": "{{count}} Favoriten",
+    "untitledItem": "Teil ohne Namen",
+    "titleLabel": "Name des Looks",
+    "save": "Als Look speichern",
+    "dismiss": "Überspringen",
+    "saved": "Gespeichert",
+    "viewLooks": "Meine Looks ansehen",
+    "lookSaved": "Der Look wurde zu deinen Looks hinzugefügt.",
+    "emptyTitle": "Noch nicht genug Teile",
+    "emptyText": "Der Assistent braucht mindestens ein Oberteil und ein Unterteil, oder ein Kleid, mit Kategorie, um einen Look zusammenzustellen.",
+    "noMoreTitle": "Keine weiteren Ideen mit diesen Einstellungen",
+    "noMoreText": "Probiere andere Einstellungen oder frag nach neuen Ideen.",
+    "uncategorized_one": "{{count}} Teil hat keine Kategorie: der Assistent kann es nicht verwenden.",
+    "uncategorized_other": "{{count}} Teile haben keine Kategorie: der Assistent kann sie nicht verwenden.",
+    "tagThem": "Jetzt taggen",
+    "colorWords": {
+      "C1": "Elfenbein",
+      "C2": "Mitternachts",
+      "C3": "Kirsch",
+      "C4": "Wald",
+      "C5": "Ozean",
+      "C6": "Sonnen",
+      "C7": "Mandarinen",
+      "C8": "Rosen",
+      "C9": "Kakao",
+      "C10": "Nebel",
+      "C11": "Gold",
+      "C12": "Regenbogen"
+    },
+    "names": {
+      "casual": {
+        "withColor": [
+          "{{color}}-Spaziergang",
+          "{{color}}-Wochenende",
+          "{{color}}-Auszeit",
+          "{{color}}-Stadtbummel"
+        ],
+        "plain": [
+          "Entspannter Sonntag",
+          "Feierabend",
+          "Samstagsmarkt",
+          "Alltagsheld"
+        ]
+      },
+      "evening": {
+        "withColor": [
+          "{{color}}-Soirée",
+          "{{color}}-Nacht",
+          "{{color}}-Rendezvous"
+        ],
+        "plain": [
+          "Dinner-Date",
+          "Nachtschwärmer",
+          "Letzter Tanz"
+        ]
+      },
+      "layered": {
+        "withColor": [
+          "{{color}}-Lagenlook",
+          "{{color}}-Pendler",
+          "{{color}}-Innenstadt"
+        ],
+        "plain": [
+          "Stadtentdecker",
+          "Zwiebellook",
+          "Rushhour"
+        ]
+      },
+      "summer": {
+        "withColor": [
+          "{{color}}-Sommer",
+          "{{color}}-Riviera",
+          "{{color}}-Hitzewelle"
+        ],
+        "plain": [
+          "Goldene Stunde",
+          "Terrassenzeit",
+          "Urlaubslaune"
+        ]
+      },
+      "winter": {
+        "withColor": [
+          "{{color}}-Frost",
+          "{{color}}-Kaminabend",
+          "{{color}}-Schneefall"
+        ],
+        "plain": [
+          "Kuschelzeit",
+          "Heiße Schokolade",
+          "Erster Schnee"
+        ]
+      },
+      "between": {
+        "withColor": [
+          "{{color}}-Brise",
+          "{{color}}-Nieselregen",
+          "{{color}}-Übergang"
+        ],
+        "plain": [
+          "Fallende Blätter",
+          "Frühlingserwachen",
+          "Aprilwetter"
+        ]
+      },
+      "rediscovered": {
+        "withColor": [
+          "{{color}}-Comeback"
+        ],
+        "plain": [
+          "Zweite Chance",
+          "Verborgene Schätze"
+        ]
+      }
+    }
   }
 }

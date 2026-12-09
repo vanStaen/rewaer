@@ -16,6 +16,7 @@ import {
   CameraOutlined,
   SkinOutlined,
   BulbOutlined,
+  RobotOutlined,
 } from "@ant-design/icons";
 
 import { authStore } from "@stores/authStore/authStore.js";
@@ -258,6 +259,15 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                     >
                       <UserOutlined />
                       {t("menu.profile")}
+                    </Link>
+                    <Link
+                      to="/assistant"
+                      role="menuitem"
+                      className="menu__dropdownItem"
+                      onClick={() => pageStore.setMenuSelected("assistant")}
+                    >
+                      <RobotOutlined />
+                      {t("menu.assistant")}
                     </Link>
                     <Link
                       to="/editsettings/"
