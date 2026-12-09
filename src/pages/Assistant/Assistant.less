@@ -150,15 +150,6 @@
   &__hint {
     margin: 0 0 20px;
     color: @looks-text-muted;
-
-    a,
-    a:visited {
-      color: @looks-accent;
-    }
-
-    a:hover {
-      color: @looks-accent-hover;
-    }
   }
 
   /* Proposals */
@@ -246,16 +237,10 @@
     padding: 3px 0;
   }
 
-  &__itemTitle,
-  &__itemTitle:visited {
+  &__itemTitle {
     overflow: hidden;
-    color: @looks-text;
     text-overflow: ellipsis;
     white-space: nowrap;
-
-    &:hover {
-      color: @looks-accent;
-    }
   }
 
   &__itemSubtitle {
@@ -301,5 +286,34 @@
       width: 100%;
       margin-left: 0;
     }
+  }
+}
+
+// Links keep the same color once visited. The global link styles
+// (#root .App a, a:visited, a:hover) are more specific than a class.
+#root .App a.assistant__itemTitle {
+  &,
+  &:link,
+  &:visited {
+    color: @looks-text;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: @looks-accent;
+  }
+}
+
+#root .App .assistant__hint a,
+#root .App .assistant__savedRow a {
+  &,
+  &:link,
+  &:visited {
+    color: @looks-accent;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: @looks-accent-hover;
   }
 }
