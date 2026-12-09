@@ -94,6 +94,26 @@ describe("AddItem", () => {
     expect(mockSetMenuSelected).toHaveBeenCalledWith("items");
   });
 
+  it("accepts a WebP picture", async () => {
+    renderPage();
+    const file = new File(["img"], "jeans.webp", { type: "image/webp" });
+    fireEvent.change(screen.getByTestId("add-item-file-input"), {
+      target: { files: [file] },
+    });
+    await waitFor(() =>
+      expect(postPicture).toHaveBeenCalledWith(file, "items"),
+    );
+  });
+
+  it("ignores a picture in an unsupported format", () => {
+    renderPage();
+    const file = new File(["img"], "jeans.gif", { type: "image/gif" });
+    fireEvent.change(screen.getByTestId("add-item-file-input"), {
+      target: { files: [file] },
+    });
+    expect(postPicture).not.toHaveBeenCalled();
+  });
+
   it("guides the user until the item is complete", async () => {
     renderPage();
     await choosePicture();
