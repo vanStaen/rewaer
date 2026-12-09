@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { observable, runInAction } from "mobx";
 
@@ -93,6 +93,8 @@ describe("Looks routing", () => {
     runInAction(() => {
       mockLooksStore.selectedLook = null;
       mockLooksStore.isLoading = false;
+      mockLooksStore.isOutOfDate = false;
+      mockLooksStore.looks = mockLooks;
     });
     window.scroll = jest.fn();
   });
@@ -111,6 +113,26 @@ describe("Looks routing", () => {
     renderAt("/looks");
     expect(mockSetSelectedLook).toHaveBeenLastCalledWith(null);
     expect(screen.getByTestId("look-list")).toBeInTheDocument();
+  });
+
+  it("waits for the reload instead of showing a 404 for a new look", () => {
+    const newLook = { ...mockLooks[0], id: 715, title: "Fresh" };
+    runInAction(() => {
+      mockLooksStore.isOutOfDate = true;
+    });
+    renderAt("/look/715");
+    expect(screen.queryByTestId("not-found")).toBeNull();
+    expect(screen.queryByTestId("look-detail")).toBeNull();
+
+    // The list was reloaded and now holds the new look
+    act(() => {
+      runInAction(() => {
+        mockLooksStore.looks = [...mockLooks, newLook];
+        mockLooksStore.isOutOfDate = false;
+      });
+    });
+    expect(screen.queryByTestId("not-found")).toBeNull();
+    expect(screen.getByTestId("look-detail")).toHaveTextContent("Fresh");
   });
 
   it("shows a not found state for an unknown look", () => {

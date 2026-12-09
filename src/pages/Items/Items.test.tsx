@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { observable, runInAction } from "mobx";
 
@@ -99,6 +99,8 @@ describe("Items routing", () => {
     runInAction(() => {
       mockItemsStore.selectedItem = null;
       mockItemsStore.isLoading = false;
+      mockItemsStore.isOutOfDate = false;
+      mockItemsStore.items = mockItems;
     });
     window.scroll = jest.fn();
   });
@@ -117,6 +119,26 @@ describe("Items routing", () => {
     renderAt("/items");
     expect(mockSetSelectedItem).toHaveBeenLastCalledWith(null);
     expect(screen.getByTestId("item-list")).toBeInTheDocument();
+  });
+
+  it("waits for the reload instead of showing a 404 for a new item", () => {
+    const newItem = { ...mockItems[0], id: 715, title: "Fresh" };
+    runInAction(() => {
+      mockItemsStore.isOutOfDate = true;
+    });
+    renderAt("/item/715");
+    expect(screen.queryByTestId("not-found")).toBeNull();
+    expect(screen.queryByTestId("item-detail")).toBeNull();
+
+    // The list was reloaded and now holds the new item
+    act(() => {
+      runInAction(() => {
+        mockItemsStore.items = [...mockItems, newItem];
+        mockItemsStore.isOutOfDate = false;
+      });
+    });
+    expect(screen.queryByTestId("not-found")).toBeNull();
+    expect(screen.getByTestId("item-detail")).toHaveTextContent("Fresh");
   });
 
   it("shows a not found state for an unknown item", () => {

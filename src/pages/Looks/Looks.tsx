@@ -25,9 +25,10 @@ export const Looks: React.FC = observer(() => {
   const { t } = useTranslation();
 
   // /look/:id shows the detail view of the look, /looks the look list
-  const id = useRoutedElement({
+  const { id, isResolving } = useRoutedElement({
     elements: looksStore.looks,
     isLoading: looksStore.isLoading,
+    isOutOfDate: looksStore.isOutOfDate,
     setSelected: looksStore.setSelectedLook,
   });
 
@@ -84,6 +85,12 @@ export const Looks: React.FC = observer(() => {
         </div>
       ) : looksStore.selectedLook ? (
         <LookDetail />
+      ) : isResolving ? (
+        // The element may not be in the list yet (e.g. right after it was
+        // created): wait for the reload before showing a 404
+        <div className="spinner">
+          <Spin size="large" />
+        </div>
       ) : id ? (
         <NotFound message={t("looks.lookNotFound")} />
       ) : (
