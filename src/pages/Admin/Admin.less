@@ -1350,8 +1350,8 @@
 
   &__thread {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: flex-start;
+    gap: 10px;
     width: 100%;
     padding: 10px 12px;
     border: 1px solid var(--rw-border);
@@ -1375,6 +1375,19 @@
     &--unread .contactTab__threadName {
       font-weight: 600;
     }
+  }
+
+  &__avatar {
+    flex-shrink: 0;
+    line-height: 0;
+  }
+
+  &__threadBody {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
   }
 
   &__threadTop {
