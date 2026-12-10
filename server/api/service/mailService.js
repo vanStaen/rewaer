@@ -3,6 +3,8 @@ import sgMail from "@sendgrid/mail";
 import { User } from "../../models/User.js";
 import { validateEmail } from "../../lib/validateEmail.js";
 import { emailTemplateService } from "./emailTemplateService.js";
+import { emailPreferencesService } from "./emailPreferencesService.js";
+import { buildEmail } from "../../lib/emailFooter.js";
 import path from "path";
 import dotenv from "dotenv";
 import { fileURLToPath } from "url";
@@ -14,13 +16,28 @@ dotenv.config({ path: __dirname + "/./../../.env" });
 const mainDomain = "rewaer.com";
 sgMail.setApiKey(process.env.REWAER_SENDGRID_API_KEY);
 
+/** The preferences links of the recipient; null if none (or on failure) */
+const linksOf = async (sendto) => {
+  try {
+    return await emailPreferencesService.linksFor(sendto);
+  } catch (err) {
+    console.error("Could not build the email preferences link:", err);
+    return null;
+  }
+};
+
+/**
+ * Every email goes through here: it gets the footer with the link to
+ * unsubscribe and manage the email preferences, without logging in.
+ */
 const send = async (sendto, subject, html) => {
-  const email = {
+  const email = buildEmail({
     from: `Rewaer <info@${mainDomain}>`,
     to: sendto,
     subject,
     html,
-  };
+    links: await linksOf(sendto),
+  });
   try {
     await sgMail.send(email);
     // Return true on success
