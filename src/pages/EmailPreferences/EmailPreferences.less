@@ -1,0 +1,83 @@
+@import url("../Items/itemsTokens.less");
+
+// Opened from an email, often logged out (no menu or footer): the
+// background fills the screen
+.emailPreferences__main {
+  width: 100%;
+  min-height: 100vh;
+  background: @items-bg;
+}
+
+.emailPreferences {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 64px 48px;
+  color: @items-text;
+  text-align: left;
+  letter-spacing: normal;
+
+  &__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__title {
+    margin: 0;
+    color: @items-text;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  &__subtitle {
+    margin: 4px 0 0;
+    color: @items-text-muted;
+    font-size: 14px;
+  }
+
+  &__note {
+    margin: 0;
+    color: @items-text-muted;
+    font-size: 13px;
+  }
+
+  &__home {
+    font-size: 13px;
+  }
+}
+
+// In the colors of the app, visited or not
+#root .App a.emailPreferences__home,
+#root .App a.emailPreferences__settingsLink {
+  &,
+  &:link,
+  &:visited {
+    color: @items-accent;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: @items-accent-hover;
+  }
+}
+
+@media (width <= 768px) {
+  .emailPreferences {
+    padding: 20px 16px 32px;
+  }
+
+  // The button under its text, full width
+  .emailPreferences__unsubscribe .detailCard__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .emailPreferences__unsubscribe .detailCard__action .ant-btn {
+    width: 100%;
+  }
+}

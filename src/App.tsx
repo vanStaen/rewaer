@@ -27,6 +27,7 @@ import { authStore } from "./stores/authStore/authStore";
 import { userStore } from "./stores/userStore/userStore";
 import { pageStore } from "./stores/pageStore/pageStore";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
+import { EmailPreferences } from "@pages/EmailPreferences/EmailPreferences";
 import { MenuBar } from "./components/MenuBar/MenuBar";
 import { archiveAccount } from "./stores/userStore/userApi";
 import { Notifications } from "./pages/Notifications/Notifications";
@@ -171,6 +172,11 @@ const App: React.FC = observer(() => {
               <Route
                 path="emailverify/:verifyCode"
                 element={<EmailVerified />}
+              />
+              {/* From the "Unsubscribe" link of the emails: no login */}
+              <Route
+                path="email-preferences/:token"
+                element={<EmailPreferences />}
               />
               <Route path="info/" element={<Info />} />
               <Route path="impressum/" element={<Legal page="impressum" />} />

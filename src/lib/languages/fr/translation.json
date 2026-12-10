@@ -1531,5 +1531,23 @@
         }
       ]
     }
+  },
+  "emailPreferences": {
+    "title": "Préférences e-mail",
+    "subtitle": "Choisis les e-mails que Rewaer envoie au compte @{{userName}}. Les changements sont enregistrés tout de suite.",
+    "loading": "Chargement de tes préférences e-mail",
+    "unsubscribeTitle": "Se désinscrire",
+    "unsubscribeText": "Arrête tous les e-mails de notification et d'actualités en un clic.",
+    "unsubscribeAll": "Se désinscrire de tous les e-mails",
+    "allOff": "Désinscrit de tous les e-mails",
+    "unsubscribedTitle": "Tu es désinscrit",
+    "unsubscribedText": "Rewaer ne t'enverra plus d'e-mails de notification ni d'actualités. Tu peux les réactiver ci-dessous à tout moment.",
+    "chooseTitle": "Choisis tes e-mails",
+    "accountEmailsNote": "Les e-mails que tu demandes toi-même, comme la réinitialisation du mot de passe ou la confirmation de ton adresse e-mail, sont toujours envoyés.",
+    "saveFailed": "Tes préférences e-mail n'ont pas pu être enregistrées.",
+    "invalidTitle": "Ce lien n'est pas valide",
+    "invalidText": "Il est peut-être incomplet, ou l'adresse e-mail du compte a changé. Connecte-toi pour gérer tes préférences e-mail dans tes paramètres.",
+    "openSettings": "Ouvrir mes paramètres",
+    "backToRewaer": "Retour à Rewaer"
   }
 }
