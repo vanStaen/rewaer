@@ -70,11 +70,28 @@ describe("ContactTab", () => {
     (fetchAdminContact as jest.Mock).mockResolvedValue(data);
   });
 
-  it("lists the threads of users and visitors", async () => {
+  it("lists the open threads, and the resolved ones under their filter", async () => {
     const onUnreadCount = await renderTab();
+    expect(screen.getByText("Open (1)")).toBeInTheDocument();
+    expect(screen.getByText("Resolved (1)")).toBeInTheDocument();
     expect(screen.getByText("@bob")).toBeInTheDocument();
-    expect(screen.getByText("Ann")).toBeInTheDocument();
+    expect(screen.queryByText("Ann")).not.toBeInTheDocument();
     expect(onUnreadCount).toHaveBeenCalledWith(2);
+
+    fireEvent.click(screen.getByText("Resolved (1)"));
+    expect(screen.getByText("Ann")).toBeInTheDocument();
+    expect(screen.queryByText("@bob")).not.toBeInTheDocument();
+  });
+
+  it("says when no conversation is open", async () => {
+    (fetchAdminContact as jest.Mock).mockResolvedValue({
+      ...data,
+      threads: [data.threads[1]],
+    });
+    await renderTab();
+    expect(
+      screen.getByText("No open conversation: all resolved."),
+    ).toBeInTheDocument();
   });
 
   it("reads a thread and answers a user as rewaer", async () => {
@@ -94,6 +111,7 @@ describe("ContactTab", () => {
 
   it("answers a visitor by email", async () => {
     await renderTab();
+    fireEvent.click(screen.getByText("Resolved (1)"));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Ann/ }));
     });
@@ -116,9 +134,9 @@ describe("ContactTab", () => {
     expect(setContactThreadResolved).toHaveBeenCalledWith("user-2", true);
   });
 
-  it("shows resolved threads and reopens them", async () => {
+  it("reopens a resolved thread", async () => {
     await renderTab();
-    expect(screen.getByText("Resolved")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Resolved (1)"));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Ann/ }));
     });
