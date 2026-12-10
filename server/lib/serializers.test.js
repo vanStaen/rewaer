@@ -1,6 +1,7 @@
 import {
   serializeLook,
   serializeProfileElements,
+  serializePublicItem,
   serializePublicLook,
 } from "./serializers.js";
 
@@ -24,6 +25,15 @@ describe("the looks and items of a profile", () => {
     expect(
       serializeProfileElements("items", [{ id: 3, private: false }])[0].private,
     ).toBe(false);
+  });
+});
+
+describe("the looks and items of another user's wardrobe", () => {
+  it("say whether they are private", () => {
+    expect(serializePublicLook({ ...look, private: true }).private).toBe(true);
+    expect(serializePublicLook(look).private).toBe(false);
+    expect(serializePublicItem({ id: 3, private: true }).private).toBe(true);
+    expect(serializePublicItem({ id: 3, private: null }).private).toBe(false);
   });
 });
 

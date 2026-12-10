@@ -69,8 +69,8 @@ describe("wardrobeLinkService", () => {
         private: false,
       });
       expect(result).toEqual([
-        { id: "8", title: "Chinos", mediaId: "1/b" },
-        { id: "7", title: "Shirt", mediaId: "1/a" },
+        { id: "8", title: "Chinos", mediaId: "1/b", private: false },
+        { id: "7", title: "Shirt", mediaId: "1/a", private: false },
       ]);
     });
 
@@ -106,7 +106,9 @@ describe("wardrobeLinkService", () => {
         active: true,
         private: false,
       });
-      expect(result).toEqual([{ id: "5", title: "Summer", mediaId: "1/l" }]);
+      expect(result).toEqual([
+        { id: "5", title: "Summer", mediaId: "1/l", private: false },
+      ]);
     });
 
     it("only returns the looks with a picture if the owner chose so", async () => {

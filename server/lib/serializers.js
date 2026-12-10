@@ -125,6 +125,8 @@ export const serializePublicItem = (row) => {
       "likes",
       "dislikes",
     ]),
+    // Only friends the owner shows their private items to get private ones
+    private: Boolean(item.private),
     id: toId(item.id),
   };
 };
@@ -144,6 +146,8 @@ export const serializePublicLook = (row) => {
       "dislikes",
       "repostCount",
     ]),
+    // Only friends the owner shows their private looks to get private ones
+    private: Boolean(look.private),
     id: toId(look.id),
   };
 };
