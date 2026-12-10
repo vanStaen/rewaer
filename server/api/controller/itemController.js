@@ -67,6 +67,23 @@ router.patch("/:id", async (req, res) => {
   }
 });
 
+// Give an item to a friend, who becomes its owner
+router.post("/:id/transfer", async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(
+        await itemService.transferItem(
+          req.userId,
+          req.params.id,
+          req.body?.userId,
+        ),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // Delete an item
 router.delete("/:id", async (req, res) => {
   try {

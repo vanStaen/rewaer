@@ -11,8 +11,8 @@ import { Op } from "sequelize";
  * holding its picture.
  */
 const CURRENT_MEDIA_SOURCES = [
-  // New item of a friend, item shared, item liked / disliked
-  { types: [4, 6, 12, 15], model: Item, field: "mediaId" },
+  // New item of a friend, item shared, item liked / disliked, item given
+  { types: [4, 6, 12, 15, 22], model: Item, field: "mediaId" },
   // New look of a friend, look liked / disliked, look suggestion accepted
   { types: [5, 13, 16, 20], model: Look, field: "mediaId" },
   // Inspiration received, reposted, look saved to a moodboard

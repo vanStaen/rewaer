@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Dropdown, Modal, notification } from "antd";
 import type { MenuProps } from "antd";
 import {
@@ -6,6 +6,7 @@ import {
   EllipsisOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
+  GiftOutlined,
   HeartFilled,
   HeartOutlined,
   StopOutlined,
@@ -21,6 +22,7 @@ import { useItemUpdater } from "../../hooks/useItemUpdater";
 import { ITEMS_PATH } from "@helpers/routes";
 import { notifyError } from "@helpers/notifyError";
 import { ConfirmActionKind, confirmAction } from "@helpers/confirmAction";
+import { GiveItemModal } from "../GiveItemModal/GiveItemModal";
 
 interface ItemActionsMenuProps {
   item: Item;
@@ -31,6 +33,7 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
   const [modal, contextHolder] = Modal.useModal();
   const updateItem = useItemUpdater();
   const navigate = useNavigate();
+  const [isGiveModalOpen, setIsGiveModalOpen] = useState(false);
 
   const confirm = (action: ConfirmActionKind, onOk: () => unknown) =>
     confirmAction(modal.confirm, { type: "items", action, t, onOk });
@@ -64,6 +67,11 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
             icon: item.private ? <EyeOutlined /> : <EyeInvisibleOutlined />,
             label: item.private ? t("main.makePublic") : t("main.makePrivate"),
           },
+          {
+            key: "give",
+            icon: <GiftOutlined />,
+            label: t("itemDetail.giveItem"),
+          },
           { type: "divider" as const },
           {
             key: "archive",
@@ -95,6 +103,9 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
       case "private":
         updateItem({ private: !item.private });
         break;
+      case "give":
+        setIsGiveModalOpen(true);
+        break;
       case "archive":
         confirm("archive", () => updateItem({ active: false }));
         break;
@@ -123,6 +134,11 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
           <EllipsisOutlined />
         </button>
       </Dropdown>
+      <GiveItemModal
+        item={item}
+        open={isGiveModalOpen}
+        onClose={() => setIsGiveModalOpen(false)}
+      />
     </>
   );
 };
