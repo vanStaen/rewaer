@@ -7,12 +7,13 @@ import { LEGAL_OPERATOR, LEGAL_PAGES } from "@lib/data/legal";
 import dataDe from "@lib/languages/de/translation.json";
 import dataEn from "@lib/languages/en/translation.json";
 import dataFr from "@lib/languages/fr/translation.json";
+import { authStore } from "@stores/authStore/authStore";
 import { Legal } from "./Legal";
 
-const mockAuth = { hasAccess: false };
 jest.mock("@stores/authStore/authStore", () => ({
-  authStore: mockAuth,
+  authStore: { hasAccess: false },
 }));
+const mockAuth = authStore as { hasAccess: boolean };
 
 const renderLegal = (page: "impressum" | "privacy" | "terms") =>
   render(
