@@ -391,7 +391,6 @@
     "repostFailed": "The inspiration could not be added to your moodboard",
     "repostedFrom": "From",
     "repostedFromUnknown": "Reposted",
-    "openMine": "My moodboard",
     "userMoodboard": "{{name}}'s moodboard",
     "userTagline": "Their styling ideas: add the ones you love to your moodboard.",
     "seeProfile": "See {{name}}'s profile",
@@ -1091,12 +1090,10 @@
     "itemsCount_one": "{{count}} item",
     "itemsCount_other": "{{count}} items",
     "looksCount_one": "{{count}} look",
-    "looksCount_other": "{{count}} looks",
-    "openMyItems": "My items",
-    "openMyLooks": "My looks"
+    "looksCount_other": "{{count}} looks"
   },
   "userPage": {
-    "profile": "Profile"
+    "profile": "{{name}}'s profile"
   },
   "elementViewer": {
     "openLook": "Open the look",

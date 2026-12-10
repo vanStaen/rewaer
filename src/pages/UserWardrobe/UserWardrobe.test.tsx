@@ -16,6 +16,7 @@ import {
   saveLookToMoodboard,
 } from "@pages/Moodboard/moodboardApi";
 import { ApiError } from "@helpers/errors";
+import { getProfileInfo } from "@stores/profileStore/getProfileInfo";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -28,6 +29,14 @@ jest.mock("@stores/userStore/userStore.js", () => ({
 }));
 jest.mock("@stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
+}));
+jest.mock("@stores/profileStore/profileStore", () => ({
+  profileStore: { id: null, isLoading: false, userName: null },
+}));
+jest.mock("@stores/profileStore/getProfileInfo", () => ({
+  getProfileInfo: jest.fn(() =>
+    Promise.resolve({ userName: "olga", firstName: "Olga" }),
+  ),
 }));
 jest.mock("@hooks/useMediaUrl", () => ({
   useMediaUrl: (mediaId: string) => [`https://s3/${mediaId}`, false, false],
@@ -53,6 +62,7 @@ const renderPage = (path: string) =>
       <Routes>
         <Route path="items/" element={<div>my items</div>} />
         <Route path="looks/" element={<div>my looks</div>} />
+        <Route path="user/:userName" element={<div>profile of olga</div>} />
         <Route path="items/:userName" element={<UserItems />} />
         <Route path="looks/:userName" element={<UserLooks />} />
       </Routes>
@@ -157,6 +167,19 @@ describe("UserWardrobe", () => {
     expect(fetchUserWardrobe).toHaveBeenCalledWith(kind, "olga");
     expect(screen.getByText(title)).toBeInTheDocument();
     expect(screen.getByText("Shirt")).toBeInTheDocument();
+  });
+
+  it("calls the user by their first name and leads back to their profile", async () => {
+    renderPage("/looks/olga");
+    expect(
+      await screen.findByRole("heading", { name: "userWardrobe.userLooks" }),
+    ).toBeInTheDocument();
+    expect(getProfileInfo).toHaveBeenCalledWith("olga");
+    expect(
+      screen.queryByRole("button", { name: /userWardrobe.openMyLooks/ }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /userPage.profile/ }));
+    expect(await screen.findByText("profile of olga")).toBeInTheDocument();
   });
 
   it("says when the user has nothing public", async () => {

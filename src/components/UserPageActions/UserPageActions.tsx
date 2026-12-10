@@ -11,22 +11,17 @@ import "./UserPageActions.less";
 export interface UserPageActionsProps {
   /** The user whose page is shown */
   userName: string;
-  /** Label of the button to one's own page (already translated) */
-  mineLabel: string;
-  mineIcon: React.ReactNode;
-  /** One's own page of the same kind */
-  minePath: string;
+  /** How the page calls them (first name, else user name) */
+  name: string;
 }
 
 /**
  * The top right actions on another user's full page (items, looks,
- * moodboard): back to their profile, or to one's own page.
+ * moodboard): back to their profile.
  */
 export const UserPageActions: React.FC<UserPageActionsProps> = ({
   userName,
-  mineLabel,
-  mineIcon,
-  minePath,
+  name,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -39,15 +34,7 @@ export const UserPageActions: React.FC<UserPageActionsProps> = ({
         className="upload-button"
         onClick={() => navigate(getProfilePath(userName))}
       >
-        {t("userPage.profile")}
-      </Button>
-      <Button
-        size="large"
-        icon={mineIcon}
-        className="upload-button"
-        onClick={() => navigate(minePath)}
-      >
-        {mineLabel}
+        {t("userPage.profile", { name: name || userName })}
       </Button>
     </div>
   );

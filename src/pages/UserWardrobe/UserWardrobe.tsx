@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { observable } from "mobx";
 import { observer } from "mobx-react";
 import { Spin } from "antd";
-import { CameraOutlined, SkinOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router-dom";
 
@@ -13,6 +12,7 @@ import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementViewer } from "@components/ElementViewer/ElementViewer";
 import { UserPageActions } from "@components/UserPageActions/UserPageActions";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import { useProfileName } from "@hooks/useProfileOwner";
 import { useViewerParam } from "@pages/Moodboard/InspirationViewer/useViewerParam";
 import { ITEMS_PATH, LOOKS_PATH, getProfilePath } from "@helpers/routes";
 import {
@@ -36,14 +36,12 @@ const TEXTS = {
     tagline: "userWardrobe.itemsTagline",
     empty: "userWardrobe.noPublicItems",
     count: "userWardrobe.itemsCount",
-    openMine: "userWardrobe.openMyItems",
   },
   looks: {
     title: "userWardrobe.userLooks",
     tagline: "userWardrobe.looksTagline",
     empty: "userWardrobe.noPublicLooks",
     count: "userWardrobe.looksCount",
-    openMine: "userWardrobe.openMyLooks",
   },
 } as const;
 
@@ -64,7 +62,8 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
     const [isLoading, setIsLoading] = useState<boolean>(!isMe);
     const [error, setError] = useState<unknown>(null);
     const texts = TEXTS[kind];
-    const Icon = kind === "looks" ? CameraOutlined : SkinOutlined;
+    // The user is called by their first name (the user name if they have none)
+    const name = useProfileName(isMe ? "" : userName);
     // The look or item open in the viewer (?look=<id>, ?item=<id>)
     const viewer = useViewerParam(VIEWER_PARAM[kind]);
     // The page is for logged-in users only
@@ -114,7 +113,7 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
       if (elements.length === 0) {
         return (
           <div className="moodboard__empty">
-            {t(texts.empty, { name: userName })}
+            {t(texts.empty, { name: name || userName })}
           </div>
         );
       }
@@ -141,7 +140,7 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
             <div className="moodboard__heading">
               <div className="moodboard__titleRow">
                 <h1 className="moodboard__title">
-                  {t(texts.title, { name: userName })}
+                  {name ? t(texts.title, { name }) : "\u00a0"}
                 </h1>
                 {!isLoading && !error && (
                   <span
@@ -158,16 +157,11 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
                   to={getProfilePath(userName)}
                   className="moodboard__uploader"
                 >
-                  {t("moodboard.seeProfile", { name: userName })}
+                  {t("moodboard.seeProfile", { name: name || userName })}
                 </Link>
               </p>
             </div>
-            <UserPageActions
-              userName={userName}
-              mineLabel={t(texts.openMine)}
-              mineIcon={<Icon />}
-              minePath={OWN_PAGE[kind]}
-            />
+            <UserPageActions userName={userName} name={name} />
           </div>
           {renderContent()}
         </div>

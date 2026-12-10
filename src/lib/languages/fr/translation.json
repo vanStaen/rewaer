@@ -389,7 +389,6 @@
     "repostFailed": "L'inspiration n'a pas pu être ajoutée à ton moodboard",
     "repostedFrom": "De",
     "repostedFromUnknown": "Repartagée",
-    "openMine": "Mon moodboard",
     "userMoodboard": "Moodboard de {{name}}",
     "userTagline": "Ses idées de style : ajoute celles que tu aimes à ton moodboard.",
     "seeProfile": "Voir le profil de {{name}}",
@@ -1093,12 +1092,10 @@
     "itemsCount_one": "{{count}} pièce",
     "itemsCount_other": "{{count}} pièces",
     "looksCount_one": "{{count}} look",
-    "looksCount_other": "{{count}} looks",
-    "openMyItems": "Mes pièces",
-    "openMyLooks": "Mes looks"
+    "looksCount_other": "{{count}} looks"
   },
   "userPage": {
-    "profile": "Profil"
+    "profile": "Profil de {{name}}"
   },
   "elementViewer": {
     "openLook": "Ouvrir le look",

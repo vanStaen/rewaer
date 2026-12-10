@@ -5,40 +5,38 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { UserPageActions } from "./UserPageActions";
 
 jest.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, options?: { name?: string }) =>
+      options?.name ? `${key} ${options.name}` : key,
+  }),
 }));
 
-const renderActions = () =>
+const renderActions = (name: string) =>
   render(
     <MemoryRouter initialEntries={["/looks/zoe"]}>
       <Routes>
         <Route
           path="looks/:userName"
-          element={
-            <UserPageActions
-              userName="zoe"
-              mineLabel="My looks"
-              mineIcon={null}
-              minePath="/looks"
-            />
-          }
+          element={<UserPageActions userName="zoe" name={name} />}
         />
-        <Route path="looks" element={<div>my looks</div>} />
         <Route path="user/:userName" element={<div>profile of zoe</div>} />
       </Routes>
     </MemoryRouter>,
   );
 
 describe("UserPageActions", () => {
-  it("goes back to the user's profile", () => {
-    renderActions();
-    fireEvent.click(screen.getByRole("button", { name: /userPage.profile/ }));
+  it("goes back to the user's profile, called by their first name", () => {
+    renderActions("Zoé");
+    fireEvent.click(
+      screen.getByRole("button", { name: /userPage.profile Zoé/ }),
+    );
     expect(screen.getByText("profile of zoe")).toBeInTheDocument();
   });
 
-  it("opens one's own page", () => {
-    renderActions();
-    fireEvent.click(screen.getByRole("button", { name: /My looks/ }));
-    expect(screen.getByText("my looks")).toBeInTheDocument();
+  it("uses the user name while the first name is unknown", () => {
+    renderActions("");
+    expect(
+      screen.getByRole("button", { name: /userPage.profile zoe/ }),
+    ).toBeInTheDocument();
   });
 });
