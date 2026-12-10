@@ -13,8 +13,8 @@ export const CONTACT_PAGE_PATH = "/contact";
 
 export const LEGAL_OPERATOR = {
   name: "Clément van Staen",
-  street: "[Straße und Hausnummer]",
-  city: "[PLZ Ort]",
+  street: "Wildensteiner Str. 7",
+  city: "10318 Berlin",
   country: "Deutschland",
   email: CONTACT_EMAIL,
   phone: "[Telefonnummer]",
