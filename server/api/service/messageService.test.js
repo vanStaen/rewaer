@@ -10,6 +10,8 @@ import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
 import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
+import { usersHidingFrom } from "../../lib/privateSharing.js";
+import { Op } from "sequelize";
 
 const model = () => ({
   create: jest.fn(),
@@ -28,7 +30,12 @@ jest.mock("./moderationService.js", () => ({
     isBlockedBetween: jest.fn(),
     getBlockedUsers: jest.fn(),
     blockUser: jest.fn(),
+    getBlockedBetweenIds: jest.fn(),
   },
+}));
+jest.mock("../../lib/privateSharing.js", () => ({
+  ...jest.requireActual("../../lib/privateSharing.js"),
+  usersHidingFrom: jest.fn(),
 }));
 jest.mock("./mailService.js", () => ({
   mailService: { sendTemplate: jest.fn() },
@@ -44,6 +51,9 @@ beforeEach(() => {
   mailService.sendTemplate.mockReset();
   moderationService.isBlockedBetween.mockResolvedValue(false);
   moderationService.getBlockedUsers.mockResolvedValue([]);
+  moderationService.getBlockedBetweenIds.mockResolvedValue([]);
+  usersHidingFrom.mockReset();
+  usersHidingFrom.mockResolvedValue([]);
   Message.create.mockImplementation(async (data) => ({
     id: 10,
     ...data,
@@ -387,5 +397,57 @@ describe("messageService.hideLinkPreview", () => {
     await expect(
       messageService.hideLinkPreview(1, 99, "https://a.com/x"),
     ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("messageService.searchRecipients", () => {
+  const carol = {
+    id: 3,
+    userName: "carol",
+    firstName: "Carol",
+    lastName: "Smith",
+    profilSettings: "{}",
+    archived: false,
+  };
+  const dave = { ...carol, id: 4, userName: "dave", firstName: "Dave" };
+
+  it("returns nothing for an empty search, without querying", async () => {
+    await expect(messageService.searchRecipients(1, "  ")).resolves.toEqual([]);
+    expect(User.findAll).not.toHaveBeenCalled();
+  });
+
+  it("refuses a search that is too long", async () => {
+    await expect(
+      messageService.searchRecipients(1, "a".repeat(51)),
+    ).rejects.toBeInstanceOf(MessageError);
+  });
+
+  it("lists the friends first, without their hidden last name", async () => {
+    Usersfriend.findAll.mockResolvedValue([{ friendId: 4 }]);
+    User.findAll.mockResolvedValue([carol, dave]);
+    const users = await messageService.searchRecipients(1, "a");
+    expect(users).toEqual([
+      expect.objectContaining({ id: 4, userName: "dave", isFriend: true }),
+      expect.objectContaining({
+        id: 3,
+        userName: "carol",
+        lastName: null,
+        isFriend: false,
+      }),
+    ]);
+  });
+
+  it("leaves out the user, the hidden accounts and the blocked users", async () => {
+    usersHidingFrom.mockResolvedValue([5]);
+    moderationService.getBlockedBetweenIds.mockResolvedValue([6, 5]);
+    Usersfriend.findAll.mockResolvedValue([]);
+    User.findAll.mockResolvedValue([]);
+    await messageService.searchRecipients("1", "100%");
+
+    expect(usersHidingFrom).toHaveBeenCalledWith(["hideProfilToStrangers"], 1);
+    const { where } = User.findAll.mock.calls[0][0];
+    expect(where.id[Op.notIn]).toEqual([1, 5, 6]);
+    // "%" is searched literally
+    expect(where[Op.or][0].userName[Op.iLike]).toBe("%100\\%%");
   });
 });

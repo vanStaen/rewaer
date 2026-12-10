@@ -11,6 +11,7 @@ import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ConversationListEntry, getConversations } from "./messageApi";
 import { ConversationList } from "./components/ConversationList";
+import { NewConversation } from "./components/NewConversation";
 import {
   ConversationView,
   REFRESH_CONVERSATION_IN_MILLISECONDS,
@@ -84,6 +85,7 @@ export const Inbox: React.FC = observer(() => {
           }`.trim()}
         >
           <aside className="inbox__sidebar" aria-label={t("inbox.title")}>
+            <NewConversation />
             {error && conversations === null ? (
               <ErrorState
                 error={error}

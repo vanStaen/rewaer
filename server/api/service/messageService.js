@@ -6,7 +6,11 @@ import { Message } from "../../models/Message.js";
 import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
 import { wantsEmail } from "../../lib/emailSettings.js";
-import { parseProfilSettings } from "../../lib/privateSharing.js";
+import {
+  HIDE_PROFILE_TO_STRANGERS,
+  parseProfilSettings,
+  usersHidingFrom,
+} from "../../lib/privateSharing.js";
 import {
   addEmojiUsage,
   extractEmojis,
@@ -15,6 +19,11 @@ import {
 } from "../../lib/emojiUsage.js";
 
 export const MESSAGE_MAX_LENGTH = 2000;
+
+/** Most users the search of a new conversation returns */
+export const RECIPIENT_SEARCH_LIMIT = 10;
+/** Longest text the search of a new conversation accepts */
+export const RECIPIENT_QUERY_MAX_LENGTH = 50;
 
 const MAIN_DOMAIN = "rewaer.com";
 
@@ -105,6 +114,9 @@ const findOtherUser = async (me, otherId) => {
   }
   return user;
 };
+
+// Escape the LIKE wildcards, so that "%" or "_" are searched literally
+const escapeLike = (text) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
 
 const areFriends = async (me, other) =>
   !!(await Usersfriend.findOne({
@@ -244,6 +256,54 @@ export const messageService = {
     const blocked = await moderationService.getBlockedUsers(me);
     const blockedIds = new Set(blocked.map((b) => Number(b.id)));
     return unread.filter((m) => !blockedIds.has(Number(m.senderId))).length;
+  },
+
+  /**
+   * The users `userId` can start a conversation with, whose username or
+   * first name contains `query`: their friends first, then the other users.
+   * Left out: archived accounts, users one of the two blocked, and users
+   * who hide their account from the people who are not their friends
+   * (unless `userId` is one of them), so they can't be found here either.
+   */
+  async searchRecipients(userId, query) {
+    const me = toId(userId);
+    const text = typeof query === "string" ? query.trim() : "";
+    if (!text) return [];
+    if (text.length > RECIPIENT_QUERY_MAX_LENGTH) {
+      throw new MessageError("The search is too long");
+    }
+    const [hidden, blocked, friendships] = await Promise.all([
+      usersHidingFrom([HIDE_PROFILE_TO_STRANGERS], me),
+      moderationService.getBlockedBetweenIds(me),
+      Usersfriend.findAll({
+        attributes: ["friendId"],
+        where: { userId: me, pending: false },
+      }),
+    ]);
+    const excluded = [...new Set([me, ...hidden, ...blocked].map(Number))];
+    const friendIds = new Set(friendships.map((f) => Number(f.friendId)));
+    const pattern = `%${escapeLike(text)}%`;
+    // The last name is not searched: most users don't show it
+    const users = await User.findAll({
+      attributes: USER_ATTRIBUTES,
+      where: {
+        id: { [Op.notIn]: excluded },
+        archived: { [Op.not]: true },
+        [Op.or]: [
+          { userName: { [Op.iLike]: pattern } },
+          { firstName: { [Op.iLike]: pattern } },
+        ],
+      },
+      order: [["userName", "ASC"]],
+      limit: 50,
+    });
+    return users
+      .map((user) => ({
+        ...userSummary(user),
+        isFriend: friendIds.has(Number(user.id)),
+      }))
+      .sort((a, b) => Number(b.isFriend) - Number(a.isFriend))
+      .slice(0, RECIPIENT_SEARCH_LIMIT);
   },
 
   /** The conversation of `userId` with the user `userName`, oldest first */
