@@ -211,6 +211,9 @@ export const fileSelectHandler = async (
   if (!file) return;
   await withLoading(setIsLoading, async () => {
     const res = await postPicture(file, page);
+    if (!res?.path || typeof res.path !== "string") {
+      throw new Error(res?.error ?? "Upload failed");
+    }
     // A replacement picture becomes the new original
     await setElementMedia(
       page,

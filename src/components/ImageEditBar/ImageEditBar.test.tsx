@@ -539,6 +539,26 @@ describe("ImageEditBar", () => {
       consoleErrorSpy.mockRestore();
     });
 
+    it("should not save the element when the upload returns no path", async () => {
+      const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
+      (postPicture as jest.Mock).mockResolvedValue({ error: "Wrong format" });
+
+      const { container } = render(
+        <ImageEditBar page="looks" selectedElement={mockLookElement} />,
+      );
+
+      const file = new File(["test"], "test.jpg", { type: "image/jpeg" });
+      const fileInput = container.querySelector("#file") as HTMLInputElement;
+
+      fireEvent.change(fileInput, { target: { files: [file] } });
+
+      await waitFor(() => {
+        expect(consoleErrorSpy).toHaveBeenCalledWith(expect.any(Error));
+      });
+      expect(updateLook).not.toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
+    });
+
     it("should not upload when no file is selected", async () => {
       const { container } = render(
         <ImageEditBar page="looks" selectedElement={mockLookElement} />,
