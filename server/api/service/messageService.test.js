@@ -13,6 +13,8 @@ import { mailService } from "./mailService.js";
 import { usersHidingFrom } from "../../lib/privateSharing.js";
 import { Op } from "sequelize";
 
+process.env.AUTH_SECRET_KEY = "test-secret";
+
 const model = () => ({
   create: jest.fn(),
   update: jest.fn(),
@@ -107,6 +109,9 @@ describe("messageService.sendMessage", () => {
       expect.objectContaining({
         userName: "alice",
         link: "https://rewaer.com/inbox/alice",
+        settingsLink: expect.stringMatching(
+          /^https:\/\/rewaer\.com\/email-preferences\/2-[\w-]{43}$/,
+        ),
         isRequest: false,
       }),
     );

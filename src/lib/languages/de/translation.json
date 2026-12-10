@@ -1537,5 +1537,23 @@
         }
       ]
     }
+  },
+  "emailPreferences": {
+    "title": "E-Mail-Einstellungen",
+    "subtitle": "Wähle, welche E-Mails Rewaer an das Konto @{{userName}} sendet. Änderungen werden sofort gespeichert.",
+    "loading": "Deine E-Mail-Einstellungen werden geladen",
+    "unsubscribeTitle": "Abmelden",
+    "unsubscribeText": "Alle Benachrichtigungs- und Neuigkeiten-E-Mails mit einem Klick abbestellen.",
+    "unsubscribeAll": "Von allen E-Mails abmelden",
+    "allOff": "Von allen E-Mails abgemeldet",
+    "unsubscribedTitle": "Du bist abgemeldet",
+    "unsubscribedText": "Rewaer sendet dir keine Benachrichtigungs- oder Neuigkeiten-E-Mails mehr. Du kannst sie unten jederzeit wieder einschalten.",
+    "chooseTitle": "Wähle deine E-Mails",
+    "accountEmailsNote": "E-Mails, die du selbst anforderst, etwa zum Zurücksetzen des Passworts oder zur Bestätigung deiner E-Mail-Adresse, werden immer gesendet.",
+    "saveFailed": "Deine E-Mail-Einstellungen konnten nicht gespeichert werden.",
+    "invalidTitle": "Dieser Link ist ungültig",
+    "invalidText": "Er ist vielleicht unvollständig, oder die E-Mail-Adresse des Kontos wurde geändert. Melde dich an, um deine E-Mail-Einstellungen in deinen Einstellungen zu verwalten.",
+    "openSettings": "Meine Einstellungen öffnen",
+    "backToRewaer": "Zurück zu Rewaer"
   }
 }

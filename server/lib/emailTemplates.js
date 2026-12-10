@@ -152,8 +152,9 @@ leaves every years.</i>`,
         sample: `https://${MAIN_DOMAIN}/user/alice`,
       },
       settingsLink: {
-        description: "Settings page, to turn these emails off",
-        sample: `https://${MAIN_DOMAIN}/editsettings`,
+        description:
+          "Email preferences of the recipient, to turn these emails off (no login needed)",
+        sample: `https://${MAIN_DOMAIN}/email-preferences/sample-token`,
       },
     },
     subject: "Rewaer.app | New friend request from {{userName}}",
@@ -180,8 +181,9 @@ Rewaer App<br/>`,
         sample: `https://${MAIN_DOMAIN}/inbox/alice`,
       },
       settingsLink: {
-        description: "Settings page, to turn these emails off",
-        sample: `https://${MAIN_DOMAIN}/editsettings`,
+        description:
+          "Email preferences of the recipient, to turn these emails off (no login needed)",
+        sample: `https://${MAIN_DOMAIN}/email-preferences/sample-token`,
       },
       isRequest: {
         description:
