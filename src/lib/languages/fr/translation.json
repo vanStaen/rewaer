@@ -1376,8 +1376,7 @@
             "rewaer n’utilise que des techniques de stockage strictement nécessaires :",
             [
               "un cookie de session (« session ») qui te garde connecté(e). Il n’est pas lisible par les scripts (httpOnly) et il est supprimé à la fermeture du navigateur ou, si tu choisis « Rester connecté », après 30 jours ;",
-              "des entrées dans le stockage local de ton navigateur (localStorage) pour ta langue et tes préférences d’affichage ;",
-              "un service worker qui met en cache les fichiers de l’application pour qu’elle se charge plus vite et puisse être installée comme une app."
+              "des entrées dans le stockage local de ton navigateur (localStorage) pour ta langue et tes préférences d’affichage."
             ],
             "Ce stockage est strictement nécessaire pour fournir le service que tu as expressément demandé et ne nécessite donc pas de consentement (§ 25, al. 2, n° 2 TDDDG). Le traitement qui s’ensuit repose sur l’art. 6, par. 1, points b) et f) du RGPD. Nous n’utilisons aucun cookie de suivi, d’analyse ou de publicité et n’intégrons aucun contenu de tiers comme des polices web ou des plugins de réseaux sociaux."
           ]
