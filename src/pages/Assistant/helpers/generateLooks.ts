@@ -48,6 +48,7 @@ const CATEGORY_SLOTS: Record<string, Slot> = {
   I10: "bottom",
   I11: "dress",
   I6: "outer",
+  I13: "outer",
   I7: "accessory",
 };
 
