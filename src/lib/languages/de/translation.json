@@ -1372,8 +1372,7 @@
             "rewaer verwendet ausschließlich technisch notwendige Speichertechniken:",
             [
               "ein Sitzungscookie („session“), das dich angemeldet hält. Es ist für Skripte nicht lesbar (httpOnly) und wird beim Schließen des Browsers gelöscht oder, wenn du „Angemeldet bleiben“ wählst, nach 30 Tagen;",
-              "Einträge im lokalen Speicher deines Browsers (localStorage) für deine Sprache und Anzeigeeinstellungen;",
-              "einen Service Worker, der die Dateien der App zwischenspeichert, damit sie schneller lädt und als App installiert werden kann."
+              "Einträge im lokalen Speicher deines Browsers (localStorage) für deine Sprache und Anzeigeeinstellungen."
             ],
             "Diese Speicherung ist unbedingt erforderlich, um den von dir ausdrücklich gewünschten Dienst bereitzustellen, und bedarf daher keiner Einwilligung (§ 25 Abs. 2 Nr. 2 TDDDG). Die anschließende Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b und f DSGVO. Wir setzen keine Tracking-, Analyse- oder Werbecookies ein und binden keine Inhalte von Drittanbietern wie Webfonts oder Social-Media-Plugins ein."
           ]

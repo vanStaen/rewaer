@@ -73,7 +73,6 @@ src/                 React frontend
   lib/i18n.js        i18next setup; translations in lib/languages/<lang>/
   types/             Shared TypeScript types
   style/             Global Less (theme, variables)
-  sw.js              Service worker (PWA)
 server/              Express backend (ES modules)
   index.js           App setup, middleware order, routers, DB start
   api/controller/    Express routers: parse request, call service, respond
@@ -113,8 +112,8 @@ mocks/               Jest file mocks
   `src/lib/languages/`.
 - **Accessibility.** Use semantic elements, `alt` text on images, labels on
   form fields and keyboard-reachable controls.
-- **PWA.** Changes to `src/sw.js` or caching must not serve stale app code;
-  mention any such change in the PR.
+- **PWA.** The app has no service worker. Adding one, or changing caching,
+  must not serve stale app code; mention any such change in the PR.
 
 ## 6. Backend conventions
 

@@ -1369,8 +1369,7 @@
             "rewaer only uses strictly necessary storage:",
             [
               "a session cookie (“session”) that keeps you logged in. Scripts cannot read it (httpOnly), and it is deleted when you close your browser or, if you choose “Remember me”, after 30 days;",
-              "entries in your browser’s local storage (localStorage) for your language and display preferences;",
-              "a service worker that caches the app’s files so that it loads faster and can be installed as an app."
+              "entries in your browser’s local storage (localStorage) for your language and display preferences."
             ],
             "This storage is strictly necessary to provide the service you have explicitly requested and therefore does not require consent (§ 25(2) no. 2 TDDDG). Further processing is based on Art. 6(1)(b) and (f) GDPR. We use no tracking, analytics or advertising cookies, and we do not embed third-party content such as web fonts or social media plugins."
           ]
