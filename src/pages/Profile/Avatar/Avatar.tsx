@@ -1,4 +1,4 @@
-import React, { useState, ChangeEvent } from "react";
+import React, { useState } from "react";
 import { notification, Spin, Tooltip } from "antd";
 import { EditOutlined, UserOutlined, CloseOutlined } from "@ant-design/icons";
 import { observer } from "mobx-react";
@@ -9,6 +9,7 @@ import { updateAvatar } from "@stores/userStore/userApi";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { postPicture } from "@helpers/picture/postPicture";
 import { useMediaUrl } from "@hooks/useMediaUrl";
+import { usePickImage } from "@hooks/usePickImage";
 
 import "./Avatar.less";
 import { notifyError } from "@helpers/notifyError";
@@ -28,12 +29,13 @@ export const Avatar: React.FC = observer(() => {
     "m",
   );
 
-  const fileSelectHandler = async (event: ChangeEvent<HTMLInputElement>) => {
-    setIsUploading(true);
-    if (event.target.files && event.target.files[0]) {
-      changeAvatarSubmitHandler(event.target.files[0]);
-    }
-  };
+  const { inputProps } = usePickImage({
+    onPick: (file) => {
+      setIsUploading(true);
+      changeAvatarSubmitHandler(file);
+    },
+    accept: null,
+  });
 
   const changeAvatarSubmitHandler = async (file: File) => {
     try {
@@ -108,11 +110,10 @@ export const Avatar: React.FC = observer(() => {
               <Tooltip placement="bottom" title={t("profile.changeAvatar")}>
                 <form className="avatar__form">
                   <input
-                    type="file"
+                    {...inputProps}
                     className="avatar__inputfile"
                     name="inputfile"
                     id="file"
-                    onChange={fileSelectHandler}
                     data-testid="fileSelectInput"
                   />
                   <label htmlFor="file" data-testid="fileSelectLabel">

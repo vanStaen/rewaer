@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button, Input, Spin, notification } from "antd";
 import {
   BulbOutlined,
@@ -7,16 +7,14 @@ import {
   PictureOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import {
-  ACCEPTED_IMAGE_TYPES_ATTRIBUTE,
-  isAcceptedImage,
-} from "@helpers/picture/acceptedImageTypes";
+import { isAcceptedImage } from "@helpers/picture/acceptedImageTypes";
 import { Link } from "react-router-dom";
 import { observer } from "mobx-react";
 
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { notifyError } from "@helpers/notifyError";
 import { useMediaUrl } from "@hooks/useMediaUrl";
+import { usePickImage } from "@hooks/usePickImage";
 import { MOODBOARD_PATH } from "@helpers/routes";
 import { profileStore } from "@stores/profileStore/profileStore";
 import {
@@ -143,7 +141,6 @@ const SendInspiration: React.FC<{
     profileStore.loadElements("items", profileStore.itemsCount);
   const [linked, setLinked] = useState<LinkedSelection>(NO_LINK);
   const picture = useInspirationPicture();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [link, setLink] = useState<string>("");
   const [text, setText] = useState<string>("");
   const [isSending, setIsSending] = useState<boolean>(false);
@@ -157,6 +154,7 @@ const SendInspiration: React.FC<{
   const pickFile = (file?: File) => {
     if (isAcceptedImage(file)) picture.choose(file);
   };
+  const { pickImage, inputProps } = usePickImage({ onPick: pickFile });
 
   const send = async () => {
     if (!canSend) return;
@@ -187,14 +185,8 @@ const SendInspiration: React.FC<{
   return (
     <>
       <input
-        ref={inputRef}
-        type="file"
-        accept={ACCEPTED_IMAGE_TYPES_ATTRIBUTE}
+        {...inputProps}
         className="profileInspiration__fileInput"
-        onChange={(event) => {
-          pickFile(event.target.files?.[0]);
-          event.target.value = "";
-        }}
         data-testid="profile-inspiration-file-input"
         tabIndex={-1}
         aria-hidden="true"
@@ -221,7 +213,7 @@ const SendInspiration: React.FC<{
         <button
           type="button"
           className="profileInspiration__picture"
-          onClick={() => inputRef.current?.click()}
+          onClick={pickImage}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
