@@ -99,6 +99,12 @@ export const itemCategoryMen = [
     fr: "Veste",
   },
   {
+    code: "I13",
+    en: "Jacket&Coat",
+    de: "Jacke&Mantel",
+    fr: "Veste&Manteau",
+  },
+  {
     code: "I7",
     en: "Accessory",
     de: "Accessoires",
@@ -148,6 +154,12 @@ export const itemCategoryWomen = [
     en: "Dress",
     de: "Kleid",
     fr: "Robe",
+  },
+  {
+    code: "I13",
+    en: "Jacket&Coat",
+    de: "Jacke&Mantel",
+    fr: "Veste&Manteau",
   },
   {
     code: "I12",
@@ -211,6 +223,12 @@ export const itemCategoryNB = [
     en: "Jacket",
     de: "Jacket",
     fr: "Veste",
+  },
+  {
+    code: "I13",
+    en: "Jacket&Coat",
+    de: "Jacke&Mantel",
+    fr: "Veste&Manteau",
   },
   {
     code: "I10",

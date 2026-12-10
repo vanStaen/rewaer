@@ -69,6 +69,7 @@ describe("generateLooks helpers", () => {
   it("maps item categories to outfit slots", () => {
     expect(getItemSlot(item(1, "I3"))).toBe("top");
     expect(getItemSlot(item(1, "I5"))).toBe("bottom");
+    expect(getItemSlot(item(1, "I13"))).toBe("outer");
     expect(getItemSlot(item(1, "I12"))).toBeNull();
     expect(getItemSlot(item(1, null))).toBeNull();
   });
