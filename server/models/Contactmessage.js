@@ -39,4 +39,11 @@ export const Contactmessage = sequelize.sequelize.define("contactmessage", {
     allowNull: false,
     defaultValue: false,
   },
+  // Marked as resolved by the team. A thread is resolved when all its
+  // messages are: a new message reopens it.
+  resolved: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
 });

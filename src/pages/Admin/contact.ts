@@ -9,6 +9,14 @@ export const markContactThreadRead = async (key: string): Promise<void> => {
   await apiRequest("/admin/contact/read", "POST", { key });
 };
 
+/** Marks a thread as resolved, or reopens it */
+export const setContactThreadResolved = async (
+  key: string,
+  resolved: boolean,
+): Promise<void> => {
+  await apiRequest("/admin/contact/resolve", "POST", { key, resolved });
+};
+
 /** Answers a user, as "rewaer": it shows in their inbox */
 export const replyToContact = async (
   userId: number,

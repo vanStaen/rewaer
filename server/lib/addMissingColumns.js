@@ -11,6 +11,13 @@ export const ADDED_COLUMNS = {
     savedFromLookId: { type: DataTypes.INTEGER, allowNull: true },
     savedFromUserId: { type: DataTypes.INTEGER, allowNull: true },
   },
+  contactmessages: {
+    resolved: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+  },
   messages: {
     hiddenLinkPreviews: {
       type: DataTypes.ARRAY(DataTypes.TEXT),

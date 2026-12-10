@@ -7,12 +7,14 @@ import {
   fetchAdminContact,
   markContactThreadRead,
   replyToContact,
+  setContactThreadResolved,
 } from "../contact";
 
 jest.mock("../contact", () => ({
   fetchAdminContact: jest.fn(),
   markContactThreadRead: jest.fn(),
   replyToContact: jest.fn(),
+  setContactThreadResolved: jest.fn(),
 }));
 
 const message = (id: number, text: string, fromAdmin = false) => ({
@@ -39,6 +41,7 @@ const data = {
       visitor: null,
       messages: [message(1, "The app is great")],
       unreadCount: 1,
+      resolved: false,
     },
     {
       key: "visitor-ann@example.com",
@@ -46,6 +49,7 @@ const data = {
       visitor: { name: "Ann", email: "ann@example.com" },
       messages: [message(2, "How do I sign up?")],
       unreadCount: 1,
+      resolved: true,
     },
   ],
 };
@@ -98,6 +102,32 @@ describe("ContactTab", () => {
     ).toHaveAttribute(
       "href",
       expect.stringContaining("mailto:ann@example.com"),
+    );
+  });
+
+  it("marks a thread as resolved", async () => {
+    await renderTab();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Mark as resolved/ }));
+    });
+    expect(setContactThreadResolved).toHaveBeenCalledWith("user-2", true);
+  });
+
+  it("shows resolved threads and reopens them", async () => {
+    await renderTab();
+    expect(screen.getByText("Resolved")).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Ann/ }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Reopen/ }));
+    });
+    expect(setContactThreadResolved).toHaveBeenCalledWith(
+      "visitor-ann@example.com",
+      false,
     );
   });
 });

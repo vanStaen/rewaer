@@ -218,6 +218,7 @@ export const contactService = {
             : { name: message.visitorName, email: message.visitorEmail },
           messages: [],
           unreadCount: 0,
+          resolved: true,
         });
       }
       const thread = threads.get(key);
@@ -225,6 +226,7 @@ export const contactService = {
       if (thread.visitor) thread.visitor.name = message.visitorName;
       thread.messages.push(messageSummary(message));
       if (!message.fromAdmin && !message.read) thread.unreadCount += 1;
+      if (!message.resolved) thread.resolved = false;
     }
 
     const list = [...threads.values()].sort(
@@ -245,6 +247,25 @@ export const contactService = {
       { read: true },
       { where: { ...where, fromAdmin: false, read: false } },
     );
+    return true;
+  },
+
+  /**
+   * Marks a thread (see getAdminThreads) as resolved by the team, which
+   * also reads it, or reopens it with `resolved` false
+   */
+  async setThreadResolved(key, resolved = true) {
+    if (typeof resolved !== "boolean") {
+      throw new HttpError(400, "Invalid resolved value");
+    }
+    const where = whereOfThread(key);
+    await Contactmessage.update({ resolved }, { where });
+    if (resolved) {
+      await Contactmessage.update(
+        { read: true },
+        { where: { ...where, fromAdmin: false, read: false } },
+      );
+    }
     return true;
   },
 

@@ -243,6 +243,8 @@ export interface ContactThread {
   messages: ContactThreadMessage[];
   /** Messages the team has not read */
   unreadCount: number;
+  /** Marked as resolved by the team; a new message reopens it */
+  resolved: boolean;
 }
 
 export interface AdminContact {

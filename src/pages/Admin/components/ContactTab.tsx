@@ -1,6 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, Button, Empty, Input, Spin, message } from "antd";
-import { MailOutlined, SendOutlined } from "@ant-design/icons";
+import { Alert, Button, Empty, Input, Spin, Tag, message } from "antd";
+import {
+  CheckOutlined,
+  MailOutlined,
+  SendOutlined,
+  UndoOutlined,
+} from "@ant-design/icons";
 import { Link } from "react-router-dom";
 
 import { getProfilePath } from "@helpers/routes";
@@ -9,6 +14,7 @@ import {
   fetchAdminContact,
   markContactThreadRead,
   replyToContact,
+  setContactThreadResolved,
 } from "../contact";
 import { formatDate } from "../helpers/format";
 
@@ -42,6 +48,7 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
+  const [resolving, setResolving] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -90,6 +97,21 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
     }
   };
 
+  const toggleResolved = async () => {
+    if (!selected) return;
+    setResolving(true);
+    try {
+      await setContactThreadResolved(selected.key, !selected.resolved);
+      await load();
+    } catch (e) {
+      message.error(
+        e instanceof Error ? e.message : "The thread could not be updated",
+      );
+    } finally {
+      setResolving(false);
+    }
+  };
+
   if (error) {
     return (
       <Alert
@@ -132,6 +154,7 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
                   "contactTab__thread",
                   thread.key === selectedKey && "contactTab__thread--selected",
                   thread.unreadCount > 0 && "contactTab__thread--unread",
+                  thread.resolved && "contactTab__thread--resolved",
                 ]
                   .filter(Boolean)
                   .join(" ")}
@@ -146,6 +169,11 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
                     <span className="contactTab__count">
                       {thread.unreadCount}
                     </span>
+                  )}
+                  {thread.resolved && (
+                    <Tag color="success" className="contactTab__resolvedTag">
+                      Resolved
+                    </Tag>
                   )}
                 </span>
                 <span className="contactTab__threadMeta">
@@ -185,6 +213,15 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
                   {selected.visitor.email}
                 </span>
               )}
+              <Button
+                className="contactTab__resolve"
+                size="small"
+                icon={selected.resolved ? <UndoOutlined /> : <CheckOutlined />}
+                onClick={toggleResolved}
+                loading={resolving}
+              >
+                {selected.resolved ? "Reopen" : "Mark as resolved"}
+              </Button>
             </header>
 
             <ul className="contactTab__messages">
