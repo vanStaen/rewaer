@@ -6,6 +6,9 @@
 
 export const CONTACT_EMAIL = "info@rewaer.com";
 
+/** A conversation with the team: the server routes "rewaer" to its account */
+export const CONTACT_INBOX_PATH = "/inbox/rewaer";
+
 export const LEGAL_OPERATOR = {
   name: "Clément van Staen",
   street: "[Straße und Hausnummer]",

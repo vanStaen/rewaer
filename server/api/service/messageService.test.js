@@ -3,6 +3,7 @@ import {
   MessageError,
   MESSAGE_MAX_LENGTH,
   wantsMessageEmail,
+  CONTACT_USER_ID,
 } from "./messageService.js";
 import { User } from "../../models/User.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
@@ -449,5 +450,29 @@ describe("messageService.searchRecipients", () => {
     expect(where.id[Op.notIn]).toEqual([1, 5, 6]);
     // "%" is searched literally
     expect(where[Op.or][0].userName[Op.iLike]).toBe("%100\\%%");
+  });
+});
+
+describe("messageService.getConversationWith", () => {
+  beforeEach(() => {
+    Conversation.findOne.mockResolvedValue(null);
+    Usersfriend.findOne.mockResolvedValue(null);
+  });
+
+  it("finds the user from their username", async () => {
+    User.findOne.mockResolvedValue(bob);
+    const result = await messageService.getConversationWith(1, "bob");
+    expect(User.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userName: "bob" } }),
+    );
+    expect(result.user.userName).toBe("bob");
+  });
+
+  it("writes to the team when writing to rewaer", async () => {
+    User.findOne.mockResolvedValue({ ...bob, id: CONTACT_USER_ID });
+    await messageService.getConversationWith(2, "Rewaer");
+    expect(User.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: CONTACT_USER_ID } }),
+    );
   });
 });

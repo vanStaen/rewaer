@@ -27,6 +27,11 @@ export const RECIPIENT_QUERY_MAX_LENGTH = 50;
 
 const MAIN_DOMAIN = "rewaer.com";
 
+// Writing to "rewaer" (the contact link of the footer) writes to the team:
+// the conversation is with this user. "rewaer" can't be taken as a username
+export const CONTACT_USERNAME = "rewaer";
+export const CONTACT_USER_ID = 1;
+
 export class MessageError extends Error {
   constructor(message, status = 400) {
     super(message);
@@ -312,8 +317,11 @@ export const messageService = {
     if (typeof userName !== "string" || !userName.trim()) {
       throw new MessageError("Invalid username");
     }
+    const isContact = userName.trim().toLowerCase() === CONTACT_USERNAME;
     const user = await User.findOne({
-      where: { userName: userName.trim() },
+      where: isContact
+        ? { id: CONTACT_USER_ID }
+        : { userName: userName.trim() },
       attributes: USER_ATTRIBUTES,
     });
     if (!user) {
