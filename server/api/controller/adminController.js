@@ -131,6 +131,19 @@ router.post("/contact/read", isAdmin, async (req, res) => {
   }
 });
 
+// Mark a thread as resolved, or reopen it: { key, resolved }
+router.post("/contact/resolve", isAdmin, async (req, res) => {
+  try {
+    await contactService.setThreadResolved(
+      req.body?.key,
+      req.body?.resolved ?? true,
+    );
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendHttpError(res, err);
+  }
+});
+
 // Answer a user: { userId, text }. Visitors are answered by email
 router.post("/contact/reply", isAdmin, async (req, res) => {
   try {
