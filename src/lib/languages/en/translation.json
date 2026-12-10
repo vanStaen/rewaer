@@ -1243,6 +1243,7 @@
     "bindingVersion": "This translation is provided for your convenience. Only the German version is legally binding.",
     "language": "Language",
     "backHome": "Back to rewaer",
+    "close": "Close",
     "impressum": {
       "title": "Legal notice (Impressum)",
       "intro": "Information about the provider of rewaer.",
