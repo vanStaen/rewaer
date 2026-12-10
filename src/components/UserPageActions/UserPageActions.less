@@ -2,6 +2,19 @@
   display: flex;
   flex-shrink: 0;
   gap: 8px;
+
+  // The default (outlined) buttons turn the antd blue on hover: the app's
+  // accent here, as on the other pages
+  .upload-button.ant-btn:not(:disabled, .ant-btn-disabled):hover,
+  .upload-button.ant-btn:not(:disabled, .ant-btn-disabled):focus-visible {
+    border-color: var(--rw-accent);
+    color: var(--rw-accent);
+  }
+
+  .upload-button.ant-btn:not(:disabled, .ant-btn-disabled):active {
+    border-color: var(--rw-accent-hover);
+    color: var(--rw-accent-hover);
+  }
 }
 
 // Centered next to the heading, with as much room below the header as
