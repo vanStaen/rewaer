@@ -13,6 +13,8 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { ErrorKind, errorTranslationKeys, toApiError } from "@helpers/errors";
+import { useGoHome } from "@hooks/useGoHome";
+import { authStore } from "@stores/authStore/authStore.js";
 
 import "./ErrorState.less";
 
@@ -45,7 +47,19 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   const apiError = toApiError(error);
   const { kind } = apiError;
   const keys = errorTranslationKeys(kind);
+  const goHome = useGoHome();
+  // A full reload is kept here on purpose: without onRetry, the page has no
+  // other way to fetch its data again
   const retry = onRetry ?? (() => window.location.reload());
+
+  // The session is gone (e.g. it expired) while the app still believes it is
+  // logged in: check the access again so that the home page shows the login
+  // form instead of the page that just failed. This replaces a full reload,
+  // which did the same check by restarting the app.
+  const logInAgain = async () => {
+    await authStore.checkAccess();
+    goHome();
+  };
 
   // Try again on our own as soon as the connection is back
   useEffect(() => {
@@ -79,25 +93,14 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       <div className="errorState__actions">
         {kind === "unauthorized" ? (
           <>
-            <Button
-              type="primary"
-              icon={<LockOutlined />}
-              onClick={() => {
-                window.location.href = "/";
-              }}
-            >
+            <Button type="primary" icon={<LockOutlined />} onClick={logInAgain}>
               {t("errors.logIn")}
             </Button>
             {retryButton(false)}
           </>
         ) : kind === "notFound" ? (
           <>
-            <Button
-              type="primary"
-              onClick={() => {
-                window.location.href = "/";
-              }}
-            >
+            <Button type="primary" onClick={() => goHome()}>
               {t("errors.goHome")}
             </Button>
             {retryButton(false)}
