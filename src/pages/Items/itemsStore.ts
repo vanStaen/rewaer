@@ -17,7 +17,8 @@ export class ItemsStore {
   selectedItem: Item | null = null;
   originalScrollPosition: number | null = null;
   lastKnownScrollPosition: number | null = null;
-  showPrivateItems: boolean = userStore.profilSettings?.displayPrivate;
+  // Private items are shown unless the user chose to hide them
+  showPrivateItems: boolean = !userStore.profilSettings?.hidePrivate;
   showOnlyPrivateItems: boolean = false;
   sortOrder: ItemsSortOrder = "newest";
   searchQuery: string = "";

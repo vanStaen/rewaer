@@ -36,7 +36,7 @@ export const Looks: React.FC = observer(() => {
     looksStore.loadLooks();
     pageStore.setMenuSelected("looks");
     if (userStore.profilSettings) {
-      looksStore.setShowPrivateLooks(userStore.profilSettings.displayPrivate);
+      looksStore.setShowPrivateLooks(!userStore.profilSettings.hidePrivate);
     }
   }, [looksStore.isOutOfDate, userStore.profilSettings]);
 

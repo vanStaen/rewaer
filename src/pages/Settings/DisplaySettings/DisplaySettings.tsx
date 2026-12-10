@@ -144,14 +144,14 @@ export const DisplaySettings: React.FC = observer(() => {
       </SettingRow>
       <SettingRow
         icon={<LockOutlined />}
-        label={t("profile.settingDisplayPrivate")}
-        tooltip={t("settings.tooltips.displayPrivate")}
+        label={t("profile.settingHidePrivate")}
+        tooltip={t("settings.tooltips.hidePrivate")}
         tooltipLabel={t("settings.help")}
       >
         <Switch
-          aria-label={t("profile.settingDisplayPrivate")}
-          checked={userStore.profilSettings.displayPrivate}
-          onChange={(checked) => setProfilSetting("displayPrivate", checked)}
+          aria-label={t("profile.settingHidePrivate")}
+          checked={!!userStore.profilSettings.hidePrivate}
+          onChange={(checked) => setProfilSetting("hidePrivate", checked)}
         />
       </SettingRow>
       <SettingRow

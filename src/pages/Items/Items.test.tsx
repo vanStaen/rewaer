@@ -18,6 +18,8 @@ const mockSetSelectedItem = jest.fn((item: Item | null) =>
   }),
 );
 
+const mockSetShowPrivateItems = jest.fn();
+
 const mockItemsStore = observable({
   items: mockItems,
   isLoading: false,
@@ -30,7 +32,7 @@ const mockItemsStore = observable({
   searchQuery: "",
   sortOrder: "newest",
   loadItems: jest.fn(),
-  setShowPrivateItems: jest.fn(),
+  setShowPrivateItems: (show: boolean) => mockSetShowPrivateItems(show),
   setShowOnlyPrivateItems: jest.fn(),
   setSearchQuery: jest.fn(),
   setSortOrder: jest.fn(),
@@ -52,8 +54,15 @@ jest.mock("./itemsStore", () => ({
 jest.mock("@stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
 }));
+const mockUserStore: {
+  id: number;
+  isLoading: boolean;
+  profilSettings: Record<string, unknown> | null;
+} = { id: 1, isLoading: false, profilSettings: null };
 jest.mock("@stores/userStore/userStore.js", () => ({
-  userStore: { id: 1, isLoading: false, profilSettings: null },
+  get userStore() {
+    return mockUserStore;
+  },
 }));
 jest.mock("@stores/pageStore/pageStore.js", () => ({
   pageStore: { setMenuSelected: jest.fn() },
@@ -173,5 +182,23 @@ describe("Items routing", () => {
         link: { to: "/items/quickedits", label: "items.missingTagsAlertLink" },
       }),
     );
+  });
+
+  describe("private items", () => {
+    afterEach(() => {
+      mockUserStore.profilSettings = null;
+    });
+
+    it("shows them when the hide setting is not set", () => {
+      mockUserStore.profilSettings = {};
+      renderAt("/items");
+      expect(mockSetShowPrivateItems).toHaveBeenLastCalledWith(true);
+    });
+
+    it("hides them when the user chose to hide them", () => {
+      mockUserStore.profilSettings = { hidePrivate: true };
+      renderAt("/items");
+      expect(mockSetShowPrivateItems).toHaveBeenLastCalledWith(false);
+    });
   });
 });

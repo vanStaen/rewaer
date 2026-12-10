@@ -37,7 +37,7 @@ export const Items: React.FC = observer(() => {
     itemsStore.loadItems();
     pageStore.setMenuSelected("items");
     if (userStore.profilSettings) {
-      itemsStore.setShowPrivateItems(userStore.profilSettings.displayPrivate);
+      itemsStore.setShowPrivateItems(!userStore.profilSettings.hidePrivate);
     }
   }, [itemsStore.isOutOfDate, userStore.profilSettings]);
 
