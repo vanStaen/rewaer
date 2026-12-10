@@ -6,7 +6,7 @@ import {
   waitFor,
   act,
 } from "@testing-library/react";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Route, Routes } from "react-router-dom";
 import { notification } from "antd";
 import { NewPassword } from "./NewPassword";
 import { postTokenVerify } from "./postTokenVerify";
@@ -61,6 +61,10 @@ describe("NewPassword", () => {
     mockPostTokenVerify.mockResolvedValue(true);
     mockPostChangePassword.mockResolvedValue(true);
     mockLocation.href = "";
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it("renders the component with correct form elements", () => {
@@ -164,6 +168,40 @@ describe("NewPassword", () => {
         placement: "topLeft",
       });
     });
+  });
+
+  it("goes to the login page through the router after the change", async () => {
+    jest.useFakeTimers();
+    const hrefBefore = window.location.href;
+    render(
+      <MemoryRouter initialEntries={["/recoverpwd/test-token-123"]}>
+        <Routes>
+          <Route path="/" element={<p>home page</p>} />
+          <Route path="/recoverpwd/:key" element={<NewPassword />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await act(async () => {
+      fireEvent.change(screen.getByPlaceholderText("login.chooseNewPassword"), {
+        target: { value: "newPassword123" },
+      });
+      fireEvent.change(
+        screen.getByPlaceholderText("login.pleaseConfirmNewPassword"),
+        { target: { value: "newPassword123" } },
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: /login.updatePassword/i }),
+      );
+    });
+    await waitFor(() => expect(mockNotification.success).toHaveBeenCalled());
+    expect(screen.queryByText("home page")).not.toBeInTheDocument();
+
+    await act(async () => {
+      jest.advanceTimersByTime(3000);
+    });
+    expect(screen.getByText("home page")).toBeInTheDocument();
+    expect(window.location.href).toBe(hrefBefore);
   });
 
   it("shows warning notification on failed password change", async () => {

@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { LoadingOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
+import { useGoHome } from "@hooks/useGoHome";
 import { postEmailVerified } from "./postEmailVerified";
 import { LanguageDropDown } from "@components/LanguageDropDown/LanguageDropDown";
 
@@ -13,21 +14,29 @@ export const EmailVerified = () => {
   const [isVerified, setIsVerified] = useState(false);
   const { t } = useTranslation();
   const params = useParams();
+  const goHome = useGoHome();
+  const redirectTimeout = useRef(null);
+
+  // To the login page. Replace: the verification link is used up, "back"
+  // should not post it again
+  const goToLogin = useCallback(() => goHome({ replace: true }), [goHome]);
 
   const emailIsVerified = useCallback(async () => {
     const success = await postEmailVerified(params.verifyCode);
     if (success) {
       setIsVerified(true);
-      setTimeout(() => {
-        document.location.href = "/";
-      }, 10000);
+      redirectTimeout.current = setTimeout(goToLogin, 10000);
     }
     setIsLoading(false);
-  }, [params.verifyCode]);
+  }, [params.verifyCode, goToLogin]);
 
   useEffect(() => {
     emailIsVerified();
   }, [emailIsVerified]);
+
+  // A full page load used to cancel the timer; within the app, stop it when
+  // the user leaves the page (e.g. by clicking the link) before it fires
+  useEffect(() => () => clearTimeout(redirectTimeout.current), []);
 
   return (
     <div>
@@ -47,12 +56,7 @@ export const EmailVerified = () => {
               <br />
               <div className="emailVerified__link">
                 {t("login.redirectedToThe")}{" "}
-                <span
-                  className="link"
-                  onClick={() => {
-                    document.location.href = "/";
-                  }}
-                >
+                <span className="link" onClick={goToLogin}>
                   {" "}
                   {t("login.loginPage")}.
                 </span>
@@ -68,12 +72,7 @@ export const EmailVerified = () => {
               <br />
               <div className="emailVerified__link">
                 {t("login.whatCanYouDo")}
-                <span
-                  className="link"
-                  onClick={() => {
-                    document.location.href = "/";
-                  }}
-                >
+                <span className="link" onClick={goToLogin}>
                   {" "}
                   {t("login.loginPage")}
                 </span>
