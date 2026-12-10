@@ -17,6 +17,14 @@ jest.mock("../contact", () => ({
   setContactThreadResolved: jest.fn(),
 }));
 
+jest.mock("@hooks/useMediaUrl", () => ({
+  useMediaUrl: (media: string | null) => [
+    media ? `https://cdn.test/${media}` : null,
+    false,
+    false,
+  ],
+}));
+
 const message = (id: number, text: string, fromAdmin = false) => ({
   id,
   text,
@@ -35,7 +43,7 @@ const data = {
         userName: "bob",
         firstName: "Bob",
         lastName: null,
-        avatar: null,
+        avatar: "bob.jpg",
         archived: false,
       },
       visitor: null,
@@ -92,6 +100,20 @@ describe("ContactTab", () => {
     expect(
       screen.getByText("No open conversation: all resolved."),
     ).toBeInTheDocument();
+  });
+
+  it("shows the avatar of the user in the thread card", async () => {
+    await renderTab();
+    const card = screen.getByRole("button", { name: /@bob/ });
+    expect(card.querySelector("img")).toHaveAttribute(
+      "src",
+      "https://cdn.test/bob.jpg",
+    );
+    // A visitor has no avatar: their initial
+    fireEvent.click(screen.getByText("Resolved (1)"));
+    const visitorCard = screen.getByRole("button", { name: /Ann/ });
+    expect(visitorCard.querySelector("img")).toBeNull();
+    expect(visitorCard).toHaveTextContent(/^A/);
   });
 
   it("reads a thread and answers a user as rewaer", async () => {

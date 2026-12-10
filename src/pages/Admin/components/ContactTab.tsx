@@ -1,12 +1,24 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, Button, Empty, Input, Segmented, Spin, message } from "antd";
+import {
+  Alert,
+  Avatar,
+  Button,
+  Empty,
+  Input,
+  Segmented,
+  Spin,
+  message,
+} from "antd";
 import {
   CheckOutlined,
   MailOutlined,
   SendOutlined,
   UndoOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 import { Link } from "react-router-dom";
+
+import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard/FriendAvatar";
 
 import { getProfilePath } from "@helpers/routes";
 import { AdminContact, ContactThread } from "../adminTypes";
@@ -26,6 +38,32 @@ const threadName = (thread: ContactThread): string =>
       ? `@${thread.user.userName}`
       : `Deleted account (#${thread.user.id})`
     : (thread.visitor?.name ?? "Visitor");
+
+const AVATAR_SIZE = 36;
+
+/** The avatar of the user; an initial for a visitor, an icon for a deleted account */
+const ThreadAvatar: React.FC<{ thread: ContactThread }> = ({ thread }) => {
+  if (thread.user?.userName) {
+    return (
+      <FriendAvatar
+        friend={{
+          id: thread.user.id,
+          userName: thread.user.userName,
+          avatar: thread.user.avatar,
+        }}
+        size={AVATAR_SIZE}
+      />
+    );
+  }
+  if (thread.visitor?.name) {
+    return (
+      <Avatar size={AVATAR_SIZE}>
+        {thread.visitor.name.charAt(0).toUpperCase()}
+      </Avatar>
+    );
+  }
+  return <Avatar size={AVATAR_SIZE} icon={<UserOutlined />} />;
+};
 
 const formatTime = (iso: string) =>
   `${formatDate(iso)}, ${new Date(iso).toLocaleTimeString([], {
@@ -205,26 +243,31 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
                     }
                     onClick={() => select(thread)}
                   >
-                    <span className="contactTab__threadTop">
-                      <span className="contactTab__threadName">
-                        {threadName(thread)}
-                      </span>
-                      {thread.unreadCount > 0 && (
-                        <span className="contactTab__count">
-                          {thread.unreadCount}
+                    <span className="contactTab__avatar" aria-hidden="true">
+                      <ThreadAvatar thread={thread} />
+                    </span>
+                    <span className="contactTab__threadBody">
+                      <span className="contactTab__threadTop">
+                        <span className="contactTab__threadName">
+                          {threadName(thread)}
                         </span>
-                      )}
-                    </span>
-                    <span className="contactTab__threadMeta">
-                      {thread.visitor
-                        ? `Visitor · ${thread.visitor.email}`
-                        : "User"}
-                      {" · "}
-                      {formatDate(last.createdAt)}
-                    </span>
-                    <span className="contactTab__preview">
-                      {last.fromAdmin && "You: "}
-                      {last.text}
+                        {thread.unreadCount > 0 && (
+                          <span className="contactTab__count">
+                            {thread.unreadCount}
+                          </span>
+                        )}
+                      </span>
+                      <span className="contactTab__threadMeta">
+                        {thread.visitor
+                          ? `Visitor · ${thread.visitor.email}`
+                          : "User"}
+                        {" · "}
+                        {formatDate(last.createdAt)}
+                      </span>
+                      <span className="contactTab__preview">
+                        {last.fromAdmin && "You: "}
+                        {last.text}
+                      </span>
                     </span>
                   </button>
                 </li>
