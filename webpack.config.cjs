@@ -3,8 +3,15 @@ const CopyPlugin = require("copy-webpack-plugin");
 const webpack = require("webpack");
 const path = require("path");
 
+// Build targets:
+// - web (default): served by the Express server from build/, at the site root.
+// - native (BUILD_TARGET=native, `npm run build:native`): bundled into the
+//   Capacitor iOS app and served from capacitor://localhost, so it uses the
+//   absolute production URLs and relative asset paths, in build-native/.
 module.exports = (_env, argv) => {
+  const isNative = process.env.BUILD_TARGET === "native";
   const isProd = argv.mode === "production";
+  const useProdUrls = isProd || isNative;
 
   return {
     devtool: "source-map",
@@ -17,21 +24,28 @@ module.exports = (_env, argv) => {
     entry: { index: "./src/index.js" },
     mode: isProd ? "production" : "development",
     output: {
-      path: path.resolve(__dirname, "build"),
-      publicPath: "/",
+      path: path.resolve(__dirname, isNative ? "build-native" : "build"),
+      // "auto": webpack resolves assets next to index.js at runtime, so they
+      // load from any origin or sub-path and after client-side navigation to
+      // nested routes (a plain "./" would resolve against /looks/… there).
+      publicPath: isNative ? "auto" : "/",
     },
     plugins: [
       new HtmlWebpackPlugin({
         template: "./public/index.html",
+        // The web app needs <base href="/"> for deep links; the native bundle
+        // must resolve its files relative to index.html.
+        baseHref: isNative ? null : "/",
       }),
       new webpack.DefinePlugin({
         "process.env.API_URL": JSON.stringify(
-          isProd ? "https://rewaer.com" : "http://localhost:5001",
+          useProdUrls ? "https://rewaer.com" : "http://localhost:5001",
         ),
         "process.env.HOST_URL": JSON.stringify(
-          isProd ? "https://www.rewaer.com" : "http://localhost:3003",
+          useProdUrls ? "https://www.rewaer.com" : "http://localhost:3003",
         ),
         "process.env.PROD": isProd,
+        "process.env.NATIVE": isNative,
       }),
       new CopyPlugin({
         patterns: [
