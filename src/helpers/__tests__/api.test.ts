@@ -26,6 +26,24 @@ describe("api helpers", () => {
     );
   });
 
+  it("apiFetch sends FormData as is, without a JSON Content-Type", async () => {
+    mockFetch.mockResolvedValue(response(200));
+    const data = new FormData();
+    data.append("bucket", "items");
+    await apiFetch("/upload", "POST", data);
+    expect(mockFetch).toHaveBeenCalledWith("http://api.example.com/upload", {
+      method: "POST",
+      body: data,
+    });
+  });
+
+  it("apiFetch rejects with a network ApiError when an upload cannot reach the server", async () => {
+    mockFetch.mockRejectedValue(new TypeError("Failed to fetch"));
+    await expect(
+      apiFetch("/upload", "POST", new FormData()),
+    ).rejects.toMatchObject({ kind: "network" });
+  });
+
   it("apiFetch sends no body when none is given", async () => {
     mockFetch.mockResolvedValue(response(200));
     await apiFetch("/auth/access/", "GET");
