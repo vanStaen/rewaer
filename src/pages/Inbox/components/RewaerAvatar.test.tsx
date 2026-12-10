@@ -11,21 +11,4 @@ describe("RewaerAvatar", () => {
     expect(svg).toHaveAttribute("height", "44");
     expect(svg).toHaveAttribute("aria-hidden", "true");
   });
-
-  it("gives each avatar its own SVG ids", () => {
-    const { container } = render(
-      <>
-        <RewaerAvatar size={44} />
-        <RewaerAvatar size={40} />
-      </>,
-    );
-    const ids = Array.from(container.querySelectorAll("[id]")).map(
-      (el) => el.id,
-    );
-    expect(new Set(ids).size).toBe(ids.length);
-    container.querySelectorAll("[clip-path]").forEach((el) => {
-      const ref = el.getAttribute("clip-path")?.match(/url\(#(.*)\)/)?.[1];
-      expect(ids).toContain(ref);
-    });
-  });
 });

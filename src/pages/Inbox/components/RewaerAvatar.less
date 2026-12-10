@@ -8,28 +8,32 @@
     fill: var(--rw-accent);
   }
 
-  // The long shadow fades from the dark of the accent to nothing
-  &__shadowStart,
-  &__shadowEnd {
-    stop-color: #000;
-  }
-
-  &__hanger {
+  &__stitches,
+  &__letter,
+  &__thread {
     fill: none;
     stroke: var(--rw-on-accent);
-    stroke-width: 3.6;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  &__sparkle {
-    fill: var(--rw-on-accent);
+  // The seam around the edge of the patch
+  &__stitches {
+    stroke-width: 1.6;
+    stroke-dasharray: 3.2 2.6;
+    opacity: 0.7;
   }
-}
 
-[data-theme="dark"] .rewaerAvatar {
-  &__shadowStart,
-  &__shadowEnd {
-    stop-color: var(--rw-on-accent);
+  &__letter {
+    stroke-width: 6.5;
+  }
+
+  &__thread {
+    stroke-width: 1.6;
+    opacity: 0.85;
+  }
+
+  &__threadEnd {
+    fill: var(--rw-on-accent);
   }
 }
