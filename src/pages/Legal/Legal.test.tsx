@@ -1,5 +1,5 @@
 import React from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import i18n from "@lib/i18n";
@@ -80,6 +80,21 @@ describe("Legal", () => {
       "href",
       "/",
     );
+  });
+
+  it("switches the language next to the binding version note", async () => {
+    await act(() => i18n.changeLanguage("en"));
+    renderLegal("privacy");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Privacy Policy" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Deutsch"));
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Datenschutzerklärung",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("leaves the links to the app footer once logged in", () => {

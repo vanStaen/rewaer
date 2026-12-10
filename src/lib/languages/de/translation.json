@@ -1249,6 +1249,7 @@
     },
     "lastUpdated": "Stand: {{date}}",
     "bindingVersion": "",
+    "language": "Sprache",
     "backHome": "Zurück zu rewaer",
     "impressum": {
       "title": "Impressum",

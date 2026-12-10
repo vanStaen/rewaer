@@ -1,10 +1,12 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { Segmented } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
 import { LegalLinks } from "@components/LegalLinks/LegalLinks";
 import { authStore } from "@stores/authStore/authStore";
+import { LOCALES } from "@lib/data/locales";
 import {
   LEGAL_LAST_UPDATED,
   LEGAL_OPERATOR,
@@ -20,6 +22,13 @@ interface LegalSection {
   title: string;
   content: LegalBlock[];
 }
+
+// Each language in its own name, so that anyone finds theirs
+const LANGUAGES = [
+  { value: "de", label: "Deutsch" },
+  { value: "en", label: "English" },
+  { value: "fr", label: "Français" },
+];
 
 interface LegalProps {
   page: LegalPageKey;
@@ -49,6 +58,15 @@ export const Legal: React.FC<LegalProps> = observer(({ page }) => {
     dateStyle: "long",
   }).format(new Date(LEGAL_LAST_UPDATED));
   const bindingVersion = t("legal.bindingVersion");
+  const language = i18n.language.slice(0, 2);
+
+  // Only for reading: the language of the account does not change
+  const changeLanguage = (value: string) => {
+    const locale = LOCALES[value as keyof typeof LOCALES];
+    if (locale) {
+      i18n.changeLanguage(locale);
+    }
+  };
 
   return (
     <div className="legal__main">
@@ -59,7 +77,16 @@ export const Legal: React.FC<LegalProps> = observer(({ page }) => {
           <p className="legal__meta">
             {t("legal.lastUpdated", { date: lastUpdated })}
           </p>
-          {bindingVersion && <p className="legal__meta">{bindingVersion}</p>}
+          <div className="legal__language">
+            {bindingVersion && <p className="legal__meta">{bindingVersion}</p>}
+            <Segmented
+              size="small"
+              aria-label={t("legal.language")}
+              options={LANGUAGES}
+              value={language}
+              onChange={(value) => changeLanguage(String(value))}
+            />
+          </div>
         </header>
 
         {isSectionList(sections) &&

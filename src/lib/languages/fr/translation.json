@@ -1253,6 +1253,7 @@
     },
     "lastUpdated": "Dernière mise à jour : {{date}}",
     "bindingVersion": "Cette traduction est fournie pour ta commodité. Seule la version allemande fait foi.",
+    "language": "Langue",
     "backHome": "Retour à rewaer",
     "impressum": {
       "title": "Mentions légales (Impressum)",

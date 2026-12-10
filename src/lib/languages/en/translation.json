@@ -1251,6 +1251,7 @@
     },
     "lastUpdated": "Last updated: {{date}}",
     "bindingVersion": "This translation is provided for your convenience. Only the German version is legally binding.",
+    "language": "Language",
     "backHome": "Back to rewaer",
     "impressum": {
       "title": "Legal notice (Impressum)",
