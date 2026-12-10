@@ -1,7 +1,9 @@
 // Who runs rewaer, as shown in the Impressum, the privacy policy and the
 // terms of service (§ 5 DDG, Art. 13 GDPR). The legal texts themselves are in
 // the translation files, under "legal".
-// TODO(owner): fill in the street, city and phone before going live: an
+// The contact form is the second quick way to reach us that § 5 DDG asks
+// for, next to the email: no phone number is needed.
+// TODO(owner): fill in the street and city before going live: an
 // Impressum without a postal address is not compliant.
 
 export const CONTACT_EMAIL = "info@rewaer.com";
@@ -17,7 +19,7 @@ export const LEGAL_OPERATOR = {
   city: "[PLZ Ort]",
   country: "Deutschland",
   email: CONTACT_EMAIL,
-  phone: "[Telefonnummer]",
+  contactUrl: "rewaer.com/contact",
 };
 
 /** Date of the current version of the legal texts (YYYY-MM-DD) */

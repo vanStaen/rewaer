@@ -1251,7 +1251,7 @@
         },
         {
           "title": "Contact",
-          "content": ["E-mail : {{email}}\nTéléphone : {{phone}}"]
+          "content": ["E-mail : {{email}}\nFormulaire de contact : {{contactUrl}}"]
         },
         {
           "title": "Responsable du contenu selon le § 18, al. 2 MStV",

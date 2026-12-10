@@ -1247,7 +1247,7 @@
         },
         {
           "title": "Kontakt",
-          "content": ["E-Mail: {{email}}\nTelefon: {{phone}}"]
+          "content": ["E-Mail: {{email}}\nKontaktformular: {{contactUrl}}"]
         },
         {
           "title": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV",
