@@ -4,7 +4,6 @@ import { Spin } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "./itemsStore";
-import { authStore } from "@stores/authStore/authStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { ItemDetail } from "./ItemDetail/ItemDetail";
@@ -18,6 +17,7 @@ import { getItemsMissingInfo } from "./helpers/getMissingInfo";
 import { ITEMS_QUICK_EDIT_PATH } from "@helpers/routes";
 import { useRoutedElement } from "@hooks/useRoutedElement";
 import { NotFound } from "@pages/NotFound/NotFound";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "./Items.less";
 
@@ -41,11 +41,7 @@ export const Items: React.FC = observer(() => {
     }
   }, [itemsStore.isOutOfDate, userStore.profilSettings]);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   useEffect(() => {
     if (!itemsStore.selectedItem) {

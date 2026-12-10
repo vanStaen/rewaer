@@ -7,7 +7,6 @@ import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "../itemsStore";
 import { updateItem } from "../itemApi";
-import { authStore } from "@stores/authStore/authStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
@@ -30,6 +29,7 @@ import { notifyError } from "@helpers/notifyError";
 import { ITEMS_PATH } from "@helpers/routes";
 import { Item, ItemInput } from "@type/itemTypes";
 import { QuickEditRow } from "./QuickEditRow";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "./QuickEdit.less";
 
@@ -83,11 +83,7 @@ export const QuickEdit: React.FC = observer(() => {
     if (itemsStore.isOutOfDate) itemsStore.loadItems();
   }, [itemsStore.isOutOfDate]);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   const isReady =
     !itemsStore.isLoading &&
