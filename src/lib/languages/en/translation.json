@@ -594,6 +594,7 @@
     "edit": "Edit",
     "sharedBy": "Shared with you by {{userName}}",
     "titleRequired": "Please give this item a title",
+    "searchImageOnGoogle": "Search this picture on Google",
     "status": {
       "S0": "Available",
       "S1": "For sale",

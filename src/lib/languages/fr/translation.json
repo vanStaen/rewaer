@@ -596,6 +596,7 @@
     "edit": "Modifier",
     "sharedBy": "Partagé avec vous par {{userName}}",
     "titleRequired": "Merci de donner un titre à ce vêtement",
+    "searchImageOnGoogle": "Rechercher cette image sur Google",
     "status": {
       "S0": "Disponible",
       "S1": "À vendre",

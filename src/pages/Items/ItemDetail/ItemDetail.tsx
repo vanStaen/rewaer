@@ -33,6 +33,7 @@ import { ItemStatusCard } from "./components/ItemStatusCard/ItemStatusCard";
 import { ItemLocationCard } from "./components/ItemLocationCard/ItemLocationCard";
 import { ItemFriendsCard } from "./components/ItemFriendsCard/ItemFriendsCard";
 import { ItemLooksCard } from "./components/ItemLooksCard/ItemLooksCard";
+import { ImageSearchLink } from "./components/ImageSearchLink/ImageSearchLink";
 
 import "./ItemDetail.less";
 
@@ -172,6 +173,8 @@ export const ItemDetail: React.FC = observer(() => {
           )}
         </div>
       </div>
+
+      <ImageSearchLink mediaId={item.mediaId} />
 
       {!isSharedItem && (
         <EditItemModal
