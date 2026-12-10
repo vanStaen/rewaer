@@ -151,6 +151,55 @@ describe("contactService.getAdminThreads", () => {
     });
     // The answer of the team is not unread for the team
     expect(unreadCount).toBe(2);
+    expect(threads[0].resolved).toBe(false);
+  });
+
+  it("shows a thread as resolved until a new message reopens it", async () => {
+    Contactmessage.findAll.mockResolvedValue([
+      created({ id: 1, userId: 2, text: "a", resolved: true }),
+      created({ id: 2, visitorEmail: "ann@example.com", resolved: true }),
+      created({ id: 3, visitorEmail: "ann@example.com", resolved: false }),
+    ]);
+    User.findAll.mockResolvedValue([
+      { id: 2, userName: "bob", profilSettings: "{}" },
+    ]);
+    const { threads } = await contactService.getAdminThreads();
+    const byKey = Object.fromEntries(threads.map((t) => [t.key, t]));
+    expect(byKey["user-2"].resolved).toBe(true);
+    expect(byKey["visitor-ann@example.com"].resolved).toBe(false);
+  });
+});
+
+describe("contactService.setThreadResolved", () => {
+  it("resolves a thread and reads it", async () => {
+    await contactService.setThreadResolved("user-2", true);
+    expect(Contactmessage.update).toHaveBeenCalledWith(
+      { resolved: true },
+      { where: { userId: 2 } },
+    );
+    expect(Contactmessage.update).toHaveBeenCalledWith(
+      { read: true },
+      { where: { userId: 2, fromAdmin: false, read: false } },
+    );
+  });
+
+  it("reopens a thread without reading it", async () => {
+    await contactService.setThreadResolved("visitor-ann@example.com", false);
+    expect(Contactmessage.update).toHaveBeenCalledTimes(1);
+    expect(Contactmessage.update).toHaveBeenCalledWith(
+      { resolved: false },
+      { where: { userId: null, visitorEmail: "ann@example.com" } },
+    );
+  });
+
+  it("refuses an invalid key or value", async () => {
+    await expect(contactService.setThreadResolved("nope")).rejects.toThrow(
+      "Invalid thread",
+    );
+    await expect(
+      contactService.setThreadResolved("user-2", "yes"),
+    ).rejects.toThrow("Invalid resolved value");
+    expect(Contactmessage.update).not.toHaveBeenCalled();
   });
 });
 

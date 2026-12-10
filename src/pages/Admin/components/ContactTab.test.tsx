@@ -7,12 +7,14 @@ import {
   fetchAdminContact,
   markContactThreadRead,
   replyToContact,
+  setContactThreadResolved,
 } from "../contact";
 
 jest.mock("../contact", () => ({
   fetchAdminContact: jest.fn(),
   markContactThreadRead: jest.fn(),
   replyToContact: jest.fn(),
+  setContactThreadResolved: jest.fn(),
 }));
 
 jest.mock("@hooks/useMediaUrl", () => ({
@@ -47,6 +49,7 @@ const data = {
       visitor: null,
       messages: [message(1, "The app is great")],
       unreadCount: 1,
+      resolved: false,
     },
     {
       key: "visitor-ann@example.com",
@@ -54,6 +57,7 @@ const data = {
       visitor: { name: "Ann", email: "ann@example.com" },
       messages: [message(2, "How do I sign up?")],
       unreadCount: 1,
+      resolved: true,
     },
   ],
 };
@@ -74,11 +78,28 @@ describe("ContactTab", () => {
     (fetchAdminContact as jest.Mock).mockResolvedValue(data);
   });
 
-  it("lists the threads of users and visitors", async () => {
+  it("lists the open threads, and the resolved ones under their filter", async () => {
     const onUnreadCount = await renderTab();
+    expect(screen.getByText("Open (1)")).toBeInTheDocument();
+    expect(screen.getByText("Resolved (1)")).toBeInTheDocument();
     expect(screen.getByText("@bob")).toBeInTheDocument();
-    expect(screen.getByText("Ann")).toBeInTheDocument();
+    expect(screen.queryByText("Ann")).not.toBeInTheDocument();
     expect(onUnreadCount).toHaveBeenCalledWith(2);
+
+    fireEvent.click(screen.getByText("Resolved (1)"));
+    expect(screen.getByText("Ann")).toBeInTheDocument();
+    expect(screen.queryByText("@bob")).not.toBeInTheDocument();
+  });
+
+  it("says when no conversation is open", async () => {
+    (fetchAdminContact as jest.Mock).mockResolvedValue({
+      ...data,
+      threads: [data.threads[1]],
+    });
+    await renderTab();
+    expect(
+      screen.getByText("No open conversation: all resolved."),
+    ).toBeInTheDocument();
   });
 
   it("shows the avatar of the user in the thread card", async () => {
@@ -89,6 +110,7 @@ describe("ContactTab", () => {
       "https://cdn.test/bob.jpg",
     );
     // A visitor has no avatar: their initial
+    fireEvent.click(screen.getByText("Resolved (1)"));
     const visitorCard = screen.getByRole("button", { name: /Ann/ });
     expect(visitorCard.querySelector("img")).toBeNull();
     expect(visitorCard).toHaveTextContent(/^A/);
@@ -111,6 +133,7 @@ describe("ContactTab", () => {
 
   it("answers a visitor by email", async () => {
     await renderTab();
+    fireEvent.click(screen.getByText("Resolved (1)"));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Ann/ }));
     });
@@ -119,6 +142,32 @@ describe("ContactTab", () => {
     ).toHaveAttribute(
       "href",
       expect.stringContaining("mailto:ann@example.com"),
+    );
+  });
+
+  it("marks a thread as resolved", async () => {
+    await renderTab();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Mark as resolved/ }));
+    });
+    expect(setContactThreadResolved).toHaveBeenCalledWith("user-2", true);
+  });
+
+  it("reopens a resolved thread", async () => {
+    await renderTab();
+    fireEvent.click(screen.getByText("Resolved (1)"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Ann/ }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Reopen/ }));
+    });
+    expect(setContactThreadResolved).toHaveBeenCalledWith(
+      "visitor-ann@example.com",
+      false,
     );
   });
 });
