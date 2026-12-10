@@ -5,6 +5,8 @@ import { moderationService } from "./moderationService.js";
 import { notificationService } from "./notificationService.js";
 import { mailService } from "./mailService.js";
 
+process.env.AUTH_SECRET_KEY = "test-secret";
+
 jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
 jest.mock("../../models/Usersfriend.js", () => {
   const Usersfriend = jest.fn();
@@ -73,7 +75,9 @@ describe("friendService.addFriendRequest", () => {
         firstName: "Bob",
         userName: "alice",
         link: "https://rewaer.com/user/alice",
-        settingsLink: "https://rewaer.com/editsettings",
+        settingsLink: expect.stringMatching(
+          /^https:\/\/rewaer\.com\/email-preferences\/2-[\w-]{43}$/,
+        ),
       },
     );
   });

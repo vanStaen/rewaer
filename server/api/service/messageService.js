@@ -5,6 +5,7 @@ import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
 import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
+import { emailPreferencesPage } from "./emailPreferencesService.js";
 import { wantsEmail } from "../../lib/emailSettings.js";
 import {
   HIDE_PROFILE_TO_STRANGERS,
@@ -146,7 +147,7 @@ const sendNewMessageEmail = async (sender, recipientId, isRequest) => {
       link: `https://${MAIN_DOMAIN}/inbox/${encodeURIComponent(
         sender.userName,
       )}`,
-      settingsLink: `https://${MAIN_DOMAIN}/editsettings`,
+      settingsLink: emailPreferencesPage(recipient.id, recipient.email),
       isRequest,
     });
   } catch (err) {

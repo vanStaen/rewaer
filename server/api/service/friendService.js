@@ -2,6 +2,7 @@ import { Usersfriend } from "../../models/Usersfriend.js";
 import { notificationService } from "./notificationService.js";
 import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
+import { emailPreferencesPage } from "./emailPreferencesService.js";
 import { User } from "../../models/User.js";
 import { wantsEmail } from "../../lib/emailSettings.js";
 
@@ -39,7 +40,7 @@ const sendFriendRequestEmail = async (userId, friendId) => {
       firstName: recipient.firstName,
       userName: sender.userName,
       link: `https://${MAIN_DOMAIN}/user/${encodeURIComponent(sender.userName)}`,
-      settingsLink: `https://${MAIN_DOMAIN}/editsettings`,
+      settingsLink: emailPreferencesPage(recipient.id, recipient.email),
     });
   } catch (err) {
     console.error("Could not send the friend request email:", err);
