@@ -17,7 +17,8 @@ export class LooksStore {
   selectedLook: Look | null = null;
   originalScrollPosition: number | null = null;
   lastKnownScrollPosition: number | null = null;
-  showPrivateLooks: boolean = userStore.profilSettings?.displayPrivate;
+  // Private looks are shown unless the user chose to hide them
+  showPrivateLooks: boolean = !userStore.profilSettings?.hidePrivate;
   showOnlyPrivateLooks: boolean = false;
   sortOrder: LooksSortOrder = "newest";
   searchQuery: string = "";

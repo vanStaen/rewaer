@@ -34,7 +34,7 @@ jest.mock("../../../stores/userStore/userStore.js", () => ({
     gender: 1,
     profilSettings: {
       displayArchived: false,
-      displayPrivate: true,
+      hidePrivate: false,
       showLookItemGrid: false,
     },
     emailSettings: {},
@@ -101,8 +101,8 @@ describe("DisplaySettings", () => {
       screen.getByRole("switch", { name: "profile.settingShowArchived" }),
     ).not.toBeChecked();
     expect(
-      screen.getByRole("switch", { name: "profile.settingDisplayPrivate" }),
-    ).toBeChecked();
+      screen.getByRole("switch", { name: "profile.settingHidePrivate" }),
+    ).not.toBeChecked();
     expect(
       screen.getByRole("switch", { name: "profile.settingShowLookItemGrid" }),
     ).not.toBeChecked();
@@ -158,16 +158,16 @@ describe("DisplaySettings", () => {
     );
     expect(updateSettings).toHaveBeenLastCalledWith(userStore.emailSettings, {
       displayArchived: true,
-      displayPrivate: true,
+      hidePrivate: false,
       showLookItemGrid: false,
     });
 
     fireEvent.click(
-      screen.getByRole("switch", { name: "profile.settingDisplayPrivate" }),
+      screen.getByRole("switch", { name: "profile.settingHidePrivate" }),
     );
     expect(updateSettings).toHaveBeenLastCalledWith(userStore.emailSettings, {
       displayArchived: false,
-      displayPrivate: false,
+      hidePrivate: true,
       showLookItemGrid: false,
     });
   });
@@ -180,7 +180,7 @@ describe("DisplaySettings", () => {
     );
     expect(updateSettings).toHaveBeenLastCalledWith(userStore.emailSettings, {
       displayArchived: false,
-      displayPrivate: true,
+      hidePrivate: false,
       showLookItemGrid: true,
     });
   });
@@ -193,7 +193,7 @@ describe("DisplaySettings", () => {
     );
     expect(updateSettings).toHaveBeenLastCalledWith(userStore.emailSettings, {
       displayArchived: false,
-      displayPrivate: true,
+      hidePrivate: false,
       showLookItemGrid: false,
       showMissingInfo: false,
     });
@@ -213,7 +213,7 @@ describe("DisplaySettings", () => {
     );
     expect(updateSettings).toHaveBeenLastCalledWith(userStore.emailSettings, {
       displayArchived: false,
-      displayPrivate: true,
+      hidePrivate: false,
       showLookItemGrid: false,
       profileLooksWithPictureOnly: true,
     });

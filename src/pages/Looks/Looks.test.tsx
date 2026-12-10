@@ -18,6 +18,8 @@ const mockSetSelectedLook = jest.fn((look: Look | null) =>
   }),
 );
 
+const mockSetShowPrivateLooks = jest.fn();
+
 const mockLooksStore = observable({
   looks: mockLooks,
   isLoading: false,
@@ -30,7 +32,7 @@ const mockLooksStore = observable({
   searchQuery: "",
   sortOrder: "newest",
   loadLooks: jest.fn(),
-  setShowPrivateLooks: jest.fn(),
+  setShowPrivateLooks: (show: boolean) => mockSetShowPrivateLooks(show),
   setShowOnlyPrivateLooks: jest.fn(),
   setSearchQuery: jest.fn(),
   setSortOrder: jest.fn(),
@@ -49,8 +51,14 @@ jest.mock("./looksStore", () => ({
 jest.mock("@stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
 }));
+const mockUserStore: {
+  isLoading: boolean;
+  profilSettings: Record<string, unknown> | null;
+} = { isLoading: false, profilSettings: null };
 jest.mock("@stores/userStore/userStore.js", () => ({
-  userStore: { isLoading: false, profilSettings: null },
+  get userStore() {
+    return mockUserStore;
+  },
 }));
 jest.mock("@stores/pageStore/pageStore.js", () => ({
   pageStore: { setMenuSelected: jest.fn() },
@@ -156,5 +164,23 @@ describe("Looks routing", () => {
     expect(screen.getByTestId("not-found")).toHaveTextContent("notFound.text");
     expect(screen.getByTestId("location")).toHaveTextContent("/looks/64");
     expect(mockSetSelectedLook).not.toHaveBeenCalled();
+  });
+
+  describe("private looks", () => {
+    afterEach(() => {
+      mockUserStore.profilSettings = null;
+    });
+
+    it("shows them when the hide setting is not set", () => {
+      mockUserStore.profilSettings = {};
+      renderAt("/looks");
+      expect(mockSetShowPrivateLooks).toHaveBeenLastCalledWith(true);
+    });
+
+    it("hides them when the user chose to hide them", () => {
+      mockUserStore.profilSettings = { hidePrivate: true };
+      renderAt("/looks");
+      expect(mockSetShowPrivateLooks).toHaveBeenLastCalledWith(false);
+    });
   });
 });
