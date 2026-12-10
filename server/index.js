@@ -31,6 +31,7 @@ import { router as AdminRouter } from "./api/controller/adminController.js";
 import { router as DevRouter } from "./api/controller/devController.js";
 import { router as HealthcheckRouter } from "./api/healthcheck.js";
 import { router as MaintenanceRouter } from "./api/controller/maintenanceController.js";
+import { router as EmailPreferencesRouter } from "./api/controller/emailPreferencesController.js";
 
 import "./lib/loadEnv.js";
 
@@ -115,6 +116,8 @@ app.use("/admin", AdminRouter);
 app.use("/dev", DevRouter);
 app.use("/healthcheck", HealthcheckRouter);
 app.use("/maintenance", MaintenanceRouter);
+// No login: the link in the emails (the page is /email-preferences/:token)
+app.use("/emailpreferences", EmailPreferencesRouter);
 
 // Start DB
 db.sequelize
