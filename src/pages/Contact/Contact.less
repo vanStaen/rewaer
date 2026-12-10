@@ -1,0 +1,42 @@
+@import url("../Items/itemsTokens.less");
+
+// One conversation, without the list: narrower than the inbox
+.contact {
+  max-width: 760px;
+
+  // Visitors have no menu: the thread fills the rest of the screen
+  .inboxThread {
+    height: calc(100vh - 220px);
+  }
+
+  &__home {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+
+  // Visitors have no menu or footer
+  &__main {
+    min-height: 100vh;
+  }
+
+  &__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+// In the colors of the app, visited or not
+#root .App a.contact__home {
+  &,
+  &:link,
+  &:visited {
+    color: @items-accent;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: @items-accent-hover;
+  }
+}

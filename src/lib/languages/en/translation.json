@@ -976,6 +976,17 @@
       "fashion": "Fashion",
       "nature": "Nature",
       "celebration": "Celebration"
+    },
+    "contact": {
+      "title": "Contact",
+      "pageSubtitle": "A question, an idea, a problem? Write to the rewaer team.",
+      "subtitle": "The rewaer team",
+      "intro": "A question, an idea, a problem? Write to us: we read every message.",
+      "notice": "The rewaer team reads every message and answers here, usually within a few days.",
+      "visitorNotice": "Leave your name and email: we will answer you by email.",
+      "sentByEmail": "Thanks, your message was sent! We will answer you by email.",
+      "name": "Your name",
+      "email": "Your email"
     }
   },
   "info": {
@@ -1163,12 +1174,7 @@
           "{{color}} Getaway",
           "{{color}} City Walk"
         ],
-        "plain": [
-          "Easy Sunday",
-          "Off Duty",
-          "Saturday Market",
-          "Everyday Hero"
-        ]
+        "plain": ["Easy Sunday", "Off Duty", "Saturday Market", "Everyday Hero"]
       },
       "evening": {
         "withColor": [
@@ -1176,11 +1182,7 @@
           "{{color}} Night Out",
           "{{color}} Rendezvous"
         ],
-        "plain": [
-          "Dinner Date",
-          "After Dark",
-          "Last Dance"
-        ]
+        "plain": ["Dinner Date", "After Dark", "Last Dance"]
       },
       "layered": {
         "withColor": [
@@ -1188,11 +1190,7 @@
           "{{color}} Commute",
           "{{color}} Downtown"
         ],
-        "plain": [
-          "Urban Explorer",
-          "Layer Up",
-          "Rush Hour"
-        ]
+        "plain": ["Urban Explorer", "Layer Up", "Rush Hour"]
       },
       "summer": {
         "withColor": [
@@ -1200,11 +1198,7 @@
           "{{color}} Riviera",
           "{{color}} Heatwave"
         ],
-        "plain": [
-          "Golden Hour",
-          "Terrace Season",
-          "Holiday Mood"
-        ]
+        "plain": ["Golden Hour", "Terrace Season", "Holiday Mood"]
       },
       "winter": {
         "withColor": [
@@ -1212,11 +1206,7 @@
           "{{color}} Fireside",
           "{{color}} Snowfall"
         ],
-        "plain": [
-          "Cozy Layers",
-          "Hot Chocolate",
-          "First Snow"
-        ]
+        "plain": ["Cozy Layers", "Hot Chocolate", "First Snow"]
       },
       "between": {
         "withColor": [
@@ -1224,20 +1214,11 @@
           "{{color}} Drizzle",
           "{{color}} Equinox"
         ],
-        "plain": [
-          "Falling Leaves",
-          "Spring Awakening",
-          "Sunny Spells"
-        ]
+        "plain": ["Falling Leaves", "Spring Awakening", "Sunny Spells"]
       },
       "rediscovered": {
-        "withColor": [
-          "{{color}} Comeback"
-        ],
-        "plain": [
-          "Second Chance",
-          "Hidden Gems"
-        ]
+        "withColor": ["{{color}} Comeback"],
+        "plain": ["Second Chance", "Hidden Gems"]
       }
     }
   },
@@ -1259,21 +1240,15 @@
       "sections": [
         {
           "title": "Information pursuant to § 5 DDG",
-          "content": [
-            "{{name}}\n{{street}}\n{{city}}\n{{country}}"
-          ]
+          "content": ["{{name}}\n{{street}}\n{{city}}\n{{country}}"]
         },
         {
           "title": "Contact",
-          "content": [
-            "Email: {{email}}\nPhone: {{phone}}"
-          ]
+          "content": ["Email: {{email}}\nPhone: {{phone}}"]
         },
         {
           "title": "Responsible for content pursuant to § 18 (2) MStV",
-          "content": [
-            "{{name}}, address as above."
-          ]
+          "content": ["{{name}}, address as above."]
         },
         {
           "title": "Point of contact under the Digital Services Act",
@@ -1358,9 +1333,10 @@
           ]
         },
         {
-          "title": "5. Messages and link previews",
+          "title": "5. Messages, contact and link previews",
           "content": [
             "We store messages to deliver them and to show you your conversation history (Art. 6(1)(b) GDPR). Messages are encrypted in transit but not end-to-end encrypted. We only look at messages where this is necessary to handle a report, to prevent abuse or to comply with a legal obligation.",
+            "When you write to “rewaer” through the contact link, your message goes to the rewaer team, not to another user. We store it, together with your account or, if you are not logged in, the name and email address you give, in order to answer you (Art. 6(1)(b) and (f) GDPR). We delete these messages once they are no longer needed to handle your request. To prevent abuse, we briefly count in memory how many messages come from one IP address; the address is not stored. The form for visitors contains the same invisible anti-bot field as the sign-up form (see section 3).",
             "If a message contains a link, our server fetches the linked page to show its title, description and preview picture. The linked website only learns the address of our server. Your browser, however, loads the preview picture directly from the linked website, which sends your IP address to its operator. The legal basis is Art. 6(1)(f) GDPR; our legitimate interest is displaying shared links conveniently."
           ]
         },

@@ -974,6 +974,17 @@
       "fashion": "Mode",
       "nature": "Natur",
       "celebration": "Feiern"
+    },
+    "contact": {
+      "title": "Kontakt",
+      "pageSubtitle": "Eine Frage, eine Idee, ein Problem? Schreib dem rewaer-Team.",
+      "subtitle": "Das rewaer-Team",
+      "intro": "Eine Frage, eine Idee, ein Problem? Schreib uns: Wir lesen jede Nachricht.",
+      "notice": "Das rewaer-Team liest jede Nachricht und antwortet hier, meist innerhalb weniger Tage.",
+      "visitorNotice": "Gib deinen Namen und deine E-Mail-Adresse an: Wir antworten dir per E-Mail.",
+      "sentByEmail": "Danke, deine Nachricht wurde gesendet! Wir antworten dir per E-Mail.",
+      "name": "Dein Name",
+      "email": "Deine E-Mail-Adresse"
     }
   },
   "info": {
@@ -1174,11 +1185,7 @@
           "{{color}}-Nacht",
           "{{color}}-Rendezvous"
         ],
-        "plain": [
-          "Dinner-Date",
-          "Nachtschwärmer",
-          "Letzter Tanz"
-        ]
+        "plain": ["Dinner-Date", "Nachtschwärmer", "Letzter Tanz"]
       },
       "layered": {
         "withColor": [
@@ -1186,11 +1193,7 @@
           "{{color}}-Pendler",
           "{{color}}-Innenstadt"
         ],
-        "plain": [
-          "Stadtentdecker",
-          "Zwiebellook",
-          "Rushhour"
-        ]
+        "plain": ["Stadtentdecker", "Zwiebellook", "Rushhour"]
       },
       "summer": {
         "withColor": [
@@ -1198,11 +1201,7 @@
           "{{color}}-Riviera",
           "{{color}}-Hitzewelle"
         ],
-        "plain": [
-          "Goldene Stunde",
-          "Terrassenzeit",
-          "Urlaubslaune"
-        ]
+        "plain": ["Goldene Stunde", "Terrassenzeit", "Urlaubslaune"]
       },
       "winter": {
         "withColor": [
@@ -1210,11 +1209,7 @@
           "{{color}}-Kaminabend",
           "{{color}}-Schneefall"
         ],
-        "plain": [
-          "Kuschelzeit",
-          "Heiße Schokolade",
-          "Erster Schnee"
-        ]
+        "plain": ["Kuschelzeit", "Heiße Schokolade", "Erster Schnee"]
       },
       "between": {
         "withColor": [
@@ -1222,20 +1217,11 @@
           "{{color}}-Nieselregen",
           "{{color}}-Übergang"
         ],
-        "plain": [
-          "Fallende Blätter",
-          "Frühlingserwachen",
-          "Aprilwetter"
-        ]
+        "plain": ["Fallende Blätter", "Frühlingserwachen", "Aprilwetter"]
       },
       "rediscovered": {
-        "withColor": [
-          "{{color}}-Comeback"
-        ],
-        "plain": [
-          "Zweite Chance",
-          "Verborgene Schätze"
-        ]
+        "withColor": ["{{color}}-Comeback"],
+        "plain": ["Zweite Chance", "Verborgene Schätze"]
       }
     }
   },
@@ -1257,21 +1243,15 @@
       "sections": [
         {
           "title": "Angaben gemäß § 5 DDG",
-          "content": [
-            "{{name}}\n{{street}}\n{{city}}\n{{country}}"
-          ]
+          "content": ["{{name}}\n{{street}}\n{{city}}\n{{country}}"]
         },
         {
           "title": "Kontakt",
-          "content": [
-            "E-Mail: {{email}}\nTelefon: {{phone}}"
-          ]
+          "content": ["E-Mail: {{email}}\nTelefon: {{phone}}"]
         },
         {
           "title": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV",
-          "content": [
-            "{{name}}, Anschrift wie oben."
-          ]
+          "content": ["{{name}}, Anschrift wie oben."]
         },
         {
           "title": "Kontaktstelle nach dem Digital Services Act",
@@ -1356,9 +1336,10 @@
           ]
         },
         {
-          "title": "5. Nachrichten und Linkvorschauen",
+          "title": "5. Nachrichten, Kontakt und Linkvorschauen",
           "content": [
             "Nachrichten speichern wir, um sie zuzustellen und dir deinen Verlauf anzuzeigen (Art. 6 Abs. 1 lit. b DSGVO). Nachrichten sind während der Übertragung verschlüsselt, aber nicht Ende-zu-Ende-verschlüsselt. Wir sehen Nachrichten nur ein, soweit dies zur Bearbeitung einer Meldung, zur Abwehr von Missbrauch oder aufgrund einer gesetzlichen Pflicht erforderlich ist.",
+            "Wenn du über den Kontakt-Link an „rewaer“ schreibst, geht deine Nachricht an das rewaer-Team, nicht an einen anderen Nutzer. Wir speichern sie zusammen mit deinem Nutzerkonto oder, wenn du nicht angemeldet bist, mit dem angegebenen Namen und der E-Mail-Adresse, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO). Wir löschen diese Nachrichten, sobald sie zur Bearbeitung deiner Anfrage nicht mehr erforderlich sind. Um Missbrauch zu verhindern, zählen wir kurzzeitig im Arbeitsspeicher, wie viele Nachrichten von einer IP-Adresse kommen; die Adresse wird dabei nicht gespeichert. Das Formular für Besucher enthält dasselbe unsichtbare Feld gegen Bots wie das Registrierungsformular (siehe Abschnitt 3).",
             "Enthält eine Nachricht einen Link, ruft unser Server die verlinkte Seite ab, um Titel, Beschreibung und Vorschaubild anzuzeigen. Dabei erfährt die verlinkte Website nur die Adresse unseres Servers. Das Vorschaubild lädt dein Browser jedoch direkt von der verlinkten Website; dabei wird deine IP-Adresse an deren Betreiber übertragen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse liegt in einer komfortablen Darstellung geteilter Links."
           ]
         },

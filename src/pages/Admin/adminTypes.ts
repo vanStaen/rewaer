@@ -222,3 +222,30 @@ export interface AdminReports {
   reportedUsers: ReportedUserSummary[];
   openCount: number;
 }
+
+// Contact tab: messages written to "rewaer" from the contact link
+export interface ContactThreadMessage {
+  id: number;
+  text: string;
+  /** An answer of the team */
+  fromAdmin: boolean;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface ContactThread {
+  /** "user-<id>" or "visitor-<email>" */
+  key: string;
+  /** The user of the thread; null for a visitor */
+  user: ReportUser | null;
+  /** The visitor of the thread (answered by email); null for a user */
+  visitor: { name: string; email: string } | null;
+  messages: ContactThreadMessage[];
+  /** Messages the team has not read */
+  unreadCount: number;
+}
+
+export interface AdminContact {
+  threads: ContactThread[];
+  unreadCount: number;
+}

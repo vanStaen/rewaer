@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 
 import { authStore } from "@stores/authStore/authStore";
 import {
-  CONTACT_EMAIL,
   CONTACT_INBOX_PATH,
+  CONTACT_PAGE_PATH,
   LEGAL_PAGES,
 } from "@lib/data/legal";
 
@@ -18,8 +18,8 @@ interface LegalLinksProps {
 
 /**
  * Impressum, privacy policy, terms and contact: reachable from every page.
- * Logged in, "Contact" opens a conversation with the team; visitors, who
- * have no inbox, get the email address
+ * "Contact" opens the conversation with rewaer: in the inbox once logged
+ * in, on the contact page for visitors
  */
 export const LegalLinks: React.FC<LegalLinksProps> = observer(
   ({ className }) => {
@@ -39,15 +39,12 @@ export const LegalLinks: React.FC<LegalLinksProps> = observer(
             </li>
           ))}
           <li>
-            {authStore.hasAccess ? (
-              <Link className="legalLinks__link" to={CONTACT_INBOX_PATH}>
-                {t("legal.nav.contact")}
-              </Link>
-            ) : (
-              <a className="legalLinks__link" href={`mailto:${CONTACT_EMAIL}`}>
-                {t("legal.nav.contact")}
-              </a>
-            )}
+            <Link
+              className="legalLinks__link"
+              to={authStore.hasAccess ? CONTACT_INBOX_PATH : CONTACT_PAGE_PATH}
+            >
+              {t("legal.nav.contact")}
+            </Link>
           </li>
         </ul>
       </nav>

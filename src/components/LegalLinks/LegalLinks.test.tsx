@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { authStore } from "@stores/authStore/authStore";
-import { CONTACT_EMAIL, CONTACT_INBOX_PATH } from "@lib/data/legal";
+import { CONTACT_INBOX_PATH, CONTACT_PAGE_PATH } from "@lib/data/legal";
 import { LegalLinks } from "./LegalLinks";
 
 jest.mock("react-i18next", () => ({
@@ -37,7 +37,7 @@ describe("LegalLinks", () => {
     ).toHaveAttribute("href", CONTACT_INBOX_PATH);
   });
 
-  it("links visitors to the legal pages and our email address", () => {
+  it("links visitors to the legal pages and the contact page", () => {
     render(
       <MemoryRouter>
         <LegalLinks />
@@ -54,6 +54,6 @@ describe("LegalLinks", () => {
     ).toHaveAttribute("href", "/terms");
     expect(
       screen.getByRole("link", { name: "legal.nav.contact" }),
-    ).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`);
+    ).toHaveAttribute("href", CONTACT_PAGE_PATH);
   });
 });

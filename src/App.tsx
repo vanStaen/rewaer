@@ -18,6 +18,7 @@ import { AddItem } from "./pages/Items/AddItem/AddItem";
 import { NotFound } from "./pages/NotFound/NotFound";
 import { Info } from "./pages/Info/Info";
 import { Legal } from "./pages/Legal/Legal";
+import { Contact } from "./pages/Contact/Contact";
 import { Profile } from "./pages/Profile/Profile";
 import { EditSettings } from "./pages/Settings/EditSettings";
 import { Welcome } from "./pages/Welcome/Welcome";
@@ -175,6 +176,7 @@ const App: React.FC = observer(() => {
               <Route path="impressum/" element={<Legal page="impressum" />} />
               <Route path="privacy/" element={<Legal page="privacy" />} />
               <Route path="terms/" element={<Legal page="terms" />} />
+              <Route path="contact/" element={<Contact />} />
               <Route path="looks/" element={<Looks />} />
               <Route path="looks/create" element={<CreateLook />} />
               <Route path="looks/quickedits" element={<LookQuickEdit />} />

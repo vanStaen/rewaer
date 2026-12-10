@@ -978,6 +978,17 @@
       "fashion": "Mode",
       "nature": "Nature",
       "celebration": "Fête"
+    },
+    "contact": {
+      "title": "Contact",
+      "pageSubtitle": "Une question, une idée, un problème ? Écris à l’équipe rewaer.",
+      "subtitle": "L’équipe rewaer",
+      "intro": "Une question, une idée, un problème ? Écris-nous : nous lisons chaque message.",
+      "notice": "L’équipe rewaer lit chaque message et te répond ici, en général sous quelques jours.",
+      "visitorNotice": "Indique ton nom et ton e-mail : nous te répondrons par e-mail.",
+      "sentByEmail": "Merci, ton message a été envoyé ! Nous te répondrons par e-mail.",
+      "name": "Ton nom",
+      "email": "Ton adresse e-mail"
     }
   },
   "info": {
@@ -1178,11 +1189,7 @@
           "Nuit {{color}}",
           "Rendez-vous {{color}}"
         ],
-        "plain": [
-          "Dîner en tête-à-tête",
-          "À la nuit tombée",
-          "Dernière danse"
-        ]
+        "plain": ["Dîner en tête-à-tête", "À la nuit tombée", "Dernière danse"]
       },
       "layered": {
         "withColor": [
@@ -1190,11 +1197,7 @@
           "Trajet {{color}}",
           "Centre-ville {{color}}"
         ],
-        "plain": [
-          "Explorateur urbain",
-          "Jeu de couches",
-          "Heure de pointe"
-        ]
+        "plain": ["Explorateur urbain", "Jeu de couches", "Heure de pointe"]
       },
       "summer": {
         "withColor": [
@@ -1202,11 +1205,7 @@
           "Riviera {{color}}",
           "Canicule {{color}}"
         ],
-        "plain": [
-          "Heure dorée",
-          "Saison des terrasses",
-          "Esprit vacances"
-        ]
+        "plain": ["Heure dorée", "Saison des terrasses", "Esprit vacances"]
       },
       "winter": {
         "withColor": [
@@ -1214,11 +1213,7 @@
           "Flocons {{color}}",
           "Hiver {{color}}"
         ],
-        "plain": [
-          "Bien emmitouflé",
-          "Chocolat chaud",
-          "Première neige"
-        ]
+        "plain": ["Bien emmitouflé", "Chocolat chaud", "Première neige"]
       },
       "between": {
         "withColor": [
@@ -1226,20 +1221,11 @@
           "Bruine {{color}}",
           "Équinoxe {{color}}"
         ],
-        "plain": [
-          "Feuilles d'automne",
-          "Éveil du printemps",
-          "Éclaircies"
-        ]
+        "plain": ["Feuilles d'automne", "Éveil du printemps", "Éclaircies"]
       },
       "rediscovered": {
-        "withColor": [
-          "Retour {{color}}"
-        ],
-        "plain": [
-          "Seconde chance",
-          "Trésors cachés"
-        ]
+        "withColor": ["Retour {{color}}"],
+        "plain": ["Seconde chance", "Trésors cachés"]
       }
     }
   },
@@ -1261,21 +1247,15 @@
       "sections": [
         {
           "title": "Informations selon le § 5 DDG",
-          "content": [
-            "{{name}}\n{{street}}\n{{city}}\n{{country}}"
-          ]
+          "content": ["{{name}}\n{{street}}\n{{city}}\n{{country}}"]
         },
         {
           "title": "Contact",
-          "content": [
-            "E-mail : {{email}}\nTéléphone : {{phone}}"
-          ]
+          "content": ["E-mail : {{email}}\nTéléphone : {{phone}}"]
         },
         {
           "title": "Responsable du contenu selon le § 18, al. 2 MStV",
-          "content": [
-            "{{name}}, adresse ci-dessus."
-          ]
+          "content": ["{{name}}, adresse ci-dessus."]
         },
         {
           "title": "Point de contact au titre du règlement sur les services numériques",
@@ -1360,9 +1340,10 @@
           ]
         },
         {
-          "title": "5. Messages et aperçus de liens",
+          "title": "5. Messages, contact et aperçus de liens",
           "content": [
             "Nous conservons les messages pour les distribuer et t’afficher l’historique de tes conversations (art. 6, par. 1, point b) du RGPD). Les messages sont chiffrés pendant leur transmission, mais pas de bout en bout. Nous ne consultons les messages que si cela est nécessaire pour traiter un signalement, prévenir un abus ou respecter une obligation légale.",
+            "Lorsque tu écris à « rewaer » via le lien Contact, ton message est adressé à l’équipe rewaer, et non à un autre utilisateur. Nous le conservons avec ton compte ou, si tu n’es pas connecté(e), avec le nom et l’adresse e-mail indiqués, afin de te répondre (art. 6, par. 1, points b) et f) du RGPD). Nous supprimons ces messages dès qu’ils ne sont plus nécessaires au traitement de ta demande. Pour prévenir les abus, nous comptons brièvement en mémoire le nombre de messages provenant d’une adresse IP ; cette adresse n’est pas enregistrée. Le formulaire destiné aux visiteurs contient le même champ invisible anti-robots que le formulaire d’inscription (voir section 3).",
             "Si un message contient un lien, notre serveur consulte la page liée pour afficher son titre, sa description et une image d’aperçu. Le site lié ne connaît alors que l’adresse de notre serveur. Ton navigateur charge toutefois l’image d’aperçu directement depuis le site lié, ce qui transmet ton adresse IP à son exploitant. La base juridique est l’art. 6, par. 1, point f) du RGPD ; notre intérêt légitime réside dans l’affichage pratique des liens partagés."
           ]
         },

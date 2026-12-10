@@ -13,6 +13,7 @@ import {
   postMessage,
   postMessagesRead,
 } from "./messageApi";
+import { getContactThread, postContactMessage } from "./contactApi";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -40,6 +41,12 @@ jest.mock("../../stores/pageStore/pageStore", () => ({
     setMenuSelected: jest.fn(),
     fetchUnreadMessagesCount: jest.fn(),
   },
+}));
+jest.mock("./contactApi", () => ({
+  ...jest.requireActual("./contactApi"),
+  getContactThread: jest.fn(),
+  postContactMessage: jest.fn(),
+  postContactRead: jest.fn(),
 }));
 jest.mock("./messageApi", () => ({
   MESSAGE_MAX_LENGTH: 2000,
@@ -118,6 +125,39 @@ describe("Inbox", () => {
     jest.clearAllMocks();
     (getConversations as jest.Mock).mockResolvedValue(conversations);
     (getConversationWith as jest.Mock).mockResolvedValue(thread());
+    (getContactThread as jest.Mock).mockResolvedValue([]);
+  });
+
+  it("lists the conversation with rewaer once it has messages", async () => {
+    (getContactThread as jest.Mock).mockResolvedValue([
+      {
+        id: 1,
+        text: "We fixed it!",
+        fromAdmin: true,
+        read: false,
+        createdAt: "2026-12-02T10:00:00Z",
+      },
+    ]);
+    await renderAt("/inbox");
+    const entry = screen.getByRole("link", { name: /@rewaer/ });
+    expect(entry).toHaveAttribute("href", "/inbox/rewaer");
+    expect(within(entry).getByText("We fixed it!")).toBeInTheDocument();
+    expect(within(entry).getByText("1")).toBeInTheDocument();
+  });
+
+  it("writes to rewaer at /inbox/rewaer, not to a user", async () => {
+    (postContactMessage as jest.Mock).mockResolvedValue({});
+    await renderAt("/inbox/rewaer");
+    expect(getConversationWith).not.toHaveBeenCalled();
+    expect(screen.getByText("inbox.contact.subtitle")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("inbox.placeholder"), {
+      target: { value: "Hello team" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "inbox.send" }));
+    });
+    expect(postContactMessage).toHaveBeenCalledWith("Hello team");
+    expect(postMessage).not.toHaveBeenCalled();
   });
 
   it("lists the message requests apart from the conversations", async () => {
