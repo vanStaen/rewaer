@@ -10,9 +10,9 @@
 - [ ] Due to Url limitation, restrict some username, and characters
 - [ ] 404 for the win
 - [ ] Finish the "visitor" mode of the Menubar + Setting parameter to hide profile from non-logged user
-- [ ] Legal
-  - [ ] Impressum
-  - [ ] Datenschutz & Coookie
+- [x] Legal
+  - [x] Impressum
+  - [x] Datenschutz & Coookie
 - [ ] Garderobe analyzer
   - [ ] Items belonging to few or no Looks
   - [ ] Favorite Styles/colors/brands

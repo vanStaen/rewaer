@@ -17,6 +17,7 @@ import { UserItems, UserLooks } from "./pages/UserWardrobe/UserWardrobe";
 import { AddItem } from "./pages/Items/AddItem/AddItem";
 import { NotFound } from "./pages/NotFound/NotFound";
 import { Info } from "./pages/Info/Info";
+import { Legal } from "./pages/Legal/Legal";
 import { Profile } from "./pages/Profile/Profile";
 import { EditSettings } from "./pages/Settings/EditSettings";
 import { Welcome } from "./pages/Welcome/Welcome";
@@ -171,6 +172,9 @@ const App: React.FC = observer(() => {
                 element={<EmailVerified />}
               />
               <Route path="info/" element={<Info />} />
+              <Route path="impressum/" element={<Legal page="impressum" />} />
+              <Route path="privacy/" element={<Legal page="privacy" />} />
+              <Route path="terms/" element={<Legal page="terms" />} />
               <Route path="looks/" element={<Looks />} />
               <Route path="looks/create" element={<CreateLook />} />
               <Route path="looks/quickedits" element={<LookQuickEdit />} />
