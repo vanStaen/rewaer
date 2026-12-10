@@ -82,13 +82,17 @@ describe("Legal", () => {
     );
   });
 
-  it("switches the language next to the binding version note", async () => {
+  it("switches the language from the codes next to the title", async () => {
     await act(() => i18n.changeLanguage("en"));
     renderLegal("privacy");
     expect(
       screen.getByRole("heading", { level: 1, name: "Privacy Policy" }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByText("Deutsch"));
+    expect(screen.getByRole("button", { name: "English" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Deutsch" }));
     expect(
       await screen.findByRole("heading", {
         level: 1,

@@ -1,6 +1,5 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Segmented } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
@@ -24,10 +23,11 @@ interface LegalSection {
 }
 
 // Each language in its own name, so that anyone finds theirs
+// Shown as their codes; read out in their own name, so anyone finds theirs
 const LANGUAGES = [
-  { value: "de", label: "Deutsch" },
-  { value: "en", label: "English" },
-  { value: "fr", label: "Français" },
+  { code: "de", name: "Deutsch" },
+  { code: "fr", name: "Français" },
+  { code: "en", name: "English" },
 ];
 
 interface LegalProps {
@@ -72,21 +72,30 @@ export const Legal: React.FC<LegalProps> = observer(({ page }) => {
     <div className="legal__main">
       <article className="legal">
         <header className="legal__header">
-          <h1 className="legal__title">{t(`legal.${page}.title`)}</h1>
+          <div className="legal__titleRow">
+            <h1 className="legal__title">{t(`legal.${page}.title`)}</h1>
+            <ul className="legal__languages" aria-label={t("legal.language")}>
+              {LANGUAGES.map(({ code, name }) => (
+                <li key={code}>
+                  <button
+                    type="button"
+                    className="legal__languageButton"
+                    lang={code}
+                    aria-label={name}
+                    aria-pressed={code === language}
+                    onClick={() => changeLanguage(code)}
+                  >
+                    {code}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
           <p className="legal__intro">{t(`legal.${page}.intro`)}</p>
           <p className="legal__meta">
             {t("legal.lastUpdated", { date: lastUpdated })}
           </p>
-          <div className="legal__language">
-            {bindingVersion && <p className="legal__meta">{bindingVersion}</p>}
-            <Segmented
-              size="small"
-              aria-label={t("legal.language")}
-              options={LANGUAGES}
-              value={language}
-              onChange={(value) => changeLanguage(String(value))}
-            />
-          </div>
+          {bindingVersion && <p className="legal__meta">{bindingVersion}</p>}
         </header>
 
         {isSectionList(sections) &&

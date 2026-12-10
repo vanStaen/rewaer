@@ -30,6 +30,50 @@
     letter-spacing: -0.02em;
   }
 
+  // The title, and the languages to read the page in on its right
+  &__titleRow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__languages {
+    display: flex;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    color: @items-text-muted;
+    font-size: 13px;
+    list-style: none;
+
+    li + li::before {
+      margin: 0 6px;
+      content: "|";
+      opacity: 0.5;
+    }
+  }
+
+  &__languageButton {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: @items-text;
+      text-decoration: underline;
+    }
+
+    &[aria-pressed="true"] {
+      color: @items-text;
+      font-weight: 600;
+    }
+  }
+
   &__intro {
     margin: 12px 0 0;
     font-size: 15px;
@@ -40,19 +84,6 @@
     margin: 8px 0 0;
     color: @items-text-muted;
     font-size: 13px;
-  }
-
-  // The note on the binding version, and the languages to switch to
-  &__language {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-    margin-top: 8px;
-
-    .legal__meta {
-      margin: 0;
-    }
   }
 
   &__section {
