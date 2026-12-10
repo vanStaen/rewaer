@@ -9,6 +9,7 @@ import {
   repostInspiration,
 } from "../moodboardApi";
 import { Inspiration } from "@type/inspirationTypes";
+import { getProfileInfo } from "@stores/profileStore/getProfileInfo";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -21,6 +22,14 @@ jest.mock("@stores/userStore/userStore.js", () => ({
 }));
 jest.mock("@stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
+}));
+jest.mock("@stores/profileStore/profileStore", () => ({
+  profileStore: { id: null, isLoading: false, userName: null },
+}));
+jest.mock("@stores/profileStore/getProfileInfo", () => ({
+  getProfileInfo: jest.fn(() =>
+    Promise.resolve({ userName: "olga", firstName: "Olga" }),
+  ),
 }));
 jest.mock("@hooks/useMediaUrl", () => ({
   useMediaUrl: (mediaId: string) => [`https://s3/${mediaId}`, false, false],
@@ -68,6 +77,7 @@ const renderPage = (path = "/moodboard/olga") =>
       <Routes>
         <Route path="moodboard/" element={<div>my moodboard</div>} />
         <Route path="moodboard/:userName" element={<UserMoodboard />} />
+        <Route path="user/:userName" element={<div>profile of olga</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -102,6 +112,16 @@ describe("UserMoodboard", () => {
     expect(within(theirs).queryByTestId("inspiration-repost-of")).toBeNull();
     expect(within(theirs).getByTestId("inspiration-repost")).toBeEnabled();
     expect(within(mine).queryByTestId("inspiration-repost")).toBeNull();
+  });
+
+  it("calls the user by their first name and leads back to their profile", async () => {
+    renderPage();
+    expect(
+      await screen.findByRole("heading", { name: "moodboard.userMoodboard" }),
+    ).toBeInTheDocument();
+    expect(getProfileInfo).toHaveBeenCalledWith("olga");
+    fireEvent.click(screen.getByRole("button", { name: /userPage.profile/ }));
+    expect(await screen.findByText("profile of olga")).toBeInTheDocument();
   });
 
   it("shows the public inspirations of the user", async () => {

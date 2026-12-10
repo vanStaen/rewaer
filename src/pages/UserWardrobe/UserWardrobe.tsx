@@ -1,17 +1,18 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { observable } from "mobx";
 import { observer } from "mobx-react";
-import { Button, Spin } from "antd";
-import { CameraOutlined, SkinOutlined } from "@ant-design/icons";
+import { Spin } from "antd";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 
 import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementViewer } from "@components/ElementViewer/ElementViewer";
+import { UserPageActions } from "@components/UserPageActions/UserPageActions";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import { useProfileName } from "@hooks/useProfileOwner";
 import { useViewerParam } from "@pages/Moodboard/InspirationViewer/useViewerParam";
 import { ITEMS_PATH, LOOKS_PATH, getProfilePath } from "@helpers/routes";
 import {
@@ -35,14 +36,12 @@ const TEXTS = {
     tagline: "userWardrobe.itemsTagline",
     empty: "userWardrobe.noPublicItems",
     count: "userWardrobe.itemsCount",
-    openMine: "userWardrobe.openMyItems",
   },
   looks: {
     title: "userWardrobe.userLooks",
     tagline: "userWardrobe.looksTagline",
     empty: "userWardrobe.noPublicLooks",
     count: "userWardrobe.looksCount",
-    openMine: "userWardrobe.openMyLooks",
   },
 } as const;
 
@@ -57,14 +56,14 @@ interface UserWardrobeProps {
 export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
   ({ kind }) => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { userName = "" } = useParams<{ userName: string }>();
     const isMe = Boolean(userStore.userName) && userStore.userName === userName;
     const [elements, setElements] = useState<ProfileElement[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(!isMe);
     const [error, setError] = useState<unknown>(null);
     const texts = TEXTS[kind];
-    const Icon = kind === "looks" ? CameraOutlined : SkinOutlined;
+    // The user is called by their first name (the user name if they have none)
+    const name = useProfileName(isMe ? "" : userName);
     // The look or item open in the viewer (?look=<id>, ?item=<id>)
     const viewer = useViewerParam(VIEWER_PARAM[kind]);
     // The page is for logged-in users only
@@ -114,7 +113,7 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
       if (elements.length === 0) {
         return (
           <div className="moodboard__empty">
-            {t(texts.empty, { name: userName })}
+            {t(texts.empty, { name: name || userName })}
           </div>
         );
       }
@@ -137,11 +136,11 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
     return (
       <div className="moodboard__main">
         <div className="moodboard__page">
-          <div className="moodboard__header">
+          <div className="moodboard__header moodboard__header--userPage">
             <div className="moodboard__heading">
               <div className="moodboard__titleRow">
                 <h1 className="moodboard__title">
-                  {t(texts.title, { name: userName })}
+                  {name ? t(texts.title, { name }) : "\u00a0"}
                 </h1>
                 {!isLoading && !error && (
                   <span
@@ -158,18 +157,11 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
                   to={getProfilePath(userName)}
                   className="moodboard__uploader"
                 >
-                  {t("moodboard.seeProfile", { name: userName })}
+                  {t("moodboard.seeProfile", { name: name || userName })}
                 </Link>
               </p>
             </div>
-            <Button
-              size="large"
-              icon={<Icon />}
-              className="upload-button"
-              onClick={() => navigate(OWN_PAGE[kind])}
-            >
-              {t(texts.openMine)}
-            </Button>
+            <UserPageActions userName={userName} name={name} />
           </div>
           {renderContent()}
         </div>
