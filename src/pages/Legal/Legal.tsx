@@ -1,8 +1,10 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
 import { LegalLinks } from "@components/LegalLinks/LegalLinks";
+import { authStore } from "@stores/authStore/authStore";
 import {
   LEGAL_LAST_UPDATED,
   LEGAL_OPERATOR,
@@ -31,7 +33,7 @@ const isSectionList = (value: unknown): value is LegalSection[] =>
   );
 
 /** Impressum, privacy policy or terms of service: texts from the translations */
-export const Legal: React.FC<LegalProps> = ({ page }) => {
+export const Legal: React.FC<LegalProps> = observer(({ page }) => {
   const { t, i18n } = useTranslation();
 
   // Opened from the footer, at the bottom of a page: start at the top
@@ -80,13 +82,16 @@ export const Legal: React.FC<LegalProps> = ({ page }) => {
             </section>
           ))}
 
-        <footer className="legal__footer">
-          <LegalLinks />
-          <Link className="legal__home" to="/">
-            ← {t("legal.backHome")}
-          </Link>
-        </footer>
+        {/* Logged in, the app footer already has these links */}
+        {!authStore.hasAccess && (
+          <footer className="legal__footer">
+            <LegalLinks />
+            <Link className="legal__home" to="/">
+              ← {t("legal.backHome")}
+            </Link>
+          </footer>
+        )}
       </article>
     </div>
   );
-};
+});

@@ -9,6 +9,11 @@ import dataEn from "@lib/languages/en/translation.json";
 import dataFr from "@lib/languages/fr/translation.json";
 import { Legal } from "./Legal";
 
+const mockAuth = { hasAccess: false };
+jest.mock("@stores/authStore/authStore", () => ({
+  authStore: mockAuth,
+}));
+
 const renderLegal = (page: "impressum" | "privacy" | "terms") =>
   render(
     <MemoryRouter>
@@ -22,6 +27,7 @@ describe("Legal", () => {
   });
 
   beforeEach(async () => {
+    mockAuth.hasAccess = false;
     await act(() => i18n.changeLanguage("de"));
   });
 
@@ -63,7 +69,7 @@ describe("Legal", () => {
     ).toBeInTheDocument();
   });
 
-  it("links to the other legal pages and back home", () => {
+  it("links visitors to the other legal pages and back home", () => {
     renderLegal("terms");
     expect(screen.getByRole("link", { name: "Impressum" })).toHaveAttribute(
       "href",
@@ -73,6 +79,14 @@ describe("Legal", () => {
       "href",
       "/",
     );
+  });
+
+  it("leaves the links to the app footer once logged in", () => {
+    mockAuth.hasAccess = true;
+    renderLegal("terms");
+    expect(
+      screen.queryByRole("link", { name: "Impressum" }),
+    ).not.toBeInTheDocument();
   });
 
   it("has the same sections in every language", () => {
