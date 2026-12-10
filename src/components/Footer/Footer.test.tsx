@@ -1,5 +1,6 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { Footer } from "./Footer";
 
 jest.mock("react-i18next", () => ({
@@ -8,11 +9,20 @@ jest.mock("react-i18next", () => ({
   }),
 }));
 
+const render = (ui: React.ReactElement) =>
+  rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
+
 describe("Footer", () => {
-  it("renders both taglines", () => {
+  it("renders the tagline and the legal links", () => {
     render(<Footer />);
     expect(screen.getByText("footer.tagline")).toBeInTheDocument();
-    expect(screen.getByText("footer.taglineRight")).toBeInTheDocument();
+    expect(screen.queryByText("footer.taglineRight")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "legal.nav.impressum" }),
+    ).toHaveAttribute("href", "/impressum");
+    expect(
+      screen.getByRole("link", { name: "legal.nav.terms" }),
+    ).toHaveAttribute("href", "/terms");
   });
 
   it("sets the --footerHeight CSS variable", () => {

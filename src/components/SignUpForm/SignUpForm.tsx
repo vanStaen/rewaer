@@ -19,8 +19,6 @@ export interface SignUpFormProps {
   setShowLogin: (show: boolean) => void;
 }
 
-// TODO create service/privacy/settings pages
-
 interface SignUpFormValues {
   firstname: string;
   lastname: string;
@@ -260,8 +258,13 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({ setShowLogin }) => {
         >
           <Checkbox className="authForm__terms">
             {t("login.creatingAccountMeans")}{" "}
-            <a href="/service">{t("login.termsService")}</a>,{" "}
-            <a href="/privacy">{t("login.privacyPolicy")}</a>
+            <a href="/terms" target="_blank" rel="noreferrer">
+              {t("login.termsService")}
+            </a>
+            ,{" "}
+            <a href="/privacy" target="_blank" rel="noreferrer">
+              {t("login.privacyPolicy")}
+            </a>
             {t("login.andDefault")}{" "}
             <a href="/settings">{t("login.notificationSettings")}</a>
             {t("login.creatingAccountMeansAfter")}
