@@ -40,6 +40,19 @@ router.get("/unread", async (req, res) => {
   }
 });
 
+// Users to start a new conversation with: ?q=
+router.get("/recipients", async (req, res) => {
+  try {
+    const users = await messageService.searchRecipients(
+      req.userId,
+      req.query?.q,
+    );
+    res.status(200).json({ users });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // Short preview of a link sent in a message: ?url=
 // Answers { preview }, null when the page has none.
 router.get("/link-preview", async (req, res) => {

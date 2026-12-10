@@ -14,6 +14,11 @@ export interface MessageUser {
   archived?: boolean;
 }
 
+/** A user the search of a new conversation found */
+export interface MessageRecipient extends MessageUser {
+  isFriend: boolean;
+}
+
 export interface MessageData {
   id: number;
   conversationId: number;
@@ -79,6 +84,21 @@ export const getConversationWith = async (
   );
   if (!isOk(response)) await throwWithServerMessage(response);
   return response.json();
+};
+
+/**
+ * The users you can start a conversation with, whose username or first
+ * name contains `query`: your friends first.
+ */
+export const searchRecipients = async (
+  query: string,
+): Promise<MessageRecipient[]> => {
+  const response = await apiFetch(
+    `/message/recipients?q=${encodeURIComponent(query)}`,
+    "GET",
+  );
+  if (!isOk(response)) await throwWithServerMessage(response);
+  return (await response.json()).users ?? [];
 };
 
 export const getUnreadMessagesCount = async (): Promise<number> => {

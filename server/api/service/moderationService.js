@@ -145,6 +145,24 @@ export const moderationService = {
     return true;
   },
 
+  /** Ids of the users `userId` blocked or was blocked by */
+  async getBlockedBetweenIds(userId) {
+    const me = toId(userId);
+    const blocks = await Usersblock.findAll({
+      attributes: ["blockerId", "blockedId"],
+      where: { [Op.or]: [{ blockerId: me }, { blockedId: me }] },
+    });
+    return [
+      ...new Set(
+        blocks.map((b) =>
+          Number(b.blockerId) === me
+            ? Number(b.blockedId)
+            : Number(b.blockerId),
+        ),
+      ),
+    ];
+  },
+
   /** Users blocked by `userId`, most recent first */
   async getBlockedUsers(userId) {
     const blocks = await Usersblock.findAll({

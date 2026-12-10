@@ -51,6 +51,7 @@ jest.mock("./messageApi", () => ({
   postRefuseRequest: jest.fn(),
   getLinkPreview: jest.fn(() => Promise.resolve(null)),
   postHideLinkPreview: jest.fn(),
+  searchRecipients: jest.fn(),
 }));
 
 const bob = { id: 2, userName: "bob", firstName: "Bob", avatar: null };
@@ -125,6 +126,13 @@ describe("Inbox", () => {
     expect(screen.getByText("@carol")).toBeInTheDocument();
     expect(screen.getByText("@bob")).toBeInTheDocument();
     expect(screen.getByText("inbox.select")).toBeInTheDocument();
+  });
+
+  it("offers to start a new conversation", async () => {
+    await renderAt("/inbox");
+    expect(
+      screen.getByRole("button", { name: /inbox.new.button/ }),
+    ).toBeInTheDocument();
   });
 
   it("shows an empty state without conversations", async () => {

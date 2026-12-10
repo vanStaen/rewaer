@@ -77,6 +77,19 @@ describe("moderationService.getBlockedUsers", () => {
   });
 });
 
+describe("moderationService.getBlockedBetweenIds", () => {
+  it("lists the users blocked by or blocking the user, once each", async () => {
+    Usersblock.findAll.mockResolvedValue([
+      { blockerId: 1, blockedId: 2 },
+      { blockerId: 3, blockedId: 1 },
+      { blockerId: 2, blockedId: 1 },
+    ]);
+    await expect(moderationService.getBlockedBetweenIds("1")).resolves.toEqual([
+      2, 3,
+    ]);
+  });
+});
+
 describe("moderationService.reportUser", () => {
   beforeEach(() => User.findOne.mockResolvedValue({ id: 2 }));
 
