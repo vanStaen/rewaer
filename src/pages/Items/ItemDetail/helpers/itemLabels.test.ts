@@ -7,8 +7,8 @@ import {
 describe("itemLabels", () => {
   it("translates the category code", () => {
     expect(getCategoryLabel("I3", 1, "en")).toBe("T-shirt");
-    expect(getCategoryLabel("I13", 1, "en")).toBe("Jacket&Coat");
-    expect(getCategoryLabel("I13", 2, "fr")).toBe("Veste&Manteau");
+    expect(getCategoryLabel("I13", 1, "en")).toBe("Coat");
+    expect(getCategoryLabel("I13", 2, "fr")).toBe("Manteau");
     expect(getCategoryLabel(null, 1, "en")).toBeNull();
     expect(getCategoryLabel("unknown", 1, "en")).toBeNull();
   });
