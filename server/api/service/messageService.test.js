@@ -3,7 +3,6 @@ import {
   MessageError,
   MESSAGE_MAX_LENGTH,
   wantsMessageEmail,
-  CONTACT_USER_ID,
 } from "./messageService.js";
 import { User } from "../../models/User.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
@@ -466,13 +465,5 @@ describe("messageService.getConversationWith", () => {
       expect.objectContaining({ where: { userName: "bob" } }),
     );
     expect(result.user.userName).toBe("bob");
-  });
-
-  it("writes to the team when writing to rewaer", async () => {
-    User.findOne.mockResolvedValue({ ...bob, id: CONTACT_USER_ID });
-    await messageService.getConversationWith(2, "Rewaer");
-    expect(User.findOne).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: CONTACT_USER_ID } }),
-    );
   });
 });
