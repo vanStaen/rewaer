@@ -1,0 +1,35 @@
+// The picture of "rewaer" in the inbox, drawn in the theme's accent colours
+.rewaerAvatar {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+
+  &__background {
+    fill: var(--rw-accent);
+  }
+
+  // The long shadow fades from the dark of the accent to nothing
+  &__shadowStart,
+  &__shadowEnd {
+    stop-color: #000;
+  }
+
+  &__hanger {
+    fill: none;
+    stroke: var(--rw-on-accent);
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__sparkle {
+    fill: var(--rw-on-accent);
+  }
+}
+
+[data-theme="dark"] .rewaerAvatar {
+  &__shadowStart,
+  &__shadowEnd {
+    stop-color: var(--rw-on-accent);
+  }
+}
