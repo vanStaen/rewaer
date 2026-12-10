@@ -47,6 +47,10 @@ describe("getNotificationLink", () => {
     expect(getNotificationLink(type, "clem", 712)).toBe(path);
   });
 
+  it("opens the detail page of an item given to us, now ours", () => {
+    expect(getNotificationLink(22, "clem", 712)).toBe("/item/712");
+  });
+
   it("opens our profile to validate a look created for us", () => {
     expect(getNotificationLink(8, "clem", 5)).toBe("/profile");
   });

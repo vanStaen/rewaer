@@ -1,0 +1,35 @@
+@import url("../../../itemsTokens.less");
+
+.giveItem {
+  &__text {
+    margin: 8px 0 0;
+    color: @items-text-muted;
+  }
+
+  &__list {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__friend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid @items-border;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: @items-text;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -6,7 +6,11 @@ import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { findOwnElement, reactToElement } from "../../lib/elementAccess.js";
 import { serializeItem, serializePublicItem } from "../../lib/serializers.js";
 import { findVisibleUser } from "../../lib/visibleUser.js";
-import { privateVisibility } from "../../lib/privateSharing.js";
+import { areFriends, privateVisibility } from "../../lib/privateSharing.js";
+import { HttpError } from "../../lib/httpError.js";
+
+// Notification sent to a friend when an item is given to them
+export const NOTIFICATION_ITEM_GIVEN = 22;
 
 const UPDATABLE_FIELDS = [
   "title",
@@ -179,6 +183,50 @@ export const itemService = {
     await Item.destroy({ where: { id: itemId } });
     await notificationService.deleteNotificationItem(itemId);
     return true;
+  },
+
+  /**
+   * Gives an item of the user to one of their friends (`newOwnerId`): the
+   * friend becomes its owner. What only made sense for the previous owner is
+   * reset: who it was shared with, favorite, private notes, location and
+   * status. The looks
+   * of the previous owner are kept as they are. The new owner is notified.
+   */
+  async transferItem(userId, itemId, newOwnerId) {
+    const recipientId = Number(newOwnerId);
+    if (!Number.isInteger(recipientId) || recipientId <= 0) {
+      throw new HttpError(400, "A valid user is required.");
+    }
+    const item = await findOwnElement(Item, itemId, userId);
+    if (String(recipientId) === String(userId)) {
+      throw new HttpError(400, "You already own this item.");
+    }
+    if (!(await areFriends(userId, recipientId))) {
+      throw new HttpError(403, "Items can only be given to friends.");
+    }
+    const [, transferredItem] = await Item.update(
+      {
+        userId: recipientId,
+        sharedWith: [],
+        favorite: false,
+        notes: null,
+        location: null,
+        status: "S0",
+        active: true,
+      },
+      { where: { id: item.id }, returning: true, plain: true },
+    );
+    // The notifications about the item (new item, shared, …) were sent to
+    // the friends of the previous owner
+    await notificationService.deleteNotificationItem(item.id);
+    await notificationService.createNotificationSingle(
+      userId,
+      recipientId,
+      item.mediaId,
+      NOTIFICATION_ITEM_GIVEN,
+      item.id,
+    );
+    return serializeItem(transferredItem);
   },
 
   /** Sets ("like", "dislike") or removes (null) the reaction of the user. */

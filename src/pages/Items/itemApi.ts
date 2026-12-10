@@ -13,3 +13,9 @@ export const deleteItem = (id: number | string) =>
 /** Creates an item and returns it. */
 export const createItem = (itemInput: ItemInput) =>
   apiJson<Item>("/item", "POST", itemInput);
+
+/** Gives an item to a friend (`userId`), who becomes its owner. */
+export const transferItem = (id: number | string, userId: number) =>
+  apiJson<Item>(`/item/${encodeURIComponent(id)}/transfer`, "POST", {
+    userId,
+  });
