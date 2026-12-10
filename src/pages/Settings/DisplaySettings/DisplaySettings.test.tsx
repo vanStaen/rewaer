@@ -130,10 +130,22 @@ describe("DisplaySettings", () => {
     expect(updateLanguage).toHaveBeenCalledWith("de");
   });
 
+  it("shows the theme as three icon options with the current one checked", () => {
+    render(<DisplaySettings />);
+
+    const group = screen.getByRole("radiogroup", { name: "settings.theme" });
+    const options = within(group).getAllByRole("radio");
+    expect(options).toHaveLength(3);
+    expect(within(group).getByRole("radio", { name: "System" })).toBeChecked();
+    expect(screen.queryByRole("combobox", { name: "settings.theme" })).toBe(
+      null,
+    );
+  });
+
   it("changes the theme", () => {
     render(<DisplaySettings />);
 
-    pickOption("settings.theme", "Dark");
+    fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
 
     expect(pageStore.setThemeMode).toHaveBeenCalledWith("dark");
   });
