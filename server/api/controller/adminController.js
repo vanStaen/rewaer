@@ -12,6 +12,8 @@ import {
 import { mailService } from "../service/mailService.js";
 import { maintenanceService } from "../service/maintenanceService.js";
 import { backupService, BackupError } from "../service/backupService.js";
+import { contactService } from "../service/contactService.js";
+import { sendError as sendHttpError } from "../../lib/httpError.js";
 import { User } from "../../models/User.js";
 const router = Router();
 
@@ -107,6 +109,36 @@ router.post("/reports/:id/status", isAdmin, async (req, res) => {
     res.status(err instanceof ModerationError ? err.status : 400).json({
       error: err.message,
     });
+  }
+});
+
+// Messages written to "rewaer" from the contact link, by thread
+router.get("/contact", isAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await contactService.getAdminThreads());
+  } catch (err) {
+    sendHttpError(res, err);
+  }
+});
+
+// Mark a thread as read: { key }
+router.post("/contact/read", isAdmin, async (req, res) => {
+  try {
+    await contactService.markThreadAsRead(req.body?.key);
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendHttpError(res, err);
+  }
+});
+
+// Answer a user: { userId, text }. Visitors are answered by email
+router.post("/contact/reply", isAdmin, async (req, res) => {
+  try {
+    res
+      .status(201)
+      .json(await contactService.reply(req.body?.userId, req.body?.text));
+  } catch (err) {
+    sendHttpError(res, err);
   }
 });
 

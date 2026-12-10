@@ -2,14 +2,8 @@ import { Router } from "express";
 import { userService } from "../service/userService.js";
 import requireAuth from "../../middleware/requireAuth.js";
 import { sendError } from "../../lib/httpError.js";
+import { clientIp } from "../../lib/clientIp.js";
 const router = Router();
-
-/** The IP of a request, saved when a bot fills the sign up honeypot. */
-const clientIp = (req) => {
-  const forwarded = req.headers?.["x-forwarded-for"];
-  const ip = (Array.isArray(forwarded) ? forwarded[0] : forwarded) || req.ip;
-  return ip ? String(ip).split(",")[0].trim() : "unknown";
-};
 
 // Sign up
 router.post("/", async (req, res) => {

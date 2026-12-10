@@ -537,8 +537,7 @@
     "newsletter": "Newsletter",
     "contact": "Contact",
     "links": "Links",
-    "tagline": "A little less buying. A lot more rewaering.",
-    "taglineRight": "Your wardrobe, thoughtfully organised."
+    "tagline": "A little less buying. A lot more rewaering."
   },
   "itemDetail": {
     "allItems": "All items",
@@ -977,6 +976,17 @@
       "fashion": "Fashion",
       "nature": "Nature",
       "celebration": "Celebration"
+    },
+    "contact": {
+      "title": "Contact",
+      "pageSubtitle": "A question, an idea, a problem? Write to the rewaer team.",
+      "subtitle": "The rewaer team",
+      "intro": "A question, an idea, a problem? Write to us: we read every message.",
+      "notice": "The rewaer team reads every message and answers here, usually within a few days.",
+      "visitorNotice": "Leave your name and email: we will answer you by email.",
+      "sentByEmail": "Thanks, your message was sent! We will answer you by email.",
+      "name": "Your name",
+      "email": "Your email"
     }
   },
   "info": {
@@ -1164,12 +1174,7 @@
           "{{color}} Getaway",
           "{{color}} City Walk"
         ],
-        "plain": [
-          "Easy Sunday",
-          "Off Duty",
-          "Saturday Market",
-          "Everyday Hero"
-        ]
+        "plain": ["Easy Sunday", "Off Duty", "Saturday Market", "Everyday Hero"]
       },
       "evening": {
         "withColor": [
@@ -1177,11 +1182,7 @@
           "{{color}} Night Out",
           "{{color}} Rendezvous"
         ],
-        "plain": [
-          "Dinner Date",
-          "After Dark",
-          "Last Dance"
-        ]
+        "plain": ["Dinner Date", "After Dark", "Last Dance"]
       },
       "layered": {
         "withColor": [
@@ -1189,11 +1190,7 @@
           "{{color}} Commute",
           "{{color}} Downtown"
         ],
-        "plain": [
-          "Urban Explorer",
-          "Layer Up",
-          "Rush Hour"
-        ]
+        "plain": ["Urban Explorer", "Layer Up", "Rush Hour"]
       },
       "summer": {
         "withColor": [
@@ -1201,11 +1198,7 @@
           "{{color}} Riviera",
           "{{color}} Heatwave"
         ],
-        "plain": [
-          "Golden Hour",
-          "Terrace Season",
-          "Holiday Mood"
-        ]
+        "plain": ["Golden Hour", "Terrace Season", "Holiday Mood"]
       },
       "winter": {
         "withColor": [
@@ -1213,11 +1206,7 @@
           "{{color}} Fireside",
           "{{color}} Snowfall"
         ],
-        "plain": [
-          "Cozy Layers",
-          "Hot Chocolate",
-          "First Snow"
-        ]
+        "plain": ["Cozy Layers", "Hot Chocolate", "First Snow"]
       },
       "between": {
         "withColor": [
@@ -1225,21 +1214,315 @@
           "{{color}} Drizzle",
           "{{color}} Equinox"
         ],
-        "plain": [
-          "Falling Leaves",
-          "Spring Awakening",
-          "Sunny Spells"
-        ]
+        "plain": ["Falling Leaves", "Spring Awakening", "Sunny Spells"]
       },
       "rediscovered": {
-        "withColor": [
-          "{{color}} Comeback"
-        ],
-        "plain": [
-          "Second Chance",
-          "Hidden Gems"
-        ]
+        "withColor": ["{{color}} Comeback"],
+        "plain": ["Second Chance", "Hidden Gems"]
       }
+    }
+  },
+  "legal": {
+    "nav": {
+      "label": "Legal",
+      "impressum": "Legal notice",
+      "privacy": "Privacy",
+      "terms": "Terms of Service",
+      "contact": "Contact"
+    },
+    "lastUpdated": "Last updated: {{date}}",
+    "bindingVersion": "This translation is provided for your convenience. Only the German version is legally binding.",
+    "language": "Language",
+    "backHome": "Back to rewaer",
+    "impressum": {
+      "title": "Legal notice (Impressum)",
+      "intro": "Information about the provider of rewaer.",
+      "sections": [
+        {
+          "title": "Information pursuant to § 5 DDG",
+          "content": ["{{name}}\n{{street}}\n{{city}}\n{{country}}"]
+        },
+        {
+          "title": "Contact",
+          "content": ["Email: {{email}}\nContact form: {{contactUrl}}"]
+        },
+        {
+          "title": "Responsible for content pursuant to § 18 (2) MStV",
+          "content": ["{{name}}, address as above."]
+        },
+        {
+          "title": "Point of contact under the Digital Services Act",
+          "content": [
+            "Single point of contact for the authorities of the Member States, the European Commission and the European Board for Digital Services (Art. 11 DSA) and for users (Art. 12 DSA): {{email}}. You can write to us in German, English or French."
+          ]
+        },
+        {
+          "title": "Reporting illegal content",
+          "content": [
+            "If you find content on rewaer that you believe is illegal or breaks our Terms of Service, please use the “Report” function on the user’s profile or write to {{email}}. Your notice should include:",
+            [
+              "the exact location (e.g. the URL of the profile, look, item or inspiration),",
+              "an explanation of why the content is illegal or breaks the Terms of Service,",
+              "your name and email address (except for content that may depict child sexual abuse),",
+              "a statement that you believe in good faith that the information in your notice is accurate and complete."
+            ],
+            "We handle notices in a timely, diligent and objective manner and inform you of our decision."
+          ]
+        },
+        {
+          "title": "Consumer dispute resolution",
+          "content": [
+            "We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board."
+          ]
+        },
+        {
+          "title": "Liability for content",
+          "content": [
+            "The content of this website was created with great care. However, we cannot guarantee that it is accurate, complete or up to date.",
+            "Photos, texts, comments, messages, links and any other content that users post on rewaer is third-party information that we merely store on behalf of those users. The users who post it are solely responsible for it; it does not reflect our opinion and we do not adopt it as our own. As a hosting service provider we are not obliged under Articles 6 and 8 of Regulation (EU) 2022/2065 (Digital Services Act) to monitor this information or to actively look for facts indicating illegal activity. As soon as we gain actual knowledge of illegal content, we remove it or disable access to it without delay."
+          ]
+        },
+        {
+          "title": "Liability for links",
+          "content": [
+            "rewaer contains links to external third-party websites, in particular links that users share in inspirations or messages. We have no influence over the content of those websites; their respective providers or operators are always responsible for it. Permanent monitoring of linked pages is not reasonable without concrete indications of an infringement. If we become aware of an infringement, we remove the link concerned immediately."
+          ]
+        },
+        {
+          "title": "Copyright",
+          "content": [
+            "The content and works we created on this website (design, logo, texts, software) are subject to German copyright law. Copying, editing, distributing or any other use beyond the limits of copyright law requires our written consent. The rights to content posted by users remain with their respective rights holders. If you notice a copyright infringement, please let us know at {{email}}."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "Protecting your data matters to us. This policy explains which personal data we process when you use rewaer, why we do so and what rights you have. rewaer shows no ads, uses no tracking or analytics tools and never sells data.",
+      "sections": [
+        {
+          "title": "1. Controller",
+          "content": [
+            "The controller within the meaning of the General Data Protection Regulation (GDPR) is:",
+            "{{name}}\n{{street}}\n{{city}}\n{{country}}\nEmail: {{email}}",
+            "We have not appointed a data protection officer, as we are not legally required to do so. For any question about data protection, contact us at {{email}}."
+          ]
+        },
+        {
+          "title": "2. Visiting the website and server logs",
+          "content": [
+            "When you visit rewaer, our hosting provider automatically processes data sent by your browser: IP address, date and time of the request, requested address, HTTP status code, amount of data transferred, referrer, and browser and operating system (user agent).",
+            "This data is technically required to deliver the website to you and to keep the service stable and secure (defending against attacks, analysing errors). The legal basis is Art. 6(1)(f) GDPR; our legitimate interest is the secure and reliable operation of the service. Log data is only kept for a short time and then deleted automatically. It is not combined with other data."
+          ]
+        },
+        {
+          "title": "3. Your account",
+          "content": [
+            "To register, we need your first name, last name, a username, your email address and a password. We only store your password as a cryptographic hash, never in plain text. We also store your language, your profile, privacy and email settings, optional details such as gender and profile picture, and the time of your last activity.",
+            "The legal basis is Art. 6(1)(b) GDPR (performance of the user agreement). Without this data we cannot create an account for you. It is kept until you delete your account.",
+            "To prevent automated sign-ups, the sign-up form contains a field that is invisible to humans. If it is filled in, we store the IP address and the value entered in order to detect and prevent abuse (Art. 6(1)(f) GDPR)."
+          ]
+        },
+        {
+          "title": "4. Your content",
+          "content": [
+            "When you use rewaer, we process the content you add: photos and descriptions of your clothes, looks, inspirations and links in your moodboard, comments, likes, friendships, followers, blocks and your messages. The legal basis is Art. 6(1)(b) GDPR.",
+            "You decide who can see your content through your settings. Content shared publicly or with friends, your username and your profile picture are visible to other users.",
+            "Uploaded pictures are resized and processed on our server. Metadata embedded in the picture (EXIF), such as location or camera data, is removed in the process. Private pictures are only delivered through links that expire after a short time.",
+            "Please do not upload photos of other people without their consent, and do not share special categories of personal data (e.g. health data)."
+          ]
+        },
+        {
+          "title": "5. Messages, contact and link previews",
+          "content": [
+            "We store messages to deliver them and to show you your conversation history (Art. 6(1)(b) GDPR). Messages are encrypted in transit but not end-to-end encrypted. We only look at messages where this is necessary to handle a report, to prevent abuse or to comply with a legal obligation.",
+            "When you write to “rewaer” through the contact link, your message goes to the rewaer team, not to another user. We store it, together with your account or, if you are not logged in, the name and email address you give, in order to answer you (Art. 6(1)(b) and (f) GDPR). We delete these messages once they are no longer needed to handle your request. To prevent abuse, we briefly count in memory how many messages come from one IP address; the address is not stored. The form for visitors contains the same invisible anti-bot field as the sign-up form (see section 3).",
+            "If a message contains a link, our server fetches the linked page to show its title, description and preview picture. The linked website only learns the address of our server. Your browser, however, loads the preview picture directly from the linked website, which sends your IP address to its operator. The legal basis is Art. 6(1)(f) GDPR; our legitimate interest is displaying shared links conveniently."
+          ]
+        },
+        {
+          "title": "6. Emails",
+          "content": [
+            "We send you emails to confirm your email address, to reset your password and about important changes (Art. 6(1)(b) GDPR). We only send notifications, for example about new friend requests or messages, according to your email settings, where you can turn them off at any time (Art. 6(1)(b) and (f) GDPR)."
+          ]
+        },
+        {
+          "title": "7. Reports and moderation",
+          "content": [
+            "When you report a user, we store your report (reason, description, reported user) together with your account. The reported person is not told who reported them unless we are legally required to disclose it. We process reports and the data of the reported person to review and act on illegal content and breaches of our Terms of Service. The legal bases are Art. 6(1)(c) GDPR in conjunction with the Digital Services Act and Art. 6(1)(f) GDPR (protecting our users and our service). We keep reports for as long as necessary to handle them, for documentation, or to establish, exercise or defend legal claims."
+          ]
+        },
+        {
+          "title": "8. Cookies and local storage",
+          "content": [
+            "rewaer only uses strictly necessary storage:",
+            [
+              "a session cookie (“session”) that keeps you logged in. Scripts cannot read it (httpOnly), and it is deleted when you close your browser or, if you choose “Remember me”, after 30 days;",
+              "entries in your browser’s local storage (localStorage) for your language and display preferences;",
+              "a service worker that caches the app’s files so that it loads faster and can be installed as an app."
+            ],
+            "This storage is strictly necessary to provide the service you have explicitly requested and therefore does not require consent (§ 25(2) no. 2 TDDDG). Further processing is based on Art. 6(1)(b) and (f) GDPR. We use no tracking, analytics or advertising cookies, and we do not embed third-party content such as web fonts or social media plugins."
+          ]
+        },
+        {
+          "title": "9. Recipients and service providers",
+          "content": [
+            "We use the following service providers as processors to run rewaer, with whom we have concluded agreements under Art. 28 GDPR:",
+            [
+              "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, USA): hosting of the application and the database;",
+              "Amazon Web Services EMEA SARL (38 Avenue John F. Kennedy, L-1855 Luxembourg): storage of pictures and backups in data centres in Frankfurt am Main;",
+              "Twilio Inc. / SendGrid (101 Spear Street, San Francisco, CA 94105, USA): sending emails."
+            ],
+            "Where data is transferred to the USA, we rely on the European Commission’s adequacy decision for the EU-US Data Privacy Framework (Art. 45 GDPR), under which these companies are certified, and additionally on the European Commission’s standard contractual clauses (Art. 46(2)(c) GDPR).",
+            "Beyond that, we only share your data when you initiate it yourself (e.g. by sharing content with other users) or when we are legally required to, for example towards law enforcement authorities."
+          ]
+        },
+        {
+          "title": "10. Retention and deletion",
+          "content": [
+            "We keep your data for as long as your account exists. You can delete individual content at any time and deactivate or permanently delete your account in the settings. Once your account is deleted, we delete your data unless we are legally required to keep it or need it to establish, exercise or defend legal claims. Backups are overwritten as part of their regular rotation."
+          ]
+        },
+        {
+          "title": "11. Your rights",
+          "content": [
+            "Regarding your personal data, you have the right to:",
+            [
+              "access (Art. 15 GDPR),",
+              "rectification (Art. 16 GDPR),",
+              "erasure (Art. 17 GDPR),",
+              "restriction of processing (Art. 18 GDPR),",
+              "data portability (Art. 20 GDPR),",
+              "withdraw any consent you have given, with effect for the future (Art. 7(3) GDPR)."
+            ],
+            "Right to object: where we process data on the basis of Art. 6(1)(f) GDPR, you may object to the processing at any time on grounds relating to your particular situation (Art. 21 GDPR).",
+            "To exercise your rights, an email to {{email}} is enough. You also have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR), in particular in the Member State of your habitual residence, place of work or place of the alleged infringement."
+          ]
+        },
+        {
+          "title": "12. Minimum age",
+          "content": [
+            "rewaer is intended for people aged 16 and over. We do not knowingly process data of children under 16. If we learn of it, we delete the account concerned."
+          ]
+        },
+        {
+          "title": "13. No automated decision-making",
+          "content": [
+            "We do not make automated decisions within the meaning of Art. 22 GDPR and we do not build profiles for advertising. The look assistant puts together suggestions from your own items entirely in your browser."
+          ]
+        },
+        {
+          "title": "14. Data security",
+          "content": [
+            "Connections to rewaer are encrypted with TLS. Passwords are only stored as hashes, and private pictures are only delivered through expiring links. We continuously adapt our technical and organisational measures to the state of the art."
+          ]
+        },
+        {
+          "title": "15. Changes to this policy",
+          "content": [
+            "We update this policy when our service or the law changes. The version published here applies."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "intro": "These Terms of Service govern the use of rewaer. Please read them carefully: by signing up, you agree to them.",
+      "sections": [
+        {
+          "title": "1. Provider and scope",
+          "content": [
+            "rewaer is operated by {{name}}, {{street}}, {{city}}, {{country}} (“we”). These terms apply to all users of the rewaer website and app (the “Service”). Users’ own terms do not apply."
+          ]
+        },
+        {
+          "title": "2. The Service",
+          "content": [
+            "rewaer is a free service that lets you catalogue your clothes, put together looks, collect inspirations in a moodboard and connect with other users.",
+            "There is no entitlement to use the Service or any particular feature. We may develop the Service at any time, change, limit or discontinue features, and interrupt the Service temporarily, for example for maintenance. We strive for high availability but do not guarantee it. We will give at least 30 days’ notice before discontinuing the Service as a whole, so that you can save your content.",
+            "rewaer is not a storage or backup service. Please keep your own copies of any photos and content that matter to you."
+          ]
+        },
+        {
+          "title": "3. Registration and account",
+          "content": [
+            "You must be at least 16 years old to use rewaer. Each person may only create one account. The information you give when signing up must be true and complete, and you must keep it up to date.",
+            "You are responsible for keeping your password secret and may not let others use your account. If you suspect misuse of your account, please tell us immediately. You are responsible for actions taken through your account to the extent you are at fault.",
+            "A username must not infringe the rights of others, be misleading (e.g. impersonate another person, a brand or rewaer itself) or be offensive."
+          ]
+        },
+        {
+          "title": "4. Your content and your responsibility",
+          "content": [
+            "You alone are responsible for all content you post on rewaer (photos, texts, comments, messages, links and any other content). We do not review content before it is published and we do not adopt it as our own.",
+            "You confirm that you hold all rights required for the content you post and that anyone recognisable in your photos has agreed to its publication. This applies in particular to pictures from the internet that you save as inspiration: save them as a link where possible, or only where you are entitled to.",
+            "You grant us a simple (non-exclusive), free, worldwide, non-transferable right to store your content, process it technically (e.g. resize, rotate or crop it), copy it and make it available to other users according to your visibility settings, to the extent necessary to operate the Service. This right ends as soon as you delete the content or your account, except for content that other users have taken over with your consent (e.g. shared looks) and for backups until they are routinely overwritten. All other rights remain with you."
+          ]
+        },
+        {
+          "title": "5. Prohibited content and rules of conduct",
+          "content": [
+            "You may not post or spread content, or behave in a way, that",
+            [
+              "breaks applicable law, in particular constitutes or incites a criminal offence;",
+              "infringes copyright, trademarks, personality rights or other rights of third parties, in particular the right to one’s own image;",
+              "is insulting, defamatory, threatening, harassing or discriminatory, or incites hatred or violence;",
+              "is pornographic or sexually explicit, or endangers minors in any way;",
+              "discloses other people’s personal data without their consent;",
+              "contains advertising, spam, chain letters or commercial offers without our prior consent;",
+              "contains or links to malware, phishing or fraudulent content;",
+              "impersonates other people, brands or rewaer."
+            ],
+            "You also may not disrupt or overload the Service, circumvent security measures, extract data or content automatically (scraping, bots), use other people’s accounts or misuse features of the Service, for example by submitting manifestly unfounded reports."
+          ]
+        },
+        {
+          "title": "6. Reports, moderation and measures",
+          "content": [
+            "You can report content or users you believe to be illegal or in breach of these terms through the report function or by email to {{email}}. We review reports in a timely, diligent and objective manner and inform the reporting person of our decision.",
+            "Where there are concrete indications of a breach of applicable law or of these terms, we may, taking into account the legitimate interests of everyone involved and the severity of the breach, in particular: remove content or restrict its visibility, issue a warning, restrict features, or suspend the account temporarily or permanently. In case of serious breaches or a threat to life or safety, we may inform law enforcement authorities.",
+            "We give the persons concerned the reasons for our measures, insofar as we know their contact details and no legal reasons prevent it (Art. 17 DSA). You can appeal against a decision within six months by email to {{email}}; we will review it again, not solely by automated means. Your right to go to court or to a certified out-of-court dispute settlement body (Art. 21 DSA) remains unaffected.",
+            "Decisions about content are made by human review. We only use automated tools to fight spam (e.g. when signing up)."
+          ]
+        },
+        {
+          "title": "7. Indemnification",
+          "content": [
+            "If third parties assert claims against us for infringement of their rights by content you posted or by your other use of the Service, you shall indemnify us against those claims, including reasonable costs of legal defence. This does not apply where you are not responsible for the infringement. You shall support us as best you can in defending against such claims, in particular by providing the necessary information."
+          ]
+        },
+        {
+          "title": "8. Liability",
+          "content": [
+            "As rewaer is provided free of charge, we are only liable for intent and gross negligence.",
+            "In any case, we are liable without limitation for damage resulting from injury to life, body or health, for fraudulently concealed defects, under any guarantee we have given and under the German Product Liability Act.",
+            "We are not liable for content posted by users, for the conduct of other users or for the content of linked websites. Nor are we liable for the loss of data or content insofar as the damage results from you not having kept your own backup copy.",
+            "The above limitations of liability also apply in favour of our agents. Mandatory statutory consumer protection provisions remain unaffected."
+          ]
+        },
+        {
+          "title": "9. Term, termination and suspension",
+          "content": [
+            "The user agreement runs for an indefinite period. You can end it at any time without notice by deleting your account in the settings.",
+            "We may terminate the agreement with 30 days’ notice by email. Both parties’ right to terminate for good cause remains unaffected. Good cause for us exists in particular in the case of serious or repeated breaches of these terms or of applicable law."
+          ]
+        },
+        {
+          "title": "10. Changes to these terms",
+          "content": [
+            "We may change these terms where this is necessary because of changes in the law, case law or the development of the Service, and the change does not unreasonably disadvantage you. We will inform you of the changes by email or within the Service at least six weeks before they take effect. If you do not agree, you can end the agreement free of charge before they take effect. Material changes to the main features of the Service are only made with your explicit consent."
+          ]
+        },
+        {
+          "title": "11. Final provisions",
+          "content": [
+            "The law of the Federal Republic of Germany applies, excluding the UN Convention on Contracts for the International Sale of Goods. If you are a consumer habitually resident in another country, the mandatory consumer protection provisions of that country remain unaffected.",
+            "We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.",
+            "Should individual provisions of these terms be invalid, the validity of the remaining provisions remains unaffected; the statutory provisions take the place of the invalid provision.",
+            "These terms are available in German, English and French. In the event of any discrepancy, the German version prevails."
+          ]
+        }
+      ]
     }
   }
 }

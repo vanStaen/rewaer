@@ -16,10 +16,11 @@ import {
 } from "@ant-design/icons";
 
 import { pageStore } from "@stores/pageStore/pageStore";
+import { CONTACT_EMAIL } from "@lib/data/legal";
 
 import "./Info.less";
 
-export const CONTACT_EMAIL = "info@rewaer.com";
+export { CONTACT_EMAIL };
 
 interface InfoCard {
   key: string;

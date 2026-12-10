@@ -535,8 +535,7 @@
     "aboutUs": "Über uns",
     "termsOfService": "Allgemeine Geschäftsbedingungen",
     "contactUs": "Uns kontaktieren",
-    "tagline": "Ein bisschen weniger kaufen. Viel mehr wiedertragen.",
-    "taglineRight": "Dein Kleiderschrank, durchdacht organisiert."
+    "tagline": "Ein bisschen weniger kaufen. Viel mehr wiedertragen."
   },
   "itemDetail": {
     "allItems": "Alle Teile",
@@ -975,6 +974,17 @@
       "fashion": "Mode",
       "nature": "Natur",
       "celebration": "Feiern"
+    },
+    "contact": {
+      "title": "Kontakt",
+      "pageSubtitle": "Eine Frage, eine Idee, ein Problem? Schreib dem rewaer-Team.",
+      "subtitle": "Das rewaer-Team",
+      "intro": "Eine Frage, eine Idee, ein Problem? Schreib uns: Wir lesen jede Nachricht.",
+      "notice": "Das rewaer-Team liest jede Nachricht und antwortet hier, meist innerhalb weniger Tage.",
+      "visitorNotice": "Gib deinen Namen und deine E-Mail-Adresse an: Wir antworten dir per E-Mail.",
+      "sentByEmail": "Danke, deine Nachricht wurde gesendet! Wir antworten dir per E-Mail.",
+      "name": "Dein Name",
+      "email": "Deine E-Mail-Adresse"
     }
   },
   "info": {
@@ -1175,11 +1185,7 @@
           "{{color}}-Nacht",
           "{{color}}-Rendezvous"
         ],
-        "plain": [
-          "Dinner-Date",
-          "Nachtschwärmer",
-          "Letzter Tanz"
-        ]
+        "plain": ["Dinner-Date", "Nachtschwärmer", "Letzter Tanz"]
       },
       "layered": {
         "withColor": [
@@ -1187,11 +1193,7 @@
           "{{color}}-Pendler",
           "{{color}}-Innenstadt"
         ],
-        "plain": [
-          "Stadtentdecker",
-          "Zwiebellook",
-          "Rushhour"
-        ]
+        "plain": ["Stadtentdecker", "Zwiebellook", "Rushhour"]
       },
       "summer": {
         "withColor": [
@@ -1199,11 +1201,7 @@
           "{{color}}-Riviera",
           "{{color}}-Hitzewelle"
         ],
-        "plain": [
-          "Goldene Stunde",
-          "Terrassenzeit",
-          "Urlaubslaune"
-        ]
+        "plain": ["Goldene Stunde", "Terrassenzeit", "Urlaubslaune"]
       },
       "winter": {
         "withColor": [
@@ -1211,11 +1209,7 @@
           "{{color}}-Kaminabend",
           "{{color}}-Schneefall"
         ],
-        "plain": [
-          "Kuschelzeit",
-          "Heiße Schokolade",
-          "Erster Schnee"
-        ]
+        "plain": ["Kuschelzeit", "Heiße Schokolade", "Erster Schnee"]
       },
       "between": {
         "withColor": [
@@ -1223,21 +1217,315 @@
           "{{color}}-Nieselregen",
           "{{color}}-Übergang"
         ],
-        "plain": [
-          "Fallende Blätter",
-          "Frühlingserwachen",
-          "Aprilwetter"
-        ]
+        "plain": ["Fallende Blätter", "Frühlingserwachen", "Aprilwetter"]
       },
       "rediscovered": {
-        "withColor": [
-          "{{color}}-Comeback"
-        ],
-        "plain": [
-          "Zweite Chance",
-          "Verborgene Schätze"
-        ]
+        "withColor": ["{{color}}-Comeback"],
+        "plain": ["Zweite Chance", "Verborgene Schätze"]
       }
+    }
+  },
+  "legal": {
+    "nav": {
+      "label": "Rechtliches",
+      "impressum": "Impressum",
+      "privacy": "Datenschutz",
+      "terms": "Nutzungsbedingungen",
+      "contact": "Kontakt"
+    },
+    "lastUpdated": "Stand: {{date}}",
+    "bindingVersion": "",
+    "language": "Sprache",
+    "backHome": "Zurück zu rewaer",
+    "impressum": {
+      "title": "Impressum",
+      "intro": "Angaben zum Anbieter von rewaer.",
+      "sections": [
+        {
+          "title": "Angaben gemäß § 5 DDG",
+          "content": ["{{name}}\n{{street}}\n{{city}}\n{{country}}"]
+        },
+        {
+          "title": "Kontakt",
+          "content": ["E-Mail: {{email}}\nKontaktformular: {{contactUrl}}"]
+        },
+        {
+          "title": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV",
+          "content": ["{{name}}, Anschrift wie oben."]
+        },
+        {
+          "title": "Kontaktstelle nach dem Digital Services Act",
+          "content": [
+            "Zentrale Kontaktstelle für Behörden der Mitgliedstaaten, die EU-Kommission und das Gremium für digitale Dienste (Art. 11 DSA) sowie für Nutzerinnen und Nutzer (Art. 12 DSA): {{email}}. Du kannst uns auf Deutsch, Englisch oder Französisch schreiben."
+          ]
+        },
+        {
+          "title": "Rechtswidrige Inhalte melden",
+          "content": [
+            "Wenn du auf rewaer Inhalte findest, die du für rechtswidrig hältst oder die gegen unsere Nutzungsbedingungen verstoßen, nutze bitte die Funktion „Melden“ im Profil des betreffenden Nutzers oder schreibe an {{email}}. Deine Meldung sollte enthalten:",
+            [
+              "die genaue Fundstelle (z. B. die URL des Profils, Looks, Teils oder der Inspiration),",
+              "eine Begründung, warum der Inhalt rechtswidrig ist oder gegen die Nutzungsbedingungen verstößt,",
+              "deinen Namen und deine E-Mail-Adresse (außer bei Inhalten, die sexuellen Missbrauch von Kindern darstellen könnten),",
+              "die Erklärung, dass du in gutem Glauben davon überzeugt bist, dass deine Angaben richtig und vollständig sind."
+            ],
+            "Wir bearbeiten Meldungen zeitnah, sorgfältig und objektiv und informieren dich über unsere Entscheidung."
+          ]
+        },
+        {
+          "title": "Verbraucherstreitbeilegung",
+          "content": [
+            "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+          ]
+        },
+        {
+          "title": "Haftung für Inhalte",
+          "content": [
+            "Die Inhalte dieser Website wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen.",
+            "Fotos, Texte, Kommentare, Nachrichten, Links und sonstige Inhalte, die Nutzerinnen und Nutzer auf rewaer einstellen, sind fremde Informationen, die wir lediglich im Auftrag der jeweiligen Nutzer speichern. Für diese Inhalte sind ausschließlich die Nutzer verantwortlich, die sie eingestellt haben; sie geben nicht unsere Meinung wieder und werden von uns nicht zu eigen gemacht. Als Hostingdiensteanbieter sind wir nach Art. 6 und Art. 8 der Verordnung (EU) 2022/2065 (Digital Services Act) nicht verpflichtet, diese Informationen zu überwachen oder aktiv nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen. Sobald wir konkrete Kenntnis von einem rechtswidrigen Inhalt erlangen, entfernen wir ihn unverzüglich oder sperren den Zugang zu ihm."
+          ]
+        },
+        {
+          "title": "Haftung für Links",
+          "content": [
+            "rewaer enthält Links zu externen Websites Dritter, insbesondere Links, die Nutzer in Inspirationen oder Nachrichten teilen. Auf die Inhalte dieser Websites haben wir keinen Einfluss; für sie ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Eine ständige Kontrolle der verlinkten Seiten ist ohne konkrete Anhaltspunkte für eine Rechtsverletzung nicht zumutbar. Wird uns eine Rechtsverletzung bekannt, entfernen wir den betreffenden Link umgehend."
+          ]
+        },
+        {
+          "title": "Urheberrecht",
+          "content": [
+            "Die von uns erstellten Inhalte und Werke auf dieser Website (Gestaltung, Logo, Texte, Software) unterliegen dem deutschen Urheberrecht. Ihre Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen unserer schriftlichen Zustimmung. Die Rechte an Inhalten, die Nutzer einstellen, verbleiben bei den jeweiligen Rechteinhabern. Solltest du auf eine Urheberrechtsverletzung aufmerksam werden, bitten wir um einen entsprechenden Hinweis an {{email}}."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Datenschutzerklärung",
+      "intro": "Der Schutz deiner Daten ist uns wichtig. Hier erklären wir, welche personenbezogenen Daten wir verarbeiten, wenn du rewaer nutzt, warum wir das tun und welche Rechte du hast. rewaer zeigt keine Werbung, setzt keine Tracking- oder Analysewerkzeuge ein und verkauft keine Daten.",
+      "sections": [
+        {
+          "title": "1. Verantwortlicher",
+          "content": [
+            "Verantwortlich für die Datenverarbeitung im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:",
+            "{{name}}\n{{street}}\n{{city}}\n{{country}}\nE-Mail: {{email}}",
+            "Ein Datenschutzbeauftragter ist nicht benannt, da hierzu keine gesetzliche Pflicht besteht. Bei allen Fragen zum Datenschutz erreichst du uns unter {{email}}."
+          ]
+        },
+        {
+          "title": "2. Aufruf der Website und Server-Logdateien",
+          "content": [
+            "Beim Aufruf von rewaer verarbeitet unser Hostinganbieter automatisch Daten, die dein Browser übermittelt: IP-Adresse, Datum und Uhrzeit der Anfrage, aufgerufene Adresse, HTTP-Statuscode, übertragene Datenmenge, Referrer sowie Browser und Betriebssystem (User-Agent).",
+            "Diese Daten sind technisch erforderlich, um dir die Website auszuliefern sowie die Stabilität und Sicherheit des Dienstes zu gewährleisten (Abwehr von Angriffen, Fehleranalyse). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse liegt im sicheren und funktionsfähigen Betrieb. Die Logdaten werden nur kurzfristig gespeichert und anschließend automatisch gelöscht. Eine Zusammenführung mit anderen Daten findet nicht statt."
+          ]
+        },
+        {
+          "title": "3. Nutzerkonto",
+          "content": [
+            "Für die Registrierung benötigen wir deinen Vornamen, Nachnamen, einen Nutzernamen, deine E-Mail-Adresse und ein Passwort. Dein Passwort speichern wir ausschließlich als kryptografischen Hash, nie im Klartext. Zusätzlich speichern wir deine Spracheinstellung, deine Profil-, Privatsphäre- und E-Mail-Einstellungen, freiwillige Angaben wie Geschlecht und Profilbild sowie den Zeitpunkt deiner letzten Aktivität.",
+            "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Erfüllung des Nutzungsvertrags). Ohne diese Angaben können wir kein Konto für dich anlegen. Die Daten werden gespeichert, bis du dein Konto löschst.",
+            "Um automatisierte Registrierungen zu verhindern, enthält das Registrierungsformular ein für Menschen unsichtbares Feld. Wird es ausgefüllt, speichern wir die IP-Adresse und den eingegebenen Wert, um Missbrauch zu erkennen und abzuwehren (Art. 6 Abs. 1 lit. f DSGVO)."
+          ]
+        },
+        {
+          "title": "4. Deine Inhalte",
+          "content": [
+            "Wenn du rewaer nutzt, verarbeiten wir die Inhalte, die du einstellst: Fotos und Beschreibungen deiner Kleidungsstücke, Looks, Inspirationen und Links in deinem Moodboard, Kommentare, Likes, Freundschaften, Follower, Blockierungen sowie deine Nachrichten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.",
+            "Wer deine Inhalte sehen kann, bestimmst du über deine Einstellungen. Öffentlich oder mit Freunden geteilte Inhalte, dein Nutzername und dein Profilbild sind für andere Nutzer sichtbar.",
+            "Hochgeladene Bilder werden auf unserem Server verkleinert und bearbeitet. Dabei werden die im Bild eingebetteten Metadaten (EXIF), etwa Standort- oder Kameradaten, entfernt. Private Bilder werden nur über zeitlich begrenzt gültige Links ausgeliefert.",
+            "Bitte lade keine Fotos anderer Personen hoch, ohne deren Einwilligung zu haben, und teile keine besonderen Kategorien personenbezogener Daten (z. B. Gesundheitsdaten)."
+          ]
+        },
+        {
+          "title": "5. Nachrichten, Kontakt und Linkvorschauen",
+          "content": [
+            "Nachrichten speichern wir, um sie zuzustellen und dir deinen Verlauf anzuzeigen (Art. 6 Abs. 1 lit. b DSGVO). Nachrichten sind während der Übertragung verschlüsselt, aber nicht Ende-zu-Ende-verschlüsselt. Wir sehen Nachrichten nur ein, soweit dies zur Bearbeitung einer Meldung, zur Abwehr von Missbrauch oder aufgrund einer gesetzlichen Pflicht erforderlich ist.",
+            "Wenn du über den Kontakt-Link an „rewaer“ schreibst, geht deine Nachricht an das rewaer-Team, nicht an einen anderen Nutzer. Wir speichern sie zusammen mit deinem Nutzerkonto oder, wenn du nicht angemeldet bist, mit dem angegebenen Namen und der E-Mail-Adresse, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO). Wir löschen diese Nachrichten, sobald sie zur Bearbeitung deiner Anfrage nicht mehr erforderlich sind. Um Missbrauch zu verhindern, zählen wir kurzzeitig im Arbeitsspeicher, wie viele Nachrichten von einer IP-Adresse kommen; die Adresse wird dabei nicht gespeichert. Das Formular für Besucher enthält dasselbe unsichtbare Feld gegen Bots wie das Registrierungsformular (siehe Abschnitt 3).",
+            "Enthält eine Nachricht einen Link, ruft unser Server die verlinkte Seite ab, um Titel, Beschreibung und Vorschaubild anzuzeigen. Dabei erfährt die verlinkte Website nur die Adresse unseres Servers. Das Vorschaubild lädt dein Browser jedoch direkt von der verlinkten Website; dabei wird deine IP-Adresse an deren Betreiber übertragen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse liegt in einer komfortablen Darstellung geteilter Links."
+          ]
+        },
+        {
+          "title": "6. E-Mails",
+          "content": [
+            "Wir senden dir E-Mails zur Bestätigung deiner E-Mail-Adresse, zum Zurücksetzen deines Passworts und zu wichtigen Änderungen (Art. 6 Abs. 1 lit. b DSGVO). Benachrichtigungen, etwa über neue Freundschaftsanfragen oder Nachrichten, senden wir nur entsprechend deinen E-Mail-Einstellungen; du kannst sie dort jederzeit abschalten (Art. 6 Abs. 1 lit. b und f DSGVO)."
+          ]
+        },
+        {
+          "title": "7. Meldungen und Moderation",
+          "content": [
+            "Wenn du einen Nutzer meldest, speichern wir deine Meldung (Grund, Beschreibung, gemeldeter Nutzer) zusammen mit deinem Nutzerkonto. Die gemeldete Person erfährt nicht, wer sie gemeldet hat, es sei denn, wir sind gesetzlich zur Offenlegung verpflichtet. Wir verarbeiten Meldungen und die Daten der gemeldeten Person, um rechtswidrige Inhalte und Verstöße gegen unsere Nutzungsbedingungen zu prüfen und zu ahnden. Rechtsgrundlage sind Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit dem Digital Services Act sowie Art. 6 Abs. 1 lit. f DSGVO (Schutz unserer Nutzer und unseres Dienstes). Meldungen speichern wir, solange dies für ihre Bearbeitung, zur Dokumentation oder zur Geltendmachung oder Abwehr von Rechtsansprüchen erforderlich ist."
+          ]
+        },
+        {
+          "title": "8. Cookies und lokale Speicherung",
+          "content": [
+            "rewaer verwendet ausschließlich technisch notwendige Speichertechniken:",
+            [
+              "ein Sitzungscookie („session“), das dich angemeldet hält. Es ist für Skripte nicht lesbar (httpOnly) und wird beim Schließen des Browsers gelöscht oder, wenn du „Angemeldet bleiben“ wählst, nach 30 Tagen;",
+              "Einträge im lokalen Speicher deines Browsers (localStorage) für deine Sprache und Anzeigeeinstellungen;",
+              "einen Service Worker, der die Dateien der App zwischenspeichert, damit sie schneller lädt und als App installiert werden kann."
+            ],
+            "Diese Speicherung ist unbedingt erforderlich, um den von dir ausdrücklich gewünschten Dienst bereitzustellen, und bedarf daher keiner Einwilligung (§ 25 Abs. 2 Nr. 2 TDDDG). Die anschließende Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b und f DSGVO. Wir setzen keine Tracking-, Analyse- oder Werbecookies ein und binden keine Inhalte von Drittanbietern wie Webfonts oder Social-Media-Plugins ein."
+          ]
+        },
+        {
+          "title": "9. Empfänger und Dienstleister",
+          "content": [
+            "Wir setzen für den Betrieb von rewaer folgende Dienstleister als Auftragsverarbeiter ein, mit denen wir Verträge nach Art. 28 DSGVO geschlossen haben:",
+            [
+              "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, USA): Hosting der Anwendung und der Datenbank;",
+              "Amazon Web Services EMEA SARL (38 Avenue John F. Kennedy, L-1855 Luxemburg): Speicherung von Bildern und Datensicherungen in Rechenzentren in Frankfurt am Main;",
+              "Twilio Inc. / SendGrid (101 Spear Street, San Francisco, CA 94105, USA): Versand von E-Mails."
+            ],
+            "Soweit dabei Daten in die USA übermittelt werden, stützen wir uns auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework (Art. 45 DSGVO), unter dem die genannten Unternehmen zertifiziert sind, und ergänzend auf die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO).",
+            "Darüber hinaus geben wir deine Daten nur weiter, wenn du es selbst veranlasst (z. B. indem du Inhalte mit anderen Nutzern teilst) oder wenn wir gesetzlich dazu verpflichtet sind, etwa gegenüber Strafverfolgungsbehörden."
+          ]
+        },
+        {
+          "title": "10. Speicherdauer und Löschung",
+          "content": [
+            "Wir speichern deine Daten, solange dein Konto besteht. Du kannst einzelne Inhalte jederzeit löschen und dein Konto in den Einstellungen deaktivieren oder endgültig löschen. Nach der Löschung deines Kontos löschen wir deine Daten, soweit keine gesetzlichen Aufbewahrungspflichten bestehen oder wir sie zur Geltendmachung oder Abwehr von Rechtsansprüchen benötigen. Datensicherungen werden im Rahmen ihrer regelmäßigen Rotation überschrieben."
+          ]
+        },
+        {
+          "title": "11. Deine Rechte",
+          "content": [
+            "Du hast gegenüber uns folgende Rechte hinsichtlich deiner personenbezogenen Daten:",
+            [
+              "Auskunft (Art. 15 DSGVO),",
+              "Berichtigung (Art. 16 DSGVO),",
+              "Löschung (Art. 17 DSGVO),",
+              "Einschränkung der Verarbeitung (Art. 18 DSGVO),",
+              "Datenübertragbarkeit (Art. 20 DSGVO),",
+              "Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)."
+            ],
+            "Widerspruchsrecht: Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeiten, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit Widerspruch gegen die Verarbeitung einlegen (Art. 21 DSGVO).",
+            "Zur Ausübung deiner Rechte genügt eine E-Mail an {{email}}. Außerdem hast du das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), insbesondere in dem Mitgliedstaat deines Aufenthaltsorts, deines Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes."
+          ]
+        },
+        {
+          "title": "12. Mindestalter",
+          "content": [
+            "rewaer richtet sich an Personen ab 16 Jahren. Wir verarbeiten wissentlich keine Daten von Kindern unter 16 Jahren. Erfahren wir davon, löschen wir das betreffende Konto."
+          ]
+        },
+        {
+          "title": "13. Keine automatisierte Entscheidungsfindung",
+          "content": [
+            "Wir treffen keine automatisierten Entscheidungen im Sinne von Art. 22 DSGVO und erstellen keine Profile zu Werbezwecken. Der Look-Assistent stellt Vorschläge ausschließlich in deinem Browser aus deinen eigenen Teilen zusammen."
+          ]
+        },
+        {
+          "title": "14. Datensicherheit",
+          "content": [
+            "Die Verbindung zu rewaer ist per TLS verschlüsselt. Passwörter werden nur als Hash gespeichert, private Bilder nur über zeitlich begrenzte Links ausgeliefert. Wir passen unsere technischen und organisatorischen Maßnahmen laufend dem Stand der Technik an."
+          ]
+        },
+        {
+          "title": "15. Änderungen dieser Datenschutzerklärung",
+          "content": [
+            "Wir passen diese Datenschutzerklärung an, wenn sich unser Dienst oder die Rechtslage ändert. Es gilt die jeweils hier veröffentlichte Fassung."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Nutzungsbedingungen",
+      "intro": "Diese Nutzungsbedingungen regeln die Nutzung von rewaer. Bitte lies sie sorgfältig: Mit der Registrierung erklärst du dich mit ihnen einverstanden.",
+      "sections": [
+        {
+          "title": "1. Anbieter und Geltungsbereich",
+          "content": [
+            "rewaer wird betrieben von {{name}}, {{street}}, {{city}}, {{country}} („wir“). Diese Bedingungen gelten für alle Nutzerinnen und Nutzer der Website und App rewaer (der „Dienst“). Abweichende Bedingungen von Nutzern gelten nicht."
+          ]
+        },
+        {
+          "title": "2. Leistungen",
+          "content": [
+            "rewaer ist ein kostenloser Dienst, mit dem du deine Kleidung katalogisieren, Looks zusammenstellen, Inspirationen in einem Moodboard sammeln und dich mit anderen Nutzern austauschen kannst.",
+            "Ein Anspruch auf Nutzung des Dienstes oder auf bestimmte Funktionen besteht nicht. Wir dürfen den Dienst jederzeit weiterentwickeln, Funktionen ändern, einschränken oder einstellen sowie den Dienst vorübergehend, etwa für Wartungsarbeiten, unterbrechen. Wir bemühen uns um eine hohe Verfügbarkeit, schulden diese aber nicht. Über eine Einstellung des gesamten Dienstes informieren wir mindestens 30 Tage im Voraus, damit du deine Inhalte sichern kannst.",
+            "rewaer ist kein Speicher- oder Backupdienst. Bitte bewahre Kopien deiner Fotos und Inhalte, die dir wichtig sind, selbst auf."
+          ]
+        },
+        {
+          "title": "3. Registrierung und Nutzerkonto",
+          "content": [
+            "Du musst mindestens 16 Jahre alt sein, um rewaer zu nutzen. Jede Person darf nur ein Konto anlegen. Deine Angaben bei der Registrierung müssen wahr und vollständig sein; Änderungen musst du aktualisieren.",
+            "Du bist für die Geheimhaltung deines Passworts verantwortlich und darfst dein Konto nicht an Dritte weitergeben. Bei Anhaltspunkten für eine missbräuchliche Nutzung deines Kontos informiere uns bitte unverzüglich. Für Handlungen, die über dein Konto vorgenommen werden, bist du verantwortlich, soweit du sie zu vertreten hast.",
+            "Ein Nutzername darf keine Rechte Dritter verletzen, nicht irreführend sein (z. B. eine andere Person, Marke oder rewaer selbst vortäuschen) und nicht beleidigend sein."
+          ]
+        },
+        {
+          "title": "4. Deine Inhalte und deine Verantwortung",
+          "content": [
+            "Für alle Inhalte, die du auf rewaer einstellst (Fotos, Texte, Kommentare, Nachrichten, Links und sonstige Inhalte), bist allein du verantwortlich. Wir prüfen Inhalte vor ihrer Veröffentlichung nicht und machen sie uns nicht zu eigen.",
+            "Du versicherst, dass du an allen eingestellten Inhalten die erforderlichen Rechte besitzt und dass Personen, die auf deinen Fotos erkennbar sind, in die Veröffentlichung eingewilligt haben. Das gilt insbesondere für Fotos aus dem Internet, die du als Inspiration speicherst: Speichere sie möglichst als Link oder nur, soweit du dazu berechtigt bist.",
+            "Du räumst uns an deinen Inhalten ein einfaches, unentgeltliches, weltweites, nicht übertragbares Recht ein, sie zu speichern, technisch zu bearbeiten (z. B. zu verkleinern, zu drehen oder zuzuschneiden), zu vervielfältigen und im Rahmen deiner Sichtbarkeitseinstellungen anderen Nutzern zugänglich zu machen, soweit dies für den Betrieb des Dienstes erforderlich ist. Dieses Recht endet, sobald du den Inhalt oder dein Konto löschst; ausgenommen sind Inhalte, die andere Nutzer mit deiner Zustimmung übernommen haben (z. B. geteilte Looks), sowie Sicherungskopien bis zu ihrer regulären Überschreibung. Alle übrigen Rechte verbleiben bei dir."
+          ]
+        },
+        {
+          "title": "5. Verbotene Inhalte und Verhaltensregeln",
+          "content": [
+            "Es ist untersagt, Inhalte einzustellen oder zu verbreiten oder Verhaltensweisen an den Tag zu legen, die",
+            [
+              "gegen geltendes Recht verstoßen, insbesondere Straftaten darstellen oder dazu auffordern;",
+              "Urheber-, Marken-, Persönlichkeits- oder sonstige Rechte Dritter verletzen, insbesondere das Recht am eigenen Bild;",
+              "beleidigend, verleumderisch, bedrohend, belästigend oder diskriminierend sind oder zu Hass oder Gewalt aufrufen;",
+              "pornografisch oder sexuell explizit sind oder Minderjährige in irgendeiner Weise gefährden;",
+              "personenbezogene Daten anderer ohne deren Einwilligung offenlegen;",
+              "Werbung, Spam, Kettenbriefe oder kommerzielle Angebote ohne unsere vorherige Zustimmung enthalten;",
+              "Schadsoftware, Phishing oder betrügerische Inhalte enthalten oder auf solche verlinken;",
+              "andere Personen, Marken oder rewaer vortäuschen."
+            ],
+            "Ebenso ist es untersagt, den Dienst technisch zu stören oder zu überlasten, Sicherheitsmaßnahmen zu umgehen, Daten oder Inhalte automatisiert auszulesen (Scraping, Bots), Konten anderer zu nutzen oder Funktionen des Dienstes missbräuchlich zu verwenden, etwa die Meldefunktion für offensichtlich unbegründete Meldungen."
+          ]
+        },
+        {
+          "title": "6. Meldungen, Moderation und Maßnahmen",
+          "content": [
+            "Du kannst uns Inhalte oder Nutzer, die du für rechtswidrig oder regelwidrig hältst, über die Meldefunktion oder per E-Mail an {{email}} melden. Wir prüfen Meldungen zeitnah, sorgfältig und objektiv und informieren die meldende Person über unsere Entscheidung.",
+            "Bei konkreten Anhaltspunkten für einen Verstoß gegen geltendes Recht oder diese Bedingungen können wir, unter Berücksichtigung der berechtigten Interessen aller Beteiligten und der Schwere des Verstoßes, insbesondere folgende Maßnahmen ergreifen: Inhalte entfernen oder ihre Sichtbarkeit einschränken, eine Verwarnung aussprechen, Funktionen einschränken oder das Konto vorübergehend oder dauerhaft sperren. Bei schwerwiegenden Verstößen oder Gefahr für Leib und Leben können wir Strafverfolgungsbehörden informieren.",
+            "Wir begründen Maßnahmen gegenüber den Betroffenen, soweit uns ihre Kontaktdaten bekannt sind und keine gesetzlichen Gründe entgegenstehen (Art. 17 DSA). Gegen eine Entscheidung kannst du innerhalb von sechs Monaten per E-Mail an {{email}} Einspruch einlegen; wir prüfen ihn erneut und nicht ausschließlich automatisiert. Dein Recht, Gerichte oder eine zertifizierte außergerichtliche Streitbeilegungsstelle (Art. 21 DSA) anzurufen, bleibt unberührt.",
+            "Wir entscheiden über Inhalte durch menschliche Prüfung. Automatisierte Werkzeuge setzen wir nur zur Abwehr von Spam ein (z. B. bei der Registrierung)."
+          ]
+        },
+        {
+          "title": "7. Freistellung",
+          "content": [
+            "Machen Dritte gegen uns Ansprüche wegen der Verletzung ihrer Rechte durch Inhalte geltend, die du eingestellt hast, oder wegen deiner sonstigen Nutzung des Dienstes, stellst du uns von diesen Ansprüchen einschließlich der angemessenen Kosten der Rechtsverteidigung frei. Dies gilt nicht, soweit du die Rechtsverletzung nicht zu vertreten hast. Du unterstützt uns bei der Abwehr solcher Ansprüche nach Kräften, insbesondere durch die Mitteilung der erforderlichen Informationen."
+          ]
+        },
+        {
+          "title": "8. Haftung",
+          "content": [
+            "Da rewaer unentgeltlich angeboten wird, haften wir nur für Vorsatz und grobe Fahrlässigkeit.",
+            "Unbeschränkt haften wir in jedem Fall für Schäden aus der Verletzung des Lebens, des Körpers oder der Gesundheit, für arglistig verschwiegene Mängel, im Rahmen übernommener Garantien sowie nach dem Produkthaftungsgesetz.",
+            "Wir haften nicht für Inhalte, die Nutzer einstellen, für das Verhalten anderer Nutzer oder für die Inhalte verlinkter Websites. Wir haften ferner nicht für den Verlust von Daten oder Inhalten, soweit der Schaden darauf beruht, dass du keine eigene Sicherungskopie angelegt hast.",
+            "Die vorstehenden Haftungsbeschränkungen gelten auch zugunsten unserer Erfüllungsgehilfen. Zwingende gesetzliche Verbraucherschutzvorschriften bleiben unberührt."
+          ]
+        },
+        {
+          "title": "9. Laufzeit, Kündigung und Sperrung",
+          "content": [
+            "Der Nutzungsvertrag läuft auf unbestimmte Zeit. Du kannst ihn jederzeit ohne Einhaltung einer Frist beenden, indem du dein Konto in den Einstellungen löschst.",
+            "Wir können den Vertrag mit einer Frist von 30 Tagen per E-Mail kündigen. Das Recht beider Seiten zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Ein wichtiger Grund liegt für uns insbesondere bei schwerwiegenden oder wiederholten Verstößen gegen diese Bedingungen oder gegen geltendes Recht vor."
+          ]
+        },
+        {
+          "title": "10. Änderungen dieser Bedingungen",
+          "content": [
+            "Wir können diese Bedingungen ändern, wenn dies aufgrund geänderter Rechtslage, Rechtsprechung oder einer Weiterentwicklung des Dienstes erforderlich ist und dich die Änderung nicht unangemessen benachteiligt. Wir informieren dich mindestens sechs Wochen vor dem Inkrafttreten per E-Mail oder im Dienst über die Änderungen. Bist du nicht einverstanden, kannst du den Vertrag bis zum Inkrafttreten kostenlos beenden. Wesentliche Änderungen der Hauptleistungen erfolgen nur mit deiner ausdrücklichen Zustimmung."
+          ]
+        },
+        {
+          "title": "11. Schlussbestimmungen",
+          "content": [
+            "Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. Bist du Verbraucher mit gewöhnlichem Aufenthalt in einem anderen Staat, bleiben die zwingenden Verbraucherschutzvorschriften dieses Staates unberührt.",
+            "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
+            "Sollten einzelne Bestimmungen dieser Bedingungen unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt; an die Stelle der unwirksamen Bestimmung treten die gesetzlichen Vorschriften.",
+            "Diese Bedingungen liegen auf Deutsch, Englisch und Französisch vor. Bei Abweichungen ist die deutsche Fassung maßgeblich."
+          ]
+        }
+      ]
     }
   }
 }

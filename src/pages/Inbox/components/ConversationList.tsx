@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 
 import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard/FriendAvatar";
 import { ConversationListEntry } from "../messageApi";
+import { CONTACT_USERNAME } from "../contactApi";
+import { RewaerAvatar } from "./RewaerAvatar";
 import { formatMessageDate } from "../helpers/formatMessageDate";
 import { stripMessageMarkdown } from "../helpers/messageMarkdown";
 
@@ -51,7 +53,11 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             .join(" ")}
           aria-current={isSelected ? "page" : undefined}
         >
-          <FriendAvatar friend={user} size={44} />
+          {conversation.id < 0 && user.userName === CONTACT_USERNAME ? (
+            <RewaerAvatar size={44} />
+          ) : (
+            <FriendAvatar friend={user} size={44} />
+          )}
           <span className="inboxEntry__body">
             <span className="inboxEntry__top">
               <span className="inboxEntry__name">@{user.userName}</span>

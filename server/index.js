@@ -26,6 +26,7 @@ import { router as SocialRouter } from "./api/controller/socialController.js";
 import { router as NotificationRouter } from "./api/controller/notificationController.js";
 import { router as SearchRouter } from "./api/controller/searchController.js";
 import { router as MessageRouter } from "./api/controller/messageController.js";
+import { router as ContactRouter } from "./api/controller/contactController.js";
 import { router as AdminRouter } from "./api/controller/adminController.js";
 import { router as DevRouter } from "./api/controller/devController.js";
 import { router as HealthcheckRouter } from "./api/healthcheck.js";
@@ -108,6 +109,7 @@ app.use("/social", SocialRouter);
 app.use("/notification", NotificationRouter);
 app.use("/search", SearchRouter);
 app.use("/message", MessageRouter);
+app.use("/contactmessage", ContactRouter);
 app.use("/admin", AdminRouter);
 // Development only: choose the user local requests are authenticated as
 app.use("/dev", DevRouter);

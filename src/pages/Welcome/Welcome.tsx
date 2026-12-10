@@ -5,6 +5,7 @@ import { LoginForm } from "@components/LoginForm/LoginForm";
 import { SignUpForm } from "@components/SignUpForm/SignUpForm";
 import { AlreadyMember } from "@components/SignUpForm/AlreadyMember";
 import { LanguageDropDown } from "@components/LanguageDropDown/LanguageDropDown";
+import { LegalLinks } from "@components/LegalLinks/LegalLinks";
 
 import clothesImage from "@img/clothes.jpg";
 
@@ -44,6 +45,7 @@ export const Welcome: React.FC<WelcomeProps> = (props) => {
           <div className="welcome__switch">
             <AlreadyMember showLogin={showLogin} setShowLogin={setShowLogin} />
           </div>
+          <LegalLinks className="welcome__legal" />
         </div>
       </main>
     </div>

@@ -1,0 +1,45 @@
+@import url("../../Items/itemsTokens.less");
+
+// The conversation with "rewaer": the thread styles of the inbox, plus the
+// name and email fields of the visitors
+.contactView {
+  &__user {
+    cursor: default;
+  }
+
+  // The brand, in place of a picture
+  &__avatar.ant-avatar {
+    background: @items-accent;
+    color: @items-on-accent;
+    font-weight: 600;
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px 16px 0;
+    border-top: 1px solid @items-border;
+  }
+
+  // The fields sit on the composer's border: one line, not two
+  &__fields + &__composer {
+    border-top: 0;
+  }
+
+  // Out of sight, but still in the form for bots
+  &__honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+  }
+}
+
+@media (width <= 600px) {
+  .contactView__fields {
+    grid-template-columns: 1fr;
+  }
+}

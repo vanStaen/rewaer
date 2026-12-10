@@ -10,6 +10,7 @@ import { pageStore } from "@stores/pageStore/pageStore";
 import { AdminStats } from "./adminTypes";
 import { fetchAdminStats } from "./fetchAdminStats";
 import { fetchAdminReports } from "./reports";
+import { fetchAdminContact } from "./contact";
 import { archiveUser } from "./archiveUser";
 import { deleteUser } from "./deleteUser";
 import { isAdminUser } from "./helpers/isAdmin";
@@ -21,6 +22,7 @@ import { WardrobeTab } from "./components/WardrobeTab";
 import { EngagementTab } from "./components/EngagementTab";
 import { ReportsTab } from "./components/ReportsTab";
 import { MessagesTab } from "./components/MessagesTab";
+import { ContactTab } from "./components/ContactTab";
 import { EmailsTab } from "./components/EmailsTab";
 import { DevTab } from "./components/DevTab";
 import { DangerTab } from "./components/DangerTab";
@@ -54,6 +56,7 @@ export const Admin: React.FC = observer(() => {
   const [loading, setLoading] = useState<boolean>(false);
   const [range, setRange] = useState<Range>("12");
   const [openReports, setOpenReports] = useState<number | null>(null);
+  const [unreadContact, setUnreadContact] = useState<number | null>(null);
   // The tab can be opened from a link (/admin?tab=danger)
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
@@ -71,6 +74,10 @@ export const Admin: React.FC = observer(() => {
     fetchAdminReports()
       .then((reports) => setOpenReports(reports.openCount))
       .catch(() => setOpenReports(null));
+    // Number of unread contact messages, shown on the tab (not blocking)
+    fetchAdminContact()
+      .then((contact) => setUnreadContact(contact.unreadCount))
+      .catch(() => setUnreadContact(null));
     try {
       setStats(await fetchAdminStats());
     } catch (e) {
@@ -317,6 +324,15 @@ export const Admin: React.FC = observer(() => {
                             onArchive={handleArchive}
                             onOpenCount={setOpenReports}
                           />
+                        ),
+                      },
+                      {
+                        key: "contact",
+                        label: unreadContact
+                          ? `Contact (${formatNumber(unreadContact)})`
+                          : "Contact",
+                        children: (
+                          <ContactTab onUnreadCount={setUnreadContact} />
                         ),
                       },
                       {

@@ -1,0 +1,36 @@
+.legalLinks {
+  letter-spacing: normal;
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    // A thin separator between the links
+    li + li::before {
+      margin: 0 10px;
+      content: "·";
+      opacity: 0.6;
+    }
+  }
+}
+
+// Same color for every link, visited or not: the global link styles
+// (#root .App a, a:visited, a:hover) are more specific than a class
+#root .App a.legalLinks__link {
+  &,
+  &:link,
+  &:visited {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--rw-text);
+    text-decoration: underline;
+  }
+}

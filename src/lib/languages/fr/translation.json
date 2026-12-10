@@ -539,8 +539,7 @@
     "termsOfService": "Conditions d'utilisation",
     "privacyPolicy": "Politique de confidentialité",
     "contactUs": "Nous contacter",
-    "tagline": "Un peu moins acheter. Beaucoup plus reporter.",
-    "taglineRight": "Votre garde-robe, soigneusement organisée."
+    "tagline": "Un peu moins acheter. Beaucoup plus reporter."
   },
   "itemDetail": {
     "allItems": "Tous les vêtements",
@@ -979,6 +978,17 @@
       "fashion": "Mode",
       "nature": "Nature",
       "celebration": "Fête"
+    },
+    "contact": {
+      "title": "Contact",
+      "pageSubtitle": "Une question, une idée, un problème ? Écris à l’équipe rewaer.",
+      "subtitle": "L’équipe rewaer",
+      "intro": "Une question, une idée, un problème ? Écris-nous : nous lisons chaque message.",
+      "notice": "L’équipe rewaer lit chaque message et te répond ici, en général sous quelques jours.",
+      "visitorNotice": "Indique ton nom et ton e-mail : nous te répondrons par e-mail.",
+      "sentByEmail": "Merci, ton message a été envoyé ! Nous te répondrons par e-mail.",
+      "name": "Ton nom",
+      "email": "Ton adresse e-mail"
     }
   },
   "info": {
@@ -1179,11 +1189,7 @@
           "Nuit {{color}}",
           "Rendez-vous {{color}}"
         ],
-        "plain": [
-          "Dîner en tête-à-tête",
-          "À la nuit tombée",
-          "Dernière danse"
-        ]
+        "plain": ["Dîner en tête-à-tête", "À la nuit tombée", "Dernière danse"]
       },
       "layered": {
         "withColor": [
@@ -1191,11 +1197,7 @@
           "Trajet {{color}}",
           "Centre-ville {{color}}"
         ],
-        "plain": [
-          "Explorateur urbain",
-          "Jeu de couches",
-          "Heure de pointe"
-        ]
+        "plain": ["Explorateur urbain", "Jeu de couches", "Heure de pointe"]
       },
       "summer": {
         "withColor": [
@@ -1203,11 +1205,7 @@
           "Riviera {{color}}",
           "Canicule {{color}}"
         ],
-        "plain": [
-          "Heure dorée",
-          "Saison des terrasses",
-          "Esprit vacances"
-        ]
+        "plain": ["Heure dorée", "Saison des terrasses", "Esprit vacances"]
       },
       "winter": {
         "withColor": [
@@ -1215,11 +1213,7 @@
           "Flocons {{color}}",
           "Hiver {{color}}"
         ],
-        "plain": [
-          "Bien emmitouflé",
-          "Chocolat chaud",
-          "Première neige"
-        ]
+        "plain": ["Bien emmitouflé", "Chocolat chaud", "Première neige"]
       },
       "between": {
         "withColor": [
@@ -1227,21 +1221,315 @@
           "Bruine {{color}}",
           "Équinoxe {{color}}"
         ],
-        "plain": [
-          "Feuilles d'automne",
-          "Éveil du printemps",
-          "Éclaircies"
-        ]
+        "plain": ["Feuilles d'automne", "Éveil du printemps", "Éclaircies"]
       },
       "rediscovered": {
-        "withColor": [
-          "Retour {{color}}"
-        ],
-        "plain": [
-          "Seconde chance",
-          "Trésors cachés"
-        ]
+        "withColor": ["Retour {{color}}"],
+        "plain": ["Seconde chance", "Trésors cachés"]
       }
+    }
+  },
+  "legal": {
+    "nav": {
+      "label": "Informations légales",
+      "impressum": "Mentions légales",
+      "privacy": "Confidentialité",
+      "terms": "Conditions d’utilisation",
+      "contact": "Contact"
+    },
+    "lastUpdated": "Dernière mise à jour : {{date}}",
+    "bindingVersion": "Cette traduction est fournie pour ta commodité. Seule la version allemande fait foi.",
+    "language": "Langue",
+    "backHome": "Retour à rewaer",
+    "impressum": {
+      "title": "Mentions légales (Impressum)",
+      "intro": "Informations sur l’éditeur de rewaer.",
+      "sections": [
+        {
+          "title": "Informations selon le § 5 DDG",
+          "content": ["{{name}}\n{{street}}\n{{city}}\n{{country}}"]
+        },
+        {
+          "title": "Contact",
+          "content": ["E-mail : {{email}}\nFormulaire de contact : {{contactUrl}}"]
+        },
+        {
+          "title": "Responsable du contenu selon le § 18, al. 2 MStV",
+          "content": ["{{name}}, adresse ci-dessus."]
+        },
+        {
+          "title": "Point de contact au titre du règlement sur les services numériques",
+          "content": [
+            "Point de contact unique pour les autorités des États membres, la Commission européenne et le Comité européen des services numériques (art. 11 DSA) ainsi que pour les utilisateurs (art. 12 DSA) : {{email}}. Tu peux nous écrire en allemand, en anglais ou en français."
+          ]
+        },
+        {
+          "title": "Signaler un contenu illicite",
+          "content": [
+            "Si tu trouves sur rewaer un contenu que tu estimes illicite ou contraire à nos conditions d’utilisation, utilise la fonction « Signaler » sur le profil de l’utilisateur concerné ou écris à {{email}}. Ton signalement doit contenir :",
+            [
+              "l’emplacement exact (par ex. l’URL du profil, du look, de la pièce ou de l’inspiration),",
+              "une explication des raisons pour lesquelles le contenu est illicite ou contraire aux conditions d’utilisation,",
+              "ton nom et ton adresse e-mail (sauf pour un contenu pouvant représenter des abus sexuels sur des enfants),",
+              "une déclaration confirmant que tu es convaincu(e) de bonne foi que les informations fournies sont exactes et complètes."
+            ],
+            "Nous traitons les signalements rapidement, avec diligence et objectivité, et t’informons de notre décision."
+          ]
+        },
+        {
+          "title": "Règlement des litiges de consommation",
+          "content": [
+            "Nous ne sommes ni disposés ni tenus à participer à une procédure de règlement des litiges devant un organisme de médiation de la consommation."
+          ]
+        },
+        {
+          "title": "Responsabilité quant aux contenus",
+          "content": [
+            "Les contenus de ce site ont été rédigés avec le plus grand soin. Nous ne pouvons toutefois garantir leur exactitude, leur exhaustivité ni leur actualité.",
+            "Les photos, textes, commentaires, messages, liens et autres contenus que les utilisateurs publient sur rewaer sont des informations de tiers que nous stockons uniquement pour le compte de ces utilisateurs. Seuls les utilisateurs qui les publient en sont responsables ; ils ne reflètent pas notre opinion et nous ne nous les approprions pas. En tant que fournisseur de services d’hébergement, nous ne sommes pas tenus, en vertu des articles 6 et 8 du règlement (UE) 2022/2065 (Digital Services Act), de surveiller ces informations ni de rechercher activement des faits indiquant une activité illicite. Dès que nous avons effectivement connaissance d’un contenu illicite, nous le retirons ou en bloquons l’accès sans délai."
+          ]
+        },
+        {
+          "title": "Responsabilité quant aux liens",
+          "content": [
+            "rewaer contient des liens vers des sites externes de tiers, notamment des liens que les utilisateurs partagent dans leurs inspirations ou leurs messages. Nous n’avons aucune influence sur le contenu de ces sites, dont leurs fournisseurs ou exploitants sont toujours responsables. Un contrôle permanent des pages liées n’est pas raisonnable sans indice concret d’une violation. Si nous avons connaissance d’une violation, nous supprimons immédiatement le lien concerné."
+          ]
+        },
+        {
+          "title": "Droits d’auteur",
+          "content": [
+            "Les contenus et œuvres que nous avons créés sur ce site (design, logo, textes, logiciel) sont soumis au droit d’auteur allemand. Toute reproduction, modification, diffusion ou exploitation au-delà des limites du droit d’auteur nécessite notre accord écrit. Les droits sur les contenus publiés par les utilisateurs restent à leurs titulaires respectifs. Si tu constates une violation de droits d’auteur, merci de nous le signaler à {{email}}."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "intro": "La protection de tes données nous tient à cœur. Cette politique explique quelles données personnelles nous traitons lorsque tu utilises rewaer, pourquoi nous le faisons et quels sont tes droits. rewaer n’affiche aucune publicité, n’utilise aucun outil de suivi ou d’analyse et ne vend jamais de données.",
+      "sections": [
+        {
+          "title": "1. Responsable du traitement",
+          "content": [
+            "Le responsable du traitement au sens du règlement général sur la protection des données (RGPD) est :",
+            "{{name}}\n{{street}}\n{{city}}\n{{country}}\nE-mail : {{email}}",
+            "Aucun délégué à la protection des données n’a été désigné, car la loi ne l’exige pas. Pour toute question relative à la protection des données, écris-nous à {{email}}."
+          ]
+        },
+        {
+          "title": "2. Consultation du site et journaux du serveur",
+          "content": [
+            "Lorsque tu consultes rewaer, notre hébergeur traite automatiquement les données transmises par ton navigateur : adresse IP, date et heure de la requête, adresse consultée, code de statut HTTP, volume de données transféré, référent, ainsi que navigateur et système d’exploitation (user agent).",
+            "Ces données sont techniquement nécessaires pour t’afficher le site et garantir la stabilité et la sécurité du service (défense contre les attaques, analyse des erreurs). La base juridique est l’art. 6, par. 1, point f) du RGPD ; notre intérêt légitime réside dans le fonctionnement sûr et fiable du service. Les journaux ne sont conservés que peu de temps, puis supprimés automatiquement. Ils ne sont pas croisés avec d’autres données."
+          ]
+        },
+        {
+          "title": "3. Ton compte",
+          "content": [
+            "Pour l’inscription, nous avons besoin de ton prénom, de ton nom, d’un nom d’utilisateur, de ton adresse e-mail et d’un mot de passe. Nous ne conservons ton mot de passe que sous forme de hachage cryptographique, jamais en clair. Nous enregistrons également ta langue, tes paramètres de profil, de confidentialité et d’e-mail, des informations facultatives comme le genre et la photo de profil, ainsi que la date de ta dernière activité.",
+            "La base juridique est l’art. 6, par. 1, point b) du RGPD (exécution du contrat d’utilisation). Sans ces données, nous ne pouvons pas créer de compte. Elles sont conservées jusqu’à la suppression de ton compte.",
+            "Pour empêcher les inscriptions automatisées, le formulaire d’inscription contient un champ invisible pour les humains. S’il est rempli, nous enregistrons l’adresse IP et la valeur saisie afin de détecter et de prévenir les abus (art. 6, par. 1, point f) du RGPD)."
+          ]
+        },
+        {
+          "title": "4. Tes contenus",
+          "content": [
+            "Lorsque tu utilises rewaer, nous traitons les contenus que tu ajoutes : photos et descriptions de tes vêtements, looks, inspirations et liens de ton moodboard, commentaires, likes, amitiés, abonnés, blocages et tes messages. La base juridique est l’art. 6, par. 1, point b) du RGPD.",
+            "Tu choisis qui peut voir tes contenus grâce à tes paramètres. Les contenus partagés publiquement ou avec tes amis, ton nom d’utilisateur et ta photo de profil sont visibles par les autres utilisateurs.",
+            "Les images envoyées sont redimensionnées et traitées sur notre serveur. Les métadonnées intégrées à l’image (EXIF), comme la localisation ou les données de l’appareil photo, sont alors supprimées. Les images privées ne sont diffusées que par des liens à durée de validité limitée.",
+            "Merci de ne pas publier de photos d’autres personnes sans leur consentement et de ne pas partager de catégories particulières de données personnelles (par ex. des données de santé)."
+          ]
+        },
+        {
+          "title": "5. Messages, contact et aperçus de liens",
+          "content": [
+            "Nous conservons les messages pour les distribuer et t’afficher l’historique de tes conversations (art. 6, par. 1, point b) du RGPD). Les messages sont chiffrés pendant leur transmission, mais pas de bout en bout. Nous ne consultons les messages que si cela est nécessaire pour traiter un signalement, prévenir un abus ou respecter une obligation légale.",
+            "Lorsque tu écris à « rewaer » via le lien Contact, ton message est adressé à l’équipe rewaer, et non à un autre utilisateur. Nous le conservons avec ton compte ou, si tu n’es pas connecté(e), avec le nom et l’adresse e-mail indiqués, afin de te répondre (art. 6, par. 1, points b) et f) du RGPD). Nous supprimons ces messages dès qu’ils ne sont plus nécessaires au traitement de ta demande. Pour prévenir les abus, nous comptons brièvement en mémoire le nombre de messages provenant d’une adresse IP ; cette adresse n’est pas enregistrée. Le formulaire destiné aux visiteurs contient le même champ invisible anti-robots que le formulaire d’inscription (voir section 3).",
+            "Si un message contient un lien, notre serveur consulte la page liée pour afficher son titre, sa description et une image d’aperçu. Le site lié ne connaît alors que l’adresse de notre serveur. Ton navigateur charge toutefois l’image d’aperçu directement depuis le site lié, ce qui transmet ton adresse IP à son exploitant. La base juridique est l’art. 6, par. 1, point f) du RGPD ; notre intérêt légitime réside dans l’affichage pratique des liens partagés."
+          ]
+        },
+        {
+          "title": "6. E-mails",
+          "content": [
+            "Nous t’envoyons des e-mails pour confirmer ton adresse, réinitialiser ton mot de passe et t’informer de changements importants (art. 6, par. 1, point b) du RGPD). Nous n’envoyons des notifications, par exemple pour de nouvelles demandes d’amitié ou de nouveaux messages, que selon tes paramètres d’e-mail, où tu peux les désactiver à tout moment (art. 6, par. 1, points b) et f) du RGPD)."
+          ]
+        },
+        {
+          "title": "7. Signalements et modération",
+          "content": [
+            "Lorsque tu signales un utilisateur, nous enregistrons ton signalement (motif, description, utilisateur signalé) avec ton compte. La personne signalée n’apprend pas qui l’a signalée, sauf si la loi nous oblige à le divulguer. Nous traitons les signalements et les données de la personne signalée afin d’examiner et de sanctionner les contenus illicites et les violations de nos conditions d’utilisation. Les bases juridiques sont l’art. 6, par. 1, point c) du RGPD en lien avec le Digital Services Act et l’art. 6, par. 1, point f) du RGPD (protection de nos utilisateurs et de notre service). Nous conservons les signalements aussi longtemps que nécessaire pour les traiter, pour la documentation ou pour la constatation, l’exercice ou la défense de droits en justice."
+          ]
+        },
+        {
+          "title": "8. Cookies et stockage local",
+          "content": [
+            "rewaer n’utilise que des techniques de stockage strictement nécessaires :",
+            [
+              "un cookie de session (« session ») qui te garde connecté(e). Il n’est pas lisible par les scripts (httpOnly) et il est supprimé à la fermeture du navigateur ou, si tu choisis « Rester connecté », après 30 jours ;",
+              "des entrées dans le stockage local de ton navigateur (localStorage) pour ta langue et tes préférences d’affichage ;",
+              "un service worker qui met en cache les fichiers de l’application pour qu’elle se charge plus vite et puisse être installée comme une app."
+            ],
+            "Ce stockage est strictement nécessaire pour fournir le service que tu as expressément demandé et ne nécessite donc pas de consentement (§ 25, al. 2, n° 2 TDDDG). Le traitement qui s’ensuit repose sur l’art. 6, par. 1, points b) et f) du RGPD. Nous n’utilisons aucun cookie de suivi, d’analyse ou de publicité et n’intégrons aucun contenu de tiers comme des polices web ou des plugins de réseaux sociaux."
+          ]
+        },
+        {
+          "title": "9. Destinataires et prestataires",
+          "content": [
+            "Pour faire fonctionner rewaer, nous faisons appel aux sous-traitants suivants, avec lesquels nous avons conclu des contrats conformes à l’art. 28 du RGPD :",
+            [
+              "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, États-Unis) : hébergement de l’application et de la base de données ;",
+              "Amazon Web Services EMEA SARL (38 Avenue John F. Kennedy, L-1855 Luxembourg) : stockage des images et des sauvegardes dans des centres de données à Francfort-sur-le-Main ;",
+              "Twilio Inc. / SendGrid (101 Spear Street, San Francisco, CA 94105, États-Unis) : envoi des e-mails."
+            ],
+            "Lorsque des données sont transférées aux États-Unis, nous nous appuyons sur la décision d’adéquation de la Commission européenne relative au cadre de protection des données UE–États-Unis (art. 45 du RGPD), dans le cadre duquel ces entreprises sont certifiées, et en complément sur les clauses contractuelles types de la Commission européenne (art. 46, par. 2, point c) du RGPD).",
+            "Par ailleurs, nous ne transmettons tes données que si tu le décides toi-même (par ex. en partageant des contenus avec d’autres utilisateurs) ou si la loi nous y oblige, par exemple envers les autorités judiciaires."
+          ]
+        },
+        {
+          "title": "10. Durée de conservation et suppression",
+          "content": [
+            "Nous conservons tes données tant que ton compte existe. Tu peux supprimer à tout moment des contenus individuels, et désactiver ou supprimer définitivement ton compte dans les paramètres. Après la suppression de ton compte, nous supprimons tes données, sauf obligation légale de conservation ou si nous en avons besoin pour la constatation, l’exercice ou la défense de droits en justice. Les sauvegardes sont écrasées lors de leur rotation régulière."
+          ]
+        },
+        {
+          "title": "11. Tes droits",
+          "content": [
+            "Concernant tes données personnelles, tu disposes des droits suivants :",
+            [
+              "droit d’accès (art. 15 du RGPD),",
+              "droit de rectification (art. 16 du RGPD),",
+              "droit à l’effacement (art. 17 du RGPD),",
+              "droit à la limitation du traitement (art. 18 du RGPD),",
+              "droit à la portabilité des données (art. 20 du RGPD),",
+              "droit de retirer ton consentement à tout moment pour l’avenir (art. 7, par. 3 du RGPD)."
+            ],
+            "Droit d’opposition : lorsque nous traitons des données sur la base de l’art. 6, par. 1, point f) du RGPD, tu peux t’opposer à tout moment au traitement pour des raisons tenant à ta situation particulière (art. 21 du RGPD).",
+            "Pour exercer tes droits, un e-mail à {{email}} suffit. Tu as également le droit d’introduire une réclamation auprès d’une autorité de contrôle de la protection des données (art. 77 du RGPD), notamment dans l’État membre de ta résidence habituelle, de ton lieu de travail ou du lieu de la violation présumée."
+          ]
+        },
+        {
+          "title": "12. Âge minimum",
+          "content": [
+            "rewaer s’adresse aux personnes âgées de 16 ans et plus. Nous ne traitons pas sciemment de données d’enfants de moins de 16 ans. Si nous l’apprenons, nous supprimons le compte concerné."
+          ]
+        },
+        {
+          "title": "13. Pas de prise de décision automatisée",
+          "content": [
+            "Nous ne prenons aucune décision automatisée au sens de l’art. 22 du RGPD et ne créons pas de profils à des fins publicitaires. L’assistant de looks compose ses suggestions à partir de tes propres pièces, entièrement dans ton navigateur."
+          ]
+        },
+        {
+          "title": "14. Sécurité des données",
+          "content": [
+            "La connexion à rewaer est chiffrée par TLS. Les mots de passe ne sont conservés que sous forme de hachage et les images privées ne sont diffusées que par des liens à durée limitée. Nous adaptons en permanence nos mesures techniques et organisationnelles à l’état de la technique."
+          ]
+        },
+        {
+          "title": "15. Modifications de cette politique",
+          "content": [
+            "Nous mettons cette politique à jour lorsque notre service ou la loi change. La version publiée ici s’applique."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Conditions d’utilisation",
+      "intro": "Ces conditions d’utilisation régissent l’utilisation de rewaer. Lis-les attentivement : en t’inscrivant, tu les acceptes.",
+      "sections": [
+        {
+          "title": "1. Éditeur et champ d’application",
+          "content": [
+            "rewaer est exploité par {{name}}, {{street}}, {{city}}, {{country}} (« nous »). Ces conditions s’appliquent à tous les utilisateurs du site et de l’application rewaer (le « Service »). Les conditions propres aux utilisateurs ne s’appliquent pas."
+          ]
+        },
+        {
+          "title": "2. Le Service",
+          "content": [
+            "rewaer est un service gratuit qui te permet de cataloguer tes vêtements, de composer des looks, de rassembler des inspirations dans un moodboard et d’échanger avec d’autres utilisateurs.",
+            "Il n’existe aucun droit à l’utilisation du Service ni à une fonctionnalité particulière. Nous pouvons à tout moment faire évoluer le Service, modifier, limiter ou supprimer des fonctionnalités et interrompre temporairement le Service, par exemple pour maintenance. Nous visons une grande disponibilité sans la garantir. Nous annoncerons l’arrêt complet du Service au moins 30 jours à l’avance, afin que tu puisses sauvegarder tes contenus.",
+            "rewaer n’est pas un service de stockage ou de sauvegarde. Conserve toi-même une copie des photos et contenus qui comptent pour toi."
+          ]
+        },
+        {
+          "title": "3. Inscription et compte",
+          "content": [
+            "Tu dois avoir au moins 16 ans pour utiliser rewaer. Chaque personne ne peut créer qu’un seul compte. Les informations fournies à l’inscription doivent être exactes et complètes, et tu dois les tenir à jour.",
+            "Tu es responsable de la confidentialité de ton mot de passe et ne peux pas laisser d’autres personnes utiliser ton compte. Si tu soupçonnes une utilisation abusive de ton compte, préviens-nous immédiatement. Tu es responsable des actions effectuées via ton compte dans la mesure où elles te sont imputables.",
+            "Un nom d’utilisateur ne doit pas porter atteinte aux droits de tiers, être trompeur (par ex. se faire passer pour une autre personne, une marque ou rewaer) ni être injurieux."
+          ]
+        },
+        {
+          "title": "4. Tes contenus et ta responsabilité",
+          "content": [
+            "Tu es seul(e) responsable de tous les contenus que tu publies sur rewaer (photos, textes, commentaires, messages, liens et autres contenus). Nous ne vérifions pas les contenus avant leur publication et ne nous les approprions pas.",
+            "Tu garantis détenir tous les droits nécessaires sur les contenus que tu publies et que les personnes reconnaissables sur tes photos ont consenti à leur publication. Cela vaut en particulier pour les images trouvées sur internet que tu enregistres comme inspiration : enregistre-les de préférence sous forme de lien, ou seulement si tu y es autorisé(e).",
+            "Tu nous accordes sur tes contenus un droit simple (non exclusif), gratuit, mondial et non transférable de les stocker, de les traiter techniquement (par ex. redimensionner, pivoter ou recadrer), de les reproduire et de les rendre accessibles aux autres utilisateurs selon tes paramètres de visibilité, dans la mesure nécessaire au fonctionnement du Service. Ce droit prend fin dès que tu supprimes le contenu ou ton compte, à l’exception des contenus que d’autres utilisateurs ont repris avec ton accord (par ex. des looks partagés) et des sauvegardes jusqu’à leur écrasement régulier. Tous les autres droits te restent acquis."
+          ]
+        },
+        {
+          "title": "5. Contenus interdits et règles de conduite",
+          "content": [
+            "Il est interdit de publier ou de diffuser des contenus, ou d’adopter des comportements, qui",
+            [
+              "enfreignent la loi applicable, notamment constituent une infraction pénale ou y incitent ;",
+              "portent atteinte aux droits d’auteur, aux marques, aux droits de la personnalité ou à d’autres droits de tiers, en particulier au droit à l’image ;",
+              "sont injurieux, diffamatoires, menaçants, harcelants ou discriminatoires, ou incitent à la haine ou à la violence ;",
+              "sont pornographiques ou sexuellement explicites, ou mettent en danger des mineurs de quelque manière que ce soit ;",
+              "divulguent les données personnelles d’autrui sans son consentement ;",
+              "contiennent de la publicité, du spam, des chaînes ou des offres commerciales sans notre accord préalable ;",
+              "contiennent des logiciels malveillants, de l’hameçonnage ou des contenus frauduleux, ou y renvoient ;",
+              "usurpent l’identité d’autres personnes, de marques ou de rewaer."
+            ],
+            "Il est également interdit de perturber ou de surcharger le Service, de contourner les mesures de sécurité, d’extraire automatiquement des données ou contenus (scraping, bots), d’utiliser le compte d’autrui ou de faire un usage abusif des fonctionnalités du Service, par exemple en envoyant des signalements manifestement infondés."
+          ]
+        },
+        {
+          "title": "6. Signalements, modération et mesures",
+          "content": [
+            "Tu peux nous signaler des contenus ou des utilisateurs que tu estimes illicites ou contraires à ces conditions via la fonction de signalement ou par e-mail à {{email}}. Nous examinons les signalements rapidement, avec diligence et objectivité, et informons la personne à l’origine du signalement de notre décision.",
+            "En présence d’indices concrets d’une violation de la loi applicable ou de ces conditions, nous pouvons, en tenant compte des intérêts légitimes de toutes les personnes concernées et de la gravité de la violation, notamment : supprimer des contenus ou en restreindre la visibilité, adresser un avertissement, restreindre des fonctionnalités, ou suspendre le compte temporairement ou définitivement. En cas de violation grave ou de menace pour la vie ou la sécurité, nous pouvons informer les autorités judiciaires.",
+            "Nous motivons nos mesures auprès des personnes concernées, dans la mesure où nous connaissons leurs coordonnées et où aucune raison légale ne s’y oppose (art. 17 DSA). Tu peux contester une décision dans un délai de six mois par e-mail à {{email}} ; nous la réexaminerons, et pas uniquement par des moyens automatisés. Ton droit de saisir les tribunaux ou un organe de règlement extrajudiciaire des litiges certifié (art. 21 DSA) n’est pas affecté.",
+            "Les décisions relatives aux contenus sont prises après examen humain. Nous n’utilisons des outils automatisés que pour lutter contre le spam (par ex. lors de l’inscription)."
+          ]
+        },
+        {
+          "title": "7. Garantie",
+          "content": [
+            "Si des tiers font valoir contre nous des prétentions pour atteinte à leurs droits par des contenus que tu as publiés ou par ton autre utilisation du Service, tu nous garantis contre ces prétentions, y compris les frais raisonnables de défense juridique. Cela ne s’applique pas si l’atteinte ne t’est pas imputable. Tu nous aides de ton mieux à nous défendre contre de telles prétentions, notamment en fournissant les informations nécessaires."
+          ]
+        },
+        {
+          "title": "8. Responsabilité",
+          "content": [
+            "rewaer étant fourni gratuitement, nous ne répondons que de la faute intentionnelle et de la négligence grave.",
+            "Nous répondons en tout état de cause sans limitation des dommages résultant d’une atteinte à la vie, au corps ou à la santé, des vices dissimulés frauduleusement, au titre de toute garantie que nous avons donnée et en vertu de la loi allemande sur la responsabilité du fait des produits.",
+            "Nous ne répondons pas des contenus publiés par les utilisateurs, du comportement des autres utilisateurs ni du contenu des sites liés. Nous ne répondons pas non plus de la perte de données ou de contenus dans la mesure où le dommage résulte de l’absence de copie de sauvegarde de ta part.",
+            "Les limitations de responsabilité ci-dessus s’appliquent également en faveur de nos auxiliaires. Les dispositions impératives de protection des consommateurs restent applicables."
+          ]
+        },
+        {
+          "title": "9. Durée, résiliation et suspension",
+          "content": [
+            "Le contrat d’utilisation est conclu pour une durée indéterminée. Tu peux y mettre fin à tout moment, sans préavis, en supprimant ton compte dans les paramètres.",
+            "Nous pouvons résilier le contrat moyennant un préavis de 30 jours par e-mail. Le droit de chaque partie de résilier pour motif grave n’est pas affecté. Constituent notamment un motif grave pour nous des violations graves ou répétées de ces conditions ou de la loi applicable."
+          ]
+        },
+        {
+          "title": "10. Modifications de ces conditions",
+          "content": [
+            "Nous pouvons modifier ces conditions lorsque cela est nécessaire en raison d’une évolution de la loi, de la jurisprudence ou du Service, et que la modification ne te désavantage pas de manière déraisonnable. Nous t’informerons des modifications par e-mail ou dans le Service au moins six semaines avant leur entrée en vigueur. Si tu n’es pas d’accord, tu peux mettre fin gratuitement au contrat avant leur entrée en vigueur. Les modifications substantielles des fonctionnalités principales ne sont effectuées qu’avec ton accord exprès."
+          ]
+        },
+        {
+          "title": "11. Dispositions finales",
+          "content": [
+            "Le droit de la République fédérale d’Allemagne s’applique, à l’exclusion de la Convention des Nations unies sur les contrats de vente internationale de marchandises. Si tu es un consommateur résidant habituellement dans un autre pays, les dispositions impératives de protection des consommateurs de ce pays restent applicables.",
+            "Nous ne sommes ni disposés ni tenus à participer à une procédure de règlement des litiges devant un organisme de médiation de la consommation.",
+            "Si certaines dispositions de ces conditions devaient être invalides, la validité des autres dispositions n’en serait pas affectée ; les dispositions légales remplacent la disposition invalide.",
+            "Ces conditions sont disponibles en allemand, en anglais et en français. En cas de divergence, la version allemande prévaut."
+          ]
+        }
+      ]
     }
   }
 }

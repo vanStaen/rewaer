@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { messageService, MessageError } from "../service/messageService.js";
+import { contactService } from "../service/contactService.js";
 import { ModerationError } from "../service/moderationService.js";
 import { getLinkPreview, LinkPreviewError } from "../../lib/linkPreview.js";
 const router = Router();
@@ -30,10 +31,14 @@ router.get("/conversations", async (req, res) => {
   }
 });
 
-// Number of unread messages (badge of the menu)
+// Number of unread messages (badge of the menu), answers of rewaer included
 router.get("/unread", async (req, res) => {
   try {
-    const count = await messageService.getUnreadCount(req.userId);
+    const [messages, contact] = await Promise.all([
+      messageService.getUnreadCount(req.userId),
+      contactService.getUnreadCount(req.userId),
+    ]);
+    const count = messages + contact;
     res.status(200).json({ count });
   } catch (err) {
     sendError(res, err);

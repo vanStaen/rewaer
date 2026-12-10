@@ -451,3 +451,19 @@ describe("messageService.searchRecipients", () => {
     expect(where[Op.or][0].userName[Op.iLike]).toBe("%100\\%%");
   });
 });
+
+describe("messageService.getConversationWith", () => {
+  beforeEach(() => {
+    Conversation.findOne.mockResolvedValue(null);
+    Usersfriend.findOne.mockResolvedValue(null);
+  });
+
+  it("finds the user from their username", async () => {
+    User.findOne.mockResolvedValue(bob);
+    const result = await messageService.getConversationWith(1, "bob");
+    expect(User.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userName: "bob" } }),
+    );
+    expect(result.user.userName).toBe("bob");
+  });
+});
