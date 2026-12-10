@@ -3,8 +3,6 @@
 // the translation files, under "legal".
 // The contact form is the second quick way to reach us that § 5 DDG asks
 // for, next to the email: no phone number is needed.
-// TODO(owner): fill in the street and city before going live: an
-// Impressum without a postal address is not compliant.
 
 export const CONTACT_EMAIL = "info@rewaer.com";
 
