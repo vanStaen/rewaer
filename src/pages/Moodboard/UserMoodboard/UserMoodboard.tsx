@@ -1,14 +1,15 @@
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
-import { Button, Spin } from "antd";
+import { Spin } from "antd";
 import { BulbOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 
 import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
+import { UserPageActions } from "@components/UserPageActions/UserPageActions";
 import { MOODBOARD_PATH, getProfilePath } from "@helpers/routes";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { InspirationCard } from "../InspirationCard/InspirationCard";
@@ -24,7 +25,6 @@ import "../Moodboard.less";
  */
 export const UserMoodboard: React.FC = observer(() => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { userName = "" } = useParams<{ userName: string }>();
   const language = (userStore.language ?? "en") as Language;
   const isMe = Boolean(userStore.userName) && userStore.userName === userName;
@@ -90,7 +90,7 @@ export const UserMoodboard: React.FC = observer(() => {
   return (
     <div className="moodboard__main">
       <div className="moodboard__page">
-        <div className="moodboard__header">
+        <div className="moodboard__header moodboard__header--userPage">
           <div className="moodboard__heading">
             <div className="moodboard__titleRow">
               <h1 className="moodboard__title">
@@ -117,14 +117,12 @@ export const UserMoodboard: React.FC = observer(() => {
               </Link>
             </p>
           </div>
-          <Button
-            size="large"
-            icon={<BulbOutlined />}
-            className="upload-button"
-            onClick={() => navigate(MOODBOARD_PATH)}
-          >
-            {t("moodboard.openMine")}
-          </Button>
+          <UserPageActions
+            userName={userName}
+            mineLabel={t("moodboard.openMine")}
+            mineIcon={<BulbOutlined />}
+            minePath={MOODBOARD_PATH}
+          />
         </div>
         {renderContent()}
       </div>

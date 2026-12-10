@@ -1093,6 +1093,9 @@
     "openMyItems": "Meine Teile",
     "openMyLooks": "Meine Looks"
   },
+  "userPage": {
+    "profile": "Profil"
+  },
   "elementViewer": {
     "openLook": "Look öffnen",
     "openItem": "Item öffnen",

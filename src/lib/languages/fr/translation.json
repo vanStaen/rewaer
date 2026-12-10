@@ -1097,6 +1097,9 @@
     "openMyItems": "Mes pièces",
     "openMyLooks": "Mes looks"
   },
+  "userPage": {
+    "profile": "Profil"
+  },
   "elementViewer": {
     "openLook": "Ouvrir le look",
     "openItem": "Ouvrir la pièce",

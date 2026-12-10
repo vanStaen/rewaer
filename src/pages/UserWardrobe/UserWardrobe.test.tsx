@@ -173,7 +173,9 @@ describe("UserWardrobe", () => {
     );
     jest.spyOn(console, "error").mockImplementation(() => {});
     renderPage("/items/olga");
-    expect(await screen.findByRole("button")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "errors.goHome" }),
+    ).toBeInTheDocument();
     expect(screen.queryByTestId("profileCard")).toBeNull();
   });
 

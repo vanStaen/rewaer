@@ -1,16 +1,17 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { observable } from "mobx";
 import { observer } from "mobx-react";
-import { Button, Spin } from "antd";
+import { Spin } from "antd";
 import { CameraOutlined, SkinOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 
 import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementViewer } from "@components/ElementViewer/ElementViewer";
+import { UserPageActions } from "@components/UserPageActions/UserPageActions";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { useViewerParam } from "@pages/Moodboard/InspirationViewer/useViewerParam";
 import { ITEMS_PATH, LOOKS_PATH, getProfilePath } from "@helpers/routes";
@@ -57,7 +58,6 @@ interface UserWardrobeProps {
 export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
   ({ kind }) => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { userName = "" } = useParams<{ userName: string }>();
     const isMe = Boolean(userStore.userName) && userStore.userName === userName;
     const [elements, setElements] = useState<ProfileElement[]>([]);
@@ -137,7 +137,7 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
     return (
       <div className="moodboard__main">
         <div className="moodboard__page">
-          <div className="moodboard__header">
+          <div className="moodboard__header moodboard__header--userPage">
             <div className="moodboard__heading">
               <div className="moodboard__titleRow">
                 <h1 className="moodboard__title">
@@ -162,14 +162,12 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
                 </Link>
               </p>
             </div>
-            <Button
-              size="large"
-              icon={<Icon />}
-              className="upload-button"
-              onClick={() => navigate(OWN_PAGE[kind])}
-            >
-              {t(texts.openMine)}
-            </Button>
+            <UserPageActions
+              userName={userName}
+              mineLabel={t(texts.openMine)}
+              mineIcon={<Icon />}
+              minePath={OWN_PAGE[kind]}
+            />
           </div>
           {renderContent()}
         </div>

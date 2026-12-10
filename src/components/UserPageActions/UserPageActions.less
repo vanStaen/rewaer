@@ -1,0 +1,31 @@
+.userPageActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+// Centered next to the heading, with as much room below the header as
+// the page has above it: the button sits as far from the menu bar as
+// from the first picture
+.moodboard__header--userPage {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+@media (width <= 900px) {
+  .moodboard__header--userPage {
+    margin-bottom: 20px;
+  }
+}
+
+@media (width <= 540px) {
+  .moodboard__header--userPage {
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+
+  .userPageActions .upload-button.ant-btn {
+    flex: 1;
+    min-width: 0;
+  }
+}
