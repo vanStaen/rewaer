@@ -117,6 +117,7 @@ export const ItemDetail: React.FC = observer(() => {
             badgeVariant={badge.variant}
             canEdit={canEdit}
           />
+          <ImageSearchLink mediaId={item.mediaId} />
         </div>
 
         <div className="itemDetail__info">
@@ -173,8 +174,6 @@ export const ItemDetail: React.FC = observer(() => {
           )}
         </div>
       </div>
-
-      <ImageSearchLink mediaId={item.mediaId} />
 
       {!isSharedItem && (
         <EditItemModal
