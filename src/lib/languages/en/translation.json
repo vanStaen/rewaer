@@ -602,6 +602,7 @@
     "giveConfirmContent": "{{userName}} becomes its owner. You can't undo this: only they can give it back.",
     "giveSuccess": "The item now belongs to {{userName}}.",
     "titleRequired": "Please give this item a title",
+    "searchImageOnGoogle": "Search this picture on Google",
     "status": {
       "S0": "Available",
       "S1": "For sale",

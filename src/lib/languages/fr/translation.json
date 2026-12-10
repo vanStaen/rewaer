@@ -604,6 +604,7 @@
     "giveConfirmContent": "{{userName}} en devient le propriétaire. Cette action est définitive : seul·e {{userName}} pourra vous le rendre.",
     "giveSuccess": "Le vêtement appartient maintenant à {{userName}}.",
     "titleRequired": "Merci de donner un titre à ce vêtement",
+    "searchImageOnGoogle": "Rechercher cette image sur Google",
     "status": {
       "S0": "Disponible",
       "S1": "À vendre",

@@ -600,6 +600,7 @@
     "giveConfirmContent": "{{userName}} wird der neue Besitzer. Das kann nicht rückgängig gemacht werden: Nur {{userName}} kann es dir zurückgeben.",
     "giveSuccess": "Das Teil gehört jetzt {{userName}}.",
     "titleRequired": "Bitte gib diesem Teil einen Titel",
+    "searchImageOnGoogle": "Dieses Bild bei Google suchen",
     "status": {
       "S0": "Verfügbar",
       "S1": "Zu verkaufen",
