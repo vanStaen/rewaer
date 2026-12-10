@@ -80,7 +80,9 @@ describe.each(cases)("public $name of a user", ({ model, get, extraWhere }) => {
     expect(where).toMatchObject({ userId: 1, active: true, ...extraWhere });
     expect(where.private).toBe(false);
     expect(privateVisibility).toHaveBeenCalledWith(OWNER, VISITOR);
-    expect(result).toEqual([{ id: "3", title: "Shirt", mediaId: "1/a" }]);
+    expect(result).toEqual([
+      { id: "3", title: "Shirt", mediaId: "1/a", private: false },
+    ]);
   });
 
   it("includes the private ones for a friend allowed to see them", async () => {
@@ -89,6 +91,15 @@ describe.each(cases)("public $name of a user", ({ model, get, extraWhere }) => {
     const { where } = model.findAll.mock.calls[0][0];
     expect(where).not.toHaveProperty("private");
     expect(where).toMatchObject({ userId: 1, active: true, ...extraWhere });
+  });
+
+  it("marks the private ones shown to a friend as private", async () => {
+    privateVisibility.mockResolvedValue({});
+    model.findAll.mockResolvedValue([
+      { id: 3, title: "Dress", mediaId: "1/a", private: true },
+    ]);
+    const result = await get(VISITOR, "olga");
+    expect(result[0].private).toBe(true);
   });
 
   it("is not found for an unknown or archived user", async () => {
