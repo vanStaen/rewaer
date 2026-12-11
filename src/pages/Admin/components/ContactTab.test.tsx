@@ -1,9 +1,17 @@
 import React from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { ContactTab } from "./ContactTab";
 import {
+  deleteContactMessage,
+  editContactMessage,
   fetchAdminContact,
   markContactThreadRead,
   replyToContact,
@@ -11,6 +19,8 @@ import {
 } from "../contact";
 
 jest.mock("../contact", () => ({
+  deleteContactMessage: jest.fn(),
+  editContactMessage: jest.fn(),
   fetchAdminContact: jest.fn(),
   markContactThreadRead: jest.fn(),
   replyToContact: jest.fn(),
@@ -169,5 +179,38 @@ describe("ContactTab", () => {
       "visitor-ann@example.com",
       false,
     );
+  });
+
+  it("edits a message of a thread", async () => {
+    await renderTab();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Edit message" }));
+    const field = screen.getByLabelText("Edit the message");
+    expect(field).toHaveValue("The app is great");
+    fireEvent.change(field, { target: { value: "The app is really great" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    });
+    expect(editContactMessage).toHaveBeenCalledWith(
+      1,
+      "The app is really great",
+    );
+    expect(screen.queryByLabelText("Edit the message")).not.toBeInTheDocument();
+  });
+
+  it("deletes a message once confirmed", async () => {
+    await renderTab();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Delete message" }));
+    expect(
+      (await screen.findAllByText("Delete this message?"))[0],
+    ).toBeInTheDocument();
+    expect(deleteContactMessage).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(deleteContactMessage).toHaveBeenCalledWith(1));
   });
 });

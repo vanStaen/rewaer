@@ -24,3 +24,16 @@ export const replyToContact = async (
 ): Promise<void> => {
   await apiJson("/admin/contact/reply", "POST", { userId, text });
 };
+
+/** Corrects the text of a message of a thread, the team's or the user's */
+export const editContactMessage = async (
+  id: number,
+  text: string,
+): Promise<void> => {
+  await apiJson(`/admin/contact/messages/${id}`, "PATCH", { text });
+};
+
+/** Deletes a message of a thread */
+export const deleteContactMessage = async (id: number): Promise<void> => {
+  await apiRequest(`/admin/contact/messages/${id}`, "DELETE");
+};

@@ -11,6 +11,8 @@ import {
 } from "antd";
 import {
   CheckOutlined,
+  DeleteOutlined,
+  EditOutlined,
   MailOutlined,
   SendOutlined,
   UndoOutlined,
@@ -18,11 +20,18 @@ import {
 } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 
+import { Confirm } from "@components/Confirm/Confirm";
 import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard/FriendAvatar";
 
 import { getProfilePath } from "@helpers/routes";
-import { AdminContact, ContactThread } from "../adminTypes";
 import {
+  AdminContact,
+  ContactThread,
+  ContactThreadMessage,
+} from "../adminTypes";
+import {
+  deleteContactMessage,
+  editContactMessage,
   fetchAdminContact,
   markContactThreadRead,
   replyToContact,
@@ -91,6 +100,10 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
   const [sending, setSending] = useState(false);
   const [resolving, setResolving] = useState(false);
   const [filter, setFilter] = useState<ThreadFilter>("open");
+  // The message being edited, and its new text
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editText, setEditText] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -107,9 +120,15 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
     load();
   }, [load]);
 
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditText("");
+  };
+
   const select = async (thread: ContactThread) => {
     setSelectedKey(thread.key);
     setReply("");
+    cancelEdit();
     if (thread.unreadCount > 0) {
       try {
         await markContactThreadRead(thread.key);
@@ -129,6 +148,43 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
     setFilter(next);
     setSelectedKey(null);
     setReply("");
+    cancelEdit();
+  };
+
+  const startEdit = (m: ContactThreadMessage) => {
+    setEditingId(m.id);
+    setEditText(m.text);
+  };
+
+  const saveEdit = async () => {
+    const text = editText.trim();
+    if (editingId === null || !text) return;
+    setSavingEdit(true);
+    try {
+      await editContactMessage(editingId, text);
+      cancelEdit();
+      await load();
+    } catch (e) {
+      message.error(
+        e instanceof Error ? e.message : "The message could not be edited",
+      );
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  // Deleting the last message of a thread takes the thread away
+  const removeMessage = async (id: number) => {
+    try {
+      await deleteContactMessage(id);
+      if (editingId === id) cancelEdit();
+      await load();
+      message.success("Message deleted");
+    } catch (e) {
+      message.error(
+        e instanceof Error ? e.message : "The message could not be deleted",
+      );
+    }
   };
 
   const send = async () => {
@@ -316,10 +372,79 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
                     m.fromAdmin ? " contactTab__message--mine" : ""
                   }`}
                 >
-                  <div className="contactTab__bubble">{m.text}</div>
-                  <time className="contactTab__date" dateTime={m.createdAt}>
-                    {formatTime(m.createdAt)}
-                  </time>
+                  {editingId === m.id ? (
+                    <div className="contactTab__edit">
+                      <Input.TextArea
+                        value={editText}
+                        onChange={(e) => setEditText(e.target.value)}
+                        aria-label="Edit the message"
+                        autoSize={{ minRows: 2, maxRows: 8 }}
+                        maxLength={MESSAGE_MAX_LENGTH}
+                        disabled={savingEdit}
+                        autoFocus
+                      />
+                      <div className="contactTab__editActions">
+                        <Button
+                          size="small"
+                          onClick={cancelEdit}
+                          disabled={savingEdit}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          size="small"
+                          type="primary"
+                          onClick={saveEdit}
+                          loading={savingEdit}
+                          disabled={
+                            !editText.trim() || editText.trim() === m.text
+                          }
+                        >
+                          Save
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="contactTab__bubble">{m.text}</div>
+                  )}
+                  <div className="contactTab__messageMeta">
+                    <time className="contactTab__date" dateTime={m.createdAt}>
+                      {formatTime(m.createdAt)}
+                    </time>
+                    {editingId !== m.id && (
+                      <span className="contactTab__messageActions">
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<EditOutlined />}
+                          aria-label="Edit message"
+                          title="Edit"
+                          onClick={() => startEdit(m)}
+                        />
+                        <Confirm
+                          icon={<DeleteOutlined />}
+                          title="Delete this message?"
+                          description={
+                            m.fromAdmin
+                              ? "It is also taken out of the user's inbox. This can't be undone."
+                              : "This can't be undone."
+                          }
+                          okText="Delete"
+                          cancelText="Cancel"
+                          onConfirm={() => removeMessage(m.id)}
+                        >
+                          <Button
+                            type="text"
+                            size="small"
+                            danger
+                            icon={<DeleteOutlined />}
+                            aria-label="Delete message"
+                            title="Delete"
+                          />
+                        </Confirm>
+                      </span>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
