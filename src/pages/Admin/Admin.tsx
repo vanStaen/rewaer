@@ -276,7 +276,11 @@ export const Admin: React.FC = observer(() => {
                         key: "overview",
                         label: "Overview",
                         children: (
-                          <OverviewTab stats={stats} timeline={timeline} />
+                          <OverviewTab
+                            stats={stats}
+                            timeline={timeline}
+                            now={now}
+                          />
                         ),
                       },
                       {
