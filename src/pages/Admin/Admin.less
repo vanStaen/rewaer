@@ -1505,21 +1505,57 @@
     color: var(--rw-on-accent);
   }
 
-  &__messageMeta {
+  // The bubble, with the actions on an answer of the team beside it
+  &__row {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
+    max-width: 80%;
   }
 
-  &__message--mine &__messageMeta {
-    flex-direction: row-reverse;
+  &__row &__bubble {
+    max-width: 100%;
   }
 
+  // Shown when the message is hovered or focused (always on touch screens)
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--rw-border);
+    border-radius: 999px;
+    background: var(--rw-surface);
+    box-shadow: 0 1px 4px var(--rw-shadow);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+
+    .ant-btn:not(.ant-btn-dangerous) {
+      color: var(--rw-text-muted);
+    }
+  }
+
+  &__message:hover &__actions,
+  &__actions:focus-within {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    &__actions {
+      opacity: 1;
+    }
+  }
+
+  // The answer being edited takes the place of its bubble
   &__edit {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    width: min(100%, 480px);
+    width: min(80%, 480px);
+    padding: 8px;
+    border: 1px solid var(--rw-accent);
+    border-radius: 12px;
+    background: var(--rw-accent-soft);
   }
 
   &__editActions {

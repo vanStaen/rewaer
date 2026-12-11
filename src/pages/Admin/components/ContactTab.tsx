@@ -377,6 +377,9 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
                       <Input.TextArea
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Escape") cancelEdit();
+                        }}
                         aria-label="Edit the message"
                         autoSize={{ minRows: 2, maxRows: 8 }}
                         maxLength={MESSAGE_MAX_LENGTH}
@@ -405,46 +408,48 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
                       </div>
                     </div>
                   ) : (
-                    <div className="contactTab__bubble">{m.text}</div>
-                  )}
-                  <div className="contactTab__messageMeta">
-                    <time className="contactTab__date" dateTime={m.createdAt}>
-                      {formatTime(m.createdAt)}
-                    </time>
-                    {editingId !== m.id && (
-                      <span className="contactTab__messageActions">
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<EditOutlined />}
-                          aria-label="Edit message"
-                          title="Edit"
-                          onClick={() => startEdit(m)}
-                        />
-                        <Confirm
-                          icon={<DeleteOutlined />}
-                          title="Delete this message?"
-                          description={
-                            m.fromAdmin
-                              ? "It is also taken out of the user's inbox. This can't be undone."
-                              : "This can't be undone."
-                          }
-                          okText="Delete"
-                          cancelText="Cancel"
-                          onConfirm={() => removeMessage(m.id)}
+                    <div className="contactTab__row">
+                      {m.fromAdmin && (
+                        <div
+                          className="contactTab__actions"
+                          role="group"
+                          aria-label="Message actions"
                         >
                           <Button
                             type="text"
                             size="small"
-                            danger
-                            icon={<DeleteOutlined />}
-                            aria-label="Delete message"
-                            title="Delete"
+                            shape="circle"
+                            icon={<EditOutlined />}
+                            aria-label="Edit message"
+                            title="Edit"
+                            onClick={() => startEdit(m)}
                           />
-                        </Confirm>
-                      </span>
-                    )}
-                  </div>
+                          <Confirm
+                            icon={<DeleteOutlined />}
+                            title="Delete this answer?"
+                            description="It is also taken out of the user's inbox. This can't be undone."
+                            okText="Delete"
+                            cancelText="Cancel"
+                            onConfirm={() => removeMessage(m.id)}
+                          >
+                            <Button
+                              type="text"
+                              size="small"
+                              shape="circle"
+                              danger
+                              icon={<DeleteOutlined />}
+                              aria-label="Delete message"
+                              title="Delete"
+                            />
+                          </Confirm>
+                        </div>
+                      )}
+                      <div className="contactTab__bubble">{m.text}</div>
+                    </div>
+                  )}
+                  <time className="contactTab__date" dateTime={m.createdAt}>
+                    {formatTime(m.createdAt)}
+                  </time>
                 </li>
               ))}
             </ul>
