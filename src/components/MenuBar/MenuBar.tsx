@@ -293,6 +293,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                     <div className="menu__dropdownA2hs">
                       <AddToHomeScreen />
                     </div>
+                    <div className="menu__dropdownDivider" />
                     <Link
                       to="/"
                       role="menuitem"
