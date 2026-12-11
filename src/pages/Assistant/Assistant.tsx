@@ -12,7 +12,6 @@ import {
   Language,
   getCategoryLabel,
 } from "@pages/Items/ItemDetail/helpers/itemLabels";
-import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
@@ -29,6 +28,7 @@ import {
 import { AssistantControls } from "./components/AssistantControls";
 import { ProposalCard } from "./components/ProposalCard";
 import { nameProposals } from "./helpers/getLookName";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "./Assistant.less";
 
@@ -68,11 +68,7 @@ export const Assistant: React.FC = observer(() => {
     looksStore.loadLooks();
   }, []);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   // Only the user's own items (the store may hold shared ones)
   const ownItems = useMemo(

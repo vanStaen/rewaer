@@ -7,7 +7,6 @@ import { useTranslation } from "react-i18next";
 
 import { looksStore } from "../looksStore";
 import { updateLook } from "../lookApi";
-import { authStore } from "@stores/authStore/authStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
@@ -26,6 +25,7 @@ import { notifyError } from "@helpers/notifyError";
 import { LOOKS_PATH } from "@helpers/routes";
 import { Look, LookInput } from "@type/lookTypes";
 import { LookQuickEditRow } from "./LookQuickEditRow";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 // Same layout as the quick edit page of the items
 import "@pages/Items/QuickEdit/QuickEdit.less";
@@ -70,11 +70,7 @@ export const LookQuickEdit: React.FC = observer(() => {
     if (looksStore.isOutOfDate) looksStore.loadLooks();
   }, [looksStore.isOutOfDate]);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   const isReady =
     !looksStore.isLoading &&

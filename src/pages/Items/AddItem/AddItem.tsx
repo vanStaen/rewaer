@@ -5,7 +5,6 @@ import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ITEMS_PATH, getItemPath } from "@helpers/routes";
@@ -23,6 +22,7 @@ import {
   ItemDetails,
   ItemDetailsCard,
 } from "./components/ItemDetailsCard";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "./AddItem.less";
 
@@ -49,11 +49,7 @@ export const AddItem: React.FC = observer(() => {
     window.scroll({ top: 0, left: 0 });
   }, []);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   const statusInput = {
     hasPicture: Boolean(picture.mediaId),

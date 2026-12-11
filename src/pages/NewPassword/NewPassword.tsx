@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import { LockOutlined, SyncOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { useGoHome } from "@hooks/useGoHome";
 import { postTokenVerify } from "./postTokenVerify";
 import { postChangePassword } from "./postChangePassword";
 
@@ -22,6 +23,7 @@ export const NewPassword: React.FC = () => {
   const { t } = useTranslation();
   const params = useParams();
   const isMountedRef = useRef<boolean>(true);
+  const goHome = useGoHome();
 
   const token = params.key;
 
@@ -47,7 +49,9 @@ export const NewPassword: React.FC = () => {
         });
         setTimeout(() => {
           if (isMountedRef.current) {
-            document.location.href = "/";
+            // To the login page. Replace: the reset link is used up, "back"
+            // should not show its form again
+            goHome({ replace: true });
           }
         }, 3000);
       } else {

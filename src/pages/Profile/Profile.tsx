@@ -22,6 +22,7 @@ import { ProfileInspiration } from "./ProfileInspiration/ProfileInspiration";
 import { ProfileSkeleton } from "./ProfileSkeleton/ProfileSkeleton";
 import { getRelationship, ProfilSettings } from "./helpers/profileHelpers";
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "./Profile.less";
 
@@ -69,11 +70,7 @@ export const Profile: React.FC = observer(() => {
     // Refetch when navigating from one profile to another
   }, [params.username, userStore.userName]);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   const isMe = userStore.id !== null && userStore.id === profileStore.id;
   const settings = (profileStore.profilSettings ?? {}) as ProfilSettings;
