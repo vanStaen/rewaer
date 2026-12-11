@@ -86,13 +86,3 @@ export const niceTicks = (max: number, count = 4): number[] => {
   }
   return ticks;
 };
-
-// Finer than formatRelative for the last day: "5 min ago", "3 h ago"
-export const formatLastSeen = (iso: string | null, now: Date): string => {
-  if (!iso) return "Never";
-  const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ago`;
-  return formatRelative(iso, now);
-};

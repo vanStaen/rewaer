@@ -1,10 +1,4 @@
-import {
-  formatGrowth,
-  formatLastSeen,
-  formatMonth,
-  formatRelative,
-  niceTicks,
-} from "./format";
+import { formatGrowth, formatMonth, formatRelative, niceTicks } from "./format";
 import { isAdminUser } from "./isAdmin";
 
 describe("niceTicks", () => {
@@ -50,16 +44,5 @@ describe("isAdminUser", () => {
     expect(isAdminUser("1")).toBe(true);
     expect(isAdminUser(2)).toBe(false);
     expect(isAdminUser(null)).toBe(false);
-  });
-});
-
-describe("formatLastSeen", () => {
-  const now = new Date("2024-06-15T12:00:00Z");
-  it("is precise within the last day, then relative in days", () => {
-    expect(formatLastSeen(null, now)).toBe("Never");
-    expect(formatLastSeen("2024-06-15T11:59:40Z", now)).toBe("Just now");
-    expect(formatLastSeen("2024-06-15T11:35:00Z", now)).toBe("25 min ago");
-    expect(formatLastSeen("2024-06-15T07:00:00Z", now)).toBe("5 h ago");
-    expect(formatLastSeen("2024-06-12T12:00:00Z", now)).toBe("3 days ago");
   });
 });

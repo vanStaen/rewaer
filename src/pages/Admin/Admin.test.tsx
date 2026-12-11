@@ -343,17 +343,22 @@ describe("Admin page", () => {
     expect(tooltip).toHaveTextContent("newbie");
   });
 
-  it("lists the users online in the last 7 days in the overview", async () => {
+  it("charts the users online in the last 7 days, names on hover", async () => {
     mockFetch.mockResolvedValue(stats as never);
     renderPage();
-    const card = (await screen.findByText("Online in the last 7 days")).closest(
-      ".chartCard",
-    ) as HTMLElement;
-    // admin was active just now; newbie 14 days ago
-    expect(card).toHaveTextContent("1 user, most recent first");
-    expect(card).toHaveTextContent("admin");
-    expect(card).toHaveTextContent("Just now");
-    expect(card).not.toHaveTextContent("newbie");
+    const chart = await screen.findByRole("img", {
+      name: "Users online in the last 7 days, per day",
+    });
+    // admin was active today; newbie 14 days ago, outside the 7 days
+    const card = chart.closest(".chartCard") as HTMLElement;
+    expect(card).toHaveTextContent("1 user, by day of their last activity");
+    const targets = chart.querySelectorAll('rect[fill="transparent"]');
+    expect(targets).toHaveLength(7);
+    fireEvent.mouseEnter(targets[targets.length - 1]);
+    const tooltip = await screen.findByRole("status");
+    expect(tooltip).toHaveTextContent("15 Jun 2024");
+    expect(tooltip).toHaveTextContent("admin");
+    expect(tooltip).not.toHaveTextContent("newbie");
   });
 
   it("can show a chart as a table", async () => {

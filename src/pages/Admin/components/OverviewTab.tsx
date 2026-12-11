@@ -1,20 +1,14 @@
 import React from "react";
 
-import { AdminStats, MonthPoint } from "../adminTypes";
+import { AdminStats, DayPoint, MonthPoint } from "../adminTypes";
 import { ChartCard } from "../charts/ChartCard";
 import { TimeSeriesChart } from "../charts/TimeSeriesChart";
 import { ColumnChart } from "../charts/ColumnChart";
 import { BarList } from "../charts/BarList";
 import { KpiTile } from "../charts/KpiTile";
 import {
-  RECENT_DAYS,
-  RecentlyActiveUsers,
-  recentlyActiveUsers,
-} from "./RecentlyActiveUsers";
-import {
   formatDay,
   formatGrowth,
-  formatLastSeen,
   formatMonth,
   formatNumber,
   formatPercent,
@@ -26,12 +20,14 @@ import { barListTable, seriesTable } from "../helpers/tables";
 interface TabProps {
   stats: AdminStats;
   timeline: MonthPoint[];
-  now: Date;
 }
 
 const short = (m: string) => formatMonth(m, true);
 
-export const OverviewTab: React.FC<TabProps> = ({ stats, timeline, now }) => {
+const RECENT_DAYS = 7;
+const lastSeenNames = (row: object) => (row as DayPoint).lastSeenUsers;
+
+export const OverviewTab: React.FC<TabProps> = ({ stats, timeline }) => {
   const { kpis } = stats;
 
   const cumulative = [
@@ -59,7 +55,10 @@ export const OverviewTab: React.FC<TabProps> = ({ stats, timeline, now }) => {
     label: recencyLabel(b.key),
     value: b.count,
   }));
-  const recentUsers = recentlyActiveUsers(stats.users.list, now);
+  // Users per day of their last activity, over the last 7 days
+  const recentDays = stats.daily.slice(-RECENT_DAYS);
+  const recentTotal = recentDays.reduce((sum, d) => sum + d.lastSeen, 0);
+  const lastSeen = [{ key: "lastSeen", label: "Users", color: VIZ.users }];
 
   return (
     <>
@@ -197,16 +196,26 @@ export const OverviewTab: React.FC<TabProps> = ({ stats, timeline, now }) => {
         </ChartCard>
         <ChartCard
           title={`Online in the last ${RECENT_DAYS} days`}
-          subtitle={`${formatNumber(recentUsers.length)} ${recentUsers.length === 1 ? "user" : "users"}, most recent first`}
-          table={{
-            columns: ["User", "Last seen"],
-            rows: recentUsers.map((u) => [
-              u.userName,
-              formatLastSeen(u.lastActive, now),
-            ]),
-          }}
+          subtitle={`${formatNumber(recentTotal)} ${recentTotal === 1 ? "user" : "users"}, by day of their last activity`}
+          table={seriesTable(
+            recentDays,
+            "day",
+            "Day",
+            lastSeen,
+            (d) => formatDay(d, true),
+            lastSeenNames,
+          )}
         >
-          <RecentlyActiveUsers users={recentUsers} now={now} />
+          <ColumnChart
+            data={recentDays}
+            xKey="day"
+            series={lastSeen}
+            formatX={(d) => formatDay(d)}
+            formatXLong={(d) => formatDay(d, true)}
+            showValues
+            ariaLabel={`Users online in the last ${RECENT_DAYS} days, per day`}
+            names={lastSeenNames}
+          />
         </ChartCard>
       </div>
     </>
