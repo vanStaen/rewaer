@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { notification } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
@@ -21,6 +21,7 @@ import {
   EMPTY_ITEM_DETAILS,
   ItemDetails,
   ItemDetailsCard,
+  ItemSuggestions,
 } from "./components/ItemDetailsCard";
 import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
@@ -47,9 +48,29 @@ export const AddItem: React.FC = observer(() => {
   useEffect(() => {
     pageStore.setMenuSelected("items");
     window.scroll({ top: 0, left: 0 });
+    // The user's items feed the suggestions of the text fields
+    if (!itemsStore.items?.length || itemsStore.isOutOfDate) {
+      itemsStore.loadItems();
+    }
   }, []);
 
   useRedirectIfLoggedOut();
+
+  // Values the user already typed for their own items
+  const suggestions = useMemo<ItemSuggestions>(() => {
+    const ownItems = (itemsStore.items ?? []).filter(
+      (item) =>
+        !item.user?.id || parseInt(String(item.user.id)) === userStore.id,
+    );
+    const valuesOf = (field: keyof ItemSuggestions) =>
+      ownItems.map((item) => item[field] ?? "");
+    return {
+      title: valuesOf("title"),
+      brand: valuesOf("brand"),
+      size: valuesOf("size"),
+      material: valuesOf("material"),
+    };
+  }, [itemsStore.items, userStore.id]);
 
   const statusInput = {
     hasPicture: Boolean(picture.mediaId),
@@ -137,6 +158,7 @@ export const AddItem: React.FC = observer(() => {
               details={details}
               language={language}
               gender={userStore.gender}
+              suggestions={suggestions}
               onChange={(changes) =>
                 setDetails((prev) => ({ ...prev, ...changes }))
               }

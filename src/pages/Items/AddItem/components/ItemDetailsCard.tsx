@@ -10,6 +10,7 @@ import {
   patternOptions,
   toSelectOptions,
 } from "@pages/Items/ItemDetail/helpers/itemLabels";
+import { SuggestInput } from "@components/SuggestInput/SuggestInput";
 import { isInvalidItemLink } from "../helpers/getAddItemStatus";
 
 export interface ItemDetails {
@@ -23,6 +24,21 @@ export interface ItemDetails {
   link: string;
   isPrivate: boolean;
 }
+
+/** Values the user already used, offered while typing in the text fields */
+export interface ItemSuggestions {
+  title: string[];
+  brand: string[];
+  size: string[];
+  material: string[];
+}
+
+export const NO_ITEM_SUGGESTIONS: ItemSuggestions = {
+  title: [],
+  brand: [],
+  size: [],
+  material: [],
+};
 
 export const EMPTY_ITEM_DETAILS: ItemDetails = {
   title: "",
@@ -40,6 +56,7 @@ interface ItemDetailsCardProps {
   details: ItemDetails;
   language: Language;
   gender?: number | null;
+  suggestions?: ItemSuggestions;
   onChange: (changes: Partial<ItemDetails>) => void;
 }
 
@@ -47,6 +64,7 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
   details,
   language,
   gender,
+  suggestions = NO_ITEM_SUGGESTIONS,
   onChange,
 }) => {
   const { t } = useTranslation();
@@ -64,14 +82,14 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
             *
           </span>
         </label>
-        <Input
+        <SuggestInput
           id="add-item-title"
-          size="large"
           maxLength={100}
           value={details.title}
           placeholder={t("addItem.titlePlaceholder")}
           aria-required="true"
-          onChange={(e) => onChange({ title: e.target.value })}
+          suggestions={suggestions.title}
+          onChange={(value) => onChange({ title: value })}
           className="addItem__input"
         />
       </div>
@@ -102,12 +120,12 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
           <label htmlFor="add-item-brand" className="addItem__label">
             {t("itemDetail.brand")}
           </label>
-          <Input
+          <SuggestInput
             id="add-item-brand"
-            size="large"
             maxLength={100}
             value={details.brand}
-            onChange={(e) => onChange({ brand: e.target.value })}
+            suggestions={suggestions.brand}
+            onChange={(value) => onChange({ brand: value })}
             className="addItem__input"
           />
         </div>
@@ -145,6 +163,8 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
             id="add-item-pattern"
             size="large"
             allowClear
+            showSearch
+            optionFilterProp="label"
             value={details.pattern ?? undefined}
             placeholder={t("addItem.selectPattern")}
             options={patternOptions(language)}
@@ -159,12 +179,12 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
           <label htmlFor="add-item-size" className="addItem__label">
             {t("itemDetail.size")}
           </label>
-          <Input
+          <SuggestInput
             id="add-item-size"
-            size="large"
             maxLength={20}
             value={details.size}
-            onChange={(e) => onChange({ size: e.target.value })}
+            suggestions={suggestions.size}
+            onChange={(value) => onChange({ size: value })}
             className="addItem__input"
           />
         </div>
@@ -172,13 +192,13 @@ export const ItemDetailsCard: React.FC<ItemDetailsCardProps> = ({
           <label htmlFor="add-item-material" className="addItem__label">
             {t("itemDetail.material")}
           </label>
-          <Input
+          <SuggestInput
             id="add-item-material"
-            size="large"
             maxLength={100}
             value={details.material}
             placeholder={t("itemDetail.materialPlaceholder")}
-            onChange={(e) => onChange({ material: e.target.value })}
+            suggestions={suggestions.material}
+            onChange={(value) => onChange({ material: value })}
             className="addItem__input"
           />
         </div>
