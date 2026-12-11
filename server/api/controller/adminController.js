@@ -155,7 +155,7 @@ router.post("/contact/reply", isAdmin, async (req, res) => {
   }
 });
 
-// Edit the text of a message of a contact thread: { text }
+// Edit the text of an answer of the team in a contact thread: { text }
 router.patch("/contact/messages/:id", isAdmin, async (req, res) => {
   try {
     res
@@ -166,7 +166,7 @@ router.patch("/contact/messages/:id", isAdmin, async (req, res) => {
   }
 });
 
-// Delete a message of a contact thread
+// Delete an answer of the team in a contact thread
 router.delete("/contact/messages/:id", isAdmin, async (req, res) => {
   try {
     await contactService.deleteMessage(req.params.id);

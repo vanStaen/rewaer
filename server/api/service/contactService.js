@@ -308,30 +308,40 @@ export const contactService = {
     return { message: messageSummary(message) };
   },
 
-  /**
-   * The team corrects the text of a message of a thread (admin), theirs or
-   * the one of the user or visitor
-   */
+  /** The team corrects the text of one of its answers (admin) */
   async editMessage(messageId, text) {
     const id = toMessageId(messageId);
     const content = checkText(text);
-    const message = await Contactmessage.findOne({ where: { id } });
-    if (!message) {
-      throw new HttpError(404, "Message not found");
-    }
-    await Contactmessage.update({ text: content }, { where: { id } });
+    const message = await findTeamAnswer(id);
+    await Contactmessage.update(
+      { text: content },
+      { where: { id, fromAdmin: true } },
+    );
     return { message: { ...messageSummary(message), text: content } };
   },
 
-  /** The team deletes a message of a thread (admin) */
+  /** The team deletes one of its answers (admin) */
   async deleteMessage(messageId) {
     const id = toMessageId(messageId);
-    const deleted = await Contactmessage.destroy({ where: { id } });
-    if (!deleted) {
-      throw new HttpError(404, "Message not found");
-    }
+    await findTeamAnswer(id);
+    await Contactmessage.destroy({ where: { id, fromAdmin: true } });
     return true;
   },
+};
+
+/**
+ * A message written by the team, or an error: the messages of users and
+ * visitors can't be changed or deleted
+ */
+const findTeamAnswer = async (id) => {
+  const message = await Contactmessage.findOne({ where: { id } });
+  if (!message) {
+    throw new HttpError(404, "Message not found");
+  }
+  if (!message.fromAdmin) {
+    throw new HttpError(403, "Only the answers of the team can be changed");
+  }
+  return message;
 };
 
 /** The `where` of the messages of a thread, from its key */
