@@ -12,6 +12,11 @@ Run `npm install` to fetch and install all dependencies listed in the `package.j
 
 Running with node 22: `nvm use 22`.
 
+### Builds
+
+- `npm run build` builds the web app into `build/`, served by the Express server at the site root.
+- `npm run build:native` builds the bundle for the native iOS app (Capacitor, served from `capacitor://localhost`) into `build-native/` (git-ignored). It calls the production API (`https://rewaer.com`), loads its files relative to `index.html` and sets `process.env.NATIVE`, so web-only features (such as the "Download App" button) are hidden. To try it in a browser from a sub-path: `mkdir -p /tmp/www && rm -rf /tmp/www/app && cp -r build-native /tmp/www/app && npx http-server /tmp/www -p 8080`, then open http://localhost:8080/app/index.html.
+
 ## ACCESS/DEPLOY
 
 The app can be accessed (after being started) on http://localhost:3003/ locally.

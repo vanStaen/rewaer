@@ -1,5 +1,9 @@
 import { postLogin } from "./postLogin";
 import { deleteLogout } from "./deleteLogout";
+import type { WindowWithCapacitor } from "@type/platformTypes";
+
+// The Capacitor global the native runtime injects
+const win = window as WindowWithCapacitor;
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch as unknown as typeof fetch;
@@ -18,7 +22,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete window.Capacitor;
+  delete win.Capacitor;
 });
 
 describe("on the web", () => {
@@ -45,7 +49,7 @@ describe("on the web", () => {
 
 describe("in the native app", () => {
   beforeEach(() => {
-    window.Capacitor = { isNativePlatform: () => true };
+    win.Capacitor = { isNativePlatform: () => true };
   });
 
   it("asks for tokens, stores them and does not return them", async () => {

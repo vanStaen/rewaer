@@ -1,5 +1,9 @@
 import { apiFetch, apiRequest } from "../api";
 import { getTokenStore } from "../tokenStore";
+import type { WindowWithCapacitor } from "@type/platformTypes";
+
+// The Capacitor global the native runtime injects
+const win = window as WindowWithCapacitor;
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch as unknown as typeof fetch;
@@ -29,7 +33,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete window.Capacitor;
+  delete win.Capacitor;
 });
 
 describe("apiFetch on the web", () => {
@@ -57,7 +61,7 @@ describe("apiFetch on the web", () => {
   });
 
   it("is not fooled by a Capacitor global that is not native", async () => {
-    window.Capacitor = { isNativePlatform: () => false };
+    win.Capacitor = { isNativePlatform: () => false };
     storeTokens("access", "refresh");
     mockFetch.mockResolvedValue(response(200));
     await apiFetch("/user/", "GET");
@@ -67,7 +71,7 @@ describe("apiFetch on the web", () => {
 
 describe("apiFetch in the native app (token mode)", () => {
   beforeEach(() => {
-    window.Capacitor = { isNativePlatform: () => true };
+    win.Capacitor = { isNativePlatform: () => true };
   });
 
   it("sends the access token as Bearer header", async () => {

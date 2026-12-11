@@ -1,60 +1,75 @@
-import React, { useEffect, useLayoutEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { DownloadOutlined, CheckOutlined } from "@ant-design/icons";
+
+import { isNativeApp, isNativeBuild } from "@helpers/platform";
+import type { BeforeInstallPromptEvent } from "@type/platformTypes";
 
 import "./AddToHomeScreen.less";
 
-export const AddToHomeScreen: React.FC = () => {
-  let deferredPrompt: any;
-  let a2hsButton: HTMLElement | null;
+const isStandalone = (): boolean =>
+  window.matchMedia("(display-mode: standalone)").matches;
 
-  const installPromptHandler = (e: any) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (a2hsButton) {
-      a2hsButton.style.display = "block";
-    }
-  };
+export const AddToHomeScreen: React.FC = () => {
+  // The native app is installed from the App Store: no PWA install prompt.
+  const hidden = isNativeApp() || isNativeBuild();
+  const deferredPrompt = useRef<BeforeInstallPromptEvent | null>(null);
+  const [installable, setInstallable] = useState(false);
 
   useEffect(() => {
+    if (hidden) return undefined;
+    const installPromptHandler = (e: Event) => {
+      e.preventDefault();
+      deferredPrompt.current = e as BeforeInstallPromptEvent;
+      setInstallable(true);
+    };
     window.addEventListener("beforeinstallprompt", installPromptHandler);
     return () => {
       window.removeEventListener("beforeinstallprompt", installPromptHandler);
     };
-  }, []);
+  }, [hidden]);
 
-  useLayoutEffect(() => {
-    a2hsButton = document.getElementById("a2hsButton");
-  });
+  if (hidden) return null;
 
   const addToHomeScreenClickHandler = () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then((choiceResult: any) => {
+    const promptEvent = deferredPrompt.current;
+    if (!promptEvent) return;
+    promptEvent.prompt().catch(() => undefined);
+    promptEvent.userChoice
+      .then((choiceResult) => {
         if (choiceResult.outcome === "accepted") {
-          if (a2hsButton) a2hsButton.style.display = "none";
-          deferredPrompt = null;
+          deferredPrompt.current = null;
+          setInstallable(false);
         } else {
-          if (a2hsButton) a2hsButton.style.display = "block";
+          setInstallable(true);
         }
-      });
-    }
+      })
+      .catch(() => undefined);
   };
 
+  if (isStandalone()) {
+    return (
+      <div className="a2hs__buttonDisabled">
+        <CheckOutlined /> App installed
+      </div>
+    );
+  }
+
+  if (!installable) return null;
+
   return (
-    <>
-      {window.matchMedia("(display-mode: standalone)").matches ? (
-        <div className="a2hs__buttonDisabled" id="a2hsButton">
-          <CheckOutlined /> App installed
-        </div>
-      ) : (
-        <div
-          className="a2hs__button"
-          id="a2hsButton"
-          onClick={addToHomeScreenClickHandler}
-        >
-          <DownloadOutlined /> Download App
-        </div>
-      )}
-    </>
+    <div
+      className="a2hs__button"
+      role="button"
+      tabIndex={0}
+      onClick={addToHomeScreenClickHandler}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          addToHomeScreenClickHandler();
+        }
+      }}
+    >
+      <DownloadOutlined /> Download App
+    </div>
   );
 };

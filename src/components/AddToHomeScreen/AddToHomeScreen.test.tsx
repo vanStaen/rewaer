@@ -1,6 +1,7 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { AddToHomeScreen } from "./AddToHomeScreen";
+import type { WindowWithCapacitor } from "@type/platformTypes";
 
 // Mock icons to avoid rendering issues
 jest.mock("@ant-design/icons", () => ({
@@ -8,83 +9,99 @@ jest.mock("@ant-design/icons", () => ({
   CheckOutlined: () => <span>CheckIcon</span>,
 }));
 
+const mockStandalone = (matches: boolean) => {
+  window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+    matches,
+    media: query,
+    onchange: null,
+    addListener: jest.fn(),
+    removeListener: jest.fn(),
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+    dispatchEvent: jest.fn(),
+  }));
+};
+
+type Outcome = "accepted" | "dismissed";
+
+const fireInstallPrompt = (outcome: Outcome) => {
+  const event = new Event("beforeinstallprompt", { cancelable: true });
+  const prompt = jest.fn(() => Promise.resolve());
+  Object.assign(event, {
+    prompt,
+    userChoice: Promise.resolve({ outcome, platform: "web" }),
+  });
+  act(() => {
+    window.dispatchEvent(event);
+  });
+  return { event, prompt };
+};
+
 describe("AddToHomeScreen", () => {
   beforeEach(() => {
-    // Reset matchMedia
-    (window.matchMedia as any) = jest.fn().mockImplementation((query) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: jest.fn(),
-      removeListener: jest.fn(),
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-      dispatchEvent: jest.fn(),
-    }));
+    mockStandalone(false);
   });
 
-  it("renders download button when not in standalone mode", () => {
+  afterEach(() => {
+    delete (window as WindowWithCapacitor).Capacitor;
+  });
+
+  it("renders nothing until the browser offers to install", () => {
+    const { container } = render(<AddToHomeScreen />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shows the download button once beforeinstallprompt fires", () => {
     render(<AddToHomeScreen />);
-    expect(screen.getByText("Download App")).toBeInTheDocument();
-    expect(screen.getByText("DownloadIcon")).toBeInTheDocument();
+    const { event } = fireInstallPrompt("accepted");
+    expect(event.defaultPrevented).toBe(true);
+    expect(screen.getByRole("button", { name: /Download App/ })).toBeVisible();
   });
 
   it("renders installed message when in standalone mode", () => {
-    (window.matchMedia as any) = jest.fn().mockImplementation((query) => ({
-      matches: true,
-      media: query,
-      onchange: null,
-      addListener: jest.fn(),
-      removeListener: jest.fn(),
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-      dispatchEvent: jest.fn(),
-    }));
+    mockStandalone(true);
     render(<AddToHomeScreen />);
     expect(screen.getByText("App installed")).toBeInTheDocument();
     expect(screen.getByText("CheckIcon")).toBeInTheDocument();
   });
 
-  it("calls prompt and hides button on accept", () => {
-    // Setup DOM
-    document.body.innerHTML = '<div id="a2hsButton"></div>';
-    let promptCalled = false;
-    let resolveUserChoice: any;
-    const userChoicePromise = new Promise((resolve) => {
-      resolveUserChoice = resolve;
-    });
-
-    // Mock beforeinstallprompt event
-    const event: any = {
-      preventDefault: jest.fn(),
-      prompt: jest.fn(() => {
-        promptCalled = true;
-        return userChoicePromise;
-      }),
-      userChoice: userChoicePromise,
-    };
-
-    // Patch window.addEventListener to use our event
-    const originalAddEventListener = window.addEventListener;
-    window.addEventListener = (type: string, listener: any, options?: any) => {
-      if (type === "beforeinstallprompt") {
-        // Immediately call the listener with our event
-        setTimeout(() => listener(event), 0);
-      }
-      return originalAddEventListener.call(window, type, listener, options);
-    };
-
+  it("prompts and hides the button when the install is accepted", async () => {
     render(<AddToHomeScreen />);
-    // Wait for the event to be handled and button to be available
-    setTimeout(() => {
-      const button = document.getElementById("a2hsButton");
-      if (button) {
-        fireEvent.click(button);
-        resolveUserChoice({ outcome: "accepted" });
-      }
-      expect(promptCalled).toBe(true);
-      // Restore original addEventListener
-      window.addEventListener = originalAddEventListener;
-    }, 0);
+    const { prompt } = fireInstallPrompt("accepted");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Download App/ }));
+    });
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Download App")).not.toBeInTheDocument();
+  });
+
+  it("keeps the button when the install is dismissed", async () => {
+    render(<AddToHomeScreen />);
+    const { prompt } = fireInstallPrompt("dismissed");
+    await act(async () => {
+      fireEvent.keyDown(screen.getByRole("button", { name: /Download App/ }), {
+        key: "Enter",
+      });
+    });
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: /Download App/ })).toBeVisible();
+  });
+
+  it("renders nothing in the native app, even when installable", () => {
+    (window as WindowWithCapacitor).Capacitor = {
+      isNativePlatform: () => true,
+    };
+    const { container } = render(<AddToHomeScreen />);
+    fireInstallPrompt("accepted");
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("renders nothing in the native app in standalone mode", () => {
+    mockStandalone(true);
+    (window as WindowWithCapacitor).Capacitor = {
+      isNativePlatform: () => true,
+    };
+    const { container } = render(<AddToHomeScreen />);
+    expect(container).toBeEmptyDOMElement();
   });
 });
