@@ -47,17 +47,19 @@ export const ConversationList: React.FC<ConversationListProps> = ({
   const renderEntry = (conversation: ConversationListEntry) => {
     const { user, lastMessage, unreadCount } = conversation;
     const isArchived = !!conversation.archived;
+    const isContact = conversation.id < 0 && user.userName === CONTACT_USERNAME;
+    // An archived conversation between users has its own page; the
+    // conversation with rewaer has one page, resolved or not
+    const archivedId = isArchived && !isContact ? conversation.id : undefined;
     const isSelected =
       user.userName === selectedUserName &&
-      (isArchived
-        ? conversation.id === selectedConversationId
-        : selectedConversationId === undefined);
+      archivedId === selectedConversationId;
     const fromMe = Number(lastMessage.senderId) === Number(myId);
     return (
       <li key={conversation.id}>
         <Link
           to={`/inbox/${encodeURIComponent(user.userName)}${
-            isArchived ? `/${conversation.id}` : ""
+            archivedId === undefined ? "" : `/${archivedId}`
           }`}
           className={[
             "inboxEntry",
@@ -69,7 +71,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             .join(" ")}
           aria-current={isSelected ? "page" : undefined}
         >
-          {conversation.id < 0 && user.userName === CONTACT_USERNAME ? (
+          {isContact ? (
             <RewaerAvatar size={44} />
           ) : (
             <FriendAvatar friend={user} size={44} />
@@ -97,7 +99,9 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             </span>
             {isArchived && (
               <span className="inboxEntry__status">
-                {t("inbox.archivedShort")}
+                {isContact
+                  ? t("inbox.contact.resolvedShort")
+                  : t("inbox.archivedShort")}
               </span>
             )}
             {conversation.isWaiting && (

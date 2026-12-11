@@ -372,6 +372,71 @@ describe("Inbox", () => {
     expect(screen.queryByLabelText("inbox.placeholder")).toBeNull();
   });
 
+  describe("contact conversation resolved by the team", () => {
+    const resolvedThread = [
+      {
+        id: 1,
+        text: "My picture won't upload",
+        fromAdmin: false,
+        read: true,
+        resolved: true,
+        createdAt: "2026-12-01T10:00:00Z",
+      },
+      {
+        id: 2,
+        text: "We fixed it!",
+        fromAdmin: true,
+        read: true,
+        resolved: true,
+        createdAt: "2026-12-02T10:00:00Z",
+      },
+    ];
+
+    it("is listed with the archived conversations", async () => {
+      (getContactThread as jest.Mock).mockResolvedValue(resolvedThread);
+      await renderAt("/inbox");
+      const titles = screen
+        .getAllByRole("heading", { level: 2 })
+        .map((h) => h.textContent);
+      expect(titles[titles.length - 1]).toBe("inbox.archived");
+      const entry = screen.getByRole("link", { name: /@rewaer/ });
+      expect(entry).toHaveAttribute("href", "/inbox/rewaer");
+      expect(entry).toHaveClass("inboxEntry--archived");
+      expect(
+        within(entry).getByText("inbox.contact.resolvedShort"),
+      ).toBeInTheDocument();
+    });
+
+    it("looks archived, but a new message can still reopen it", async () => {
+      (getContactThread as jest.Mock).mockResolvedValue(resolvedThread);
+      await renderAt("/inbox/rewaer");
+      expect(screen.getByText("inbox.contact.resolved")).toBeInTheDocument();
+      expect(
+        screen.getByText("inbox.contact.resolvedNotice"),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText("inbox.placeholder")).toBeInTheDocument();
+    });
+
+    it("is open again once a message is not resolved", async () => {
+      (getContactThread as jest.Mock).mockResolvedValue([
+        ...resolvedThread,
+        {
+          id: 3,
+          text: "It's broken again",
+          fromAdmin: false,
+          read: false,
+          resolved: false,
+          createdAt: "2026-12-03T10:00:00Z",
+        },
+      ]);
+      await renderAt("/inbox/rewaer");
+      expect(screen.queryByText("inbox.contact.resolved")).toBeNull();
+      expect(screen.getByText("inbox.contact.notice")).toBeInTheDocument();
+      const entry = screen.getByRole("link", { name: /@rewaer/ });
+      expect(entry).not.toHaveClass("inboxEntry--archived");
+    });
+  });
+
   describe("archived conversations", () => {
     const archivedEntry = {
       ...conversations[1],

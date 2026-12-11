@@ -1005,7 +1005,10 @@
       "visitorNotice": "Leave your name and email: we will answer you by email.",
       "sentByEmail": "Thanks, your message was sent! We will answer you by email.",
       "name": "Your name",
-      "email": "Your email"
+      "email": "Your email",
+      "resolved": "The rewaer team marked this conversation as resolved.",
+      "resolvedShort": "Resolved",
+      "resolvedNotice": "This conversation is resolved. Write a new message to reopen it."
     }
   },
   "info": {

@@ -13,6 +13,8 @@ export interface ContactMessage {
   /** An answer of the team, else written by the user or visitor */
   fromAdmin: boolean;
   read: boolean;
+  /** Marked as resolved by the team */
+  resolved?: boolean;
   createdAt: string;
 }
 
@@ -46,6 +48,13 @@ export const postContactRead = async (): Promise<void> => {
 };
 
 /**
+ * Whether the team marked the contact conversation as resolved: all its
+ * messages are. A new message reopens it.
+ */
+export const isContactResolved = (messages: ContactMessage[]): boolean =>
+  messages.length > 0 && messages.every((m) => m.resolved);
+
+/**
  * The contact conversation as an entry of the list of conversations, or
  * null while it has no message. Its id is negative: it's not a conversation
  * between users.
@@ -65,6 +74,8 @@ export const contactListEntry = (
     requesterId: me,
     isRequest: false,
     isWaiting: false,
+    // Resolved: listed with the archived conversations
+    archived: isContactResolved(messages),
     user: {
       id: rewaerId,
       userName: CONTACT_USERNAME,

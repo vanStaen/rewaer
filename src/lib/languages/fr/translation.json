@@ -1007,7 +1007,10 @@
       "visitorNotice": "Indique ton nom et ton e-mail : nous te répondrons par e-mail.",
       "sentByEmail": "Merci, ton message a été envoyé ! Nous te répondrons par e-mail.",
       "name": "Ton nom",
-      "email": "Ton adresse e-mail"
+      "email": "Ton adresse e-mail",
+      "resolved": "L'équipe rewaer a marqué cette conversation comme résolue.",
+      "resolvedShort": "Résolue",
+      "resolvedNotice": "Cette conversation est résolue. Écris un nouveau message pour la rouvrir."
     }
   },
   "info": {

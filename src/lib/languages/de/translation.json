@@ -1003,7 +1003,10 @@
       "visitorNotice": "Gib deinen Namen und deine E-Mail-Adresse an: Wir antworten dir per E-Mail.",
       "sentByEmail": "Danke, deine Nachricht wurde gesendet! Wir antworten dir per E-Mail.",
       "name": "Dein Name",
-      "email": "Deine E-Mail-Adresse"
+      "email": "Deine E-Mail-Adresse",
+      "resolved": "Das rewaer-Team hat diese Unterhaltung als gelöst markiert.",
+      "resolvedShort": "Gelöst",
+      "resolvedNotice": "Diese Unterhaltung ist gelöst. Schreib eine neue Nachricht, um sie wieder zu öffnen."
     }
   },
   "info": {

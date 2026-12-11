@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { Input, Spin } from "antd";
 import {
   ArrowLeftOutlined,
+  CheckCircleOutlined,
   InfoCircleOutlined,
   SendOutlined,
 } from "@ant-design/icons";
@@ -23,6 +24,7 @@ import {
   CONTACT_USERNAME,
   ContactMessage,
   getContactThread,
+  isContactResolved,
   postContactMessage,
   postContactRead,
   postVisitorContactMessage,
@@ -154,9 +156,15 @@ export const ContactView: React.FC<ContactViewProps> = ({
   };
 
   const sentByVisitor = isVisitor && messages.length > 0;
+  // Washed out like an archived conversation, but a new message reopens it
+  const isResolved = !isVisitor && isContactResolved(messages);
 
   return (
-    <div className="inboxThread contactView">
+    <div
+      className={`inboxThread contactView ${
+        isResolved ? "inboxThread--archived" : ""
+      }`.trim()}
+    >
       <header className="inboxThread__header">
         {!isVisitor && (
           <button
@@ -204,6 +212,14 @@ export const ContactView: React.FC<ContactViewProps> = ({
                 </time>
               </li>
             ))}
+            {isResolved && (
+              <li className="inboxMessage inboxMessage--event">
+                <span className="inboxMessage__event">
+                  <CheckCircleOutlined />
+                  {t("inbox.contact.resolved")}
+                </span>
+              </li>
+            )}
           </ul>
         )}
       </div>
@@ -211,11 +227,13 @@ export const ContactView: React.FC<ContactViewProps> = ({
       <p className="inboxThread__notice">
         <InfoCircleOutlined />
         <span>
-          {sentByVisitor
-            ? t("inbox.contact.sentByEmail")
-            : isVisitor
-              ? t("inbox.contact.visitorNotice")
-              : t("inbox.contact.notice")}
+          {isResolved
+            ? t("inbox.contact.resolvedNotice")
+            : sentByVisitor
+              ? t("inbox.contact.sentByEmail")
+              : isVisitor
+                ? t("inbox.contact.visitorNotice")
+                : t("inbox.contact.notice")}
         </span>
       </p>
 
