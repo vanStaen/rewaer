@@ -1,6 +1,8 @@
 import "../lib/loadEnv.js";
 import { User } from "../models/User.js";
 import {
+  getAccessTokenUserId,
+  getBearerToken,
   getSessionUserId,
   isRememberedSession,
   setAuthSession,
@@ -34,6 +36,23 @@ export default async (req, res, next) => {
     return next();
   }
 
+  // Token mode (native app): a Bearer header alone decides, the session
+  // cookie is neither read nor written. An invalid token is answered with a
+  // 401 by rejectInvalidBearer, after the CORS headers are set.
+  const bearerToken = getBearerToken(req);
+  if (bearerToken !== undefined) {
+    const userId = getAccessTokenUserId(bearerToken);
+    if (!userId) {
+      req.isAuth = false;
+      req.invalidBearerToken = true;
+      return next();
+    }
+    req.isAuth = true;
+    req.userId = userId;
+    await updateLastActive(userId);
+    return next();
+  }
+
   const userId = getSessionUserId(req.session);
   if (!userId) {
     req.isAuth = false;
@@ -47,13 +66,31 @@ export default async (req, res, next) => {
   // forward while the user is active.
   setAuthSession(req, userId, isRememberedSession(req.session));
 
-  // Update lastActive in user table. A failure here must not fail the
-  // request, nor log the user out.
+  await updateLastActive(userId);
+
+  next();
+};
+
+// Update lastActive in user table. A failure here must not fail the
+// request, nor log the user out.
+const updateLastActive = async (userId) => {
   try {
     await User.update({ lastActive: Date.now() }, { where: { id: userId } });
   } catch (err) {
     console.error("Could not update lastActive:", err);
   }
+};
 
-  next();
+/**
+ * Answers 401 to a request whose Bearer token is missing, malformed,
+ * expired, tampered or signed with another secret, whatever the route: the
+ * client then refreshes its tokens (or forgets them) and tries again. Runs
+ * after the CORS middleware, so the native app can read the 401.
+ */
+export const rejectInvalidBearer = (req, res, next) => {
+  if (!req.invalidBearerToken) {
+    return next();
+  }
+  res.set("WWW-Authenticate", 'Bearer error="invalid_token"');
+  return res.status(401).json({ error: "Unauthorized!" });
 };
