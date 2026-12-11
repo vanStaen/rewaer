@@ -365,6 +365,24 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
                 </li>
               );
             })}
+            {isArchived && (
+              <li className="inboxMessage inboxMessage--event">
+                <span className="inboxMessage__event">
+                  <DeleteOutlined />
+                  {Number(thread.conversation?.archivedBy) === Number(myId)
+                    ? t("inbox.archivedByYou")
+                    : t("inbox.archivedBy", { userName: user.userName })}
+                </span>
+                {thread.conversation?.archivedAt && (
+                  <time
+                    className="inboxMessage__date"
+                    dateTime={String(thread.conversation.archivedAt)}
+                  >
+                    {formatMessageTime(thread.conversation.archivedAt)}
+                  </time>
+                )}
+              </li>
+            )}
           </ul>
         )}
       </div>

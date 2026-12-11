@@ -981,6 +981,8 @@
     "archiveConfirmTitle": "Unterhaltung mit @{{userName}} archivieren?",
     "archiveConfirmDescription": "Ihr könnt sie beide weiterhin lesen, aber niemand kann mehr darin schreiben. Um wieder zu schreiben, starte eine neue Unterhaltung: Wenn ihr nicht befreundet seid, muss sie erneut angenommen werden.",
     "archivedNotice": "Diese Unterhaltung ist archiviert: Niemand kann mehr darin schreiben.",
+    "archivedByYou": "Du hast diese Unterhaltung archiviert.",
+    "archivedBy": "@{{userName}} hat diese Unterhaltung archiviert.",
     "startNewConversation": "Neue Unterhaltung starten",
     "emojis": {
       "open": "Emojis",

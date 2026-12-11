@@ -985,6 +985,8 @@
     "archiveConfirmTitle": "Archiver la conversation avec @{{userName}} ?",
     "archiveConfirmDescription": "Vous pourrez toujours la lire tous les deux, mais plus personne ne pourra y écrire. Pour écrire à nouveau, commence une nouvelle conversation : si vous n'êtes pas amis, elle devra à nouveau être acceptée.",
     "archivedNotice": "Cette conversation est archivée : plus personne ne peut y écrire.",
+    "archivedByYou": "Tu as archivé cette conversation.",
+    "archivedBy": "@{{userName}} a archivé cette conversation.",
     "startNewConversation": "Commencer une nouvelle conversation",
     "emojis": {
       "open": "Émojis",

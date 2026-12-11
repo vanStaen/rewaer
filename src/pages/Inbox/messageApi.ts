@@ -38,6 +38,8 @@ export interface ConversationSummary {
   /** Archived: still readable, but nobody can write in it anymore */
   archived?: boolean;
   archivedAt?: string | null;
+  /** Id of the user who archived it */
+  archivedBy?: number | null;
 }
 
 export interface ConversationListEntry extends ConversationSummary {

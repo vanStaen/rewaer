@@ -87,6 +87,11 @@ const conversationSummary = (conversation) =>
         requesterId: Number(conversation.requesterId),
         archived: !!conversation.archivedAt,
         archivedAt: conversation.archivedAt ?? null,
+        // Who archived it, shown as the last line of the conversation
+        archivedBy:
+          conversation.archivedBy == null
+            ? null
+            : Number(conversation.archivedBy),
       }
     : null;
 

@@ -386,6 +386,8 @@ describe("Inbox", () => {
           status: "accepted",
           requesterId: 1,
           archived: true,
+          archivedBy: 2,
+          archivedAt: "2026-12-05T10:00:00Z",
         },
         canWrite: false,
         canWriteAgain: true,
@@ -415,12 +417,25 @@ describe("Inbox", () => {
       expect(screen.getByText("An old chat")).toBeInTheDocument();
       expect(screen.getByText("inbox.archivedNotice")).toBeInTheDocument();
       expect(screen.queryByLabelText("inbox.placeholder")).toBeNull();
+      // the last line tells who archived it
+      const lines = screen.getAllByRole("listitem");
+      expect(lines[lines.length - 1]).toHaveTextContent("inbox.archivedBy:bob");
       expect(
         screen.queryByRole("button", { name: "inbox.archive" }),
       ).toBeNull();
       expect(
         screen.getByRole("link", { name: /inbox.startNewConversation/ }),
       ).toHaveAttribute("href", "/inbox/bob");
+    });
+
+    it("tells when you archived it yourself", async () => {
+      (getConversationWith as jest.Mock).mockResolvedValue(
+        archivedThread({
+          conversation: { id: 5, archived: true, archivedBy: 1 },
+        }),
+      );
+      await renderAt("/inbox/bob/5");
+      expect(screen.getByText("inbox.archivedByYou")).toBeInTheDocument();
     });
 
     it("doesn't offer a new conversation when it's not possible", async () => {

@@ -391,7 +391,8 @@
   }
 
   // An archived conversation looks washed out
-  &--archived &__list,
+  // (but not the line telling who archived it)
+  &--archived .inboxMessage:not(.inboxMessage--event),
   &--archived &__user {
     opacity: 0.55;
     filter: grayscale(0.6);
@@ -621,6 +622,27 @@
   &--theirs {
     align-self: flex-start;
     align-items: flex-start;
+  }
+
+  // Not a message: something that happened (the conversation was archived)
+  &--event {
+    align-self: center;
+    align-items: center;
+    max-width: 100%;
+    margin-top: 6px;
+  }
+
+  &__event {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: 1px dashed @items-border-strong;
+    border-radius: 12px;
+    color: @items-text-muted;
+    font-size: 12px;
+    font-style: italic;
+    text-align: center;
   }
 
   &__bubble {

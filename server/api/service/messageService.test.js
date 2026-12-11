@@ -496,7 +496,7 @@ describe("archived conversations", () => {
     expect(conversation.archivedAt).toBeInstanceOf(Date);
     expect(conversation.archivedBy).toBe(1);
     expect(conversation.save).toHaveBeenCalled();
-    expect(result).toMatchObject({ id: 7, archived: true });
+    expect(result).toMatchObject({ id: 7, archived: true, archivedBy: 1 });
   });
 
   it("is a 404 without an open conversation", async () => {
