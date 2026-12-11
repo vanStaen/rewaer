@@ -1,4 +1,3 @@
-import React from "react";
 import { notification } from "antd";
 
 import { notifyError } from "@helpers/notifyError";
@@ -201,13 +200,12 @@ export const restoreHandler = async (
 };
 
 export const fileSelectHandler = async (
-  event: React.ChangeEvent<HTMLInputElement>,
+  file: File | undefined,
   page: Page,
   selectedElement: any,
   setIsLoading: SetLoading,
   onMediaChange?: MediaChange,
 ): Promise<void> => {
-  const file = event.target.files?.[0];
   if (!file) return;
   await withLoading(setIsLoading, async () => {
     const res = await postPicture(file, page);
