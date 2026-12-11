@@ -69,6 +69,8 @@ describe("GiveItemModal", () => {
     const confirmButtons = await screen.findAllByRole("button", {
       name: "itemDetail.give",
     });
+    // The confirmation uses the dialog of the app, in its green variant
+    expect(document.querySelector(".rwConfirm--neutral")).not.toBeNull();
     // The confirm dialog adds its own "give" button, after the list's
     fireEvent.click(confirmButtons[confirmButtons.length - 1]);
 

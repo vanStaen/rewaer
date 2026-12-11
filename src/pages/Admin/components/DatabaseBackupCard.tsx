@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, Button, Popconfirm, Select, Spin } from "antd";
+import { Alert, Button, Select, Spin } from "antd";
 import {
   CloudUploadOutlined,
   DeleteOutlined,
@@ -233,15 +233,13 @@ export const DatabaseBackupCard: React.FC = () => {
             Restore the backup
           </Button>
         </Confirm>
-        <Popconfirm
+        <Confirm
           icon={<DeleteOutlined />}
           title="Delete this backup?"
           description="The file is deleted from S3, for good."
           okText="Delete"
-          okButtonProps={{ danger: true }}
           cancelText="Cancel"
           onConfirm={() => chosen && remove(chosen)}
-          disabled={!chosen || running !== null}
         >
           <Button
             danger
@@ -251,7 +249,7 @@ export const DatabaseBackupCard: React.FC = () => {
           >
             Delete
           </Button>
-        </Popconfirm>
+        </Confirm>
       </div>
     </section>
   );
