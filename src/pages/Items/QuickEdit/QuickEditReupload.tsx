@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { UploadOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { usePickImage } from "@hooks/usePickImage";
+
 export interface QuickEditReuploadProps {
   /** Title of the item or look, used to label the file input */
   title: string;
@@ -23,12 +25,7 @@ export const QuickEditReupload: React.FC<QuickEditReuploadProps> = ({
   const { t } = useTranslation();
   const [isDragOver, setIsDragOver] = useState(false);
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    // Allows picking the same file again after a failed upload
-    event.target.value = "";
-    if (file) onFile(file);
-  };
+  const { inputProps } = usePickImage({ onPick: onFile, accept: "image/*" });
 
   const handleDragOver = (event: React.DragEvent<HTMLLabelElement>) => {
     if (!hasFiles(event)) return;
@@ -67,12 +64,10 @@ export const QuickEditReupload: React.FC<QuickEditReuploadProps> = ({
       onDrop={handleDrop}
     >
       <input
-        type="file"
-        accept="image/*"
+        {...inputProps}
         className="quickEditRow__fileInput"
         aria-label={t("quickEdit.reuploadPicture", { title })}
         data-testid="quick-edit-reupload"
-        onChange={handleChange}
       />
       <UploadOutlined className="quickEditRow__reuploadIcon" />
       <span className="quickEditRow__reuploadText">

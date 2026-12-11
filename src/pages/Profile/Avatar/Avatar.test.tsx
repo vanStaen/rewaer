@@ -26,6 +26,7 @@ jest.mock("@stores/userStore/userApi", () => ({
 jest.mock("../../../hooks/useMediaUrl", () => ({
   useMediaUrl: jest.fn(() => ["mediaUrl.jpg", false, null]),
 }));
+jest.mock("@helpers/notifyError", () => ({ notifyError: jest.fn() }));
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -76,5 +77,38 @@ describe("Avatar component", () => {
     });
     expect(postPicture).toHaveBeenCalledWith(expect.any(File), "users");
     expect(updateAvatar).toHaveBeenCalledWith("newAvatar.jpg");
+  });
+
+  it("does not change the avatar when the upload returns no path", async () => {
+    const { postPicture } =
+      await import("../../../helpers/picture/postPicture");
+    const { updateAvatar } = await import("@stores/userStore/userApi");
+    const { notifyError } = await import("@helpers/notifyError");
+    const { userStore } =
+      await import("../../../stores/userStore/userStore.js");
+    const { profileStore } =
+      await import("../../../stores/profileStore/profileStore");
+    (userStore.userName as string | null) = "sameUser";
+    (profileStore.userName as string | null) = "sameUser";
+    (postPicture as jest.Mock).mockResolvedValueOnce({ error: "Wrong format" });
+    (updateAvatar as jest.Mock).mockClear();
+    const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
+    render(<Avatar />);
+    const input = screen.getByTestId("fileSelectInput");
+    await act(async () => {
+      fireEvent.change(input, {
+        target: {
+          files: [new File(["dummy"], "avatar.png", { type: "image/png" })],
+        },
+      });
+      await Promise.resolve();
+    });
+    expect(updateAvatar).not.toHaveBeenCalled();
+    expect(userStore.setAvatar).not.toHaveBeenCalledWith(undefined);
+    expect(notifyError).toHaveBeenCalledWith(
+      expect.any(Error),
+      "profile.avatarUpdateFail",
+    );
+    consoleErrorSpy.mockRestore();
   });
 });

@@ -61,3 +61,9 @@ export const getMoodboardInspirationPath = (id: number | string): string =>
 /** Page to create a look for another user, out of their items */
 export const getStyleLookPath = (userName: string): string =>
   `${getProfilePath(userName)}/style`;
+
+/**
+ * Path of the home page: the look list once logged in, the welcome page
+ * with the login form otherwise
+ */
+export const HOME_PATH = "/";

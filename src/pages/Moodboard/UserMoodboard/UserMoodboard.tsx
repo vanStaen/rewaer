@@ -4,7 +4,6 @@ import { Spin } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router-dom";
 
-import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
@@ -16,6 +15,7 @@ import { InspirationCard } from "../InspirationCard/InspirationCard";
 import { useViewerParam } from "../InspirationViewer/useViewerParam";
 import { useUserMoodboard } from "./useUserMoodboard";
 import { PublicInspirationViewer } from "./PublicInspirationViewer";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "../Moodboard.less";
 
@@ -45,11 +45,7 @@ export const UserMoodboard: React.FC = observer(() => {
     pageStore.setMenuSelected("moodboard");
   }, []);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   // One's own moodboard is the moodboard page
   if (isMe) return <Navigate to={MOODBOARD_PATH} replace />;

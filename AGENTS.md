@@ -187,9 +187,14 @@ mocks/               Jest file mocks
 - **Hosting.** Heroku app `rewaer` with Postgres. CI (`.github/workflows/ci.yml`)
   runs lint, Prettier and tests on every PR; a merge to `master` deploys
   automatically. Never run `npm run deploy` or push to Heroku yourself.
-- **Local dev.** Frontend on `http://localhost:3003`, API on
-  `http://localhost:5001`. `npm run dev` sets `DEV_AUTH_BYPASS=true`, and the
-  `/dev` routes choose which user local requests are authenticated as.
+- **Local dev.** Open the app on `http://localhost:3003`: the webpack dev
+  server forwards the API requests to the backend on `http://localhost:5001`
+  (`devProxy.cjs`), so page and API share one origin, as in production.
+  `npm run dev` sets `DEV_AUTH_BYPASS=true`, and the `/dev` routes choose
+  which user local requests are authenticated as. To log in for real (session
+  cookie), run `npm run dev:frontend` and the backend without the bypass
+  (`NODE_ENV=development node server/index.js`). A new API router in
+  `server/index.js` must be added to `API_PREFIXES` in `devProxy.cjs`.
 - **Languages.** `en`, `de`, `fr`.
 - **Environment variables** (names only): `DATABASE_URL`, `PORT`, `NODE_ENV`,
   `API_URL`, `AUTH_SECRET_KEY`, `AUTH_SECRET_KEY_REFRESH`,

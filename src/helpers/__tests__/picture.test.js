@@ -153,6 +153,24 @@ describe("Picture helpers", () => {
       expect(result).toEqual(mockResponse);
     });
 
+    it("should send the file and the bucket as FormData through apiFetch", async () => {
+      const mockFile = new File(["content"], "image.jpg", {
+        type: "image/jpeg",
+      });
+      fetch.mockResolvedValueOnce({
+        json: jest.fn().mockResolvedValueOnce({ path: "1/uuid" }),
+      });
+
+      await postPicture(mockFile, "items");
+
+      const options = fetch.mock.calls[0][1];
+      expect(options.body).toBeInstanceOf(FormData);
+      expect(options.body.get("file")).toBeInstanceOf(File);
+      expect(options.body.get("bucket")).toBe("items");
+      // The browser sets the multipart Content-Type with its boundary
+      expect(options.headers).toBeUndefined();
+    });
+
     it("should return path object on successful upload", async () => {
       const mockFile = new File(["test"], "test.jpg");
       const expectedPath = { path: "/user/avatar/test.jpg" };

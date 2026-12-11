@@ -5,7 +5,6 @@ import { Spin } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router-dom";
 
-import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
@@ -21,6 +20,7 @@ import {
   VIEWER_PARAM,
 } from "@pages/Profile/ProfileGallery/ProfileGallery";
 import { fetchUserWardrobe, WardrobeKind } from "./userWardrobeApi";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "@pages/Moodboard/Moodboard.less";
 import "@pages/Profile/ProfileGallery/ProfileGallery.less";
@@ -90,11 +90,7 @@ export const UserWardrobe: React.FC<UserWardrobeProps> = observer(
       pageStore.setMenuSelected(kind);
     }, [kind]);
 
-    useEffect(() => {
-      if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-        window.location.href = "../";
-      }
-    }, [authStore.hasAccess]);
+    useRedirectIfLoggedOut();
 
     // One's own items or looks are on their own page
     if (isMe) return <Navigate to={OWN_PAGE[kind]} replace />;

@@ -4,7 +4,6 @@ import { Spin } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { looksStore } from "./looksStore";
-import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { LookDetail } from "./LookDetail/LookDetail";
@@ -18,6 +17,7 @@ import { LOOKS_QUICK_EDIT_PATH } from "@helpers/routes";
 import { NotFound } from "@pages/NotFound/NotFound";
 import { getVisibleLooks } from "./helpers/getVisibleLooks";
 import { getLooksMissingInfo } from "./helpers/getLookMissingInfo";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "./Looks.less";
 
@@ -40,11 +40,7 @@ export const Looks: React.FC = observer(() => {
     }
   }, [looksStore.isOutOfDate, userStore.profilSettings]);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   useEffect(() => {
     if (!looksStore.selectedLook) {

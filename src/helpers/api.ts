@@ -3,7 +3,24 @@ import { ApiError, apiErrorFromStatus, toApiError } from "./errors";
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /**
- * Calls the backend API with a JSON body.
+ * The request options for a body: FormData (file uploads) is sent as is, so
+ * that the browser sets the multipart Content-Type with its boundary; any
+ * other body is sent as JSON.
+ */
+const bodyInit = (body: unknown): RequestInit => {
+  if (body instanceof FormData) {
+    return { body };
+  }
+  return {
+    headers: {
+      "Content-Type": "application/json",
+    },
+    ...(body !== undefined && { body: JSON.stringify(body) }),
+  };
+};
+
+/**
+ * Calls the backend API with a JSON or FormData body.
  * Reads process.env.API_URL at call time (replaced at build time by webpack).
  * Rejects with an ApiError ("offline" or "network") when the server cannot be
  * reached.
@@ -16,10 +33,7 @@ export const apiFetch = async (
   try {
     return await fetch(process.env.API_URL + path, {
       method,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      ...(body !== undefined && { body: JSON.stringify(body) }),
+      ...bodyInit(body),
     });
   } catch (error) {
     const apiError = toApiError(error);
