@@ -1007,7 +1007,7 @@
       "email": "Your email",
       "resolved": "The rewaer team marked this conversation as resolved.",
       "resolvedShort": "Resolved",
-      "resolvedNotice": "This conversation is resolved. Write a new message to reopen it."
+      "resolvedNotice": "This conversation is resolved: you can't write in it anymore."
     }
   },
   "info": {

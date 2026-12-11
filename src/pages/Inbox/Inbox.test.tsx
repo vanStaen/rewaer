@@ -407,14 +407,14 @@ describe("Inbox", () => {
       ).toBeInTheDocument();
     });
 
-    it("looks archived, but a new message can still reopen it", async () => {
+    it("looks archived and can't be written in", async () => {
       (getContactThread as jest.Mock).mockResolvedValue(resolvedThread);
       await renderAt("/inbox/rewaer");
       expect(screen.getByText("inbox.contact.resolved")).toBeInTheDocument();
       expect(
         screen.getByText("inbox.contact.resolvedNotice"),
       ).toBeInTheDocument();
-      expect(screen.getByLabelText("inbox.placeholder")).toBeInTheDocument();
+      expect(screen.queryByLabelText("inbox.placeholder")).toBeNull();
     });
 
     it("is open again once a message is not resolved", async () => {
