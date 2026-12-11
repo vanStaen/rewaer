@@ -548,7 +548,6 @@ describe("archived conversations", () => {
     expect(where.archivedAt).toEqual({ [Op.ne]: null });
     expect(result).toMatchObject({
       canWrite: false,
-      canWriteAgain: true,
       isRequest: false,
       conversation: { id: 5, archived: true },
     });

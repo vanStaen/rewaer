@@ -985,7 +985,6 @@
     "archivedNotice": "This conversation is archived: nobody can write in it anymore.",
     "archivedByYou": "You archived this conversation.",
     "archivedBy": "@{{userName}} archived this conversation.",
-    "startNewConversation": "Start a new conversation",
     "emojis": {
       "open": "Emojis",
       "favorites": "Your favorites",

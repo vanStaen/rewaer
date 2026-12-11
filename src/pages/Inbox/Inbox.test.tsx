@@ -455,7 +455,6 @@ describe("Inbox", () => {
           archivedAt: "2026-12-05T10:00:00Z",
         },
         canWrite: false,
-        canWriteAgain: true,
         messages: [message(4, 2, "An old chat")],
         ...overrides,
       });
@@ -475,7 +474,7 @@ describe("Inbox", () => {
       expect(entry).toHaveClass("inboxEntry--archived");
     });
 
-    it("can be read but not written in, and offers a new conversation", async () => {
+    it("can be read but not written in", async () => {
       (getConversationWith as jest.Mock).mockResolvedValue(archivedThread());
       await renderAt("/inbox/bob/5");
       expect(getConversationWith).toHaveBeenCalledWith("bob", 5);
@@ -488,9 +487,6 @@ describe("Inbox", () => {
       expect(
         screen.queryByRole("button", { name: "inbox.archive" }),
       ).toBeNull();
-      expect(
-        screen.getByRole("link", { name: /inbox.startNewConversation/ }),
-      ).toHaveAttribute("href", "/inbox/bob");
     });
 
     it("tells when you archived it yourself", async () => {
@@ -501,17 +497,6 @@ describe("Inbox", () => {
       );
       await renderAt("/inbox/bob/5");
       expect(screen.getByText("inbox.archivedByYou")).toBeInTheDocument();
-    });
-
-    it("doesn't offer a new conversation when it's not possible", async () => {
-      (getConversationWith as jest.Mock).mockResolvedValue(
-        archivedThread({ canWriteAgain: false }),
-      );
-      await renderAt("/inbox/bob/5");
-      expect(screen.getByText("inbox.archivedNotice")).toBeInTheDocument();
-      expect(
-        screen.queryByRole("link", { name: /inbox.startNewConversation/ }),
-      ).toBeNull();
     });
 
     it("archives the open conversation once confirmed", async () => {

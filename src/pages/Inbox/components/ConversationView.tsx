@@ -137,7 +137,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
   const { user, isRequest, isWaiting, isFriend, canWrite, messages } = thread;
   const isNew = thread.conversation === null;
   const isArchived = !!thread.conversation?.archived;
-  const newConversationPath = `/inbox/${encodeURIComponent(user.userName)}`;
+  const conversationPath = `/inbox/${encodeURIComponent(user.userName)}`;
 
   const send = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -251,7 +251,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
           const conversation = await postArchiveConversation(user.id);
           onChange();
           // Show it as it is now: archived
-          navigate(`${newConversationPath}/${conversation.id}`);
+          navigate(`${conversationPath}/${conversation.id}`);
         } catch (err) {
           console.error(err);
           notifyError(err);
@@ -388,21 +388,10 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
       </div>
 
       {isArchived ? (
-        <div className="inboxThread__archivedNotice">
-          <p className="inboxThread__archivedText">
-            <DeleteOutlined />
-            <span>{t("inbox.archivedNotice")}</span>
-          </p>
-          {thread.canWriteAgain && (
-            <Link
-              to={newConversationPath}
-              className="inboxThread__button inboxThread__button--primary"
-            >
-              <SendOutlined />
-              {t("inbox.startNewConversation")}
-            </Link>
-          )}
-        </div>
+        <p className="inboxThread__notice">
+          <DeleteOutlined />
+          <span>{t("inbox.archivedNotice")}</span>
+        </p>
       ) : isRequest ? (
         <div className="inboxThread__request">
           <p className="inboxThread__requestText">

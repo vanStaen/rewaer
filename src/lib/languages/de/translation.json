@@ -983,7 +983,6 @@
     "archivedNotice": "Diese Unterhaltung ist archiviert: Niemand kann mehr darin schreiben.",
     "archivedByYou": "Du hast diese Unterhaltung archiviert.",
     "archivedBy": "@{{userName}} hat diese Unterhaltung archiviert.",
-    "startNewConversation": "Neue Unterhaltung starten",
     "emojis": {
       "open": "Emojis",
       "favorites": "Deine Favoriten",

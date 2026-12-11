@@ -59,8 +59,6 @@ export interface ConversationThread {
   isWaiting: boolean;
   isFriend: boolean;
   canWrite: boolean;
-  /** A new conversation can be started (to write again after archiving) */
-  canWriteAgain?: boolean;
   messages: MessageData[];
 }
 

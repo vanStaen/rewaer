@@ -385,8 +385,6 @@ export const messageService = {
       isWaiting: pending && Number(conversation.requesterId) === me,
       isFriend,
       canWrite: !archived && !isBlocked && !user.archived,
-      // A new conversation could be started (to write again after archiving)
-      canWriteAgain: !isBlocked && !user.archived,
       messages: messages.map(messageSummary),
     };
   },
