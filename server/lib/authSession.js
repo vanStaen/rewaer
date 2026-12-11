@@ -82,3 +82,70 @@ export const isRememberedSession = (session) =>
   typeof session?.remember === "boolean"
     ? session.remember
     : Boolean(session?.refreshToken);
+
+// ---------------------------------------------------------------------------
+// Token mode: for the native app (Capacitor), where the page is served from
+// capacitor://localhost and the API is cross-site, so the session cookie is
+// not sent. The client keeps the tokens itself and sends the access token in
+// an `Authorization: Bearer` header. The web app never uses this mode.
+// ---------------------------------------------------------------------------
+
+// Seconds the access token is valid, sent to the client with the tokens
+export const ACCESS_TOKEN_EXPIRES_IN_SECONDS = 15 * 60;
+
+// Marks the refresh tokens handed out in token mode, so that a refresh token
+// from a session cookie can't be exchanged at /auth/refresh.
+const TOKEN_MODE = "token";
+
+/**
+ * Signs the tokens returned to a token-mode client at login and on refresh.
+ * The refresh token is replaced on every refresh (rotation) and keeps the
+ * "Remember me" lifetime chosen at login.
+ */
+export const signTokenModeTokens = (userId, remember) => {
+  const rememberMe = Boolean(remember);
+  return {
+    tokenType: "Bearer",
+    accessToken: signAccessToken(userId),
+    expiresIn: ACCESS_TOKEN_EXPIRES_IN_SECONDS,
+    refreshToken: jsonwebtoken.sign(
+      { userId, remember: rememberMe, mode: TOKEN_MODE },
+      process.env.AUTH_SECRET_KEY_REFRESH,
+      {
+        expiresIn: rememberMe
+          ? REMEMBER_ME_REFRESH_EXPIRES_IN
+          : SESSION_REFRESH_EXPIRES_IN,
+      },
+    ),
+  };
+};
+
+/**
+ * The access token of an `Authorization: Bearer <token>` header: undefined
+ * when the request has no Bearer header (other schemes, such as the Basic
+ * auth of a proxy, are left alone), "" when the Bearer header is malformed.
+ */
+export const getBearerToken = (req) => {
+  const header = req.headers?.authorization;
+  if (typeof header !== "string" || !/^bearer(\s|$)/i.test(header)) {
+    return undefined;
+  }
+  const match = /^bearer +(\S+) *$/i.exec(header);
+  return match ? match[1] : "";
+};
+
+/** The userId of a valid access token, null otherwise. */
+export const getAccessTokenUserId = (token) =>
+  verify(token, process.env.AUTH_SECRET_KEY)?.userId ?? null;
+
+/**
+ * The userId and "Remember me" choice of a valid token-mode refresh token,
+ * null otherwise (invalid, expired, tampered, or from a session cookie).
+ */
+export const readTokenModeRefreshToken = (token) => {
+  const decoded = verify(token, process.env.AUTH_SECRET_KEY_REFRESH);
+  if (!decoded || decoded.mode !== TOKEN_MODE || decoded.userId == null) {
+    return null;
+  }
+  return { userId: decoded.userId, remember: decoded.remember === true };
+};

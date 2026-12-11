@@ -1,7 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
 
-import { deleteLogout } from "./deleteLogout.js";
-import { postLogin } from "./postLogin.js";
+import { deleteLogout } from "./deleteLogout.ts";
+import { postLogin } from "./postLogin.ts";
 import { getHasAccess } from "./getHasAccess.js";
 import { userStore } from "../userStore/userStore.js";
 

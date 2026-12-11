@@ -8,11 +8,12 @@ import { User } from "./models/User.js";
 import { widenSettingsColumns } from "./lib/widenSettingsColumns.js";
 import { addMissingColumns } from "./lib/addMissingColumns.js";
 import { addMissingIndexes } from "./lib/addMissingIndexes.js";
-import isAuth from "./middleware/isAuth.js";
+import isAuth, { rejectInvalidBearer } from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
 import maintenanceGuard from "./middleware/maintenanceGuard.js";
 import { getSpaStatus } from "./lib/spaStatus.js";
+import { corsOptionsFor } from "./lib/corsOptions.js";
 
 import { router as AuthRouter } from "./api/controller/authController.js";
 import { router as UserRouter } from "./api/controller/userController.js";
@@ -56,26 +57,12 @@ app.use(isAuth);
 
 // Allow cross origin request
 app.use(function (req, res, next) {
-  let corsOptions = {};
-  if (req.get("host") === "localhost:5001") {
-    corsOptions = {
-      origin: "http://localhost:3003",
-      optionsSuccessStatus: 200,
-    };
-  } else {
-    corsOptions = {
-      origin: [
-        "https://www.rewaer.com",
-        "https://rewaer.com",
-        "http://rewaer.herokuapp.com",
-        "https://rewaer.herokuapp.com",
-      ],
-      credentials: true,
-      optionsSuccessStatus: 200,
-    };
-  }
-  cors(corsOptions)(req, res, next);
+  cors(corsOptionsFor(req))(req, res, next);
 });
+
+// Token mode: an invalid Bearer token is answered with a 401 (with the CORS
+// headers, so that the native app can read it)
+app.use(rejectInvalidBearer);
 
 // Offline for maintenance: the API of the app answers 503 to everybody but
 // the admin. Logging in (/auth), the admin API and the status stay open.

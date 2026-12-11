@@ -93,7 +93,7 @@ export const LoginForm: React.FC = () => {
 
     setIsLoading(true);
     try {
-      const error: string | null = isEmail
+      const error: string | undefined = isEmail
         ? await authStore.login(emailOrUsername, null, password, remember)
         : await authStore.login(null, emailOrUsername, password, remember);
 

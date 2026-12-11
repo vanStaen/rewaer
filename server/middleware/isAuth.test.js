@@ -13,9 +13,12 @@ process.env.AUTH_SECRET_KEY_REFRESH = "test-refresh-secret";
 const { User } = require("../models/User.js");
 const cookieSession = require("./cookieSession.js").default;
 const isAuth = require("./isAuth.js").default;
+const { rejectInvalidBearer } = require("./isAuth.js");
+const requireAuth = require("./requireAuth.js").default;
 const {
   REMEMBER_ME_MAX_AGE_MS,
   setAuthSession,
+  signTokenModeTokens,
 } = require("../lib/authSession.js");
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
@@ -31,8 +34,12 @@ const startApp = () => {
     setAuthSession(req, 42, req.body.remind);
     res.json({ success: true });
   });
+  app.use(rejectInvalidBearer);
   app.get("/access", (req, res) =>
     res.json({ access: req.isAuth, userId: req.userId ?? null }),
+  );
+  app.get("/private", requireAuth, (req, res) =>
+    res.json({ userId: req.userId }),
   );
   // Lets a test rewrite the session as an older server version would have.
   app.post("/session", (req, res) => {
@@ -184,5 +191,155 @@ describe("expired access token", () => {
     });
     const { body } = await access(cookie);
     expect(body).toEqual({ access: false, userId: null });
+  });
+});
+
+describe("Bearer access token (token mode)", () => {
+  const bearer = (token, path = "/access", extraHeaders = {}) =>
+    fetch(`${baseUrl}${path}`, {
+      headers: { authorization: `Bearer ${token}`, ...extraHeaders },
+    });
+
+  const expectRejected = async (res) => {
+    expect(res.status).toBe(401);
+    expect(res.headers.get("www-authenticate")).toBe(
+      'Bearer error="invalid_token"',
+    );
+    expect(await res.json()).toEqual({ error: "Unauthorized!" });
+    expect(sessionCookies(res)).toHaveLength(0);
+    expect(User.update).not.toHaveBeenCalled();
+  };
+
+  it("authenticates a valid access token without setting a cookie", async () => {
+    const { accessToken } = signTokenModeTokens(42, true);
+    const res = await bearer(accessToken, "/private");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ userId: 42 });
+    expect(sessionCookies(res)).toHaveLength(0);
+    expect(User.update).toHaveBeenCalledWith(
+      { lastActive: expect.any(Number) },
+      { where: { id: 42 } },
+    );
+  });
+
+  it("accepts the scheme in any case", async () => {
+    const { accessToken } = signTokenModeTokens(42, true);
+    const res = await fetch(`${baseUrl}/access`, {
+      headers: { authorization: `bearer ${accessToken}` },
+    });
+    expect(await res.json()).toEqual({ access: true, userId: 42 });
+  });
+
+  it("rejects an expired access token", async () =>
+    expectRejected(
+      await bearer(
+        jsonwebtoken.sign(
+          { userId: 42, exp: Math.floor(Date.now() / 1000) - 1 },
+          process.env.AUTH_SECRET_KEY,
+        ),
+      ),
+    ));
+
+  it("rejects a tampered access token", async () => {
+    const { accessToken } = signTokenModeTokens(42, true);
+    const [header, , signature] = accessToken.split(".");
+    const payload = Buffer.from(JSON.stringify({ userId: 1 })).toString(
+      "base64url",
+    );
+    await expectRejected(await bearer(`${header}.${payload}.${signature}`));
+  });
+
+  it("rejects a token signed with another secret", async () =>
+    expectRejected(
+      await bearer(jsonwebtoken.sign({ userId: 42 }, "another-secret")),
+    ));
+
+  it("rejects a refresh token used as access token", async () => {
+    const { refreshToken } = signTokenModeTokens(42, true);
+    await expectRejected(await bearer(refreshToken));
+  });
+
+  it("rejects an unsigned token", async () =>
+    expectRejected(
+      await bearer(
+        jsonwebtoken.sign({ userId: 42 }, null, { algorithm: "none" }),
+      ),
+    ));
+
+  it("rejects garbage and an empty Bearer header, even on public routes", async () => {
+    await expectRejected(await bearer("not-a-token"));
+    await expectRejected(
+      await fetch(`${baseUrl}/access`, {
+        headers: { authorization: "Bearer" },
+      }),
+    );
+  });
+
+  it("decides alone: an invalid token does not fall back to the cookie", async () => {
+    const cookie = cookieHeader(sessionCookies(await login(true)));
+    await expectRejected(await bearer("not-a-token", "/access", { cookie }));
+  });
+
+  it("does not renew nor clear the session cookie when both are sent", async () => {
+    const cookie = cookieHeader(sessionCookies(await login(true)));
+    const { accessToken } = signTokenModeTokens(9, true);
+    const res = await bearer(accessToken, "/access", { cookie });
+    expect(await res.json()).toEqual({ access: true, userId: 9 });
+    expect(sessionCookies(res)).toHaveLength(0);
+  });
+
+  it("ignores other authorization schemes", async () => {
+    const res = await fetch(`${baseUrl}/access`, {
+      headers: { authorization: "Basic dXNlcjpwYXNz" },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ access: false, userId: null });
+  });
+});
+
+describe("dev auth bypass", () => {
+  const loadIsAuth = (env) => {
+    let middleware;
+    const saved = { ...process.env };
+    jest.isolateModules(() => {
+      Object.assign(process.env, env);
+      jest.spyOn(console, "warn").mockImplementation(() => {});
+      middleware = require("./isAuth.js").default;
+      console.warn.mockRestore();
+    });
+    process.env.DEV_AUTH_BYPASS = saved.DEV_AUTH_BYPASS;
+    process.env.NODE_ENV = saved.NODE_ENV;
+    if (saved.DEV_AUTH_BYPASS === undefined) delete process.env.DEV_AUTH_BYPASS;
+    return middleware;
+  };
+
+  const run = async (middleware, headers) => {
+    const req = {
+      headers,
+      socket: { remoteAddress: "127.0.0.1" },
+      session: null,
+    };
+    await middleware(req, {}, () => {});
+    return req;
+  };
+
+  it("never applies in production, a Bearer token is still checked", async () => {
+    const middleware = loadIsAuth({
+      DEV_AUTH_BYPASS: "true",
+      NODE_ENV: "production",
+    });
+    const req = await run(middleware, { authorization: "Bearer not-a-token" });
+    expect(req.isAuth).toBe(false);
+    expect(req.invalidBearerToken).toBe(true);
+  });
+
+  it("still authenticates local requests in development, as for cookies", async () => {
+    const middleware = loadIsAuth({
+      DEV_AUTH_BYPASS: "true",
+      NODE_ENV: "development",
+    });
+    const req = await run(middleware, { authorization: "Bearer not-a-token" });
+    expect(req.isAuth).toBe(true);
+    expect(req.invalidBearerToken).toBeUndefined();
   });
 });
