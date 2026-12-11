@@ -978,6 +978,15 @@
     "firstMessageIsRequest": "@{{userName}} n'est pas ton ami : ton premier message sera envoyé comme une demande qu'il devra accepter.",
     "cantWrite": "Tu ne peux pas écrire à cet utilisateur.",
     "cantWriteToYourself": "Tu ne peux pas t'écrire à toi-même.",
+    "archive": "Archiver cette conversation",
+    "archiveShort": "Archiver",
+    "archived": "Archivées",
+    "archivedShort": "Archivée",
+    "archiveConfirmTitle": "Archiver la conversation avec @{{userName}} ?",
+    "archiveConfirmDescription": "Vous pourrez toujours la lire tous les deux, mais plus personne ne pourra y écrire. Pour écrire à nouveau, commence une nouvelle conversation : si vous n'êtes pas amis, elle devra à nouveau être acceptée.",
+    "archivedNotice": "Cette conversation est archivée : plus personne ne peut y écrire.",
+    "archivedByYou": "Tu as archivé cette conversation.",
+    "archivedBy": "@{{userName}} a archivé cette conversation.",
     "emojis": {
       "open": "Émojis",
       "favorites": "Tes favoris",
@@ -997,7 +1006,10 @@
       "visitorNotice": "Indique ton nom et ton e-mail : nous te répondrons par e-mail.",
       "sentByEmail": "Merci, ton message a été envoyé ! Nous te répondrons par e-mail.",
       "name": "Ton nom",
-      "email": "Ton adresse e-mail"
+      "email": "Ton adresse e-mail",
+      "resolved": "L'équipe rewaer a marqué cette conversation comme résolue.",
+      "resolvedShort": "Résolue",
+      "resolvedNotice": "Cette conversation est résolue : tu ne peux plus y écrire."
     }
   },
   "info": {

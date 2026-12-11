@@ -974,6 +974,15 @@
     "firstMessageIsRequest": "@{{userName}} ist nicht dein Freund: Deine erste Nachricht wird als Anfrage geschickt, die angenommen werden muss.",
     "cantWrite": "Du kannst diesem Nutzer nicht schreiben.",
     "cantWriteToYourself": "Du kannst dir nicht selbst schreiben.",
+    "archive": "Diese Unterhaltung archivieren",
+    "archiveShort": "Archivieren",
+    "archived": "Archiviert",
+    "archivedShort": "Archiviert",
+    "archiveConfirmTitle": "Unterhaltung mit @{{userName}} archivieren?",
+    "archiveConfirmDescription": "Ihr könnt sie beide weiterhin lesen, aber niemand kann mehr darin schreiben. Um wieder zu schreiben, starte eine neue Unterhaltung: Wenn ihr nicht befreundet seid, muss sie erneut angenommen werden.",
+    "archivedNotice": "Diese Unterhaltung ist archiviert: Niemand kann mehr darin schreiben.",
+    "archivedByYou": "Du hast diese Unterhaltung archiviert.",
+    "archivedBy": "@{{userName}} hat diese Unterhaltung archiviert.",
     "emojis": {
       "open": "Emojis",
       "favorites": "Deine Favoriten",
@@ -993,7 +1002,10 @@
       "visitorNotice": "Gib deinen Namen und deine E-Mail-Adresse an: Wir antworten dir per E-Mail.",
       "sentByEmail": "Danke, deine Nachricht wurde gesendet! Wir antworten dir per E-Mail.",
       "name": "Dein Name",
-      "email": "Deine E-Mail-Adresse"
+      "email": "Deine E-Mail-Adresse",
+      "resolved": "Das rewaer-Team hat diese Unterhaltung als gelöst markiert.",
+      "resolvedShort": "Gelöst",
+      "resolvedNotice": "Diese Unterhaltung ist gelöst: Du kannst nicht mehr darin schreiben."
     }
   },
   "info": {

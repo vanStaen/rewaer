@@ -176,6 +176,18 @@
     box-shadow: inset 3px 0 0 @items-accent;
   }
 
+  // Still readable, but nobody can write in it anymore
+  &--archived {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+
+    &:hover,
+    &:focus-visible,
+    &.inboxEntry--selected {
+      opacity: 0.8;
+    }
+  }
+
   &__body {
     display: flex;
     flex: 1;
@@ -265,6 +277,40 @@
     border-bottom: 1px solid @items-border;
   }
 
+  // Archive the conversation
+  &__archive {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    margin-left: auto;
+    padding: 0 12px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: @items-text-muted;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: @items-accent-soft;
+      color: @items-text;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  &__archiveLabel--short {
+    display: none;
+  }
+
   // Back to the list: only on small screens
   &__back {
     display: none;
@@ -342,6 +388,14 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  // An archived conversation looks washed out
+  // (but not the line telling who archived it)
+  &--archived .inboxMessage:not(.inboxMessage--event),
+  &--archived &__user {
+    opacity: 0.55;
+    filter: grayscale(0.6);
   }
 
   // Info under the messages (request sent, can't write, ...)
@@ -545,6 +599,27 @@
     align-items: flex-start;
   }
 
+  // Not a message: something that happened (the conversation was archived)
+  &--event {
+    align-self: center;
+    align-items: center;
+    max-width: 100%;
+    margin-top: 6px;
+  }
+
+  &__event {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: 1px dashed @items-border-strong;
+    border-radius: 12px;
+    color: @items-text-muted;
+    font-size: 12px;
+    font-style: italic;
+    text-align: center;
+  }
+
   &__bubble {
     padding: 9px 14px;
     border-radius: 16px;
@@ -710,6 +785,15 @@
 
 // One column: the list, or the open conversation
 @media (width <= 900px) {
+  // "Archive" instead of "Archive this conversation"
+  .inboxThread__archiveLabel {
+    display: none;
+  }
+
+  .inboxThread__archiveLabel--short {
+    display: inline;
+  }
+
   .inbox {
     padding: 16px 16px 32px;
 

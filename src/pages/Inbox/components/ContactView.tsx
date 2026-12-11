@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { Input, Spin } from "antd";
 import {
   ArrowLeftOutlined,
+  CheckCircleOutlined,
   InfoCircleOutlined,
   SendOutlined,
 } from "@ant-design/icons";
@@ -23,6 +24,7 @@ import {
   CONTACT_USERNAME,
   ContactMessage,
   getContactThread,
+  isContactResolved,
   postContactMessage,
   postContactRead,
   postVisitorContactMessage,
@@ -154,9 +156,15 @@ export const ContactView: React.FC<ContactViewProps> = ({
   };
 
   const sentByVisitor = isVisitor && messages.length > 0;
+  // Washed out and read only, like an archived conversation
+  const isResolved = !isVisitor && isContactResolved(messages);
 
   return (
-    <div className="inboxThread contactView">
+    <div
+      className={`inboxThread contactView ${
+        isResolved ? "inboxThread--archived" : ""
+      }`.trim()}
+    >
       <header className="inboxThread__header">
         {!isVisitor && (
           <button
@@ -204,6 +212,14 @@ export const ContactView: React.FC<ContactViewProps> = ({
                 </time>
               </li>
             ))}
+            {isResolved && (
+              <li className="inboxMessage inboxMessage--event">
+                <span className="inboxMessage__event">
+                  <CheckCircleOutlined />
+                  {t("inbox.contact.resolved")}
+                </span>
+              </li>
+            )}
           </ul>
         )}
       </div>
@@ -211,72 +227,77 @@ export const ContactView: React.FC<ContactViewProps> = ({
       <p className="inboxThread__notice">
         <InfoCircleOutlined />
         <span>
-          {sentByVisitor
-            ? t("inbox.contact.sentByEmail")
-            : isVisitor
-              ? t("inbox.contact.visitorNotice")
-              : t("inbox.contact.notice")}
+          {isResolved
+            ? t("inbox.contact.resolvedNotice")
+            : sentByVisitor
+              ? t("inbox.contact.sentByEmail")
+              : isVisitor
+                ? t("inbox.contact.visitorNotice")
+                : t("inbox.contact.notice")}
         </span>
       </p>
 
-      <form className="contactView__form" onSubmit={send}>
-        {isVisitor && (
-          <div className="contactView__fields">
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t("inbox.contact.name")}
-              aria-label={t("inbox.contact.name")}
-              autoComplete="name"
-              maxLength={100}
+      {/* Resolved: read only */}
+      {!isResolved && (
+        <form className="contactView__form" onSubmit={send}>
+          {isVisitor && (
+            <div className="contactView__fields">
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t("inbox.contact.name")}
+                aria-label={t("inbox.contact.name")}
+                autoComplete="name"
+                maxLength={100}
+                disabled={busy}
+              />
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("inbox.contact.email")}
+                aria-label={t("inbox.contact.email")}
+                autoComplete="email"
+                maxLength={254}
+                disabled={busy}
+              />
+              {/* Invisible to humans: only bots fill it */}
+              <input
+                className="contactView__honeypot"
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+          )}
+          <div className="inboxThread__composer contactView__composer">
+            <Input.TextArea
+              className="inboxThread__input"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={t("inbox.placeholder")}
+              aria-label={t("inbox.placeholder")}
+              autoSize={{ minRows: 1, maxRows: 6 }}
+              maxLength={CONTACT_MESSAGE_MAX_LENGTH}
               disabled={busy}
             />
-            <Input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t("inbox.contact.email")}
-              aria-label={t("inbox.contact.email")}
-              autoComplete="email"
-              maxLength={254}
-              disabled={busy}
-            />
-            {/* Invisible to humans: only bots fill it */}
-            <input
-              className="contactView__honeypot"
-              type="text"
-              name="website"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-              value={honeypot}
-              onChange={(e) => setHoneypot(e.target.value)}
-            />
+            <button
+              type="submit"
+              className="inboxThread__send"
+              disabled={!text.trim() || !visitorReady || busy}
+              aria-label={t("inbox.send")}
+              title={t("inbox.send")}
+            >
+              <SendOutlined />
+            </button>
           </div>
-        )}
-        <div className="inboxThread__composer contactView__composer">
-          <Input.TextArea
-            className="inboxThread__input"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={t("inbox.placeholder")}
-            aria-label={t("inbox.placeholder")}
-            autoSize={{ minRows: 1, maxRows: 6 }}
-            maxLength={CONTACT_MESSAGE_MAX_LENGTH}
-            disabled={busy}
-          />
-          <button
-            type="submit"
-            className="inboxThread__send"
-            disabled={!text.trim() || !visitorReady || busy}
-            aria-label={t("inbox.send")}
-            title={t("inbox.send")}
-          >
-            <SendOutlined />
-          </button>
-        </div>
-      </form>
+        </form>
+      )}
     </div>
   );
 };

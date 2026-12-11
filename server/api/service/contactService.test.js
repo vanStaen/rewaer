@@ -334,3 +334,14 @@ describe("contactService.deleteMessage", () => {
     expect(Contactmessage.destroy).not.toHaveBeenCalled();
   });
 });
+
+describe("contactService.getThread", () => {
+  it("tells the user which messages the team resolved", async () => {
+    Contactmessage.findAll.mockResolvedValue([
+      { id: 1, text: "Help", fromAdmin: false, read: true, resolved: true },
+      { id: 2, text: "Done", fromAdmin: true, read: false, resolved: true },
+    ]);
+    const { messages } = await contactService.getThread(4);
+    expect(messages.map((m) => m.resolved)).toEqual([true, true]);
+  });
+});

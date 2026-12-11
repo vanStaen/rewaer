@@ -32,6 +32,8 @@ const messageSummary = (message) => ({
   text: message.text,
   fromAdmin: !!message.fromAdmin,
   read: !!message.read,
+  // Marked as resolved by the team (a thread is when all its messages are)
+  resolved: !!message.resolved,
   createdAt: message.createdAt,
 });
 

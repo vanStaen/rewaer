@@ -73,12 +73,14 @@ router.get("/link-preview", async (req, res) => {
   }
 });
 
-// Conversation with a user, from their username
+// Conversation with a user, from their username: the open one, or one of
+// the archived ones with ?conversation=<id>
 router.get("/with/:userName", async (req, res) => {
   try {
     const conversation = await messageService.getConversationWith(
       req.userId,
       req.params.userName,
+      req.query?.conversation,
     );
     res.status(200).json(conversation);
   } catch (err) {
@@ -122,6 +124,19 @@ router.post("/:id/hide-preview", async (req, res) => {
       req.body?.url,
     );
     res.status(200).json({ message });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Archive the conversation with a user, for both users: { userId }
+router.post("/archive", async (req, res) => {
+  try {
+    const conversation = await messageService.archiveConversation(
+      req.userId,
+      req.body?.userId,
+    );
+    res.status(200).json({ conversation });
   } catch (err) {
     sendError(res, err);
   }

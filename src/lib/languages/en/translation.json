@@ -976,6 +976,15 @@
     "firstMessageIsRequest": "@{{userName}} is not your friend: your first message will be sent as a request they have to accept.",
     "cantWrite": "You can't write to this user.",
     "cantWriteToYourself": "You can't write to yourself.",
+    "archive": "Archive this conversation",
+    "archiveShort": "Archive",
+    "archived": "Archived",
+    "archivedShort": "Archived",
+    "archiveConfirmTitle": "Archive the conversation with @{{userName}}?",
+    "archiveConfirmDescription": "It will stay readable for both of you, but nobody can write in it anymore. To write again, start a new conversation: if you are not friends, it will be a request to accept again.",
+    "archivedNotice": "This conversation is archived: nobody can write in it anymore.",
+    "archivedByYou": "You archived this conversation.",
+    "archivedBy": "@{{userName}} archived this conversation.",
     "emojis": {
       "open": "Emojis",
       "favorites": "Your favorites",
@@ -995,7 +1004,10 @@
       "visitorNotice": "Leave your name and email: we will answer you by email.",
       "sentByEmail": "Thanks, your message was sent! We will answer you by email.",
       "name": "Your name",
-      "email": "Your email"
+      "email": "Your email",
+      "resolved": "The rewaer team marked this conversation as resolved.",
+      "resolvedShort": "Resolved",
+      "resolvedNotice": "This conversation is resolved: you can't write in it anymore."
     }
   },
   "info": {

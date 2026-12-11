@@ -18,6 +18,10 @@ export const ADDED_COLUMNS = {
       defaultValue: false,
     },
   },
+  conversations: {
+    archivedAt: { type: DataTypes.DATE, allowNull: true },
+    archivedBy: { type: DataTypes.INTEGER, allowNull: true },
+  },
   messages: {
     hiddenLinkPreviews: {
       type: DataTypes.ARRAY(DataTypes.TEXT),

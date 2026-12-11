@@ -472,3 +472,128 @@ describe("messageService.getConversationWith", () => {
     expect(result.user.userName).toBe("bob");
   });
 });
+
+describe("archived conversations", () => {
+  beforeEach(() => {
+    Usersfriend.findOne.mockResolvedValue(null);
+  });
+
+  it("archives the open conversation, for both users", async () => {
+    const conversation = {
+      id: 7,
+      status: "accepted",
+      requesterId: 2,
+      archivedAt: null,
+      save: jest.fn(),
+    };
+    Conversation.findOne.mockResolvedValue(conversation);
+
+    const result = await messageService.archiveConversation(1, 2);
+
+    expect(Conversation.findOne).toHaveBeenCalledWith({
+      where: { userOneId: 1, userTwoId: 2, archivedAt: null },
+    });
+    expect(conversation.archivedAt).toBeInstanceOf(Date);
+    expect(conversation.archivedBy).toBe(1);
+    expect(conversation.save).toHaveBeenCalled();
+    expect(result).toMatchObject({ id: 7, archived: true, archivedBy: 1 });
+  });
+
+  it("is a 404 without an open conversation", async () => {
+    Conversation.findOne.mockResolvedValue(null);
+    await expect(messageService.archiveConversation(1, 2)).rejects.toEqual(
+      new MessageError("No conversation with this user", 404),
+    );
+  });
+
+  it("writing again starts a new conversation, a request between strangers", async () => {
+    mockUsers();
+    // the archived conversation is not found: only open ones are looked for
+    Conversation.findOne.mockResolvedValue(null);
+    Conversation.create.mockImplementation(async (data) => ({
+      id: 8,
+      ...data,
+    }));
+
+    const result = await messageService.sendMessage(1, 2, "Hi again");
+
+    expect(Conversation.findOne).toHaveBeenCalledWith({
+      where: { userOneId: 1, userTwoId: 2, archivedAt: null },
+    });
+    expect(Conversation.create).toHaveBeenCalledWith(
+      expect.objectContaining({ requesterId: 1, status: "pending" }),
+    );
+    expect(Message.create).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: 8 }),
+    );
+    expect(result.conversation).toMatchObject({ id: 8, archived: false });
+  });
+
+  it("an archived conversation can be read, but not written in", async () => {
+    User.findOne.mockResolvedValue(bob);
+    Conversation.findOne.mockResolvedValue({
+      id: 5,
+      status: "pending",
+      requesterId: 2,
+      archivedAt: "2026-12-01",
+    });
+    Message.findAll.mockResolvedValue([
+      { id: 1, conversationId: 5, senderId: 2, recipientId: 1, text: "Hi" },
+    ]);
+
+    const result = await messageService.getConversationWith(1, "bob", "5");
+
+    const { where } = Conversation.findOne.mock.calls[0][0];
+    expect(where).toMatchObject({ userOneId: 1, userTwoId: 2, id: 5 });
+    expect(where.archivedAt).toEqual({ [Op.ne]: null });
+    expect(result).toMatchObject({
+      canWrite: false,
+      isRequest: false,
+      conversation: { id: 5, archived: true },
+    });
+    expect(result.messages).toHaveLength(1);
+  });
+
+  it("is a 404 for an archived conversation of other users", async () => {
+    User.findOne.mockResolvedValue(bob);
+    Conversation.findOne.mockResolvedValue(null);
+    await expect(
+      messageService.getConversationWith(1, "bob", "99"),
+    ).rejects.toEqual(new MessageError("Conversation not found", 404));
+  });
+
+  it("refuses an invalid conversation id", async () => {
+    User.findOne.mockResolvedValue(bob);
+    await expect(
+      messageService.getConversationWith(1, "bob", "abc"),
+    ).rejects.toEqual(new MessageError("Invalid conversation id"));
+  });
+
+  it("lists the archived conversations after the others", async () => {
+    Conversation.findAll.mockResolvedValue([
+      {
+        id: 5,
+        userOneId: 1,
+        userTwoId: 2,
+        status: "pending",
+        requesterId: 2,
+        archivedAt: "2026-12-05",
+      },
+      { id: 7, userOneId: 1, userTwoId: 3, status: "accepted", requesterId: 1 },
+    ]);
+    User.findAll.mockResolvedValue([bob, { id: 3, userName: "carol" }]);
+    Message.findAll.mockResolvedValue([]);
+    Message.findOne
+      .mockResolvedValueOnce({ id: 2, senderId: 2, createdAt: "2026-12-04" })
+      .mockResolvedValueOnce({ id: 1, senderId: 1, createdAt: "2026-11-01" });
+
+    const list = await messageService.getConversations(1);
+
+    expect(list.map((c) => [c.id, c.archived])).toEqual([
+      [7, false],
+      [5, true],
+    ]);
+    // an archived request can't be answered anymore
+    expect(list[1].isRequest).toBe(false);
+  });
+});

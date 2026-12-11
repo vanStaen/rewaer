@@ -85,8 +85,23 @@ const conversationSummary = (conversation) =>
         id: conversation.id,
         status: conversation.status,
         requesterId: Number(conversation.requesterId),
+        archived: !!conversation.archivedAt,
+        archivedAt: conversation.archivedAt ?? null,
+        // Who archived it, shown as the last line of the conversation
+        archivedBy:
+          conversation.archivedBy == null
+            ? null
+            : Number(conversation.archivedBy),
       }
     : null;
+
+const toConversationId = (value) => {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new MessageError("Invalid conversation id");
+  }
+  return id;
+};
 
 // The two users of a conversation are stored ordered, so that there is
 // only one conversation per pair of users
@@ -98,8 +113,9 @@ const otherUserOf = (conversation, me) =>
     ? Number(conversation.userTwoId)
     : Number(conversation.userOneId);
 
+/** The conversation of two users that is not archived (at most one) */
 const findConversation = (me, other) =>
-  Conversation.findOne({ where: pairOf(me, other) });
+  Conversation.findOne({ where: { ...pairOf(me, other), archivedAt: null } });
 
 const findOtherUser = async (me, otherId) => {
   const other = toId(otherId);
@@ -118,6 +134,21 @@ const findOtherUser = async (me, otherId) => {
 
 // Escape the LIKE wildcards, so that "%" or "_" are searched literally
 const escapeLike = (text) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
+
+/** The archived conversation `conversationId` of two users (404 if none) */
+const findArchivedConversation = async (me, other, conversationId) => {
+  const conversation = await Conversation.findOne({
+    where: {
+      ...pairOf(me, other),
+      id: toConversationId(conversationId),
+      archivedAt: { [Op.ne]: null },
+    },
+  });
+  if (!conversation) {
+    throw new MessageError("Conversation not found", 404);
+  }
+  return conversation;
+};
 
 const areFriends = async (me, other) =>
   !!(await Usersfriend.findOne({
@@ -184,9 +215,10 @@ const recordEmojiUsage = async (userId, text) => {
 
 export const messageService = {
   /**
-   * Conversations of `userId`, the most recent first: the other user, the
-   * last message and how many messages are unread. Conversations with users
-   * they blocked are left out.
+   * Conversations of `userId`, the most recent first, the archived ones
+   * after the others: the other user, the last message and how many
+   * messages are unread. Conversations with users they blocked are left
+   * out.
    */
   async getConversations(userId) {
     const me = toId(userId);
@@ -227,7 +259,9 @@ export const messageService = {
         order: [["createdAt", "DESC"]],
       });
       if (!lastMessage) continue;
-      const pending = conversation.status === "pending";
+      // An archived request can't be answered anymore
+      const pending =
+        conversation.status === "pending" && !conversation.archivedAt;
       list.push({
         ...conversationSummary(conversation),
         // Someone who is not a friend asks to talk
@@ -241,8 +275,9 @@ export const messageService = {
     }
     return list.sort(
       (a, b) =>
+        Number(a.archived) - Number(b.archived) ||
         new Date(b.lastMessage.createdAt).getTime() -
-        new Date(a.lastMessage.createdAt).getTime(),
+          new Date(a.lastMessage.createdAt).getTime(),
     );
   },
 
@@ -307,8 +342,12 @@ export const messageService = {
       .slice(0, RECIPIENT_SEARCH_LIMIT);
   },
 
-  /** The conversation of `userId` with the user `userName`, oldest first */
-  async getConversationWith(userId, userName) {
+  /**
+   * The conversation of `userId` with the user `userName`, oldest first:
+   * the open one, or the archived one `conversationId` when given. Nobody
+   * can write in an archived conversation.
+   */
+  async getConversationWith(userId, userName, conversationId) {
     const me = toId(userId);
     if (typeof userName !== "string" || !userName.trim()) {
       throw new MessageError("Invalid username");
@@ -325,7 +364,9 @@ export const messageService = {
       throw new MessageError("You can't write to yourself");
     }
     const [conversation, isFriend, isBlocked] = await Promise.all([
-      findConversation(me, other),
+      conversationId === undefined
+        ? findConversation(me, other)
+        : findArchivedConversation(me, other, conversationId),
       areFriends(me, other),
       moderationService.isBlockedBetween(me, other),
     ]);
@@ -335,14 +376,15 @@ export const messageService = {
           order: [["createdAt", "ASC"]],
         })
       : [];
-    const pending = conversation?.status === "pending";
+    const archived = !!conversation?.archivedAt;
+    const pending = conversation?.status === "pending" && !archived;
     return {
       user: userSummary(user),
       conversation: conversationSummary(conversation),
       isRequest: pending && Number(conversation.requesterId) !== me,
       isWaiting: pending && Number(conversation.requesterId) === me,
       isFriend,
-      canWrite: !isBlocked && !user.archived,
+      canWrite: !archived && !isBlocked && !user.archived,
       messages: messages.map(messageSummary),
     };
   },
@@ -465,6 +507,25 @@ export const messageService = {
       await message.update({ hiddenLinkPreviews: [...hidden, url] });
     }
     return messageSummary(message);
+  },
+
+  /**
+   * Archives the open conversation of `userId` with `otherId`, for both of
+   * them: it stays readable, but nobody can write in it anymore. Writing
+   * again starts a new conversation, which is a request again when they
+   * are not friends.
+   */
+  async archiveConversation(userId, otherId) {
+    const me = toId(userId);
+    const other = toId(otherId);
+    const conversation = await findConversation(me, other);
+    if (!conversation) {
+      throw new MessageError("No conversation with this user", 404);
+    }
+    conversation.archivedAt = new Date();
+    conversation.archivedBy = me;
+    await conversation.save();
+    return conversationSummary(conversation);
   },
 
   /** Accepts the request of `otherId` to talk with `userId` */
