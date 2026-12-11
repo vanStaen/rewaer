@@ -6,15 +6,15 @@ Node.js (incl `npm`) will be needed. [https://nodejs.org/en/download/]
 
 Run `npm install` to fetch and install all dependencies listed in the `package.json` file.
 
-- Use `npm run dev` to start the backend server.
-- Use `npm run devfr` to start the frontend (Vite/React).
-- Both are custom script commands managed in the package file.
+- Use `npm run dev` to start the frontend (webpack dev server, port 3003) and the backend (nodemon, port 5001) together, with `DEV_AUTH_BYPASS` on.
+- `npm run dev:frontend` and `npm run dev:backend` start them one at a time. To test the real login (session cookie), start the backend without the bypass: `NODE_ENV=development node server/index.js`.
+- Open the app on http://localhost:3003/ only: the dev server forwards the API requests to the backend (`devProxy.cjs`), so the page and the API share one origin, as in production.
 
 Running with node 22: `nvm use 22`.
 
 ## ACCESS/DEPLOY
 
-The server can be accessed (after being started) on http://localhost:3003/ locally, or http://127.0.0.1:3003 on the local network.
+The app can be accessed (after being started) on http://localhost:3003/ locally.
 
 You can access the deployed version under: https://rewaer.com/
 
