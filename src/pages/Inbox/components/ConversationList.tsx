@@ -13,18 +13,26 @@ import { stripMessageMarkdown } from "../helpers/messageMarkdown";
 interface ConversationListProps {
   conversations: ConversationListEntry[];
   selectedUserName?: string;
+  /** The archived conversation that is open, if any */
+  selectedConversationId?: number;
   myId: number | null;
 }
 
-/** Conversations of the user: message requests first, then the others */
+/**
+ * Conversations of the user: message requests first, then the others, then
+ * the archived ones
+ */
 export const ConversationList: React.FC<ConversationListProps> = ({
   conversations,
   selectedUserName,
+  selectedConversationId,
   myId,
 }) => {
   const { t } = useTranslation();
-  const requests = conversations.filter((c) => c.isRequest);
-  const others = conversations.filter((c) => !c.isRequest);
+  const open = conversations.filter((c) => !c.archived);
+  const requests = open.filter((c) => c.isRequest);
+  const others = open.filter((c) => !c.isRequest);
+  const archived = conversations.filter((c) => c.archived);
 
   if (conversations.length === 0) {
     return (
@@ -38,16 +46,24 @@ export const ConversationList: React.FC<ConversationListProps> = ({
 
   const renderEntry = (conversation: ConversationListEntry) => {
     const { user, lastMessage, unreadCount } = conversation;
-    const isSelected = user.userName === selectedUserName;
+    const isArchived = !!conversation.archived;
+    const isSelected =
+      user.userName === selectedUserName &&
+      (isArchived
+        ? conversation.id === selectedConversationId
+        : selectedConversationId === undefined);
     const fromMe = Number(lastMessage.senderId) === Number(myId);
     return (
       <li key={conversation.id}>
         <Link
-          to={`/inbox/${encodeURIComponent(user.userName)}`}
+          to={`/inbox/${encodeURIComponent(user.userName)}${
+            isArchived ? `/${conversation.id}` : ""
+          }`}
           className={[
             "inboxEntry",
             isSelected && "inboxEntry--selected",
             unreadCount > 0 && "inboxEntry--unread",
+            isArchived && "inboxEntry--archived",
           ]
             .filter(Boolean)
             .join(" ")}
@@ -79,6 +95,11 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                 </span>
               )}
             </span>
+            {isArchived && (
+              <span className="inboxEntry__status">
+                {t("inbox.archivedShort")}
+              </span>
+            )}
             {conversation.isWaiting && (
               <span className="inboxEntry__status">
                 {t("inbox.waitingShort")}
@@ -107,6 +128,12 @@ export const ConversationList: React.FC<ConversationListProps> = ({
             <h2 className="inbox__sectionTitle">{t("inbox.conversations")}</h2>
           )}
           <ul className="inbox__list">{others.map(renderEntry)}</ul>
+        </section>
+      )}
+      {archived.length > 0 && (
+        <section className="inbox__section">
+          <h2 className="inbox__sectionTitle">{t("inbox.archived")}</h2>
+          <ul className="inbox__list">{archived.map(renderEntry)}</ul>
         </section>
       )}
     </div>

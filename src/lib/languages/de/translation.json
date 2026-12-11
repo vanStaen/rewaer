@@ -974,6 +974,13 @@
     "firstMessageIsRequest": "@{{userName}} ist nicht dein Freund: Deine erste Nachricht wird als Anfrage geschickt, die angenommen werden muss.",
     "cantWrite": "Du kannst diesem Nutzer nicht schreiben.",
     "cantWriteToYourself": "Du kannst dir nicht selbst schreiben.",
+    "archive": "Unterhaltung archivieren",
+    "archived": "Archiviert",
+    "archivedShort": "Archiviert",
+    "archiveConfirmTitle": "Unterhaltung mit @{{userName}} archivieren?",
+    "archiveConfirmDescription": "Ihr könnt sie beide weiterhin lesen, aber niemand kann mehr darin schreiben. Um wieder zu schreiben, starte eine neue Unterhaltung: Wenn ihr nicht befreundet seid, muss sie erneut angenommen werden.",
+    "archivedNotice": "Diese Unterhaltung ist archiviert: Niemand kann mehr darin schreiben.",
+    "startNewConversation": "Neue Unterhaltung starten",
     "emojis": {
       "open": "Emojis",
       "favorites": "Deine Favoriten",

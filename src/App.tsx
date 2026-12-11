@@ -201,6 +201,10 @@ const App: React.FC = observer(() => {
               <Route path="notifications/" element={<Notifications />} />
               <Route path="inbox/" element={<Inbox />} />
               <Route path="inbox/:userName" element={<Inbox />} />
+              <Route
+                path="inbox/:userName/:conversationId"
+                element={<Inbox />}
+              />
               <Route path="search/" element={<SearchPage />} />
               <Route path="assistant/" element={<Assistant />} />
               <Route path="admin/" element={<Admin />} />

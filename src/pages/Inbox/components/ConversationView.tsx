@@ -13,6 +13,7 @@ import type { TextAreaRef } from "antd/es/input/TextArea";
 import {
   ArrowLeftOutlined,
   CheckOutlined,
+  InboxOutlined,
   ClockCircleOutlined,
   InfoCircleOutlined,
   SendOutlined,
@@ -32,6 +33,7 @@ import {
   MessageData,
   getConversationWith,
   postAcceptRequest,
+  postArchiveConversation,
   postHideLinkPreview,
   postMessage,
   postMessagesRead,
@@ -49,6 +51,8 @@ export const REFRESH_CONVERSATION_IN_MILLISECONDS = 10000;
 
 interface ConversationViewProps {
   userName: string;
+  /** An archived conversation to read, instead of the open one */
+  conversationId?: number;
   myId: number | null;
   /** Called when the list of conversations should be reloaded */
   onChange: () => void;
@@ -59,6 +63,7 @@ interface ConversationViewProps {
 /** Messages with one user, and the form to write to them */
 export const ConversationView: React.FC<ConversationViewProps> = ({
   userName,
+  conversationId,
   myId,
   onChange,
   onRefused,
@@ -68,7 +73,9 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
   const [thread, setThread] = useState<ConversationThread | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState<"send" | "accept" | "refuse" | null>(null);
+  const [busy, setBusy] = useState<
+    "send" | "accept" | "refuse" | "archive" | null
+  >(null);
   const [modal, contextHolder] = Modal.useModal();
   const messagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<TextAreaRef>(null);
@@ -77,7 +84,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
 
   const load = useCallback(async () => {
     try {
-      const data = await getConversationWith(userName);
+      const data = await getConversationWith(userName, conversationId);
       setThread(data);
       setError(null);
       loadedRef.current = true;
@@ -92,7 +99,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
       if (loadedRef.current) console.error(e);
       else setError(e);
     }
-  }, [userName, myId, onChange]);
+  }, [userName, conversationId, myId, onChange]);
 
   useEffect(() => {
     loadedRef.current = false;
@@ -129,6 +136,8 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
 
   const { user, isRequest, isWaiting, isFriend, canWrite, messages } = thread;
   const isNew = thread.conversation === null;
+  const isArchived = !!thread.conversation?.archived;
+  const newConversationPath = `/inbox/${encodeURIComponent(user.userName)}`;
 
   const send = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -227,24 +236,53 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
       },
     });
 
-  const notice = !canWrite
-    ? { icon: <StopOutlined />, text: t("inbox.cantWrite") }
-    : isWaiting
-      ? {
-          icon: <ClockCircleOutlined />,
-          text: t("inbox.waiting", { userName: user.userName }),
+  const archive = () =>
+    confirmDialog(modal.confirm, {
+      icon: <InboxOutlined />,
+      title: t("inbox.archiveConfirmTitle", { userName: user.userName }),
+      content: t("inbox.archiveConfirmDescription"),
+      okText: t("inbox.archive"),
+      cancelText: t("report.cancel"),
+      // can be read again, so not shown as destructive
+      danger: false,
+      onOk: async () => {
+        setBusy("archive");
+        try {
+          const conversation = await postArchiveConversation(user.id);
+          onChange();
+          // Show it as it is now: archived
+          navigate(`${newConversationPath}/${conversation.id}`);
+        } catch (err) {
+          console.error(err);
+          notifyError(err);
+        } finally {
+          setBusy(null);
         }
-      : isNew && !isFriend
+      },
+    });
+
+  const notice = isArchived
+    ? null
+    : !canWrite
+      ? { icon: <StopOutlined />, text: t("inbox.cantWrite") }
+      : isWaiting
         ? {
-            icon: <InfoCircleOutlined />,
-            text: t("inbox.firstMessageIsRequest", {
-              userName: user.userName,
-            }),
+            icon: <ClockCircleOutlined />,
+            text: t("inbox.waiting", { userName: user.userName }),
           }
-        : null;
+        : isNew && !isFriend
+          ? {
+              icon: <InfoCircleOutlined />,
+              text: t("inbox.firstMessageIsRequest", {
+                userName: user.userName,
+              }),
+            }
+          : null;
 
   return (
-    <div className="inboxThread">
+    <div
+      className={`inboxThread ${isArchived ? "inboxThread--archived" : ""}`.trim()}
+    >
       <header className="inboxThread__header">
         <button
           type="button"
@@ -263,6 +301,18 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
             <span className="inboxThread__userName">@{user.userName}</span>
           </span>
         </Link>
+        {!isNew && !isArchived && (
+          <button
+            type="button"
+            className="inboxThread__archive"
+            onClick={archive}
+            disabled={busy !== null}
+            aria-label={t("inbox.archive")}
+            title={t("inbox.archive")}
+          >
+            <InboxOutlined />
+          </button>
+        )}
       </header>
 
       <div className="inboxThread__messages" ref={messagesRef}>
@@ -310,7 +360,23 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
         )}
       </div>
 
-      {isRequest ? (
+      {isArchived ? (
+        <div className="inboxThread__archivedNotice">
+          <p className="inboxThread__archivedText">
+            <InboxOutlined />
+            <span>{t("inbox.archivedNotice")}</span>
+          </p>
+          {thread.canWriteAgain && (
+            <Link
+              to={newConversationPath}
+              className="inboxThread__button inboxThread__button--primary"
+            >
+              <SendOutlined />
+              {t("inbox.startNewConversation")}
+            </Link>
+          )}
+        </div>
+      ) : isRequest ? (
         <div className="inboxThread__request">
           <p className="inboxThread__requestText">
             {t("inbox.requestDescription", { userName: user.userName })}

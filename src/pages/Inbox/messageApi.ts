@@ -35,6 +35,9 @@ export interface ConversationSummary {
   id: number;
   status: "pending" | "accepted";
   requesterId: number;
+  /** Archived: still readable, but nobody can write in it anymore */
+  archived?: boolean;
+  archivedAt?: string | null;
 }
 
 export interface ConversationListEntry extends ConversationSummary {
@@ -54,6 +57,8 @@ export interface ConversationThread {
   isWaiting: boolean;
   isFriend: boolean;
   canWrite: boolean;
+  /** A new conversation can be started (to write again after archiving) */
+  canWriteAgain?: boolean;
   messages: MessageData[];
 }
 
@@ -75,11 +80,18 @@ export const getConversations = async (): Promise<ConversationListEntry[]> => {
   return data.conversations ?? [];
 };
 
+/**
+ * The conversation with a user: the open one, or the archived one
+ * `conversationId` when given
+ */
 export const getConversationWith = async (
   userName: string,
+  conversationId?: number,
 ): Promise<ConversationThread> => {
+  const query =
+    conversationId === undefined ? "" : `?conversation=${conversationId}`;
   const response = await apiFetch(
-    `/message/with/${encodeURIComponent(userName)}`,
+    `/message/with/${encodeURIComponent(userName)}${query}`,
     "GET",
   );
   if (!isOk(response)) await throwWithServerMessage(response);
@@ -127,6 +139,18 @@ export const postMessagesRead = async (userId: number): Promise<void> => {
 
 export const postAcceptRequest = async (userId: number): Promise<void> => {
   await apiRequest("/message/accept", "POST", { userId });
+};
+
+/**
+ * Archives the conversation with a user, for both of you: it stays
+ * readable, but writing again starts a new conversation
+ */
+export const postArchiveConversation = async (
+  userId: number,
+): Promise<ConversationSummary> => {
+  const response = await apiFetch("/message/archive", "POST", { userId });
+  if (!isOk(response)) await throwWithServerMessage(response);
+  return (await response.json()).conversation;
 };
 
 /** Refuses the message request of a user, and blocks them */

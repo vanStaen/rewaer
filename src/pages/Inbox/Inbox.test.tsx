@@ -10,6 +10,7 @@ import {
   getLinkPreview,
   postHideLinkPreview,
   postAcceptRequest,
+  postArchiveConversation,
   postMessage,
   postMessagesRead,
 } from "./messageApi";
@@ -42,6 +43,17 @@ jest.mock("../../stores/pageStore/pageStore", () => ({
     fetchUnreadMessagesCount: jest.fn(),
   },
 }));
+// The confirmation dialog shows its title, and confirms at once
+const mockConfirmTitles: unknown[] = [];
+jest.mock("../../helpers/confirmAction", () => ({
+  confirmDialog: (
+    _confirm: unknown,
+    { title, onOk }: { title: unknown; onOk: () => unknown },
+  ) => {
+    mockConfirmTitles.push(title);
+    return onOk();
+  },
+}));
 jest.mock("./contactApi", () => ({
   ...jest.requireActual("./contactApi"),
   getContactThread: jest.fn(),
@@ -56,6 +68,7 @@ jest.mock("./messageApi", () => ({
   postMessagesRead: jest.fn(),
   postAcceptRequest: jest.fn(),
   postRefuseRequest: jest.fn(),
+  postArchiveConversation: jest.fn(),
   getLinkPreview: jest.fn(() => Promise.resolve(null)),
   postHideLinkPreview: jest.fn(),
   searchRecipients: jest.fn(),
@@ -114,6 +127,7 @@ const renderAt = async (path: string) => {
       <Routes>
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/inbox/:userName" element={<Inbox />} />
+        <Route path="/inbox/:userName/:conversationId" element={<Inbox />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -183,7 +197,7 @@ describe("Inbox", () => {
 
   it("opens a conversation and marks the new messages as read", async () => {
     await renderAt("/inbox/bob");
-    expect(getConversationWith).toHaveBeenCalledWith("bob");
+    expect(getConversationWith).toHaveBeenCalledWith("bob", undefined);
     expect(screen.getByText("Hello Alice")).toBeInTheDocument();
     expect(postMessagesRead).toHaveBeenCalledWith(2);
   });
@@ -356,5 +370,92 @@ describe("Inbox", () => {
     await renderAt("/inbox/bob");
     expect(screen.getByText("inbox.cantWrite")).toBeInTheDocument();
     expect(screen.queryByLabelText("inbox.placeholder")).toBeNull();
+  });
+
+  describe("archived conversations", () => {
+    const archivedEntry = {
+      ...conversations[1],
+      id: 5,
+      archived: true,
+      lastMessage: message(4, 2, "An old chat"),
+    };
+    const archivedThread = (overrides = {}) =>
+      thread({
+        conversation: {
+          id: 5,
+          status: "accepted",
+          requesterId: 1,
+          archived: true,
+        },
+        canWrite: false,
+        canWriteAgain: true,
+        messages: [message(4, 2, "An old chat")],
+        ...overrides,
+      });
+
+    it("lists them after the others, linking to the archived one", async () => {
+      (getConversations as jest.Mock).mockResolvedValue([
+        archivedEntry,
+        ...conversations,
+      ]);
+      await renderAt("/inbox");
+      const titles = screen
+        .getAllByRole("heading", { level: 2 })
+        .map((h) => h.textContent);
+      expect(titles[titles.length - 1]).toBe("inbox.archived");
+      const entry = screen.getByRole("link", { name: /An old chat/ });
+      expect(entry).toHaveAttribute("href", "/inbox/bob/5");
+      expect(entry).toHaveClass("inboxEntry--archived");
+    });
+
+    it("can be read but not written in, and offers a new conversation", async () => {
+      (getConversationWith as jest.Mock).mockResolvedValue(archivedThread());
+      await renderAt("/inbox/bob/5");
+      expect(getConversationWith).toHaveBeenCalledWith("bob", 5);
+      expect(screen.getByText("An old chat")).toBeInTheDocument();
+      expect(screen.getByText("inbox.archivedNotice")).toBeInTheDocument();
+      expect(screen.queryByLabelText("inbox.placeholder")).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "inbox.archive" }),
+      ).toBeNull();
+      expect(
+        screen.getByRole("link", { name: /inbox.startNewConversation/ }),
+      ).toHaveAttribute("href", "/inbox/bob");
+    });
+
+    it("doesn't offer a new conversation when it's not possible", async () => {
+      (getConversationWith as jest.Mock).mockResolvedValue(
+        archivedThread({ canWriteAgain: false }),
+      );
+      await renderAt("/inbox/bob/5");
+      expect(screen.getByText("inbox.archivedNotice")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /inbox.startNewConversation/ }),
+      ).toBeNull();
+    });
+
+    it("archives the open conversation once confirmed", async () => {
+      (postArchiveConversation as jest.Mock).mockResolvedValue({
+        id: 7,
+        archived: true,
+      });
+      await renderAt("/inbox/bob");
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "inbox.archive" }));
+      });
+      expect(mockConfirmTitles).toContain("inbox.archiveConfirmTitle:bob");
+      expect(postArchiveConversation).toHaveBeenCalledWith(2);
+      expect(getConversationWith).toHaveBeenLastCalledWith("bob", 7);
+    });
+
+    it("can't archive a conversation that doesn't exist yet", async () => {
+      (getConversationWith as jest.Mock).mockResolvedValue(
+        thread({ conversation: null, messages: [] }),
+      );
+      await renderAt("/inbox/bob");
+      expect(
+        screen.queryByRole("button", { name: "inbox.archive" }),
+      ).toBeNull();
+    });
   });
 });

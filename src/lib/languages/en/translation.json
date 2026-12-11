@@ -976,6 +976,13 @@
     "firstMessageIsRequest": "@{{userName}} is not your friend: your first message will be sent as a request they have to accept.",
     "cantWrite": "You can't write to this user.",
     "cantWriteToYourself": "You can't write to yourself.",
+    "archive": "Archive the conversation",
+    "archived": "Archived",
+    "archivedShort": "Archived",
+    "archiveConfirmTitle": "Archive the conversation with @{{userName}}?",
+    "archiveConfirmDescription": "It will stay readable for both of you, but nobody can write in it anymore. To write again, start a new conversation: if you are not friends, it will be a request to accept again.",
+    "archivedNotice": "This conversation is archived: nobody can write in it anymore.",
+    "startNewConversation": "Start a new conversation",
     "emojis": {
       "open": "Emojis",
       "favorites": "Your favorites",

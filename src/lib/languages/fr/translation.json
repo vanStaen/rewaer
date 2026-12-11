@@ -978,6 +978,13 @@
     "firstMessageIsRequest": "@{{userName}} n'est pas ton ami : ton premier message sera envoyé comme une demande qu'il devra accepter.",
     "cantWrite": "Tu ne peux pas écrire à cet utilisateur.",
     "cantWriteToYourself": "Tu ne peux pas t'écrire à toi-même.",
+    "archive": "Archiver la conversation",
+    "archived": "Archivées",
+    "archivedShort": "Archivée",
+    "archiveConfirmTitle": "Archiver la conversation avec @{{userName}} ?",
+    "archiveConfirmDescription": "Vous pourrez toujours la lire tous les deux, mais plus personne ne pourra y écrire. Pour écrire à nouveau, commence une nouvelle conversation : si vous n'êtes pas amis, elle devra à nouveau être acceptée.",
+    "archivedNotice": "Cette conversation est archivée : plus personne ne peut y écrire.",
+    "startNewConversation": "Commencer une nouvelle conversation",
     "emojis": {
       "open": "Émojis",
       "favorites": "Tes favoris",

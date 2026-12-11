@@ -32,7 +32,12 @@ import "./Inbox.less";
 export const Inbox: React.FC = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { userName } = useParams<{ userName?: string }>();
+  const params = useParams<{ userName?: string; conversationId?: string }>();
+  const { userName } = params;
+  // An archived conversation (/inbox/:userName/:conversationId)
+  const parsedId = Number(params.conversationId);
+  const conversationId =
+    Number.isInteger(parsedId) && parsedId > 0 ? parsedId : undefined;
   const [conversations, setConversations] = useState<
     ConversationListEntry[] | null
   >(null);
@@ -120,6 +125,7 @@ export const Inbox: React.FC = observer(() => {
               <ConversationList
                 conversations={conversations}
                 selectedUserName={userName}
+                selectedConversationId={conversationId}
                 myId={userStore.id}
               />
             )}
@@ -130,8 +136,9 @@ export const Inbox: React.FC = observer(() => {
               <ContactView onChange={loadConversations} />
             ) : userName && !isMe && authStore.hasAccess ? (
               <ConversationView
-                key={userName}
+                key={`${userName}/${conversationId ?? ""}`}
                 userName={userName}
+                conversationId={conversationId}
                 myId={userStore.id}
                 onChange={loadConversations}
                 onRefused={handleRefused}
