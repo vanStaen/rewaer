@@ -1558,6 +1558,9 @@
     "invalidTitle": "Ce lien n'est pas valide",
     "invalidText": "Il est peut-être incomplet, ou l'adresse e-mail du compte a changé. Connecte-toi pour gérer tes préférences e-mail dans tes paramètres.",
     "openSettings": "Ouvrir mes paramètres",
+    "loadFailedTitle": "Tes préférences e-mail n'ont pas pu être chargées",
+    "loadFailedText": "Un problème est survenu de notre côté ou avec ta connexion. Ton lien est bon : réessaie dans un instant.",
+    "tryAgain": "Réessayer",
     "backToRewaer": "Retour à Rewaer"
   }
 }

@@ -8,6 +8,7 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { ApiError } from "@helpers/errors";
 import { notifyError } from "@helpers/notifyError";
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { SettingRow } from "@pages/Settings/components/SettingRow/SettingRow";
@@ -43,7 +44,12 @@ const EMAIL_SETTINGS: {
   },
 ];
 
-type Status = "loading" | "invalid" | "ready";
+type Status = "loading" | "invalid" | "error" | "ready";
+
+// Only a 404 means the link itself is not valid; anything else (no
+// connection, server error, too many requests) is worth trying again.
+const isInvalidLink = (err: unknown) =>
+  err instanceof ApiError && err.status === 404;
 
 /**
  * The email settings of an account, opened from the "Unsubscribe" link of
@@ -56,20 +62,24 @@ export const EmailPreferences: React.FC = () => {
   const [preferences, setPreferences] = useState<Preferences | null>(null);
   const [saving, setSaving] = useState<EmailSettingKey | "all" | null>(null);
   const [unsubscribed, setUnsubscribed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setStatus("loading");
     getEmailPreferences(token)
       .then((data) => {
         if (!active) return;
         setPreferences(data);
         setStatus("ready");
       })
-      .catch(() => active && setStatus("invalid"));
+      .catch((err) => {
+        if (active) setStatus(isInvalidLink(err) ? "invalid" : "error");
+      });
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, attempt]);
 
   const change = useCallback(
     async (key: EmailSettingKey, value: boolean) => {
@@ -102,6 +112,28 @@ export const EmailPreferences: React.FC = () => {
     return (
       <main className="emailPreferences__main emailPreferences__loading">
         <Spin aria-label={t("emailPreferences.loading")} />
+      </main>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <main className="emailPreferences__main">
+        <div className="emailPreferences">
+          <Result
+            status="error"
+            title={t("emailPreferences.loadFailedTitle")}
+            subTitle={t("emailPreferences.loadFailedText")}
+            extra={
+              <Button
+                type="primary"
+                onClick={() => setAttempt((count) => count + 1)}
+              >
+                {t("emailPreferences.tryAgain")}
+              </Button>
+            }
+          />
+        </div>
       </main>
     );
   }

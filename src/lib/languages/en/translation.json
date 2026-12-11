@@ -1551,6 +1551,9 @@
     "invalidTitle": "This link is not valid",
     "invalidText": "It may be incomplete, or the email address of the account has changed. Log in to manage your email preferences in your settings.",
     "openSettings": "Open my settings",
+    "loadFailedTitle": "Your email preferences could not be loaded",
+    "loadFailedText": "Something went wrong on our side or with your connection. Your link is fine: please try again in a moment.",
+    "tryAgain": "Try again",
     "backToRewaer": "Back to Rewaer"
   }
 }
