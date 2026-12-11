@@ -155,6 +155,27 @@ router.post("/contact/reply", isAdmin, async (req, res) => {
   }
 });
 
+// Edit the text of a message of a contact thread: { text }
+router.patch("/contact/messages/:id", isAdmin, async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(await contactService.editMessage(req.params.id, req.body?.text));
+  } catch (err) {
+    sendHttpError(res, err);
+  }
+});
+
+// Delete a message of a contact thread
+router.delete("/contact/messages/:id", isAdmin, async (req, res) => {
+  try {
+    await contactService.deleteMessage(req.params.id);
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendHttpError(res, err);
+  }
+});
+
 // Email templates sent to the users: the customized ones, else the defaults
 router.get("/email-templates", isAdmin, async (req, res) => {
   try {

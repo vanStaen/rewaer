@@ -11,6 +11,7 @@ const model = () => ({
   findOne: jest.fn(),
   findAll: jest.fn(),
   count: jest.fn(),
+  destroy: jest.fn(),
 });
 jest.mock("../../models/Contactmessage.js", () => ({
   Contactmessage: model(),
@@ -258,5 +259,53 @@ describe("contactService.markThreadAsRead", () => {
     await expect(contactService.markThreadAsRead("nope")).rejects.toThrow(
       "Invalid thread",
     );
+  });
+});
+
+describe("contactService.editMessage", () => {
+  it("saves the new text, trimmed", async () => {
+    Contactmessage.findOne.mockResolvedValue(
+      created({ id: 4, text: "Helo", fromAdmin: true }),
+    );
+    const result = await contactService.editMessage("4", "  Hello ");
+    expect(Contactmessage.update).toHaveBeenCalledWith(
+      { text: "Hello" },
+      { where: { id: 4 } },
+    );
+    expect(result.message).toMatchObject({
+      id: 4,
+      text: "Hello",
+      fromAdmin: true,
+    });
+  });
+
+  it("refuses an unknown message, an invalid id or an empty text", async () => {
+    Contactmessage.findOne.mockResolvedValue(null);
+    await expect(contactService.editMessage(4, "Hello")).rejects.toMatchObject({
+      status: 404,
+    });
+    await expect(contactService.editMessage("x", "Hello")).rejects.toThrow(
+      HttpError,
+    );
+    await expect(contactService.editMessage(4, "  ")).rejects.toThrow(
+      HttpError,
+    );
+    expect(Contactmessage.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("contactService.deleteMessage", () => {
+  it("deletes the message", async () => {
+    Contactmessage.destroy.mockResolvedValue(1);
+    await expect(contactService.deleteMessage("4")).resolves.toBe(true);
+    expect(Contactmessage.destroy).toHaveBeenCalledWith({ where: { id: 4 } });
+  });
+
+  it("refuses an unknown message or an invalid id", async () => {
+    Contactmessage.destroy.mockResolvedValue(0);
+    await expect(contactService.deleteMessage(4)).rejects.toMatchObject({
+      status: 404,
+    });
+    await expect(contactService.deleteMessage(-1)).rejects.toThrow(HttpError);
   });
 });

@@ -54,6 +54,14 @@ const toUserId = (value) => {
   return id;
 };
 
+const toMessageId = (value) => {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new HttpError(400, "Invalid message id");
+  }
+  return id;
+};
+
 /** The text of a message, trimmed, or an error if empty or too long */
 const checkText = (text) => {
   const content = typeof text === "string" ? text.trim() : "";
@@ -298,6 +306,31 @@ export const contactService = {
       );
     }
     return { message: messageSummary(message) };
+  },
+
+  /**
+   * The team corrects the text of a message of a thread (admin), theirs or
+   * the one of the user or visitor
+   */
+  async editMessage(messageId, text) {
+    const id = toMessageId(messageId);
+    const content = checkText(text);
+    const message = await Contactmessage.findOne({ where: { id } });
+    if (!message) {
+      throw new HttpError(404, "Message not found");
+    }
+    await Contactmessage.update({ text: content }, { where: { id } });
+    return { message: { ...messageSummary(message), text: content } };
+  },
+
+  /** The team deletes a message of a thread (admin) */
+  async deleteMessage(messageId) {
+    const id = toMessageId(messageId);
+    const deleted = await Contactmessage.destroy({ where: { id } });
+    if (!deleted) {
+      throw new HttpError(404, "Message not found");
+    }
+    return true;
   },
 };
 

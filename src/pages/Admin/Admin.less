@@ -1505,6 +1505,29 @@
     color: var(--rw-on-accent);
   }
 
+  &__messageMeta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__message--mine &__messageMeta {
+    flex-direction: row-reverse;
+  }
+
+  &__edit {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: min(100%, 480px);
+  }
+
+  &__editActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
   &__reply {
     display: flex;
     align-items: flex-end;
