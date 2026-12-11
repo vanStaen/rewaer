@@ -107,7 +107,7 @@ describe("DatabaseBackupCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("deletes the chosen backup once confirmed in the popover", async () => {
+  it("deletes the chosen backup once confirmed in the dialog of the app", async () => {
     mockDelete.mockResolvedValue({ key: NEWEST.key });
     render(<DatabaseBackupCard />);
     const deleteButton = await screen.findByRole("button", {
@@ -120,12 +120,13 @@ describe("DatabaseBackupCard", () => {
     fireEvent.click(deleteButton);
 
     // Nothing happens before the confirmation
-    expect(await screen.findByText("Delete this backup?")).toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getAllByText("Delete this backup?")[0],
+    ).toBeInTheDocument();
+    expect(dialog.closest(".rwConfirm")).not.toBeNull();
     expect(mockDelete).not.toHaveBeenCalled();
-    const popover = screen
-      .getByText("Delete this backup?")
-      .closest(".ant-popover") as HTMLElement;
-    fireEvent.click(within(popover).getByRole("button", { name: "Delete" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
 
     await waitFor(() => expect(mockDelete).toHaveBeenCalledWith(NEWEST.key));
     expect(await screen.findByText("Backup deleted")).toBeInTheDocument();

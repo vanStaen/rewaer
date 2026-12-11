@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Button, Modal, notification } from "antd";
+import { GiftOutlined } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -8,6 +9,7 @@ import { userStore } from "@stores/userStore/userStore.js";
 import { Item } from "@type/itemTypes";
 import { ITEMS_PATH } from "@helpers/routes";
 import { notifyError } from "@helpers/notifyError";
+import { confirmDialog } from "@helpers/confirmAction";
 import { itemsStore } from "../../../itemsStore";
 import { transferItem } from "../../../itemApi";
 import { Friend, FriendAvatar } from "../ItemFriendsCard/FriendAvatar";
@@ -48,14 +50,15 @@ export const GiveItemModal: React.FC<GiveItemModalProps> = observer(
     };
 
     const confirmGive = (friend: Friend) =>
-      modal.confirm({
+      confirmDialog(modal.confirm, {
+        icon: <GiftOutlined />,
         title: t("itemDetail.giveConfirmTitle", { userName: friend.userName }),
         content: t("itemDetail.giveConfirmContent", {
           userName: friend.userName,
         }),
         okText: t("itemDetail.give"),
         cancelText: t("itemDetail.cancel"),
-        centered: true,
+        danger: false,
         onOk: () => give(friend),
       });
 
