@@ -2,6 +2,7 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
 const webpack = require("webpack");
 const path = require("path");
+const { devServerProxy } = require("./devProxy.cjs");
 
 module.exports = (_env, argv) => {
   const isProd = argv.mode === "production";
@@ -13,6 +14,8 @@ module.exports = (_env, argv) => {
       port: 3003,
       liveReload: true,
       hot: false,
+      // The API is served on the same origin (see devProxy.cjs)
+      proxy: devServerProxy,
     },
     entry: { index: "./src/index.js" },
     mode: isProd ? "production" : "development",
@@ -26,7 +29,9 @@ module.exports = (_env, argv) => {
       }),
       new webpack.DefinePlugin({
         "process.env.API_URL": JSON.stringify(
-          isProd ? "https://rewaer.com" : "http://localhost:5001",
+          // Development: same origin as the page, the dev server forwards
+          // the API requests to the backend (see devProxy.cjs)
+          isProd ? "https://rewaer.com" : "",
         ),
         "process.env.HOST_URL": JSON.stringify(
           isProd ? "https://www.rewaer.com" : "http://localhost:3003",
