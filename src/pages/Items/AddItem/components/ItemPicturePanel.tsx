@@ -1,11 +1,9 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { Spin } from "antd";
 import { FileAddOutlined, SkinOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import {
-  ACCEPTED_IMAGE_TYPES_ATTRIBUTE,
-  isAcceptedImage,
-} from "@helpers/picture/acceptedImageTypes";
+import { isAcceptedImage } from "@helpers/picture/acceptedImageTypes";
+import { usePickImage } from "@hooks/usePickImage";
 
 interface ItemPicturePanelProps {
   /** Local preview of the chosen picture, empty when there is none */
@@ -27,7 +25,6 @@ export const ItemPicturePanel: React.FC<ItemPicturePanelProps> = ({
   onRemove,
 }) => {
   const { t } = useTranslation();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
   const pickFile = (file?: File) => {
@@ -39,19 +36,14 @@ export const ItemPicturePanel: React.FC<ItemPicturePanelProps> = ({
     e.stopPropagation();
   };
 
-  const openFilePicker = () => inputRef.current?.click();
+  const { pickImage: openFilePicker, inputProps } = usePickImage({
+    onPick: pickFile,
+  });
 
   const fileInput = (
     <input
-      ref={inputRef}
-      type="file"
-      accept={ACCEPTED_IMAGE_TYPES_ATTRIBUTE}
+      {...inputProps}
       className="addItem__fileInput"
-      onChange={(event) => {
-        pickFile(event.target.files?.[0]);
-        // allow choosing the same file again later
-        event.target.value = "";
-      }}
       data-testid="add-item-file-input"
       tabIndex={-1}
       aria-hidden="true"

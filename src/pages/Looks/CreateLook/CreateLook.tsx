@@ -13,7 +13,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { looksStore } from "../looksStore";
 import { itemsStore } from "@pages/Items/itemsStore";
-import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { postNewLook } from "../lookApi";
@@ -36,6 +35,7 @@ import { LookDetailsCard } from "./components/LookDetailsCard";
 
 import "./CreateLook.less";
 import { notifyError } from "@helpers/notifyError";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 type Language = "en" | "de" | "fr";
 
@@ -79,11 +79,7 @@ export const CreateLook: React.FC = observer(() => {
     };
   }, []);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   // Load the preview of the uploaded photo
   useEffect(() => {

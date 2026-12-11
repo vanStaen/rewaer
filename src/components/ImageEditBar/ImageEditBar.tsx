@@ -13,6 +13,8 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { usePickImage } from "@hooks/usePickImage";
+
 import {
   rotateHandler,
   flipHandler,
@@ -56,6 +58,17 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
     const { t } = useTranslation();
     const [isLoading, setIsLoading] = useState<boolean>(loading || false);
     const [isCropOpen, setIsCropOpen] = useState<boolean>(false);
+    const { inputProps } = usePickImage({
+      onPick: (file) =>
+        fileSelectHandler(
+          file,
+          page,
+          selectedElement,
+          setIsLoading,
+          onMediaChange,
+        ),
+      accept: null,
+    });
     const isOriginalPicture =
       !selectedElement?.originalMediaId ||
       selectedElement.originalMediaId === selectedElement.mediaId;
@@ -203,19 +216,10 @@ export const ImageEditBar: React.FC<ImageEditBarProps> = observer(
                   className="imageEditBar__form"
                 >
                   <input
-                    type="file"
+                    {...inputProps}
                     className="imageEditBar__inputfile"
                     name="inputfile"
                     id="file"
-                    onChange={(e) =>
-                      fileSelectHandler(
-                        e,
-                        page,
-                        selectedElement,
-                        setIsLoading,
-                        onMediaChange,
-                      )
-                    }
                   />
                   <label htmlFor="file">
                     {isLoading ? <LoadingOutlined /> : <UploadOutlined />}

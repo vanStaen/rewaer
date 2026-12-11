@@ -5,7 +5,6 @@ import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { getCategoryLabel } from "@pages/Items/ItemDetail/helpers/itemLabels";
@@ -20,6 +19,7 @@ import { getStatusMessageKey } from "../CreateLook/helpers/getStatusMessageKey";
 import { ItemsPanel } from "../CreateLook/components/ItemsPanel";
 import { ItemPickerModal } from "../CreateLook/components/ItemPickerModal";
 import { LookDetailsCard } from "../CreateLook/components/LookDetailsCard";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "../CreateLook/CreateLook.less";
 
@@ -59,11 +59,7 @@ export const StyleLook: React.FC = observer(() => {
     window.scroll({ top: 0, left: 0 });
   }, []);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   // Styling oneself happens on the page to create a look
   useEffect(() => {

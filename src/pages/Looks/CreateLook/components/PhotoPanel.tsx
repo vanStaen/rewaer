@@ -1,11 +1,11 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { Spin } from "antd";
 import { CameraOutlined, FileAddOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { ACCEPTED_IMAGE_TYPES_ATTRIBUTE } from "@helpers/picture/acceptedImageTypes";
 
 import { postPicture } from "@helpers/picture/postPicture";
 import { notifyError } from "@helpers/notifyError";
+import { usePickImage } from "@hooks/usePickImage";
 
 interface PhotoPanelProps {
   mediaUrl: string;
@@ -26,7 +26,6 @@ export const PhotoPanel: React.FC<PhotoPanelProps> = ({
   onRemove,
 }) => {
   const { t } = useTranslation();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
@@ -47,16 +46,9 @@ export const PhotoPanel: React.FC<PhotoPanelProps> = ({
     setIsUploading(false);
   };
 
-  const fileSelectHandler = async (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = event.target.files?.[0];
-    // allow selecting the same file again later
-    event.target.value = "";
-    await uploadFile(file);
-  };
-
-  const openFilePicker = () => inputRef.current?.click();
+  const { pickImage: openFilePicker, inputProps } = usePickImage({
+    onPick: uploadFile,
+  });
 
   const preventDefaults = (e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
@@ -72,11 +64,8 @@ export const PhotoPanel: React.FC<PhotoPanelProps> = ({
 
   const fileInput = (
     <input
-      ref={inputRef}
-      type="file"
-      accept={ACCEPTED_IMAGE_TYPES_ATTRIBUTE}
+      {...inputProps}
       className="createLook__fileInput"
-      onChange={fileSelectHandler}
       data-testid="create-look-file-input"
       tabIndex={-1}
       aria-hidden="true"

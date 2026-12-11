@@ -5,7 +5,6 @@ import { EyeOutlined, PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { ErrorState } from "@components/ErrorState/ErrorState";
@@ -30,6 +29,7 @@ import {
   fetchMoodboard,
   updateInspiration,
 } from "./moodboardApi";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "./Moodboard.less";
 
@@ -90,11 +90,7 @@ export const Moodboard: React.FC = observer(() => {
     load();
   }, []);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   const handleTogglePrivate = async (inspiration: Inspiration) => {
     setBusyId(inspiration.id);
