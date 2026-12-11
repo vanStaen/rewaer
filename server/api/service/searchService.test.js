@@ -2,6 +2,7 @@ import { Op } from "sequelize";
 import { searchService } from "./searchService.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
+import { User } from "../../models/User.js";
 import { usersHidingFrom } from "../../lib/privateSharing.js";
 
 jest.mock("../../models/User.js", () => ({ User: { findAll: jest.fn() } }));
@@ -118,5 +119,49 @@ describe("searchService: the private fields of other users", () => {
       [],
       [3, 4],
     ]);
+  });
+});
+
+describe("searchService: finding users", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    User.findAll.mockResolvedValue([]);
+  });
+
+  const conditionsOf = () => User.findAll.mock.calls[0][0].where[Op.or];
+
+  it("finds a user name written with spaces", async () => {
+    await searchService.searchUsersAll("tt lykke");
+    expect(conditionsOf()).toContainEqual({
+      userName: { [Op.iLike]: "%ttlykke%" },
+    });
+  });
+
+  it("finds a user name starting with the words, spaces left out", async () => {
+    await searchService.searchUsersStartingWith("tt  lykke");
+    expect(conditionsOf()).toContainEqual({
+      userName: { [Op.iLike]: "ttlykke%" },
+    });
+  });
+
+  it("finds users whose names match every word", async () => {
+    await searchService.searchUsersAll("clément staen");
+    const everyWord = conditionsOf().find((condition) => condition[Op.and]);
+    expect(everyWord[Op.and]).toEqual(
+      ["clément", "staen"].map((word) => ({
+        [Op.or]: ["userName", "firstName", "lastName"].map((field) => ({
+          [field]: { [Op.iLike]: `%${word}%` },
+        })),
+      })),
+    );
+  });
+
+  it("searches a single word in the names only", async () => {
+    await searchService.searchUsersAll("lykke");
+    expect(conditionsOf()).toEqual(
+      ["userName", "firstName", "lastName"].map((field) => ({
+        [field]: { [Op.iLike]: "%lykke%" },
+      })),
+    );
   });
 });

@@ -101,16 +101,42 @@ const hiddenOwnersFor = (kind, userId) =>
     userId,
   );
 
+const USER_NAME_FIELDS = ["userName", "firstName", "lastName"];
+
+// The words of the search text ("tt  lykke" -> ["tt", "lykke"])
+const wordsOf = (searchText) => searchText.split(/\s+/).filter(Boolean);
+
+/**
+ * A user is found when:
+ * - one of their names matches the search text, or
+ * - their user name matches the search text without its spaces ("tt lykke"
+ *   finds "ttlykke"), or
+ * - every word of the search text matches one of their names ("clément
+ *   staen" finds Clément van Staen).
+ */
 const searchUsers = (searchText, contains) => {
   const pattern = toPattern(searchText, contains);
+  const words = wordsOf(searchText);
+  const compact = words.join("");
+  const matchesAName = (text) => ({
+    [Op.or]: USER_NAME_FIELDS.map((field) => ({
+      [field]: { [Op.iLike]: toPattern(text, contains) },
+    })),
+  });
   return User.findAll({
     attributes: USER_ATTRIBUTES,
     where: {
       archived: { [Op.not]: true },
       [Op.or]: [
-        { userName: { [Op.iLike]: pattern } },
-        { firstName: { [Op.iLike]: pattern } },
-        { lastName: { [Op.iLike]: pattern } },
+        ...USER_NAME_FIELDS.map((field) => ({
+          [field]: { [Op.iLike]: pattern },
+        })),
+        ...(words.length > 1
+          ? [
+              { userName: { [Op.iLike]: toPattern(compact, contains) } },
+              { [Op.and]: words.map(matchesAName) },
+            ]
+          : []),
       ],
     },
     order: [["userName", "ASC"]],
