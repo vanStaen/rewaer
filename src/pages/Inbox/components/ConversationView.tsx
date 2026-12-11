@@ -13,8 +13,8 @@ import type { TextAreaRef } from "antd/es/input/TextArea";
 import {
   ArrowLeftOutlined,
   CheckOutlined,
-  InboxOutlined,
   ClockCircleOutlined,
+  DeleteOutlined,
   InfoCircleOutlined,
   SendOutlined,
   StopOutlined,
@@ -238,7 +238,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
 
   const archive = () =>
     confirmDialog(modal.confirm, {
-      icon: <InboxOutlined />,
+      icon: <DeleteOutlined />,
       title: t("inbox.archiveConfirmTitle", { userName: user.userName }),
       content: t("inbox.archiveConfirmDescription"),
       okText: t("inbox.archive"),
@@ -308,9 +308,18 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
             onClick={archive}
             disabled={busy !== null}
             aria-label={t("inbox.archive")}
-            title={t("inbox.archive")}
           >
-            <InboxOutlined />
+            <DeleteOutlined />
+            {/* the short text on small screens */}
+            <span className="inboxThread__archiveLabel" aria-hidden="true">
+              {t("inbox.archive")}
+            </span>
+            <span
+              className="inboxThread__archiveLabel inboxThread__archiveLabel--short"
+              aria-hidden="true"
+            >
+              {t("inbox.archiveShort")}
+            </span>
           </button>
         )}
       </header>
@@ -363,7 +372,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
       {isArchived ? (
         <div className="inboxThread__archivedNotice">
           <p className="inboxThread__archivedText">
-            <InboxOutlined />
+            <DeleteOutlined />
             <span>{t("inbox.archivedNotice")}</span>
           </p>
           {thread.canWriteAgain && (

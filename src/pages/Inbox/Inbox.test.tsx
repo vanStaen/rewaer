@@ -440,8 +440,14 @@ describe("Inbox", () => {
         archived: true,
       });
       await renderAt("/inbox/bob");
+      const button = screen.getByRole("button", { name: "inbox.archive" });
+      // the long text, and the short one for small screens
+      expect(within(button).getByText("inbox.archive")).toBeInTheDocument();
+      expect(
+        within(button).getByText("inbox.archiveShort"),
+      ).toBeInTheDocument();
       await act(async () => {
-        fireEvent.click(screen.getByRole("button", { name: "inbox.archive" }));
+        fireEvent.click(button);
       });
       expect(mockConfirmTitles).toContain("inbox.archiveConfirmTitle:bob");
       expect(postArchiveConversation).toHaveBeenCalledWith(2);
