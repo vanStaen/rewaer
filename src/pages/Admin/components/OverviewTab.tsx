@@ -7,8 +7,14 @@ import { ColumnChart } from "../charts/ColumnChart";
 import { BarList } from "../charts/BarList";
 import { KpiTile } from "../charts/KpiTile";
 import {
+  RECENT_DAYS,
+  RecentlyActiveUsers,
+  recentlyActiveUsers,
+} from "./RecentlyActiveUsers";
+import {
   formatDay,
   formatGrowth,
+  formatLastSeen,
   formatMonth,
   formatNumber,
   formatPercent,
@@ -20,11 +26,12 @@ import { barListTable, seriesTable } from "../helpers/tables";
 interface TabProps {
   stats: AdminStats;
   timeline: MonthPoint[];
+  now: Date;
 }
 
 const short = (m: string) => formatMonth(m, true);
 
-export const OverviewTab: React.FC<TabProps> = ({ stats, timeline }) => {
+export const OverviewTab: React.FC<TabProps> = ({ stats, timeline, now }) => {
   const { kpis } = stats;
 
   const cumulative = [
@@ -52,6 +59,7 @@ export const OverviewTab: React.FC<TabProps> = ({ stats, timeline }) => {
     label: recencyLabel(b.key),
     value: b.count,
   }));
+  const recentUsers = recentlyActiveUsers(stats.users.list, now);
 
   return (
     <>
@@ -186,6 +194,19 @@ export const OverviewTab: React.FC<TabProps> = ({ stats, timeline }) => {
           table={barListTable(recencyRows, "Last seen")}
         >
           <BarList rows={recencyRows} color={VIZ.users} />
+        </ChartCard>
+        <ChartCard
+          title={`Online in the last ${RECENT_DAYS} days`}
+          subtitle={`${formatNumber(recentUsers.length)} ${recentUsers.length === 1 ? "user" : "users"}, most recent first`}
+          table={{
+            columns: ["User", "Last seen"],
+            rows: recentUsers.map((u) => [
+              u.userName,
+              formatLastSeen(u.lastActive, now),
+            ]),
+          }}
+        >
+          <RecentlyActiveUsers users={recentUsers} now={now} />
         </ChartCard>
       </div>
     </>

@@ -1577,3 +1577,41 @@
     grid-template-columns: 1fr;
   }
 }
+
+// Users online in the last 7 days (overview tab)
+.recentUsers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__time {
+    flex-shrink: 0;
+    color: var(--rw-text-muted);
+    font-size: 12px;
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--rw-text-muted);
+  }
+}
