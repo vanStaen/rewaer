@@ -1554,6 +1554,9 @@
     "invalidTitle": "Dieser Link ist ungültig",
     "invalidText": "Er ist vielleicht unvollständig, oder die E-Mail-Adresse des Kontos wurde geändert. Melde dich an, um deine E-Mail-Einstellungen in deinen Einstellungen zu verwalten.",
     "openSettings": "Meine Einstellungen öffnen",
+    "loadFailedTitle": "Deine E-Mail-Einstellungen konnten nicht geladen werden",
+    "loadFailedText": "Bei uns oder mit deiner Verbindung ist etwas schiefgelaufen. Dein Link ist in Ordnung: Bitte versuche es gleich noch einmal.",
+    "tryAgain": "Erneut versuchen",
     "backToRewaer": "Zurück zu Rewaer"
   }
 }

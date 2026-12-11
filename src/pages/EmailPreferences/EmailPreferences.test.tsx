@@ -14,6 +14,7 @@ import {
   unsubscribeFromAllEmails,
   updateEmailPreferences,
 } from "./emailPreferencesApi";
+import { ApiError } from "@helpers/errors";
 import { notifyError } from "@helpers/notifyError";
 
 jest.mock("react-i18next", () => ({
@@ -143,7 +144,9 @@ describe("EmailPreferences", () => {
   });
 
   it("says when the link is not valid", async () => {
-    (getEmailPreferences as jest.Mock).mockRejectedValue(new Error("404"));
+    (getEmailPreferences as jest.Mock).mockRejectedValue(
+      new ApiError("notFound", "This link is not valid", 404),
+    );
     renderPage("forged");
     expect(
       await screen.findByText("emailPreferences.invalidTitle"),
@@ -152,5 +155,39 @@ describe("EmailPreferences", () => {
     expect(
       screen.getByRole("link", { name: "emailPreferences.openSettings" }),
     ).toHaveAttribute("href", "/editsettings");
+  });
+
+  it("offers to try again when loading fails for another reason", async () => {
+    (getEmailPreferences as jest.Mock)
+      .mockRejectedValueOnce(new ApiError("server", "Server error", 500))
+      .mockResolvedValueOnce({ userName: "bob", settings });
+    renderPage();
+    expect(
+      await screen.findByText("emailPreferences.loadFailedTitle"),
+    ).toBeVisible();
+    expect(
+      screen.queryByText("emailPreferences.invalidTitle"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "emailPreferences.tryAgain" }),
+    );
+
+    expect(
+      await screen.findByRole("switch", {
+        name: "profile.settingSendEmailOnFriendRequest",
+      }),
+    ).toBeChecked();
+    expect(getEmailPreferences).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not call a link invalid when the server can't be reached", async () => {
+    (getEmailPreferences as jest.Mock).mockRejectedValue(
+      new ApiError("network"),
+    );
+    renderPage();
+    expect(
+      await screen.findByText("emailPreferences.loadFailedTitle"),
+    ).toBeVisible();
   });
 });
