@@ -263,20 +263,30 @@ describe("contactService.markThreadAsRead", () => {
 });
 
 describe("contactService.editMessage", () => {
-  it("saves the new text, trimmed", async () => {
+  it("saves the new text of an answer of the team, trimmed", async () => {
     Contactmessage.findOne.mockResolvedValue(
       created({ id: 4, text: "Helo", fromAdmin: true }),
     );
     const result = await contactService.editMessage("4", "  Hello ");
     expect(Contactmessage.update).toHaveBeenCalledWith(
       { text: "Hello" },
-      { where: { id: 4 } },
+      { where: { id: 4, fromAdmin: true } },
     );
     expect(result.message).toMatchObject({
       id: 4,
       text: "Hello",
       fromAdmin: true,
     });
+  });
+
+  it("refuses a message of a user or visitor", async () => {
+    Contactmessage.findOne.mockResolvedValue(
+      created({ id: 4, text: "Hi", fromAdmin: false }),
+    );
+    await expect(contactService.editMessage(4, "Hello")).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(Contactmessage.update).not.toHaveBeenCalled();
   });
 
   it("refuses an unknown message, an invalid id or an empty text", async () => {
@@ -295,17 +305,32 @@ describe("contactService.editMessage", () => {
 });
 
 describe("contactService.deleteMessage", () => {
-  it("deletes the message", async () => {
-    Contactmessage.destroy.mockResolvedValue(1);
+  it("deletes an answer of the team", async () => {
+    Contactmessage.findOne.mockResolvedValue(
+      created({ id: 4, fromAdmin: true }),
+    );
     await expect(contactService.deleteMessage("4")).resolves.toBe(true);
-    expect(Contactmessage.destroy).toHaveBeenCalledWith({ where: { id: 4 } });
+    expect(Contactmessage.destroy).toHaveBeenCalledWith({
+      where: { id: 4, fromAdmin: true },
+    });
+  });
+
+  it("refuses a message of a user or visitor", async () => {
+    Contactmessage.findOne.mockResolvedValue(
+      created({ id: 4, fromAdmin: false }),
+    );
+    await expect(contactService.deleteMessage(4)).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(Contactmessage.destroy).not.toHaveBeenCalled();
   });
 
   it("refuses an unknown message or an invalid id", async () => {
-    Contactmessage.destroy.mockResolvedValue(0);
+    Contactmessage.findOne.mockResolvedValue(null);
     await expect(contactService.deleteMessage(4)).rejects.toMatchObject({
       status: 404,
     });
     await expect(contactService.deleteMessage(-1)).rejects.toThrow(HttpError);
+    expect(Contactmessage.destroy).not.toHaveBeenCalled();
   });
 });

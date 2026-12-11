@@ -57,7 +57,10 @@ const data = {
         archived: false,
       },
       visitor: null,
-      messages: [message(1, "The app is great")],
+      messages: [
+        message(1, "The app is great"),
+        message(3, "Thanks Bob!", true),
+      ],
       unreadCount: 1,
       resolved: false,
     },
@@ -181,36 +184,62 @@ describe("ContactTab", () => {
     );
   });
 
-  it("edits a message of a thread", async () => {
+  it("offers to edit or delete the answers of the team only", async () => {
+    await renderTab();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
+    });
+    // One answer of the team, one message of the user
+    expect(
+      screen.getAllByRole("button", { name: "Edit message" }),
+    ).toHaveLength(1);
+    expect(
+      screen.getAllByRole("button", { name: "Delete message" }),
+    ).toHaveLength(1);
+    const userMessage = screen.getByText("The app is great").closest("li");
+    expect(userMessage?.querySelector("button")).toBeNull();
+  });
+
+  it("edits an answer of the team", async () => {
     await renderTab();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
     });
     fireEvent.click(screen.getByRole("button", { name: "Edit message" }));
     const field = screen.getByLabelText("Edit the message");
-    expect(field).toHaveValue("The app is great");
-    fireEvent.change(field, { target: { value: "The app is really great" } });
+    expect(field).toHaveValue("Thanks Bob!");
+    fireEvent.change(field, { target: { value: "Thanks a lot Bob!" } });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Save" }));
     });
-    expect(editContactMessage).toHaveBeenCalledWith(
-      1,
-      "The app is really great",
-    );
+    expect(editContactMessage).toHaveBeenCalledWith(3, "Thanks a lot Bob!");
     expect(screen.queryByLabelText("Edit the message")).not.toBeInTheDocument();
   });
 
-  it("deletes a message once confirmed", async () => {
+  it("cancels an edit with Escape", async () => {
+    await renderTab();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Edit message" }));
+    fireEvent.keyDown(screen.getByLabelText("Edit the message"), {
+      key: "Escape",
+    });
+    expect(screen.queryByLabelText("Edit the message")).not.toBeInTheDocument();
+    expect(editContactMessage).not.toHaveBeenCalled();
+  });
+
+  it("deletes an answer of the team once confirmed", async () => {
     await renderTab();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
     });
     fireEvent.click(screen.getByRole("button", { name: "Delete message" }));
     expect(
-      (await screen.findAllByText("Delete this message?"))[0],
+      (await screen.findAllByText("Delete this answer?"))[0],
     ).toBeInTheDocument();
     expect(deleteContactMessage).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-    await waitFor(() => expect(deleteContactMessage).toHaveBeenCalledWith(1));
+    await waitFor(() => expect(deleteContactMessage).toHaveBeenCalledWith(3));
   });
 });
