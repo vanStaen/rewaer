@@ -1,9 +1,10 @@
 import React from "react";
-import { Input, Select } from "antd";
+import { Select } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { lookCategory } from "@lib/data/categories";
 import { seasons } from "@lib/data/seasons";
+import { SuggestInput } from "@components/SuggestInput/SuggestInput";
 
 type Language = "en" | "de" | "fr";
 
@@ -12,6 +13,8 @@ interface LookDetailsCardProps {
   category?: string | null;
   season?: string | null;
   language: Language;
+  /** Titles the user already used, offered while typing */
+  titleSuggestions?: string[];
   onTitleChange: (value: string) => void;
   onCategoryChange?: (value: string | null) => void;
   onSeasonChange?: (value: string | null) => void;
@@ -35,6 +38,7 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
   category,
   season,
   language,
+  titleSuggestions = [],
   onTitleChange,
   onCategoryChange,
   onSeasonChange,
@@ -54,13 +58,13 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
         <label htmlFor="create-look-title" className="createLook__label">
           {t("createLook.title")}
         </label>
-        <Input
+        <SuggestInput
           id="create-look-title"
-          size="large"
           value={title}
           maxLength={120}
           placeholder={t("createLook.titlePlaceholder")}
-          onChange={(e) => onTitleChange(e.target.value)}
+          suggestions={titleSuggestions}
+          onChange={onTitleChange}
           className="createLook__input"
         />
       </div>
@@ -73,6 +77,8 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
           id="create-look-category"
           size="large"
           allowClear
+          showSearch
+          optionFilterProp="label"
           value={category ?? undefined}
           placeholder={t("looks.selectCategory")}
           options={toOptions(lookCategory, language)}
@@ -89,6 +95,8 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
           id="create-look-season"
           size="large"
           allowClear
+          showSearch
+          optionFilterProp="label"
           value={season ?? undefined}
           placeholder={t("looks.selectSeason")}
           options={toOptions(seasons, language)}

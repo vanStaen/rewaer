@@ -72,6 +72,10 @@ export const CreateLook: React.FC = observer(() => {
     if (itemsStore.items.length === 0 || itemsStore.isOutOfDate) {
       itemsStore.loadItems();
     }
+    // The user's looks feed the suggestions of the title field
+    if (!looksStore.looks?.length || looksStore.isOutOfDate) {
+      looksStore.loadLooks();
+    }
     return () => {
       if (pendingMediaIdRef.current) {
         deletePicture(pendingMediaIdRef.current, "looks");
@@ -123,6 +127,17 @@ export const CreateLook: React.FC = observer(() => {
           (!item.user?.id || parseInt(String(item.user.id)) === userStore.id),
       ),
     [itemsStore.items, userStore.id],
+  );
+
+  const titleSuggestions = useMemo(
+    () =>
+      (looksStore.looks ?? [])
+        .filter(
+          (look) =>
+            !look.user?.id || parseInt(String(look.user.id)) === userStore.id,
+        )
+        .map((look) => look.title),
+    [looksStore.looks, userStore.id],
   );
 
   const selectedItems = useMemo(
@@ -264,6 +279,7 @@ export const CreateLook: React.FC = observer(() => {
               category={category}
               season={season}
               language={language}
+              titleSuggestions={titleSuggestions}
               onTitleChange={setTitle}
               onCategoryChange={setCategory}
               onSeasonChange={setSeason}

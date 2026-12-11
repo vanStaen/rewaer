@@ -17,7 +17,7 @@ jest.mock("@stores/pageStore/pageStore.js", () => ({
   pageStore: { setMenuSelected: (key: string) => mockSetMenuSelected(key) },
 }));
 jest.mock("@stores/userStore/userStore.js", () => ({
-  userStore: { language: "en", gender: 1 },
+  userStore: { id: 1, language: "en", gender: 1 },
 }));
 jest.mock("@stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true, isCheckingAccess: false },
@@ -28,7 +28,17 @@ jest.mock("@helpers/picture/deletePicture", () => ({
 }));
 jest.mock("../itemApi", () => ({ createItem: jest.fn() }));
 jest.mock("../itemsStore", () => ({
-  itemsStore: { setIsOutOfDate: jest.fn(), loadItems: jest.fn() },
+  itemsStore: {
+    items: [
+      { id: 1, title: "Jeans", brand: "Levis", size: "M", user: { id: 1 } },
+      { id: 2, title: "Shirt", brand: "Lacoste", size: "L", user: { id: 1 } },
+      // Shared by someone else: not a suggestion
+      { id: 3, title: "Coat", brand: "Leonard", size: "S", user: { id: 2 } },
+    ],
+    isOutOfDate: false,
+    setIsOutOfDate: jest.fn(),
+    loadItems: jest.fn(),
+  },
 }));
 
 const renderPage = () =>
@@ -209,6 +219,25 @@ describe("AddItem", () => {
     fireEvent.click(submit());
     await waitFor(() => expect(submit()).toBeEnabled());
     expect(screen.queryByText("item detail page")).toBeNull();
+  });
+
+  it("suggests values the user already used for their items", async () => {
+    renderPage();
+    const brand = screen.getByLabelText("itemDetail.brand");
+    fireEvent.change(brand, { target: { value: "le" } });
+    expect(await screen.findByTitle("Levis")).toBeInTheDocument();
+    expect(screen.queryByTitle("Lacoste")).toBeNull();
+    expect(screen.queryByTitle("Leonard")).toBeNull();
+
+    fireEvent.click(screen.getByTitle("Levis"));
+    expect(brand).toHaveValue("Levis");
+  });
+
+  it("loads the items when they are out of date", () => {
+    itemsStore.isOutOfDate = true;
+    renderPage();
+    expect(itemsStore.loadItems).toHaveBeenCalled();
+    itemsStore.isOutOfDate = false;
   });
 
   it("deletes the unused upload when leaving", async () => {
