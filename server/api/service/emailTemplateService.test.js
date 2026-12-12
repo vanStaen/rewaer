@@ -104,6 +104,22 @@ describe("emailTemplateService.render", () => {
     expect(normal.body).not.toContain("waiting for you to accept it");
   });
 
+  it("shows the escaped start of the message when there is one", async () => {
+    const base = { ...vars, link: "https://rewaer.com/inbox/alice" };
+    const withPreview = await emailTemplateService.render("newMessage", {
+      ...base,
+      preview: "Hi <b>Bob</b> {{userName}}",
+    });
+    const without = await emailTemplateService.render("newMessage", {
+      ...base,
+      preview: "",
+    });
+    expect(withPreview.body).toContain(
+      "“Hi &lt;b&gt;Bob&lt;/b&gt; {{userName}}”",
+    );
+    expect(without.body).not.toContain("“");
+  });
+
   it("refuses an unknown template", async () => {
     await expect(emailTemplateService.render("nope")).rejects.toThrow(
       EmailTemplateError,
