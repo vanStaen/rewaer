@@ -1,4 +1,9 @@
 import "@testing-library/jest-dom";
+import { TextDecoder, TextEncoder } from "util";
+
+// jsdom does not provide TextEncoder / TextDecoder, which React Router 7
+// needs when it loads (browsers and Node have them)
+Object.assign(global, { TextDecoder, TextEncoder });
 
 // Server tests run in the "node" environment (no window): browser mocks
 // below are only installed when a window exists.
