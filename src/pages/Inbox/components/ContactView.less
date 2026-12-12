@@ -27,6 +27,31 @@
     border-top: 0;
   }
 
+  // The conversations resolved before the one shown
+  &__toggleEarlier {
+    display: block;
+    margin: 0 auto 12px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: @items-text-muted;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: @items-accent;
+    }
+  }
+
+  // Washed out, like an archived conversation
+  .inboxMessage&__earlier {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+  }
+
   // Out of sight, but still in the form for bots
   &__honeypot {
     position: absolute;

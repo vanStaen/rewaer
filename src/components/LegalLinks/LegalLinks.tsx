@@ -10,6 +10,7 @@ import {
   CONTACT_PAGE_PATH,
   LEGAL_PAGES,
 } from "@lib/data/legal";
+import { NEW_CONTACT_CONVERSATION_STATE } from "@pages/Inbox/contactApi";
 
 import "./LegalLinks.less";
 
@@ -29,8 +30,8 @@ const opensElsewhere = (event: MouseEvent) =>
  * Impressum, privacy policy, terms and contact: reachable from every page.
  * They open in a modal, over the current page; the links keep their own
  * page as href, for a new tab. "Contact" opens the conversation with rewaer
- * in the inbox once logged in, and the contact form in the modal for
- * visitors
+ * in the inbox once logged in (a new one, if the team resolved the last),
+ * and the contact form in the modal for visitors
  */
 export const LegalLinks: React.FC<LegalLinksProps> = observer(
   ({ className }) => {
@@ -58,7 +59,11 @@ export const LegalLinks: React.FC<LegalLinksProps> = observer(
           ))}
           <li>
             {authStore.hasAccess ? (
-              <Link className="legalLinks__link" to={CONTACT_INBOX_PATH}>
+              <Link
+                className="legalLinks__link"
+                to={CONTACT_INBOX_PATH}
+                state={NEW_CONTACT_CONVERSATION_STATE}
+              >
                 {t("legal.nav.contact")}
               </Link>
             ) : (

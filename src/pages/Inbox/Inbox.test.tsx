@@ -14,7 +14,11 @@ import {
   postMessage,
   postMessagesRead,
 } from "./messageApi";
-import { getContactThread, postContactMessage } from "./contactApi";
+import {
+  getContactThread,
+  NEW_CONTACT_CONVERSATION_STATE,
+  postContactMessage,
+} from "./contactApi";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -121,9 +125,9 @@ const thread = (overrides = {}) => ({
   ...overrides,
 });
 
-const renderAt = async (path: string) => {
+const renderAt = async (path: string, state?: unknown) => {
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={[{ pathname: path, state }]}>
       <Routes>
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/inbox/:userName" element={<Inbox />} />
@@ -434,6 +438,53 @@ describe("Inbox", () => {
       expect(screen.getByText("inbox.contact.notice")).toBeInTheDocument();
       const entry = screen.getByRole("link", { name: /@rewaer/ });
       expect(entry).not.toHaveClass("inboxEntry--archived");
+    });
+
+    it("starts a new conversation when opened from the contact link", async () => {
+      (getContactThread as jest.Mock).mockResolvedValue(resolvedThread);
+      await renderAt("/inbox/rewaer", NEW_CONTACT_CONVERSATION_STATE);
+      expect(screen.getByText("inbox.contact.intro")).toBeInTheDocument();
+      expect(screen.getByText("inbox.contact.notice")).toBeInTheDocument();
+      const messages = document.querySelector(
+        ".inboxThread__messages",
+      ) as HTMLElement;
+      expect(within(messages).queryByText("We fixed it!")).toBeNull();
+      expect(screen.queryByText("inbox.contact.resolvedNotice")).toBeNull();
+
+      (postContactMessage as jest.Mock).mockResolvedValue({});
+      fireEvent.change(screen.getByLabelText("inbox.placeholder"), {
+        target: { value: "A new question" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "inbox.send" }));
+      await act(async () => {});
+      expect(postContactMessage).toHaveBeenCalledWith("A new question");
+    });
+
+    it("shows the new conversation alone, the resolved one on demand", async () => {
+      (getContactThread as jest.Mock).mockResolvedValue([
+        ...resolvedThread,
+        {
+          id: 3,
+          text: "A new question",
+          fromAdmin: false,
+          read: false,
+          resolved: false,
+          createdAt: "2026-12-03T10:00:00Z",
+        },
+      ]);
+      await renderAt("/inbox/rewaer");
+      const messages = document.querySelector(
+        ".inboxThread__messages",
+      ) as HTMLElement;
+      expect(within(messages).getByText("A new question")).toBeInTheDocument();
+      expect(within(messages).queryByText("We fixed it!")).toBeNull();
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "inbox.contact.showEarlier" }),
+      );
+      expect(within(messages).getByText("We fixed it!")).toBeInTheDocument();
+      expect(screen.getByText("inbox.contact.resolved")).toBeInTheDocument();
+      expect(screen.getByLabelText("inbox.placeholder")).toBeInTheDocument();
     });
   });
 

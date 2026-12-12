@@ -54,6 +54,38 @@ export const postContactRead = async (): Promise<void> => {
 export const isContactResolved = (messages: ContactMessage[]): boolean =>
   messages.length > 0 && messages.every((m) => m.resolved);
 
+/** Router state of a link that starts a new conversation with rewaer */
+export interface ContactLinkState {
+  newContactConversation?: boolean;
+}
+
+/** The state to give a link to the contact conversation, to start anew */
+export const NEW_CONTACT_CONVERSATION_STATE: ContactLinkState = {
+  newContactConversation: true,
+};
+
+/**
+ * The contact thread split in the conversation shown (`current`) and the
+ * conversations the team resolved before it (`earlier`). A message written
+ * after a resolved one starts a new conversation. With `startNew`, a thread
+ * all resolved is in the past: the conversation shown is a new, empty one.
+ */
+export const splitContactThread = (
+  messages: ContactMessage[],
+  startNew = false,
+): { earlier: ContactMessage[]; current: ContactMessage[] } => {
+  if (isContactResolved(messages)) {
+    return startNew
+      ? { earlier: messages, current: [] }
+      : { earlier: [], current: messages };
+  }
+  const lastResolved = messages.findLastIndex((m) => m.resolved);
+  return {
+    earlier: messages.slice(0, lastResolved + 1),
+    current: messages.slice(lastResolved + 1),
+  };
+};
+
 /**
  * The contact conversation as an entry of the list of conversations, or
  * null while it has no message. Its id is negative: it's not a conversation
