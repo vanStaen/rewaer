@@ -39,7 +39,7 @@
 
   &__close {
     position: absolute;
-    top: 12px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
     right: 16px;
     display: inline-flex;
     align-items: center;
@@ -220,7 +220,7 @@
   // Top left of the screen, facing the close button
   &__position {
     position: absolute;
-    top: 22px;
+    top: calc(22px + env(safe-area-inset-top, 0px));
     left: 28px;
     color: @viewer-on-backdrop;
     font-size: 15px;
@@ -515,11 +515,12 @@
 @media (width <= 768px) {
   .inspirationViewer {
     display: block;
-    padding: 0;
+    // Starts below the status bar and the notch of iPhones
+    padding: env(safe-area-inset-top, 0) 0 0;
     background: @moodboard-surface;
 
     &__close {
-      top: 10px;
+      top: calc(10px + env(safe-area-inset-top, 0px));
       right: 10px;
       z-index: 3;
       width: 36px;
