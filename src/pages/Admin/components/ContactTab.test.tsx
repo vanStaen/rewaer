@@ -47,7 +47,8 @@ const data = {
   unreadCount: 2,
   threads: [
     {
-      key: "user-2",
+      key: "conversation-10",
+      id: 10,
       user: {
         id: 2,
         userName: "bob",
@@ -65,7 +66,8 @@ const data = {
       resolved: false,
     },
     {
-      key: "visitor-ann@example.com",
+      key: "conversation-11",
+      id: 11,
       user: null,
       visitor: { name: "Ann", email: "ann@example.com" },
       messages: [message(2, "How do I sign up?")],
@@ -134,14 +136,14 @@ describe("ContactTab", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
     });
-    expect(markContactThreadRead).toHaveBeenCalledWith("user-2");
+    expect(markContactThreadRead).toHaveBeenCalledWith("conversation-10");
     fireEvent.change(screen.getByLabelText("Answer"), {
       target: { value: "Thanks Bob!" },
     });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Send/ }));
     });
-    expect(replyToContact).toHaveBeenCalledWith(2, "Thanks Bob!");
+    expect(replyToContact).toHaveBeenCalledWith(10, "Thanks Bob!");
   });
 
   it("answers a visitor by email", async () => {
@@ -166,7 +168,10 @@ describe("ContactTab", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Mark as resolved/ }));
     });
-    expect(setContactThreadResolved).toHaveBeenCalledWith("user-2", true);
+    expect(setContactThreadResolved).toHaveBeenCalledWith(
+      "conversation-10",
+      true,
+    );
   });
 
   it("reopens a resolved thread", async () => {
@@ -179,9 +184,23 @@ describe("ContactTab", () => {
       fireEvent.click(screen.getByRole("button", { name: /Reopen/ }));
     });
     expect(setContactThreadResolved).toHaveBeenCalledWith(
-      "visitor-ann@example.com",
+      "conversation-11",
       false,
     );
+  });
+
+  it("does not answer in a resolved conversation", async () => {
+    (fetchAdminContact as jest.Mock).mockResolvedValue({
+      ...data,
+      threads: [{ ...data.threads[0], resolved: true }],
+    });
+    await renderTab();
+    fireEvent.click(screen.getByText("Resolved (1)"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
+    });
+    expect(screen.getByText(/reopen the conversation to answer/)).toBeVisible();
+    expect(screen.queryByLabelText("Answer")).toBeNull();
   });
 
   it("offers to edit or delete the answers of the team only", async () => {

@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Input, Spin } from "antd";
 import {
   ArrowLeftOutlined,
@@ -22,14 +22,13 @@ import { notifyError } from "@helpers/notifyError";
 import {
   CONTACT_MESSAGE_MAX_LENGTH,
   CONTACT_USERNAME,
-  ContactLinkState,
+  ContactConversation,
   ContactMessage,
-  getContactThread,
-  isContactResolved,
+  getContactConversations,
+  openContactConversation,
   postContactMessage,
   postContactRead,
   postVisitorContactMessage,
-  splitContactThread,
 } from "../contactApi";
 import { formatMessageTime } from "../helpers/formatMessageDate";
 import { renderMessageMarkdown } from "../helpers/messageMarkdown";
@@ -44,46 +43,47 @@ const REGEX_EMAIL = /^\w+([\.+-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,})+$/;
 interface ContactViewProps {
   /** A visitor gives a name and an email, and is answered by email */
   isVisitor?: boolean;
+  /** A resolved conversation, read only; else the open one (or a new one) */
+  conversationId?: number;
   /** Called when the list of conversations should be reloaded */
   onChange?: () => void;
 }
 
 /**
- * The conversation with "rewaer": the team. Looks like any conversation of
- * the inbox, but the messages go to the admin page, not to a user.
+ * A conversation with "rewaer": the team. Looks like any conversation of
+ * the inbox, but the messages go to the admin page, not to a user. Without
+ * `conversationId`, the open conversation, or a new one when the team
+ * resolved the last: the resolved ones are archived.
  */
 export const ContactView: React.FC<ContactViewProps> = ({
   isVisitor = false,
+  conversationId,
   onChange,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  // Opened from the "Contact" link: a resolved conversation is over, a new
-  // one starts
-  const startNew = !!(useLocation().state as ContactLinkState | null)
-    ?.newContactConversation;
   // Visitors only see the messages they sent from this page
-  const [messages, setMessages] = useState<ContactMessage[] | null>(
-    isVisitor ? [] : null,
-  );
+  const [visitorMessages, setVisitorMessages] = useState<ContactMessage[]>([]);
+  const [conversations, setConversations] = useState<
+    ContactConversation[] | null
+  >(null);
   const [error, setError] = useState<unknown>(null);
   const [text, setText] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [busy, setBusy] = useState(false);
-  const [showEarlier, setShowEarlier] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const loadedRef = useRef(false);
 
   const load = useCallback(async () => {
     if (isVisitor) return;
     try {
-      const data = await getContactThread();
-      setMessages(data);
+      const data = await getContactConversations();
+      setConversations(data);
       setError(null);
       loadedRef.current = true;
-      if (data.some((m) => m.fromAdmin && !m.read)) {
+      if (data.some((c) => c.messages.some((m) => m.fromAdmin && !m.read))) {
         await postContactRead();
         onChange?.();
       }
@@ -100,6 +100,27 @@ export const ContactView: React.FC<ContactViewProps> = ({
     return () => clearInterval(interval);
   }, [isVisitor, load]);
 
+  // The conversation shown: a resolved one, or the open one
+  const conversation = !conversations
+    ? undefined
+    : conversationId === undefined
+      ? openContactConversation(conversations)
+      : conversations.find((c) => c.id === conversationId);
+  const messages: ContactMessage[] | null = isVisitor
+    ? visitorMessages
+    : conversations && (conversation?.messages ?? []);
+  // Not a resolved conversation (anymore): the open one is at /inbox/rewaer
+  const leaveArchived =
+    !isVisitor &&
+    conversationId !== undefined &&
+    !!conversations &&
+    !conversation?.resolved;
+  useEffect(() => {
+    if (leaveArchived) {
+      navigate(`/inbox/${CONTACT_USERNAME}`, { replace: true });
+    }
+  }, [leaveArchived, navigate]);
+
   // Keep the last message in sight
   const messageCount = messages?.length ?? 0;
   useLayoutEffect(() => {
@@ -115,7 +136,7 @@ export const ContactView: React.FC<ContactViewProps> = ({
     );
   }
 
-  if (!messages) {
+  if (!messages || leaveArchived) {
     return (
       <div className="inboxThread inboxThread--centered">
         <Spin />
@@ -139,7 +160,7 @@ export const ContactView: React.FC<ContactViewProps> = ({
           text: content,
           honeypot,
         });
-        setMessages((current) => [...(current ?? []), message]);
+        setVisitorMessages((current) => [...current, message]);
       } else {
         await postContactMessage(content);
         await load();
@@ -163,42 +184,8 @@ export const ContactView: React.FC<ContactViewProps> = ({
   };
 
   const sentByVisitor = isVisitor && messages.length > 0;
-  // The conversations resolved before are hidden, until asked for
-  const { earlier, current } = splitContactThread(
-    messages,
-    !isVisitor && startNew,
-  );
   // Washed out and read only, like an archived conversation
-  const isResolved = !isVisitor && isContactResolved(current);
-
-  const renderMessage = (message: ContactMessage, isEarlier = false) => (
-    <li
-      key={message.id}
-      className={[
-        "inboxMessage",
-        message.fromAdmin ? "inboxMessage--theirs" : "inboxMessage--mine",
-        isEarlier ? "contactView__earlier" : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      <div className="inboxMessage__bubble">
-        {renderMessageMarkdown(message.text)}
-      </div>
-      <time className="inboxMessage__date" dateTime={String(message.createdAt)}>
-        {formatMessageTime(message.createdAt)}
-      </time>
-    </li>
-  );
-
-  const resolvedEvent = (key: string) => (
-    <li key={key} className="inboxMessage inboxMessage--event">
-      <span className="inboxMessage__event">
-        <CheckCircleOutlined />
-        {t("inbox.contact.resolved")}
-      </span>
-    </li>
-  );
+  const isResolved = !isVisitor && !!conversation?.resolved;
 
   return (
     <div
@@ -229,28 +216,39 @@ export const ContactView: React.FC<ContactViewProps> = ({
       </header>
 
       <div className="inboxThread__messages" ref={messagesRef}>
-        {earlier.length > 0 && (
-          <button
-            type="button"
-            className="contactView__toggleEarlier"
-            onClick={() => setShowEarlier((shown) => !shown)}
-            aria-expanded={showEarlier}
-          >
-            {showEarlier
-              ? t("inbox.contact.hideEarlier")
-              : t("inbox.contact.showEarlier")}
-          </button>
-        )}
-        {(showEarlier && earlier.length > 0) || current.length > 0 ? (
-          <ul className="inboxThread__list">
-            {showEarlier && earlier.map((m) => renderMessage(m, true))}
-            {showEarlier && earlier.length > 0 && resolvedEvent("earlier")}
-            {current.map((m) => renderMessage(m))}
-            {isResolved && resolvedEvent("current")}
-          </ul>
-        ) : null}
-        {current.length === 0 && (
+        {messages.length === 0 ? (
           <p className="inboxThread__noMessage">{t("inbox.contact.intro")}</p>
+        ) : (
+          <ul className="inboxThread__list">
+            {messages.map((message) => (
+              <li
+                key={message.id}
+                className={`inboxMessage ${
+                  message.fromAdmin
+                    ? "inboxMessage--theirs"
+                    : "inboxMessage--mine"
+                }`}
+              >
+                <div className="inboxMessage__bubble">
+                  {renderMessageMarkdown(message.text)}
+                </div>
+                <time
+                  className="inboxMessage__date"
+                  dateTime={String(message.createdAt)}
+                >
+                  {formatMessageTime(message.createdAt)}
+                </time>
+              </li>
+            ))}
+            {isResolved && (
+              <li className="inboxMessage inboxMessage--event">
+                <span className="inboxMessage__event">
+                  <CheckCircleOutlined />
+                  {t("inbox.contact.resolved")}
+                </span>
+              </li>
+            )}
+          </ul>
         )}
       </div>
 

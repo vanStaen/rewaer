@@ -112,7 +112,7 @@ router.post("/reports/:id/status", isAdmin, async (req, res) => {
   }
 });
 
-// Messages written to "rewaer" from the contact link, by thread
+// Messages written to "rewaer" from the contact link, by conversation
 router.get("/contact", isAdmin, async (req, res) => {
   try {
     res.status(200).json(await contactService.getAdminThreads());
@@ -121,7 +121,7 @@ router.get("/contact", isAdmin, async (req, res) => {
   }
 });
 
-// Mark a thread as read: { key }
+// Mark a conversation as read: { key }
 router.post("/contact/read", isAdmin, async (req, res) => {
   try {
     await contactService.markThreadAsRead(req.body?.key);
@@ -131,7 +131,7 @@ router.post("/contact/read", isAdmin, async (req, res) => {
   }
 });
 
-// Mark a thread as resolved, or reopen it: { key, resolved }
+// Mark a conversation as resolved, or reopen it: { key, resolved }
 router.post("/contact/resolve", isAdmin, async (req, res) => {
   try {
     await contactService.setThreadResolved(
@@ -144,12 +144,15 @@ router.post("/contact/resolve", isAdmin, async (req, res) => {
   }
 });
 
-// Answer a user: { userId, text }. Visitors are answered by email
+// Answer a user in an open conversation: { conversationId, text }.
+// Visitors are answered by email
 router.post("/contact/reply", isAdmin, async (req, res) => {
   try {
     res
       .status(201)
-      .json(await contactService.reply(req.body?.userId, req.body?.text));
+      .json(
+        await contactService.reply(req.body?.conversationId, req.body?.text),
+      );
   } catch (err) {
     sendHttpError(res, err);
   }

@@ -1009,9 +1009,7 @@
       "email": "Ton adresse e-mail",
       "resolved": "L'équipe rewaer a marqué cette conversation comme résolue.",
       "resolvedShort": "Résolue",
-      "resolvedNotice": "Cette conversation est résolue : tu ne peux plus y écrire.",
-      "showEarlier": "Afficher les conversations précédentes",
-      "hideEarlier": "Masquer les conversations précédentes"
+      "resolvedNotice": "Cette conversation est résolue : tu ne peux plus y écrire."
     }
   },
   "info": {

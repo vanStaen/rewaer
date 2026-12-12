@@ -6,10 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { authStore } from "@stores/authStore/authStore";
 import { ContactView } from "@pages/Inbox/components/ContactView";
-import {
-  CONTACT_USERNAME,
-  NEW_CONTACT_CONVERSATION_STATE,
-} from "@pages/Inbox/contactApi";
+import { CONTACT_USERNAME } from "@pages/Inbox/contactApi";
 
 import "@pages/Inbox/Inbox.less";
 import "./Contact.less";
@@ -22,15 +19,7 @@ export const Contact: React.FC = observer(() => {
   const { t } = useTranslation();
 
   if (authStore.hasAccess) {
-    // The page of the "Contact" link: a new conversation, if the last one
-    // was resolved
-    return (
-      <Navigate
-        to={`/inbox/${CONTACT_USERNAME}`}
-        state={NEW_CONTACT_CONVERSATION_STATE}
-        replace
-      />
-    );
+    return <Navigate to={`/inbox/${CONTACT_USERNAME}`} replace />;
   }
 
   if (authStore.isCheckingAccess) {

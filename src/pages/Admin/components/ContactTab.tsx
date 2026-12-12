@@ -192,7 +192,7 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
     if (!selected?.user || !text) return;
     setSending(true);
     try {
-      await replyToContact(selected.user.id, text);
+      await replyToContact(selected.id, text);
       setReply("");
       await load();
     } catch (e) {
@@ -454,7 +454,15 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
               ))}
             </ul>
 
-            {selected.user ? (
+            {selected.user && selected.resolved ? (
+              <div className="contactTab__reply">
+                <Alert
+                  type="info"
+                  showIcon
+                  message="Resolved: reopen the conversation to answer in it. If the user writes again, a new conversation starts."
+                />
+              </div>
+            ) : selected.user ? (
               <div className="contactTab__reply">
                 <Input.TextArea
                   value={reply}

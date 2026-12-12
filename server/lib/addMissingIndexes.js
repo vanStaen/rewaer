@@ -1,6 +1,7 @@
 /**
  * Indexes the queries of the profile rely on: the looks, items and
- * inspirations of a user, and their friends, followers and followed.
+ * inspirations of a user, and their friends, followers and followed. And
+ * the conversations with rewaer, of a user or a visitor, and their messages.
  * `users.userName` needs none: its unique constraint is one.
  */
 export const ADDED_INDEXES = [
@@ -11,6 +12,9 @@ export const ADDED_INDEXES = [
   { table: "usersfriends", fields: ["friendId"] },
   { table: "usersfollowers", fields: ["followerId"] },
   { table: "usersfollowers", fields: ["followedId"] },
+  { table: "contactmessages", fields: ["conversationId"] },
+  { table: "contactconversations", fields: ["userId"] },
+  { table: "contactconversations", fields: ["visitorEmail"] },
 ];
 
 const indexName = ({ table, fields }) =>

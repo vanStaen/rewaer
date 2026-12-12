@@ -1,10 +1,9 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 
 import { authStore } from "@stores/authStore/authStore";
 import { CONTACT_INBOX_PATH, CONTACT_PAGE_PATH } from "@lib/data/legal";
-import { NEW_CONTACT_CONVERSATION_STATE } from "@pages/Inbox/contactApi";
 import { LegalLinks } from "./LegalLinks";
 
 jest.mock("react-i18next", () => ({
@@ -37,23 +36,6 @@ describe("LegalLinks", () => {
     expect(
       screen.getByRole("link", { name: "legal.nav.contact" }),
     ).toHaveAttribute("href", CONTACT_INBOX_PATH);
-  });
-
-  it("starts a new conversation with rewaer from the contact link", () => {
-    mockAuth.hasAccess = true;
-    const InboxState = () => <p>{JSON.stringify(useLocation().state)}</p>;
-    render(
-      <MemoryRouter>
-        <Routes>
-          <Route path="/" element={<LegalLinks />} />
-          <Route path={CONTACT_INBOX_PATH} element={<InboxState />} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    fireEvent.click(screen.getByRole("link", { name: "legal.nav.contact" }));
-    expect(
-      screen.getByText(JSON.stringify(NEW_CONTACT_CONVERSATION_STATE)),
-    ).toBeInTheDocument();
   });
 
   it("links visitors to the legal pages and the contact page", () => {

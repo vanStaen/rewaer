@@ -1005,9 +1005,7 @@
       "email": "Deine E-Mail-Adresse",
       "resolved": "Das rewaer-Team hat diese Unterhaltung als gelöst markiert.",
       "resolvedShort": "Gelöst",
-      "resolvedNotice": "Diese Unterhaltung ist gelöst: Du kannst nicht mehr darin schreiben.",
-      "showEarlier": "Frühere Unterhaltungen anzeigen",
-      "hideEarlier": "Frühere Unterhaltungen ausblenden"
+      "resolvedNotice": "Diese Unterhaltung ist gelöst: Du kannst nicht mehr darin schreiben."
     }
   },
   "info": {

@@ -1,7 +1,10 @@
 import { apiJson, apiRequest } from "@helpers/api";
 import { ConversationListEntry } from "./messageApi";
 
-/** The name of the contact conversation, in the inbox (/inbox/rewaer) */
+/**
+ * The name of the conversations with rewaer, in the inbox: the open one at
+ * /inbox/rewaer, a resolved one at /inbox/rewaer/:conversationId
+ */
 export const CONTACT_USERNAME = "rewaer";
 
 /** Most characters a contact message can have (same as the server) */
@@ -13,9 +16,19 @@ export interface ContactMessage {
   /** An answer of the team, else written by the user or visitor */
   fromAdmin: boolean;
   read: boolean;
-  /** Marked as resolved by the team */
-  resolved?: boolean;
   createdAt: string;
+}
+
+/**
+ * A conversation with rewaer. Once the team marks it as resolved, it is
+ * read only: writing again starts a new conversation.
+ */
+export interface ContactConversation {
+  id: number;
+  resolved: boolean;
+  resolvedAt?: string | null;
+  /** Oldest first, never empty */
+  messages: ContactMessage[];
 }
 
 export interface VisitorContactInput {
@@ -26,10 +39,21 @@ export interface VisitorContactInput {
   honeypot?: string;
 }
 
-/** The contact conversation of the logged-in user, oldest first */
-export const getContactThread = async (): Promise<ContactMessage[]> =>
-  (await apiJson<{ messages: ContactMessage[] }>("/contactmessage", "GET"))
-    .messages ?? [];
+/** The conversations of the logged-in user with rewaer, oldest first */
+export const getContactConversations = async (): Promise<
+  ContactConversation[]
+> =>
+  (
+    await apiJson<{ conversations: ContactConversation[] }>(
+      "/contactmessage",
+      "GET",
+    )
+  ).conversations ?? [];
+
+/** The conversation the user writes in: at most one is not resolved */
+export const openContactConversation = (
+  conversations: ContactConversation[],
+): ContactConversation | undefined => conversations.find((c) => !c.resolved);
 
 export const postContactMessage = async (
   text: string,
@@ -48,80 +72,51 @@ export const postContactRead = async (): Promise<void> => {
 };
 
 /**
- * Whether the team marked the contact conversation as resolved: all its
- * messages are. A new message reopens it.
+ * The id of a conversation with rewaer in the list of conversations:
+ * negative, as it is not a conversation between users
  */
-export const isContactResolved = (messages: ContactMessage[]): boolean =>
-  messages.length > 0 && messages.every((m) => m.resolved);
-
-/** Router state of a link that starts a new conversation with rewaer */
-export interface ContactLinkState {
-  newContactConversation?: boolean;
-}
-
-/** The state to give a link to the contact conversation, to start anew */
-export const NEW_CONTACT_CONVERSATION_STATE: ContactLinkState = {
-  newContactConversation: true,
-};
+export const contactEntryId = (conversationId: number): number =>
+  -conversationId;
 
 /**
- * The contact thread split in the conversation shown (`current`) and the
- * conversations the team resolved before it (`earlier`). A message written
- * after a resolved one starts a new conversation. With `startNew`, a thread
- * all resolved is in the past: the conversation shown is a new, empty one.
+ * The conversations with rewaer as entries of the list of conversations.
+ * The resolved ones are listed with the archived conversations.
  */
-export const splitContactThread = (
-  messages: ContactMessage[],
-  startNew = false,
-): { earlier: ContactMessage[]; current: ContactMessage[] } => {
-  if (isContactResolved(messages)) {
-    return startNew
-      ? { earlier: messages, current: [] }
-      : { earlier: [], current: messages };
-  }
-  const lastResolved = messages.findLastIndex((m) => m.resolved);
-  return {
-    earlier: messages.slice(0, lastResolved + 1),
-    current: messages.slice(lastResolved + 1),
-  };
-};
-
-/**
- * The contact conversation as an entry of the list of conversations, or
- * null while it has no message. Its id is negative: it's not a conversation
- * between users.
- */
-export const contactListEntry = (
-  messages: ContactMessage[],
+export const contactListEntries = (
+  conversations: ContactConversation[],
   myId: number | null,
-): ConversationListEntry | null => {
-  const last = messages.at(-1);
-  if (!last) return null;
+): ConversationListEntry[] => {
   const me = Number(myId);
   // Not a user: an id no user has
   const rewaerId = -1;
-  return {
-    id: -1,
-    status: "accepted",
-    requesterId: me,
-    isRequest: false,
-    isWaiting: false,
-    // Resolved: listed with the archived conversations
-    archived: isContactResolved(messages),
-    user: {
-      id: rewaerId,
-      userName: CONTACT_USERNAME,
-      firstName: CONTACT_USERNAME,
-    },
-    lastMessage: {
-      id: last.id,
-      conversationId: -1,
-      senderId: last.fromAdmin ? rewaerId : me,
-      recipientId: last.fromAdmin ? me : rewaerId,
-      text: last.text,
-      read: last.read,
-      createdAt: last.createdAt,
-    },
-    unreadCount: messages.filter((m) => m.fromAdmin && !m.read).length,
-  };
+  return conversations
+    .filter((conversation) => conversation.messages.length > 0)
+    .map((conversation) => {
+      const last = conversation.messages[conversation.messages.length - 1];
+      const id = contactEntryId(conversation.id);
+      return {
+        id,
+        status: "accepted",
+        requesterId: me,
+        isRequest: false,
+        isWaiting: false,
+        archived: conversation.resolved,
+        user: {
+          id: rewaerId,
+          userName: CONTACT_USERNAME,
+          firstName: CONTACT_USERNAME,
+        },
+        lastMessage: {
+          id: last.id,
+          conversationId: id,
+          senderId: last.fromAdmin ? rewaerId : me,
+          recipientId: last.fromAdmin ? me : rewaerId,
+          text: last.text,
+          read: last.read,
+          createdAt: last.createdAt,
+        },
+        unreadCount: conversation.messages.filter((m) => m.fromAdmin && !m.read)
+          .length,
+      };
+    });
 };

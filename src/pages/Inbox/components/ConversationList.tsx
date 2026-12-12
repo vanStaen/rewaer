@@ -48,9 +48,13 @@ export const ConversationList: React.FC<ConversationListProps> = ({
     const { user, lastMessage, unreadCount } = conversation;
     const isArchived = !!conversation.archived;
     const isContact = conversation.id < 0 && user.userName === CONTACT_USERNAME;
-    // An archived conversation between users has its own page; the
-    // conversation with rewaer has one page, resolved or not
-    const archivedId = isArchived && !isContact ? conversation.id : undefined;
+    // An archived conversation has its own page; a resolved conversation
+    // with rewaer too (its entry id is minus its own)
+    const archivedId = !isArchived
+      ? undefined
+      : isContact
+        ? -conversation.id
+        : conversation.id;
     const isSelected =
       user.userName === selectedUserName &&
       archivedId === selectedConversationId;

@@ -8,6 +8,9 @@ import { User } from "./models/User.js";
 import { widenSettingsColumns } from "./lib/widenSettingsColumns.js";
 import { addMissingColumns } from "./lib/addMissingColumns.js";
 import { addMissingIndexes } from "./lib/addMissingIndexes.js";
+import { attachContactConversations } from "./lib/attachContactConversations.js";
+import { Contactmessage } from "./models/Contactmessage.js";
+import { Contactconversation } from "./models/Contactconversation.js";
 import isAuth, { rejectInvalidBearer } from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
@@ -130,6 +133,12 @@ db.sequelize
   .then((added) => {
     if (added.length) {
       console.log(`Added missing indexes: ${added}`);
+    }
+    return attachContactConversations(Contactmessage, Contactconversation);
+  })
+  .then((created) => {
+    if (created) {
+      console.log(`Put contact messages in ${created} conversations`);
     }
   })
   .catch((error) => console.error("Database setup failed:", error));
