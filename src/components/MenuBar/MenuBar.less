@@ -292,6 +292,11 @@
     background: @items-border;
   }
 
+  // No install button: avoid two dividers stacked on top of each other
+  .menu__dropdownA2hs:empty + .menu__dropdownDivider {
+    display: none;
+  }
+
   .menu__dropdownSpinner {
     display: flex;
     justify-content: center;
