@@ -6,9 +6,15 @@
   // Room for the status bar and the notch on iPhones (iOS app, or the web
   // app added to the home screen): 0 in a normal browser tab
   --safeAreaTop: env(safe-area-inset-top, 0px);
+  // With a status bar above it, the bar needs less room of its own: the
+  // bottom of the safe area is empty, so the bar starts a little into it and
+  // is a little shorter. 0 in a normal browser tab, 12px on iPhones
+  --safeAreaTrim: min(var(--safeAreaTop), 12px);
   // What the menu covers at the top of the screen: pages, sticky headers
   // and banners use it to start below the menu
-  --menuHeight: calc(var(--menuBarHeight) + var(--safeAreaTop));
+  --menuHeight: calc(
+    var(--menuBarHeight) + var(--safeAreaTop) - var(--safeAreaTrim)
+  );
 
   @media (width <= 800px) {
     --menuBarHeight: 64px;
@@ -30,8 +36,8 @@
   height: var(--menuHeight);
   // The bar's content starts below the status bar, and clear of the notch
   // in landscape; the background still fills the area behind them
-  padding: var(--safeAreaTop) env(safe-area-inset-right, 0) 0
-    env(safe-area-inset-left, 0);
+  padding: calc(var(--safeAreaTop) - var(--safeAreaTrim) / 2)
+    env(safe-area-inset-right, 0) 0 env(safe-area-inset-left, 0);
   background: @items-surface;
   border-bottom: 1px solid @items-border;
   color: @items-text;
