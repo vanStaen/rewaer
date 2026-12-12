@@ -150,7 +150,9 @@
     "myAccount": "My account",
     "help": "Help",
     "admin": "Admin",
-    "inbox": "Messages"
+    "inbox": "Messages",
+    "contact": "Contact rewaer",
+    "helpFaq": "Help & FAQ"
   },
   "profile": {
     "hello": "Hello",

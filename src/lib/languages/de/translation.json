@@ -149,7 +149,9 @@
     "myAccount": "Mein Konto",
     "help": "Hilfe",
     "admin": "Admin",
-    "inbox": "Nachrichten"
+    "inbox": "Nachrichten",
+    "contact": "rewaer kontaktieren",
+    "helpFaq": "Hilfe & FAQ"
   },
   "profile": {
     "hello": "Hallo",
