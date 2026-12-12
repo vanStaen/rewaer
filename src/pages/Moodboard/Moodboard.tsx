@@ -1,4 +1,9 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, {
+  startTransition,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import { observer } from "mobx-react";
 import { Button, Segmented, Select, Spin, notification } from "antd";
 import { EyeOutlined, PlusOutlined } from "@ant-design/icons";
@@ -157,7 +162,12 @@ export const Moodboard: React.FC = observer(() => {
         if (neighbour) showInspiration(neighbour.id);
         else closeViewer();
       }
-      setInspirations((prev) => prev.filter((i) => i.id !== inspiration.id));
+      // React Router applies the URL change above in a transition: remove the
+      // inspiration in the same transition, so that the viewer goes straight
+      // to the next one instead of closing and opening again
+      startTransition(() => {
+        setInspirations((prev) => prev.filter((i) => i.id !== inspiration.id));
+      });
       notification.success({
         message: t("moodboard.deleted"),
         placement: "bottomRight",
