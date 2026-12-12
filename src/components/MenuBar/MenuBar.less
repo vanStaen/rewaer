@@ -1,10 +1,17 @@
 @import url("../../pages/Items/itemsTokens.less");
 
 :root {
-  --menuHeight: 80px;
+  // Height of the bar's content
+  --menuBarHeight: 80px;
+  // Room for the status bar and the notch on iPhones (iOS app, or the web
+  // app added to the home screen): 0 in a normal browser tab
+  --safeAreaTop: env(safe-area-inset-top, 0px);
+  // What the menu covers at the top of the screen: pages, sticky headers
+  // and banners use it to start below the menu
+  --menuHeight: calc(var(--menuBarHeight) + var(--safeAreaTop));
 
   @media (width <= 800px) {
-    --menuHeight: 64px;
+    --menuBarHeight: 64px;
   }
 }
 
@@ -21,6 +28,10 @@
   z-index: 10;
   width: 100%;
   height: var(--menuHeight);
+  // The bar's content starts below the status bar, and clear of the notch
+  // in landscape; the background still fills the area behind them
+  padding: var(--safeAreaTop) env(safe-area-inset-right, 0) 0
+    env(safe-area-inset-left, 0);
   background: @items-surface;
   border-bottom: 1px solid @items-border;
   color: @items-text;
