@@ -1,6 +1,7 @@
 node_modules/
 build/
 build-native/
+ios/
 dist/
 *.min.js
 *.min.css
