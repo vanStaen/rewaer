@@ -12,13 +12,28 @@ import {
 } from "../tokenStore";
 import type { WindowWithCapacitor } from "@type/platformTypes";
 
-jest.mock("capacitor-secure-storage-plugin", () => ({
-  SecureStoragePlugin: {
+// Like Capacitor's registerPlugin(), the plugin is a Proxy that answers any
+// property with a native method, `then` included: awaiting the plugin itself
+// would call "SecureStoragePlugin.then()", which fails and never settles.
+jest.mock("capacitor-secure-storage-plugin", () => {
+  const methods: Record<string, jest.Mock> = {
     get: jest.fn(),
     set: jest.fn(),
     remove: jest.fn(),
-  },
-}));
+  };
+  return {
+    SecureStoragePlugin: new Proxy(methods, {
+      get: (target, prop) =>
+        typeof prop === "string" && prop in target
+          ? target[prop]
+          : () => {
+              throw new Error(
+                `"SecureStoragePlugin.${String(prop)}()" is not implemented on ios`,
+              );
+            },
+    }),
+  };
+});
 
 const win = window as WindowWithCapacitor;
 const KEY = "rewaer.authTokens";
