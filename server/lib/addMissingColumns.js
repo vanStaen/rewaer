@@ -32,6 +32,7 @@ export const ADDED_COLUMNS = {
   },
   users: {
     emojiUsage: { type: DataTypes.TEXT, allowNull: true, defaultValue: "{}" },
+    archivedAt: { type: DataTypes.DATE, allowNull: true },
   },
   looks: {
     stylistId: { type: DataTypes.INTEGER, allowNull: true },

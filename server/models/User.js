@@ -74,6 +74,11 @@ export const User = sequelize.sequelize.define("user", {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
   },
+  // When the account was archived: it is deleted for good 30 days later
+  archivedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
   usernameChange: {
     type: DataTypes.INTEGER,
     defaultValue: 0,

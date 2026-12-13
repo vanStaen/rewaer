@@ -9,6 +9,8 @@ import { Usersfollower } from "../../models/Usersfollower.js";
 import { Notification } from "../../models/Notification.js";
 import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
+import { Usersblock } from "../../models/Usersblock.js";
+import { Userreport } from "../../models/Userreport.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 
 const model = () => ({
@@ -27,6 +29,8 @@ jest.mock("../../models/Usersfollower.js", () => ({ Usersfollower: model() }));
 jest.mock("../../models/Notification.js", () => ({ Notification: model() }));
 jest.mock("../../models/Conversation.js", () => ({ Conversation: model() }));
 jest.mock("../../models/Message.js", () => ({ Message: model() }));
+jest.mock("../../models/Usersblock.js", () => ({ Usersblock: model() }));
+jest.mock("../../models/Userreport.js", () => ({ Userreport: model() }));
 jest.mock("../../models/Honeypot.js", () => ({ Honeypot: {} }));
 jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
   deleteFileFromS3: jest.fn(),
@@ -51,6 +55,8 @@ const allModels = [
   Notification,
   Conversation,
   Message,
+  Usersblock,
+  Userreport,
 ];
 const resetModels = () =>
   allModels.forEach((m) => Object.values(m).forEach((f) => f.mockReset()));
@@ -65,7 +71,7 @@ describe("adminService.setArchived", () => {
       archived: true,
     });
     expect(User.update).toHaveBeenCalledWith(
-      { archived: true },
+      { archived: true, archivedAt: expect.any(Date) },
       { where: { id: 5 } },
     );
   });
@@ -74,7 +80,7 @@ describe("adminService.setArchived", () => {
     User.update.mockResolvedValue([1]);
     await adminService.setArchived(5, false);
     expect(User.update).toHaveBeenCalledWith(
-      { archived: false },
+      { archived: false, archivedAt: null },
       { where: { id: 5 } },
     );
   });
@@ -152,6 +158,14 @@ describe("adminService.deleteUser", () => {
     expect(Usersfollower.destroy).toHaveBeenCalledTimes(1);
     expect(Message.destroy).toHaveBeenCalledTimes(1);
     expect(Conversation.destroy).toHaveBeenCalledTimes(1);
+    expect(Usersblock.destroy).toHaveBeenCalledWith({
+      where: { [Op.or]: [{ blockerId: 4 }, { blockedId: 4 }] },
+      transaction: "tx",
+    });
+    expect(Userreport.destroy).toHaveBeenCalledWith({
+      where: { [Op.or]: [{ reporterId: 4 }, { reportedId: 4 }] },
+      transaction: "tx",
+    });
     // likes, dislikes, sharedWith on items; likes, dislikes, items on
     // looks, and their name on the looks they styled for others
     expect(Item.update).toHaveBeenCalledTimes(3);
@@ -258,7 +272,24 @@ describe("adminService archived accounts", () => {
     expect(where).toEqual({
       archived: true,
       id: { [Op.ne]: 1 },
-      updatedAt: { [Op.lte]: daysAgo(60) },
+      [Op.or]: [
+        { archivedAt: { [Op.lte]: daysAgo(60) } },
+        { archivedAt: null, updatedAt: { [Op.lte]: daysAgo(60) } },
+      ],
+    });
+  });
+
+  it("counts by the archive date, when there is one", async () => {
+    User.findAll.mockResolvedValue([
+      // Archived 10 days ago, then changed (e.g. by the admin) yesterday
+      { id: 2, archivedAt: daysAgo(10), updatedAt: daysAgo(1) },
+      { id: 3, archivedAt: daysAgo(45), updatedAt: daysAgo(1) },
+      // Archived before the archive date was stored
+      { id: 4, archivedAt: null, updatedAt: daysAgo(40) },
+    ]);
+    await expect(adminService.countArchived(NOW)).resolves.toEqual({
+      total: 3,
+      counts: { 30: 2, 60: 0, 120: 0, 365: 0 },
     });
   });
 
