@@ -129,4 +129,23 @@ describe("MenuBar", () => {
     fireEvent.click(screen.getByText("menu.logout"));
     expect(authStore.logout).toHaveBeenCalled();
   });
+
+  it("shows contact rewaer and help & faq entries", () => {
+    render(<MenuBar />);
+    fireEvent.click(screen.getByRole("button", { name: /menu.myAccount/ }));
+    expect(
+      screen.getByRole("menuitem", { name: /menu.contact/ }),
+    ).toHaveAttribute("href", "/inbox/rewaer");
+    expect(
+      screen.getByRole("menuitem", { name: /menu.helpFaq/ }),
+    ).toHaveAttribute("href", "/help");
+    const entries = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent);
+    expect(entries.slice(-3)).toEqual([
+      "menu.contact",
+      "menu.helpFaq",
+      "menu.logout",
+    ]);
+  });
 });

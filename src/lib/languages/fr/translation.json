@@ -150,7 +150,9 @@
     "myAccount": "Mon compte",
     "help": "Aide",
     "admin": "Admin",
-    "inbox": "Messages"
+    "inbox": "Messages",
+    "contact": "Contacter rewaer",
+    "helpFaq": "Aide & FAQ"
   },
   "profile": {
     "hello": "Bonjour",
@@ -1574,5 +1576,130 @@
     "loadFailedText": "Un problème est survenu de notre côté ou avec ta connexion. Ton lien est bon : réessaie dans un instant.",
     "tryAgain": "Réessayer",
     "backToRewaer": "Retour à Rewaer"
+  },
+  "help": {
+    "title": "Aide & FAQ",
+    "subtitle": "Les réponses aux questions les plus fréquentes sur Rewaer. Vous ne trouvez pas ce que vous cherchez ? Écrivez-nous en bas de la page.",
+    "tocLabel": "Rubriques d'aide",
+    "sections": {
+      "start": {
+        "title": "Premiers pas",
+        "what": {
+          "q": "Qu'est-ce que Rewaer ?",
+          "a": "Rewaer est une application de garde-robe construite autour d'une idée : porter à nouveau ce que vous avez déjà. Vous cataloguez vos pièces, composez des looks avec elles, rassemblez de l'inspiration sur votre moodboard et partagez votre garde-robe avec vos amis."
+        },
+        "install": {
+          "q": "Puis-je installer Rewaer sur mon téléphone ?",
+          "a": "Oui. Si votre navigateur le permet, choisissez « Download App » dans le menu de votre compte pour ajouter Rewaer à votre écran d'accueil. Si l'option n'apparaît pas, Rewaer est déjà installé ou votre navigateur ne le propose pas : vous pouvez toujours ajouter la page à votre écran d'accueil depuis le menu de votre navigateur."
+        },
+        "language": {
+          "q": "Comment changer de langue ?",
+          "a": "Rewaer est disponible en anglais, en allemand et en français. Choisissez votre langue dans vos paramètres, rubrique Affichage."
+        },
+        "theme": {
+          "q": "Y a-t-il un mode sombre ?",
+          "a": "Oui. Dans vos paramètres, rubrique Affichage, choisissez Clair, Sombre ou Système. Avec Système, Rewaer suit le réglage de votre ordinateur ou de votre téléphone et change automatiquement quand il change."
+        }
+      },
+      "wardrobe": {
+        "title": "Pièces, looks et moodboard",
+        "addItem": {
+          "q": "Comment ajouter une pièce ?",
+          "a": "Allez dans Pièces et ajoutez une nouvelle pièce avec sa photo. Un fond uni la rend plus facile à repérer, et vous pouvez recadrer la photo ou en retirer le fond plus tard. Ajoutez ensuite sa catégorie, sa marque, sa taille, ses couleurs, sa matière et même l'endroit où vous la rangez."
+        },
+        "missingInfo": {
+          "q": "Que signifie le badge d'informations manquantes ?",
+          "a": "Les looks et les pièces auxquels il manque des informations utiles ont un badge sur leur carte. Pour les looks : catégorie et saison. Pour les pièces : catégorie, marque, taille, couleurs et motif. La modification rapide vous aide à tout compléter en quelques minutes, et vous pouvez désactiver ces rappels dans vos paramètres."
+        },
+        "createLook": {
+          "q": "Comment créer un look ?",
+          "a": "Partez d'une photo de ce que vous portez, ou choisissez des pièces de votre garde-robe. Donnez au look une catégorie et une saison pour le retrouver quand vous en avez besoin. Depuis n'importe quelle pièce, vous pouvez aussi commencer un nouveau look autour d'elle."
+        },
+        "archive": {
+          "q": "Quelle différence entre archiver et supprimer ?",
+          "a": "Les looks et les pièces archivés sont mis de côté, pas supprimés : ils restent dans votre historique sans encombrer votre garde-robe, et ne sont jamais affichés sur votre profil. Vous choisissez dans vos paramètres s'ils apparaissent encore sur vos propres pages Looks et Pièces. La suppression les retire définitivement."
+        },
+        "status": {
+          "q": "Puis-je suivre ce que devient une pièce ?",
+          "a": "Oui. Donnez un statut à chaque pièce : disponible, prêtée, à vendre ou vendue. Quand vous prêtez une pièce à un ami, marquez-la comme prêtée et vous saurez toujours où elle est."
+        },
+        "moodboard": {
+          "q": "À quoi sert le moodboard ?",
+          "a": "Vous avez vu une tenue qui vous plaît ? Enregistrez la photo sur votre moodboard, avec un lien et une note. Essayez ensuite de la recréer avec les pièces que vous avez déjà plutôt que de les acheter."
+        },
+        "assistant": {
+          "q": "Que fait l'assistant ?",
+          "a": "L'assistant compose de nouveaux looks à la volée, à partir de votre propre garde-robe. Dites-lui ce que vous cherchez, par exemple des pièces oubliées ou vos favorites, et la saison."
+        }
+      },
+      "friends": {
+        "title": "Amis et partage",
+        "friendsFollow": {
+          "q": "Quelle différence entre un ami et une personne que je suis ?",
+          "a": "Vous pouvez suivre toutes les personnes dont le style vous plaît. Les amis ont un accès plus large : vous choisissez dans vos paramètres s'ils peuvent aussi voir vos looks et vos pièces privés."
+        },
+        "shareItem": {
+          "q": "Comment partager une pièce avec un ami ?",
+          "a": "Partagez une pièce avec les amis de votre choix. Ils peuvent l'utiliser dans leurs propres looks, et vous l'emprunter dans la vraie vie."
+        },
+        "inspiration": {
+          "q": "Puis-je envoyer une inspiration à un ami ?",
+          "a": "Oui. Depuis son profil, envoyez-lui la photo d'un look qui pourrait lui aller, avec un lien ou une note. Elle arrive sur son moodboard. Certains utilisateurs n'acceptent les inspirations que de leurs amis."
+        },
+        "messages": {
+          "q": "Comment envoyer un message ?",
+          "a": "Ouvrez Messages avec l'icône d'enveloppe du menu, ou écrivez à quelqu'un depuis son profil."
+        }
+      },
+      "privacy": {
+        "title": "Confidentialité et sécurité",
+        "visibility": {
+          "q": "Qui peut voir mes looks et mes pièces ?",
+          "a": "Chaque pièce et chaque look peut être public ou privé. Les looks et les pièces privés sont toujours cachés aux autres utilisateurs, sauf si vous choisissez de les montrer à vos amis."
+        },
+        "hideProfile": {
+          "q": "Puis-je cacher mon profil aux personnes que je ne connais pas ?",
+          "a": "Oui. Dans vos paramètres de confidentialité, vous pouvez cacher votre compte à toute personne qui n'est pas votre amie : elle ne voit alors que votre nom et votre avatar, et vos looks, vos pièces, votre moodboard et votre réseau lui sont cachés."
+        },
+        "hideSearch": {
+          "q": "Puis-je retirer mes looks et mes pièces des résultats de recherche ?",
+          "a": "Oui. Dans vos paramètres de confidentialité, vous pouvez cacher vos looks, vos pièces, ou les deux, des résultats de recherche des personnes qui ne sont pas vos amies. Vos amis les trouvent toujours."
+        },
+        "block": {
+          "q": "Comment bloquer quelqu'un ?",
+          "a": "Ouvrez son profil et choisissez Bloquer. Vous ne serez plus amis et ne vous suivrez plus, et cette personne ne pourra plus voir vos looks et vos pièces, vous suivre ni vous envoyer de demande d'ami. Elle n'est pas prévenue. Vous pouvez la débloquer à tout moment dans vos paramètres."
+        },
+        "report": {
+          "q": "Comment signaler un utilisateur ?",
+          "a": "Ouvrez son profil, choisissez Signaler et dites-nous pourquoi. Votre signalement est confidentiel : l'utilisateur signalé ne saura pas qui l'a envoyé. Nous examinons chaque signalement et pouvons retirer des contenus ou suspendre le compte."
+        }
+      },
+      "account": {
+        "title": "Votre compte",
+        "password": {
+          "q": "J'ai oublié mon mot de passe. Que faire ?",
+          "a": "Sur la page de connexion, choisissez « Mot de passe oublié ? » et nous vous enverrons par e-mail un lien pour en choisir un nouveau. Une fois connecté, vous pouvez aussi demander ce lien dans vos paramètres, rubrique Compte."
+        },
+        "username": {
+          "q": "Puis-je changer mon nom d'utilisateur ?",
+          "a": "Oui, dans vos paramètres, mais un nombre limité de fois seulement. Votre nom d'utilisateur fait partie de l'adresse de votre profil et de vos pages publiques de looks et de pièces : le changer change donc ces liens."
+        },
+        "notifications": {
+          "q": "Comment choisir les e-mails que je reçois ?",
+          "a": "Choisissez-les dans vos paramètres, rubrique Notifications par e-mail : par exemple quand vous recevez une demande d'ami ou un nouveau message."
+        },
+        "deleteAccount": {
+          "q": "Comment supprimer mon compte ?",
+          "a": "Dans vos paramètres, rubrique Zone de danger. Votre compte est d'abord archivé, puis supprimé au bout de 30 jours, sauf si vous vous reconnectez."
+        }
+      }
+    },
+    "contact": {
+      "title": "Besoin d'aide supplémentaire ?",
+      "text": "Vous n'avez pas trouvé votre réponse, ou vous avez une idée pour Rewaer ? Écrivez-nous, nous lisons chaque message.",
+      "button": "Contacter rewaer",
+      "email": "Ou écrivez-nous à"
+    },
+    "about": "En savoir plus sur Rewaer"
   }
 }

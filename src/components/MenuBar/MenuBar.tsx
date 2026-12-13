@@ -17,6 +17,8 @@ import {
   SkinOutlined,
   BulbOutlined,
   RobotOutlined,
+  MessageOutlined,
+  ReadOutlined,
 } from "@ant-design/icons";
 
 import { authStore } from "@stores/authStore/authStore.js";
@@ -27,6 +29,7 @@ import { AddToHomeScreen } from "../AddToHomeScreen/AddToHomeScreen";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { isAdminUser } from "@pages/Admin/helpers/isAdmin";
 import { isDevMode } from "@pages/Admin/helpers/isDevMode";
+import { CONTACT_INBOX_PATH } from "@lib/data/legal";
 
 import "./MenuBar.less";
 
@@ -293,6 +296,24 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                     <div className="menu__dropdownA2hs">
                       <AddToHomeScreen />
                     </div>
+                    <Link
+                      to={CONTACT_INBOX_PATH}
+                      role="menuitem"
+                      className="menu__dropdownItem"
+                      onClick={() => pageStore.setMenuSelected("inbox")}
+                    >
+                      <MessageOutlined />
+                      {t("menu.contact")}
+                    </Link>
+                    <Link
+                      to="/help"
+                      role="menuitem"
+                      className="menu__dropdownItem"
+                      onClick={() => pageStore.setMenuSelected("help")}
+                    >
+                      <ReadOutlined />
+                      {t("menu.helpFaq")}
+                    </Link>
                     <div className="menu__dropdownDivider" />
                     <Link
                       to="/"

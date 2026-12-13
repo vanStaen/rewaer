@@ -150,7 +150,9 @@
     "myAccount": "My account",
     "help": "Help",
     "admin": "Admin",
-    "inbox": "Messages"
+    "inbox": "Messages",
+    "contact": "Contact rewaer",
+    "helpFaq": "Help & FAQ"
   },
   "profile": {
     "hello": "Hello",
@@ -1567,5 +1569,130 @@
     "loadFailedText": "Something went wrong on our side or with your connection. Your link is fine: please try again in a moment.",
     "tryAgain": "Try again",
     "backToRewaer": "Back to Rewaer"
+  },
+  "help": {
+    "title": "Help & FAQ",
+    "subtitle": "Answers to the most common questions about Rewaer. Can't find what you are looking for? Write to us at the bottom of the page.",
+    "tocLabel": "Help topics",
+    "sections": {
+      "start": {
+        "title": "Getting started",
+        "what": {
+          "q": "What is Rewaer?",
+          "a": "Rewaer is a wardrobe app built around one idea: wearing again what you already own. You catalogue your items, put together looks with them, collect inspiration on your moodboard, and share your wardrobe with your friends."
+        },
+        "install": {
+          "q": "Can I install Rewaer on my phone?",
+          "a": "Yes. When your browser supports it, choose “Download App” in your account menu to add Rewaer to your home screen. If the option is not shown, Rewaer is already installed or your browser doesn't offer it: you can still add the page to your home screen from your browser's menu."
+        },
+        "language": {
+          "q": "How do I change the language?",
+          "a": "Rewaer is available in English, German and French. Choose your language in your settings, under Display."
+        },
+        "theme": {
+          "q": "Is there a dark mode?",
+          "a": "Yes. In your settings, under Display, choose Light, Dark or System. With System, Rewaer follows the setting of your computer or phone and switches automatically when it changes."
+        }
+      },
+      "wardrobe": {
+        "title": "Items, looks and moodboard",
+        "addItem": {
+          "q": "How do I add an item?",
+          "a": "Go to Items and add a new item with a picture of the piece. A plain background makes it easier to spot, and you can crop the picture or remove its background later. Then add its category, brand, size, colours, material and even where you store it."
+        },
+        "missingInfo": {
+          "q": "What does the missing info badge mean?",
+          "a": "Looks and items missing useful information get a badge on their card. For looks: category and season. For items: category, brand, size, colours and pattern. Quick edit helps you complete everything in a few minutes, and you can turn these reminders off in your settings."
+        },
+        "createLook": {
+          "q": "How do I create a look?",
+          "a": "Start from a photo of what you are wearing, or pick pieces from your wardrobe. Tag the look with a category and a season to find it again when you need it. From any item, you can also start a new look around it."
+        },
+        "archive": {
+          "q": "What is the difference between archiving and deleting?",
+          "a": "Archived looks and items are set aside, not deleted: they stay in your history without cluttering your wardrobe, and they are never shown on your profile. You can choose in your settings whether they still appear on your own Looks and Items pages. Deleting removes them for good."
+        },
+        "status": {
+          "q": "Can I keep track of what happens to an item?",
+          "a": "Yes. Give each item a status: available, lent, for sale or sold. When you lend a piece to a friend, mark it as lent and you'll always know where it is."
+        },
+        "moodboard": {
+          "q": "What is the moodboard for?",
+          "a": "Seen an outfit you like? Save the picture on your moodboard, with a link and a note. Then try to recreate it with the pieces you already own rather than buying them."
+        },
+        "assistant": {
+          "q": "What does the assistant do?",
+          "a": "The assistant puts together new looks on the fly, out of your own wardrobe. Tell it what you are after, for example forgotten items or your favourites, and the season."
+        }
+      },
+      "friends": {
+        "title": "Friends and sharing",
+        "friendsFollow": {
+          "q": "What is the difference between a friend and someone I follow?",
+          "a": "You can follow anyone whose style you like. Friends get closer access: you choose in your settings whether they can see your private looks and items too."
+        },
+        "shareItem": {
+          "q": "How do I share an item with a friend?",
+          "a": "Share an item with the friends of your choice. They can use it in their own looks, and borrow it in real life."
+        },
+        "inspiration": {
+          "q": "Can I send an inspiration to a friend?",
+          "a": "Yes. From their profile, send them a picture of a look you think would suit them, with a link or a note. It lands on their moodboard. Some users only accept inspirations from their friends."
+        },
+        "messages": {
+          "q": "How do I send a message?",
+          "a": "Open Messages from the envelope icon in the menu, or write to someone from their profile."
+        }
+      },
+      "privacy": {
+        "title": "Privacy and safety",
+        "visibility": {
+          "q": "Who can see my looks and items?",
+          "a": "Every item and look can be public or private. Private looks and items are always hidden from other users, unless you choose to show them to your friends."
+        },
+        "hideProfile": {
+          "q": "Can I hide my profile from people I don't know?",
+          "a": "Yes. In your privacy settings, you can hide your account from anyone who is not your friend: they then only see your name and avatar, and your looks, items, moodboard and network are hidden from them."
+        },
+        "hideSearch": {
+          "q": "Can I keep my looks and items out of search results?",
+          "a": "Yes. In your privacy settings, you can hide your looks, your items, or both from the search results of people who are not your friends. Your friends still find them."
+        },
+        "block": {
+          "q": "How do I block someone?",
+          "a": "Open their profile and choose Block. You will no longer be friends nor follow each other, and they won't be able to see your looks and items, follow you or send you a friend request. They are not notified. You can unblock them anytime in your settings."
+        },
+        "report": {
+          "q": "How do I report a user?",
+          "a": "Open their profile and choose Report, then tell us why. Your report is confidential: the reported user won't know who sent it. We review every report and may remove content or suspend the account."
+        }
+      },
+      "account": {
+        "title": "Your account",
+        "password": {
+          "q": "I forgot my password. What can I do?",
+          "a": "On the login page, choose “Forgot password?” and we will email you a link to choose a new one. When you are logged in, you can also ask for this link in your settings, under Account."
+        },
+        "username": {
+          "q": "Can I change my username?",
+          "a": "Yes, in your settings, but only a limited number of times. Your username is part of the address of your profile and of your public looks and items pages, so changing it changes these links."
+        },
+        "notifications": {
+          "q": "How do I choose which emails I get?",
+          "a": "Choose them in your settings, under Email notifications: for example when you get a friend request or a new message."
+        },
+        "deleteAccount": {
+          "q": "How do I delete my account?",
+          "a": "In your settings, under Danger zone. Your account is first archived, then deleted after 30 days unless you log in again."
+        }
+      }
+    },
+    "contact": {
+      "title": "Still need help?",
+      "text": "Didn't find your answer, or have an idea for Rewaer? Write to us, we read every message.",
+      "button": "Contact rewaer",
+      "email": "Or email us at"
+    },
+    "about": "Learn more about Rewaer"
   }
 }

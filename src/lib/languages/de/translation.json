@@ -149,7 +149,9 @@
     "myAccount": "Mein Konto",
     "help": "Hilfe",
     "admin": "Admin",
-    "inbox": "Nachrichten"
+    "inbox": "Nachrichten",
+    "contact": "rewaer kontaktieren",
+    "helpFaq": "Hilfe & FAQ"
   },
   "profile": {
     "hello": "Hallo",
@@ -1570,5 +1572,130 @@
     "loadFailedText": "Bei uns oder mit deiner Verbindung ist etwas schiefgelaufen. Dein Link ist in Ordnung: Bitte versuche es gleich noch einmal.",
     "tryAgain": "Erneut versuchen",
     "backToRewaer": "Zurück zu Rewaer"
+  },
+  "help": {
+    "title": "Hilfe & FAQ",
+    "subtitle": "Antworten auf die häufigsten Fragen zu Rewaer. Nicht gefunden, was du suchst? Schreib uns unten auf der Seite.",
+    "tocLabel": "Hilfethemen",
+    "sections": {
+      "start": {
+        "title": "Erste Schritte",
+        "what": {
+          "q": "Was ist Rewaer?",
+          "a": "Rewaer ist eine Kleiderschrank-App mit einer Idee: wieder zu tragen, was du schon besitzt. Du erfasst deine Teile, stellst damit Looks zusammen, sammelst Inspiration auf deinem Moodboard und teilst deinen Kleiderschrank mit deinen Freunden."
+        },
+        "install": {
+          "q": "Kann ich Rewaer auf meinem Handy installieren?",
+          "a": "Ja. Wenn dein Browser es unterstützt, wähle „Download App“ in deinem Kontomenü, um Rewaer zu deinem Startbildschirm hinzuzufügen. Wird die Option nicht angezeigt, ist Rewaer bereits installiert oder dein Browser bietet es nicht an: Du kannst die Seite trotzdem über das Menü deines Browsers zum Startbildschirm hinzufügen."
+        },
+        "language": {
+          "q": "Wie ändere ich die Sprache?",
+          "a": "Rewaer gibt es auf Englisch, Deutsch und Französisch. Wähle deine Sprache in deinen Einstellungen unter Anzeige."
+        },
+        "theme": {
+          "q": "Gibt es einen Dunkelmodus?",
+          "a": "Ja. Wähle in deinen Einstellungen unter Anzeige Hell, Dunkel oder System. Mit System folgt Rewaer der Einstellung deines Computers oder Handys und wechselt automatisch, wenn sie sich ändert."
+        }
+      },
+      "wardrobe": {
+        "title": "Teile, Looks und Moodboard",
+        "addItem": {
+          "q": "Wie füge ich ein Teil hinzu?",
+          "a": "Geh zu Teile und füge ein neues Teil mit einem Foto hinzu. Ein schlichter Hintergrund macht es leichter erkennbar, und du kannst das Foto später zuschneiden oder den Hintergrund entfernen. Ergänze dann Kategorie, Marke, Größe, Farben, Material und sogar, wo du es aufbewahrst."
+        },
+        "missingInfo": {
+          "q": "Was bedeutet das Abzeichen für fehlende Angaben?",
+          "a": "Looks und Teile, denen nützliche Angaben fehlen, bekommen ein Abzeichen auf ihrer Karte. Bei Looks: Kategorie und Saison. Bei Teilen: Kategorie, Marke, Größe, Farben und Muster. Mit der Schnellbearbeitung ergänzt du alles in wenigen Minuten, und du kannst diese Hinweise in deinen Einstellungen ausschalten."
+        },
+        "createLook": {
+          "q": "Wie erstelle ich einen Look?",
+          "a": "Starte mit einem Foto von dem, was du trägst, oder wähle Teile aus deinem Kleiderschrank. Gib dem Look eine Kategorie und eine Saison, um ihn wiederzufinden, wenn du ihn brauchst. Von jedem Teil aus kannst du auch einen neuen Look darum herum beginnen."
+        },
+        "archive": {
+          "q": "Was ist der Unterschied zwischen Archivieren und Löschen?",
+          "a": "Archivierte Looks und Teile werden beiseitegelegt, nicht gelöscht: Sie bleiben in deinem Verlauf, ohne deinen Kleiderschrank zu überladen, und werden nie auf deinem Profil angezeigt. In deinen Einstellungen wählst du, ob sie auf deinen eigenen Seiten Looks und Teile noch erscheinen. Löschen entfernt sie endgültig."
+        },
+        "status": {
+          "q": "Kann ich verfolgen, was mit einem Teil passiert?",
+          "a": "Ja. Gib jedem Teil einen Status: verfügbar, verliehen, zu verkaufen oder verkauft. Wenn du einem Freund etwas leihst, markiere es als verliehen, und du weißt immer, wo es ist."
+        },
+        "moodboard": {
+          "q": "Wofür ist das Moodboard?",
+          "a": "Ein Outfit gesehen, das dir gefällt? Speichere das Bild auf deinem Moodboard, mit einem Link und einer Notiz. Versuche dann, es mit den Teilen nachzustellen, die du schon hast, statt sie zu kaufen."
+        },
+        "assistant": {
+          "q": "Was macht der Assistent?",
+          "a": "Der Assistent stellt dir spontan neue Looks aus deinem eigenen Kleiderschrank zusammen. Sag ihm, was du suchst, zum Beispiel vergessene Teile oder deine Favoriten, und die Saison."
+        }
+      },
+      "friends": {
+        "title": "Freunde und Teilen",
+        "friendsFollow": {
+          "q": "Was ist der Unterschied zwischen Freunden und Leuten, denen ich folge?",
+          "a": "Du kannst allen folgen, deren Stil dir gefällt. Freunde bekommen mehr Zugang: In deinen Einstellungen wählst du, ob sie auch deine privaten Looks und Teile sehen können."
+        },
+        "shareItem": {
+          "q": "Wie teile ich ein Teil mit einem Freund?",
+          "a": "Teile ein Teil mit den Freunden deiner Wahl. Sie können es in ihren eigenen Looks verwenden und es sich im echten Leben ausleihen."
+        },
+        "inspiration": {
+          "q": "Kann ich einem Freund eine Inspiration schicken?",
+          "a": "Ja. Schick ihm von seinem Profil aus ein Bild von einem Look, der ihm stehen könnte, mit einem Link oder einer Notiz. Es landet auf seinem Moodboard. Manche Nutzer nehmen Inspirationen nur von ihren Freunden an."
+        },
+        "messages": {
+          "q": "Wie schicke ich eine Nachricht?",
+          "a": "Öffne Nachrichten über das Briefumschlag-Symbol im Menü, oder schreib jemandem von seinem Profil aus."
+        }
+      },
+      "privacy": {
+        "title": "Privatsphäre und Sicherheit",
+        "visibility": {
+          "q": "Wer kann meine Looks und Teile sehen?",
+          "a": "Jedes Teil und jeder Look kann öffentlich oder privat sein. Private Looks und Teile sind für andere Nutzer immer verborgen, außer du entscheidest dich, sie deinen Freunden zu zeigen."
+        },
+        "hideProfile": {
+          "q": "Kann ich mein Profil vor Leuten verbergen, die ich nicht kenne?",
+          "a": "Ja. In deinen Privatsphäre-Einstellungen kannst du dein Konto vor allen verbergen, die nicht deine Freunde sind: Sie sehen dann nur deinen Namen und deinen Avatar, deine Looks, Teile, dein Moodboard und dein Netzwerk bleiben ihnen verborgen."
+        },
+        "hideSearch": {
+          "q": "Kann ich meine Looks und Teile aus den Suchergebnissen heraushalten?",
+          "a": "Ja. In deinen Privatsphäre-Einstellungen kannst du deine Looks, deine Teile oder beides in den Suchergebnissen von Leuten verbergen, die nicht deine Freunde sind. Deine Freunde finden sie weiterhin."
+        },
+        "block": {
+          "q": "Wie blockiere ich jemanden?",
+          "a": "Öffne das Profil und wähle Blockieren. Ihr seid dann keine Freunde mehr und folgt einander nicht mehr, und die Person kann deine Looks und Teile nicht sehen, dir nicht folgen und dir keine Freundschaftsanfrage schicken. Sie wird nicht benachrichtigt. Du kannst die Blockierung jederzeit in deinen Einstellungen aufheben."
+        },
+        "report": {
+          "q": "Wie melde ich einen Nutzer?",
+          "a": "Öffne das Profil, wähle Melden und sag uns, warum. Deine Meldung ist vertraulich: Der gemeldete Nutzer erfährt nicht, wer sie geschickt hat. Wir prüfen jede Meldung und können Inhalte entfernen oder das Konto sperren."
+        }
+      },
+      "account": {
+        "title": "Dein Konto",
+        "password": {
+          "q": "Ich habe mein Passwort vergessen. Was kann ich tun?",
+          "a": "Wähle auf der Anmeldeseite „Passwort vergessen?“, und wir schicken dir einen Link per E-Mail, um ein neues zu wählen. Wenn du angemeldet bist, kannst du diesen Link auch in deinen Einstellungen unter Konto anfordern."
+        },
+        "username": {
+          "q": "Kann ich meinen Benutzernamen ändern?",
+          "a": "Ja, in deinen Einstellungen, aber nur eine begrenzte Anzahl von Malen. Dein Benutzername ist Teil der Adresse deines Profils und deiner öffentlichen Seiten mit Looks und Teilen, daher ändern sich diese Links mit ihm."
+        },
+        "notifications": {
+          "q": "Wie wähle ich, welche E-Mails ich bekomme?",
+          "a": "Wähle sie in deinen Einstellungen unter E-Mail-Benachrichtigungen: zum Beispiel, wenn du eine Freundschaftsanfrage oder eine neue Nachricht bekommst."
+        },
+        "deleteAccount": {
+          "q": "Wie lösche ich mein Konto?",
+          "a": "In deinen Einstellungen unter Gefahrenzone. Dein Konto wird zuerst archiviert und dann nach 30 Tagen gelöscht, außer du meldest dich wieder an."
+        }
+      }
+    },
+    "contact": {
+      "title": "Brauchst du noch Hilfe?",
+      "text": "Keine Antwort gefunden, oder eine Idee für Rewaer? Schreib uns, wir lesen jede Nachricht.",
+      "button": "rewaer kontaktieren",
+      "email": "Oder schreib uns an"
+    },
+    "about": "Mehr über Rewaer erfahren"
   }
 }
