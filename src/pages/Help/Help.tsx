@@ -14,6 +14,7 @@ import {
 
 import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore";
+import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import {
   CONTACT_EMAIL,
   CONTACT_INBOX_PATH,
@@ -26,17 +27,21 @@ interface FaqSection {
   key: string;
   icon: React.ReactNode;
   questions: string[];
+  /** Column of the section on wide screens (0: left, 1: right) */
+  column: 0 | 1;
 }
 
 // Each question reads its text from help.sections.<section>.<question>.q / .a
 export const FAQ_SECTIONS: FaqSection[] = [
   {
     key: "start",
+    column: 0,
     icon: <RocketOutlined />,
     questions: ["what", "install", "language", "theme"],
   },
   {
     key: "wardrobe",
+    column: 0,
     icon: <SkinOutlined />,
     questions: [
       "addItem",
@@ -50,16 +55,19 @@ export const FAQ_SECTIONS: FaqSection[] = [
   },
   {
     key: "friends",
+    column: 1,
     icon: <TeamOutlined />,
     questions: ["friendsFollow", "shareItem", "inspiration", "messages"],
   },
   {
     key: "privacy",
+    column: 1,
     icon: <LockOutlined />,
     questions: ["visibility", "hideProfile", "hideSearch", "block", "report"],
   },
   {
     key: "account",
+    column: 1,
     icon: <UserOutlined />,
     questions: ["password", "username", "notifications", "deleteAccount"],
   },
@@ -95,34 +103,44 @@ export const Help: React.FC = observer(() => {
           ))}
         </nav>
 
-        {FAQ_SECTIONS.map(({ key, icon, questions }) => (
-          <section
-            className="help__section"
-            id={`help-${key}`}
-            key={key}
-            aria-labelledby={`help-${key}-title`}
-          >
-            <h2 className="help__sectionTitle" id={`help-${key}-title`}>
-              <span className="help__sectionIcon" aria-hidden="true">
-                {icon}
-              </span>
-              {t(`help.sections.${key}.title`)}
-            </h2>
-            <Collapse
-              className="help__faq"
-              expandIconPosition="end"
-              items={questions.map((question) => ({
-                key: question,
-                label: t(`help.sections.${key}.${question}.q`),
-                children: (
-                  <p className="help__answer">
-                    {t(`help.sections.${key}.${question}.a`)}
-                  </p>
+        <div className="help__layout">
+          {([0, 1] as const).map((column) => (
+            <div className="help__column" key={column}>
+              {FAQ_SECTIONS.filter((section) => section.column === column).map(
+                ({ key, icon, questions }) => (
+                  <DetailCard
+                    className="help__section"
+                    id={`help-${key}`}
+                    key={key}
+                    title={
+                      <span className="help__sectionTitle">
+                        <span className="help__sectionIcon" aria-hidden="true">
+                          {icon}
+                        </span>
+                        {t(`help.sections.${key}.title`)}
+                      </span>
+                    }
+                  >
+                    <Collapse
+                      className="help__faq"
+                      ghost
+                      expandIconPosition="end"
+                      items={questions.map((question) => ({
+                        key: question,
+                        label: t(`help.sections.${key}.${question}.q`),
+                        children: (
+                          <p className="help__answer">
+                            {t(`help.sections.${key}.${question}.a`)}
+                          </p>
+                        ),
+                      }))}
+                    />
+                  </DetailCard>
                 ),
-              }))}
-            />
-          </section>
-        ))}
+              )}
+            </div>
+          ))}
+        </div>
 
         <section className="help__contact">
           <MessageOutlined className="help__contactIcon" aria-hidden="true" />

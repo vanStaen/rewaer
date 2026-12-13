@@ -8,6 +8,8 @@ interface DetailCardProps {
   description?: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
+  /** Anchor to link to the card (e.g. #help-start) */
+  id?: string;
   children?: React.ReactNode;
 }
 
@@ -17,9 +19,10 @@ export const DetailCard: React.FC<DetailCardProps> = ({
   description,
   action,
   className,
+  id,
   children,
 }) => (
-  <section className={`detailCard ${className ?? ""}`.trim()}>
+  <section className={`detailCard ${className ?? ""}`.trim()} id={id}>
     <div className="detailCard__header">
       <div className="detailCard__heading">
         <h2 className="detailCard__title">{title}</h2>
