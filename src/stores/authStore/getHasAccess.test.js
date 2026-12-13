@@ -1,5 +1,6 @@
 import { getHasAccess } from "./getHasAccess";
 import { apiRequest } from "@helpers/api";
+import { ApiError } from "@helpers/errors";
 
 jest.mock("@helpers/api", () => ({ apiRequest: jest.fn() }));
 
@@ -26,8 +27,24 @@ describe("getHasAccess", () => {
     expect(apiRequest).toHaveBeenCalledTimes(2);
   });
 
-  it("gives up with no access once the retries are used", async () => {
-    apiRequest.mockRejectedValue(new Error("Failed to fetch"));
+  it("rejects when the server still can't be reached after the retries", async () => {
+    apiRequest.mockRejectedValue(new ApiError("network"));
+    await expect(getHasAccess([0, 0])).rejects.toMatchObject({
+      kind: "network",
+    });
+    expect(apiRequest).toHaveBeenCalledTimes(3);
+  });
+
+  it("rejects at once as offline when the device has no connection", async () => {
+    apiRequest.mockRejectedValue(new ApiError("offline"));
+    await expect(getHasAccess([0, 0])).rejects.toMatchObject({
+      kind: "offline",
+    });
+    expect(apiRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives up with no access on any other failure", async () => {
+    apiRequest.mockRejectedValue(new ApiError("unauthorized"));
     await expect(getHasAccess([0, 0])).resolves.toBe(false);
     expect(apiRequest).toHaveBeenCalledTimes(3);
   });

@@ -902,6 +902,10 @@
     }
   },
   "errors": {
+    "offlineBanner": {
+      "title": "Du bist offline.",
+      "text": "Manches lädt erst wieder, wenn du online bist."
+    },
     "tryAgain": "Erneut versuchen",
     "logIn": "Anmelden",
     "goHome": "Zur Startseite",

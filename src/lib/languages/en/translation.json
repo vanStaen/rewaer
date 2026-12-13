@@ -904,6 +904,10 @@
     }
   },
   "errors": {
+    "offlineBanner": {
+      "title": "You're offline.",
+      "text": "Some things won't load until you're back online."
+    },
     "tryAgain": "Try again",
     "logIn": "Log in",
     "goHome": "Back to home",

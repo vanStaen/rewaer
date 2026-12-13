@@ -1,0 +1,35 @@
+// Fixed at the bottom of the screen, above the pages and the iPhone home
+// bar: it doesn't move their layout (the menu bar is fixed at the top)
+.offlineBanner {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 16px;
+  border: 1px solid var(--rw-border);
+  border-radius: 14px;
+  background: var(--rw-surface);
+  box-shadow: 0 6px 20px var(--rw-shadow);
+  color: var(--rw-text);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: left;
+  transform: translateX(-50%);
+
+  &__icon {
+    flex-shrink: 0;
+    color: var(--rw-danger);
+    font-size: 16px;
+  }
+}
+
+@media (width <= 600px) {
+  .offlineBanner {
+    width: calc(100vw - 32px);
+  }
+}
