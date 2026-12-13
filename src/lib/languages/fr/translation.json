@@ -807,7 +807,9 @@
     "blockedUsers": "Utilisateurs bloqués",
     "blockedUsersDescription": "Ces utilisateurs ne peuvent pas voir vos looks et vos articles, vous suivre ni vous envoyer de demande d'ami.",
     "noBlockedUsers": "Vous n'avez bloqué personne. Vous pouvez bloquer un utilisateur depuis son profil.",
-    "deletedUser": "Compte supprimé"
+    "deletedUser": "Compte supprimé",
+    "privacyLegal": "Confidentialité et mentions légales",
+    "privacyLegalDescription": "Comment nous traitons tes données, les conditions d’utilisation et qui exploite rewaer."
   },
   "search": {
     "placeholder": "Rechercher des personnes, des pièces ou des looks",
@@ -1280,7 +1282,9 @@
         },
         {
           "title": "Contact",
-          "content": ["E-mail : {{email}}\nFormulaire de contact : {{contactUrl}}"]
+          "content": [
+            "E-mail : {{email}}\nFormulaire de contact : {{contactUrl}}"
+          ]
         },
         {
           "title": "Responsable du contenu selon le § 18, al. 2 MStV",
@@ -1364,7 +1368,7 @@
           "content": [
             "Lorsque tu utilises rewaer, nous traitons les contenus que tu ajoutes : photos et descriptions de tes vêtements, looks, inspirations et liens de ton moodboard, commentaires, likes, amitiés, abonnés, blocages et tes messages. La base juridique est l’art. 6, par. 1, point b) du RGPD.",
             "Tu choisis qui peut voir tes contenus grâce à tes paramètres. Les contenus partagés publiquement ou avec tes amis, ton nom d’utilisateur et ta photo de profil sont visibles par les autres utilisateurs.",
-            "Les images envoyées sont redimensionnées et traitées sur notre serveur. Les métadonnées intégrées à l’image (EXIF), comme la localisation ou les données de l’appareil photo, sont alors supprimées. Les images privées ne sont diffusées que par des liens à durée de validité limitée.",
+            "Les images envoyées sont redimensionnées et traitées sur notre serveur. Avant d’enregistrer une image, nous supprimons les métadonnées qu’elle contient (EXIF, XMP, IPTC), comme la localisation ou les données de l’appareil photo. Les images privées ne sont diffusées que par des liens à durée de validité limitée.",
             "Merci de ne pas publier de photos d’autres personnes sans leur consentement et de ne pas partager de catégories particulières de données personnelles (par ex. des données de santé)."
           ]
         },
@@ -1377,19 +1381,26 @@
           ]
         },
         {
-          "title": "6. E-mails",
+          "title": "6. Recherche d’images et liens vers d’autres sites",
+          "content": [
+            "Sur la page d’un vêtement, tu peux chercher des images similaires sur le web avec Google Lens. Ce n’est que lorsque tu touches ce lien que ton navigateur ouvre Google Lens avec l’adresse de l’image, et que Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irlande) charge l’image. Google reçoit aussi ton adresse IP et les données habituelles de ton navigateur. Pour une image privée, l’adresse est un lien qui expire au bout d’une heure. Google traite ces données sous sa propre responsabilité ; sa politique de confidentialité s’applique (policies.google.com/privacy). La base juridique est l’art. 6, par. 1, point b) du RGPD, puisque tu demandes toi-même cette recherche.",
+            "Lorsque tu ouvres un lien vers un autre site, par exemple dans une inspiration ou un message, ce site est chargé directement auprès de son exploitant, qui reçoit ton adresse IP et les données de ton navigateur. L’exploitant de ce site est responsable de ce traitement."
+          ]
+        },
+        {
+          "title": "7. E-mails",
           "content": [
             "Nous t’envoyons des e-mails pour confirmer ton adresse, réinitialiser ton mot de passe et t’informer de changements importants (art. 6, par. 1, point b) du RGPD). Nous n’envoyons des notifications, par exemple pour de nouvelles demandes d’amitié ou de nouveaux messages, que selon tes paramètres d’e-mail, où tu peux les désactiver à tout moment (art. 6, par. 1, points b) et f) du RGPD)."
           ]
         },
         {
-          "title": "7. Signalements et modération",
+          "title": "8. Signalements et modération",
           "content": [
             "Lorsque tu signales un utilisateur, nous enregistrons ton signalement (motif, description, utilisateur signalé) avec ton compte. La personne signalée n’apprend pas qui l’a signalée, sauf si la loi nous oblige à le divulguer. Nous traitons les signalements et les données de la personne signalée afin d’examiner et de sanctionner les contenus illicites et les violations de nos conditions d’utilisation. Les bases juridiques sont l’art. 6, par. 1, point c) du RGPD en lien avec le Digital Services Act et l’art. 6, par. 1, point f) du RGPD (protection de nos utilisateurs et de notre service). Nous conservons les signalements aussi longtemps que nécessaire pour les traiter, pour la documentation ou pour la constatation, l’exercice ou la défense de droits en justice."
           ]
         },
         {
-          "title": "8. Cookies et stockage local",
+          "title": "9. Cookies et stockage local",
           "content": [
             "rewaer n’utilise que des techniques de stockage strictement nécessaires :",
             [
@@ -1400,7 +1411,21 @@
           ]
         },
         {
-          "title": "9. Destinataires et prestataires",
+          "title": "10. L’app pour iPhone",
+          "content": [
+            "Tu peux aussi utiliser rewaer sous forme d’app pour iPhone. L’app offre le même service et traite les mêmes données que celles décrites dans cette politique, avec les compléments suivants :",
+            [
+              "Appareil photo et photos : l’app n’accède à ton appareil photo ou à ta photothèque que lorsque tu choisis d’ajouter une image, et seulement après que tu l’as autorisé dans iOS. Seule l’image que tu prends ou choisis est envoyée. Tu peux retirer cet accès à tout moment dans les réglages d’iOS.",
+              "Connexion : au lieu d’un cookie, l’app conserve un jeton de connexion sur ton appareil pour que tu restes connecté(e). Il est supprimé lorsque tu te déconnectes.",
+              "Les liens vers d’autres sites s’ouvrent dans Safari, au sein de l’app ou dans l’app Safari. La politique de confidentialité d’Apple s’applique à ton utilisation de Safari.",
+              "L’app ne contient aucun outil de publicité, de suivi ou d’analyse et n’utilise pas l’identifiant publicitaire de ton appareil."
+            ],
+            "L’enregistrement et la lecture de ces données sur ton appareil sont strictement nécessaires au service que tu demandes (§ 25, al. 2, n° 2 TDDDG) ; l’accès à l’appareil photo et aux photos nécessite en outre ton autorisation dans iOS. Le traitement qui s’ensuit repose sur l’art. 6, par. 1, point b) du RGPD.",
+            "Tu télécharges l’app depuis l’App Store d’Apple. Apple traite les données nécessaires (par ex. ton compte Apple et le téléchargement) sous sa propre responsabilité ; nous ne recevons aucune donnée qui t’identifie. Si tu as accepté dans les réglages de ton appareil de partager des données d’analyse avec les développeurs d’apps, Apple nous fournit des rapports de plantage et des statistiques qui ne t’identifient pas."
+          ]
+        },
+        {
+          "title": "11. Destinataires et prestataires",
           "content": [
             "Pour faire fonctionner rewaer, nous faisons appel aux sous-traitants suivants, avec lesquels nous avons conclu des contrats conformes à l’art. 28 du RGPD :",
             [
@@ -1413,13 +1438,13 @@
           ]
         },
         {
-          "title": "10. Durée de conservation et suppression",
+          "title": "12. Durée de conservation et suppression",
           "content": [
-            "Nous conservons tes données tant que ton compte existe. Tu peux supprimer à tout moment des contenus individuels, et désactiver ou supprimer définitivement ton compte dans les paramètres. Après la suppression de ton compte, nous supprimons tes données, sauf obligation légale de conservation ou si nous en avons besoin pour la constatation, l’exercice ou la défense de droits en justice. Les sauvegardes sont écrasées lors de leur rotation régulière."
+            "Nous conservons tes données tant que ton compte existe. Tu peux supprimer à tout moment des contenus individuels, et supprimer ton compte dans les paramètres. Ton compte est alors d’abord désactivé : les autres utilisateurs ne le voient plus, et tu peux le restaurer en te reconnectant dans les 30 jours. Ensuite, nous supprimons définitivement ton compte et tes contenus. Après la suppression de ton compte, nous supprimons tes données, sauf obligation légale de conservation ou si nous en avons besoin pour la constatation, l’exercice ou la défense de droits en justice. Les sauvegardes sont écrasées lors de leur rotation régulière."
           ]
         },
         {
-          "title": "11. Tes droits",
+          "title": "13. Tes droits",
           "content": [
             "Concernant tes données personnelles, tu disposes des droits suivants :",
             [
@@ -1435,25 +1460,25 @@
           ]
         },
         {
-          "title": "12. Âge minimum",
+          "title": "14. Âge minimum",
           "content": [
             "rewaer s’adresse aux personnes âgées de 16 ans et plus. Nous ne traitons pas sciemment de données d’enfants de moins de 16 ans. Si nous l’apprenons, nous supprimons le compte concerné."
           ]
         },
         {
-          "title": "13. Pas de prise de décision automatisée",
+          "title": "15. Pas de prise de décision automatisée",
           "content": [
             "Nous ne prenons aucune décision automatisée au sens de l’art. 22 du RGPD et ne créons pas de profils à des fins publicitaires. L’assistant de looks compose ses suggestions à partir de tes propres pièces, entièrement dans ton navigateur."
           ]
         },
         {
-          "title": "14. Sécurité des données",
+          "title": "16. Sécurité des données",
           "content": [
             "La connexion à rewaer est chiffrée par TLS. Les mots de passe ne sont conservés que sous forme de hachage et les images privées ne sont diffusées que par des liens à durée limitée. Nous adaptons en permanence nos mesures techniques et organisationnelles à l’état de la technique."
           ]
         },
         {
-          "title": "15. Modifications de cette politique",
+          "title": "17. Modifications de cette politique",
           "content": [
             "Nous mettons cette politique à jour lorsque notre service ou la loi change. La version publiée ici s’applique."
           ]
