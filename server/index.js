@@ -9,6 +9,7 @@ import { widenSettingsColumns } from "./lib/widenSettingsColumns.js";
 import { addMissingColumns } from "./lib/addMissingColumns.js";
 import { addMissingIndexes } from "./lib/addMissingIndexes.js";
 import { attachContactConversations } from "./lib/attachContactConversations.js";
+import { scheduleArchivedAccountsPurge } from "./lib/purgeArchivedAccounts.js";
 import { Contactmessage } from "./models/Contactmessage.js";
 import { Contactconversation } from "./models/Contactconversation.js";
 import isAuth, { rejectInvalidBearer } from "./middleware/isAuth.js";
@@ -140,6 +141,8 @@ db.sequelize
     if (created) {
       console.log(`Put contact messages in ${created} conversations`);
     }
+    // Once the archivedAt column exists
+    scheduleArchivedAccountsPurge();
   })
   .catch((error) => console.error("Database setup failed:", error));
 
