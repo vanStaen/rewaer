@@ -1,6 +1,33 @@
 import { Router } from "express";
 import { notificationService } from "../service/notificationService.js";
+import { pushService } from "../service/pushService.js";
+import requireAuth from "../../middleware/requireAuth.js";
+import { sendError } from "../../lib/httpError.js";
 const router = Router();
+
+/* Push notifications: the phone of the user tells its device token ({ token, platform }) */
+router.post("/device", requireAuth, async (req, res) => {
+  try {
+    await pushService.registerDevice(
+      req.userId,
+      req.body?.token,
+      req.body?.platform ?? "ios",
+    );
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+/* No more push notifications on this phone ({ token }), before logging out */
+router.delete("/device", requireAuth, async (req, res) => {
+  try {
+    await pushService.unregisterDevice(req.userId, req.body?.token);
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
 
 /* get all notification (Debugging) */
 router.get("/all", async (req, res) => {

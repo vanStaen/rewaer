@@ -5,6 +5,7 @@ import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
 import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
+import { pushService } from "./pushService.js";
 import { emailPreferencesPage } from "./emailPreferencesService.js";
 import { wantsEmail } from "../../lib/emailSettings.js";
 import {
@@ -471,19 +472,18 @@ export const messageService = {
 
     const favorites = await recordEmojiUsage(me, content);
 
-    if (alreadyUnread === 0) {
-      const sender = await User.findOne({
-        where: { id: me },
-        attributes: ["id", "userName"],
-      });
-      if (sender) {
-        await sendNewMessageEmail(
-          sender,
-          other,
-          conversation.status === "pending",
-          content,
-        );
+    const sender = await User.findOne({
+      where: { id: me },
+      attributes: ["id", "userName"],
+    });
+    if (sender) {
+      const isRequest = conversation.status === "pending";
+      if (alreadyUnread === 0) {
+        await sendNewMessageEmail(sender, other, isRequest, content);
       }
+      // A push for every message, as in other messaging apps. Not awaited:
+      // the phone of the recipient is told in the background
+      pushService.notifyMessage(sender.userName, other, content, isRequest);
     }
 
     return {

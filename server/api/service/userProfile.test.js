@@ -26,6 +26,13 @@ jest.mock("../../models/Inspiration.js", () => ({
 jest.mock("../../models/Honeypot.js", () => ({
   Honeypot: { create: jest.fn() },
 }));
+jest.mock("./pushService.js", () => ({
+  pushService: {
+    notify: jest.fn(),
+    notifyMessage: jest.fn(),
+    unregisterAllDevices: jest.fn(),
+  },
+}));
 jest.mock("./mailService.js", () => ({ mailService: {} }));
 jest.mock("./notificationService.js", () => ({
   notificationService: { createNotificationBasic: jest.fn() },

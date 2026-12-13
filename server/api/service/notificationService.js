@@ -4,6 +4,7 @@ import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { Inspiration } from "../../models/Inspiration.js";
 import { Op } from "sequelize";
+import { pushService } from "./pushService.js";
 
 /**
  * Where the current picture of the element a notification is about lives,
@@ -115,6 +116,8 @@ export const notificationService = {
         action_data: followerId,
       });
       await newNotification.save();
+      // Not awaited: the phone of the user is told in the background
+      pushService.notify(newNotification);
       return true;
     } catch (err) {
       console.error(err);
@@ -134,6 +137,8 @@ export const notificationService = {
         action_data: requestingId,
       });
       await newNotification.save();
+      // Not awaited: the phone of the user is told in the background
+      pushService.notify(newNotification);
       return true;
     } catch (err) {
       console.error(err);
@@ -153,6 +158,8 @@ export const notificationService = {
         action_data: userId,
       });
       await newNotification.save();
+      // Not awaited: the phone of the user is told in the background
+      pushService.notify(newNotification);
       return true;
     } catch (err) {
       console.error(err);
@@ -224,6 +231,8 @@ export const notificationService = {
         action_data: actionData,
       });
       await newNotification.save();
+      // Not awaited: the phone of the user is told in the background
+      pushService.notify(newNotification);
       return true;
     } catch (err) {
       console.error(err);

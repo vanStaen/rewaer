@@ -26,6 +26,17 @@ The iOS app wraps the native bundle with [Capacitor](https://capacitorjs.com) 8 
 
 Building, signing and uploading the app needs a Mac with Xcode and an Apple Developer account. The website is not affected: Heroku still serves `build/` from `npm run build`.
 
+#### Push notifications
+
+The app asks for permission once the user is logged in and sends its device token to `POST /notification/device` (forgotten again on logout). The server pushes new messages and the notifications addressed to the user (friend requests, followers, likes, shares, inspirations, looks made for them) straight to Apple (APNs, `server/lib/apns.js`); news of friends and dislikes stay in the bell only. Without the variables below nothing is pushed.
+
+- `APNS_KEY`: the content of the APNs auth key (`.p8`) from the Apple Developer account, on one line with `\n` for the line breaks
+- `APNS_KEY_ID`: the ID of that key
+- `APNS_TEAM_ID`: the Team ID of the Apple Developer account
+- `APNS_BUNDLE_ID` (optional): defaults to `com.rewaer.app`
+
+The same key works for builds run from Xcode (sandbox) and TestFlight / App Store builds (production): the server tries the sandbox when production refuses a token. Test on a real iPhone: the simulator only gets pushes on some Mac and Xcode setups.
+
 ## ACCESS/DEPLOY
 
 The app can be accessed (after being started) on http://localhost:3003/ locally.
