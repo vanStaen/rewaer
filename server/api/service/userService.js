@@ -17,6 +17,7 @@ import {
   showsPrivateToFriend,
 } from "../../lib/privateSharing.js";
 import { HttpError } from "../../lib/httpError.js";
+import { archiveFields } from "../../lib/archiveFields.js";
 import {
   serializeOwnUser,
   serializeProfile,
@@ -351,6 +352,12 @@ export const userService = {
     }
     if ("lastName" in updateFields) {
       updateFields.lastName = String(updateFields.lastName ?? "").trim();
+    }
+    if ("archived" in updateFields) {
+      Object.assign(
+        updateFields,
+        archiveFields(updateFields.archived === true),
+      );
     }
     if (userInput.password) {
       updateFields.password = await bcrypt.hash(userInput.password, 12);
