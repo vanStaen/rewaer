@@ -15,9 +15,18 @@ const NOT_FOUND_MESSAGE = "Item with given key does not exist";
 const isNotFound = (error: unknown): boolean =>
   (error as { message?: unknown })?.message === NOT_FOUND_MESSAGE;
 
-// Loaded on first use, so that the web app never loads the plugin
-const plugin = async () =>
-  (await import("capacitor-secure-storage-plugin")).SecureStoragePlugin;
+type SecureStorage =
+  typeof import("capacitor-secure-storage-plugin").SecureStoragePlugin;
+
+// Loaded on first use, so that the web app never loads the plugin. The plugin
+// is a Capacitor proxy that turns every property, `then` included, into a
+// native call: it must never be the value a promise resolves with, or awaiting
+// it calls the missing native method "then()" and never settles (the app then
+// stays blank on launch). So it is wrapped in a plain object.
+const plugin = async (): Promise<{ storage: SecureStorage }> => ({
+  storage: (await import("capacitor-secure-storage-plugin"))
+    .SecureStoragePlugin,
+});
 
 /**
  * Tokens read from the Keychain, kept in memory so that each API call does
@@ -28,7 +37,7 @@ let cache: AuthTokens | null | undefined;
 
 const readKeychain = async (): Promise<AuthTokens | null | undefined> => {
   try {
-    const { value } = await (await plugin()).get({ key: KEYCHAIN_KEY });
+    const { value } = await (await plugin()).storage.get({ key: KEYCHAIN_KEY });
     const tokens: unknown = JSON.parse(value);
     return isAuthTokens(tokens) ? tokens : null;
   } catch (error) {
@@ -41,7 +50,7 @@ const readKeychain = async (): Promise<AuthTokens | null | undefined> => {
 const writeKeychain = async (tokens: AuthTokens): Promise<void> => {
   await (
     await plugin()
-  ).set({
+  ).storage.set({
     key: KEYCHAIN_KEY,
     value: JSON.stringify({
       accessToken: tokens.accessToken,
@@ -114,7 +123,7 @@ export const keychainTokenStore: TokenStore = {
       return;
     }
     try {
-      await (await plugin()).remove({ key: KEYCHAIN_KEY });
+      await (await plugin()).storage.remove({ key: KEYCHAIN_KEY });
     } catch {
       // Nothing to remove
     }
