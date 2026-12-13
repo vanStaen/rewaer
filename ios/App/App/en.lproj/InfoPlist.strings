@@ -1,0 +1,5 @@
+/* Texts of the iOS permission prompts, in English. Keep them in line with
+   NSCameraUsageDescription and the other keys of Info.plist. */
+"NSCameraUsageDescription" = "Rewaer uses the camera to take photos of your items, looks and inspirations.";
+"NSPhotoLibraryUsageDescription" = "Rewaer opens your photo library so you can add photos of your items, looks and inspirations.";
+"NSPhotoLibraryAddUsageDescription" = "Rewaer saves photos to your photo library only when you ask it to.";
