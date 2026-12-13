@@ -17,6 +17,7 @@ export const ADDED_COLUMNS = {
       allowNull: false,
       defaultValue: false,
     },
+    conversationId: { type: DataTypes.INTEGER, allowNull: true },
   },
   conversations: {
     archivedAt: { type: DataTypes.DATE, allowNull: true },

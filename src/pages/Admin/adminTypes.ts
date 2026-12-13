@@ -233,9 +233,12 @@ export interface ContactThreadMessage {
   createdAt: string;
 }
 
+/** A conversation with rewaer, of a user or a visitor */
 export interface ContactThread {
-  /** "user-<id>" or "visitor-<email>" */
+  /** "conversation-<id>" */
   key: string;
+  /** The id of the conversation */
+  id: number;
   /** The user of the thread; null for a visitor */
   user: ReportUser | null;
   /** The visitor of the thread (answered by email); null for a user */
@@ -243,7 +246,10 @@ export interface ContactThread {
   messages: ContactThreadMessage[];
   /** Messages the team has not read */
   unreadCount: number;
-  /** Marked as resolved by the team; a new message reopens it */
+  /**
+   * Marked as resolved by the team: read only, a new message of the user
+   * or visitor starts a new conversation
+   */
   resolved: boolean;
 }
 

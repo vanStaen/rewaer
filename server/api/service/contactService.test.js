@@ -1,5 +1,6 @@
 import { contactService } from "./contactService.js";
 import { Contactmessage } from "../../models/Contactmessage.js";
+import { Contactconversation } from "../../models/Contactconversation.js";
 import { User } from "../../models/User.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import { mailService } from "./mailService.js";
@@ -15,6 +16,9 @@ const model = () => ({
 });
 jest.mock("../../models/Contactmessage.js", () => ({
   Contactmessage: model(),
+}));
+jest.mock("../../models/Contactconversation.js", () => ({
+  Contactconversation: model(),
 }));
 jest.mock("../../models/User.js", () => ({ User: model() }));
 jest.mock("../../models/Honeypot.js", () => ({ Honeypot: model() }));
@@ -37,21 +41,36 @@ const created = (data) => ({
 });
 
 beforeEach(() => {
-  [Contactmessage, User, Honeypot].forEach((m) =>
+  [Contactmessage, Contactconversation, User, Honeypot].forEach((m) =>
     Object.values(m).forEach((f) => f.mockReset()),
   );
   mailService.mail.mockReset();
   Contactmessage.create.mockImplementation(async (data) => created(data));
   Contactmessage.count.mockResolvedValue(1);
+  // No open conversation: a new one is created
+  Contactconversation.findOne.mockResolvedValue(null);
+  Contactconversation.create.mockImplementation(async (data) => ({
+    id: 30,
+    ...data,
+  }));
   process.env.ADMIN_EMAIL = "admin@example.com";
 });
 
 describe("contactService.sendFromUser", () => {
-  it("saves the message in the contact table and tells the team", async () => {
+  it("starts a conversation and tells the team", async () => {
     User.findOne.mockResolvedValue({ userName: "bob" });
     const result = await contactService.sendFromUser(2, "  Hello rewaer ");
+    expect(Contactconversation.findOne).toHaveBeenCalledWith({
+      where: { userId: 2, visitorEmail: null, resolvedAt: null },
+    });
+    expect(Contactconversation.create).toHaveBeenCalledWith({
+      userId: 2,
+      visitorEmail: null,
+      resolvedAt: null,
+    });
     expect(Contactmessage.create).toHaveBeenCalledWith({
       userId: 2,
+      conversationId: 30,
       text: "Hello rewaer",
     });
     expect(result.message).toMatchObject({ text: "Hello rewaer" });
@@ -59,6 +78,16 @@ describe("contactService.sendFromUser", () => {
       "admin@example.com",
       expect.any(String),
       expect.stringContaining("@bob"),
+    );
+  });
+
+  it("writes in the open conversation, if there is one", async () => {
+    User.findOne.mockResolvedValue({ userName: "bob" });
+    Contactconversation.findOne.mockResolvedValue({ id: 12, userId: 2 });
+    await contactService.sendFromUser(2, "Again");
+    expect(Contactconversation.create).not.toHaveBeenCalled();
+    expect(Contactmessage.create).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: 12 }),
     );
   });
 
@@ -82,7 +111,15 @@ describe("contactService.sendFromVisitor", () => {
 
   it("saves the visitor's name and email", async () => {
     await contactService.sendFromVisitor(input, "1.2.3.4");
+    expect(Contactconversation.findOne).toHaveBeenCalledWith({
+      where: {
+        userId: null,
+        visitorEmail: "ann@example.com",
+        resolvedAt: null,
+      },
+    });
     expect(Contactmessage.create).toHaveBeenCalledWith({
+      conversationId: 30,
       visitorName: "Ann",
       visitorEmail: "ann@example.com",
       text: "Hi",
@@ -118,19 +155,38 @@ describe("contactService.sendFromVisitor", () => {
 });
 
 describe("contactService.getAdminThreads", () => {
-  it("groups the messages by user and by visitor, the latest first", async () => {
+  it("lists the conversations of users and visitors, the latest first", async () => {
+    Contactconversation.findAll.mockResolvedValue([
+      { id: 10, userId: 2, resolvedAt: null },
+      { id: 11, userId: null, visitorEmail: "ann@example.com" },
+      { id: 12, userId: 2, resolvedAt: "2026-11-01" },
+      // No message left: not listed
+      { id: 13, userId: 2, resolvedAt: "2026-11-02" },
+    ]);
     Contactmessage.findAll.mockResolvedValue([
-      created({ id: 1, userId: 2, text: "a", createdAt: "2026-12-01" }),
+      created({
+        id: 1,
+        conversationId: 12,
+        text: "old",
+        read: true,
+        createdAt: "2026-10-01",
+      }),
       created({
         id: 2,
+        conversationId: 10,
+        text: "a",
+        createdAt: "2026-12-01",
+      }),
+      created({
+        id: 3,
+        conversationId: 11,
         visitorName: "Ann",
-        visitorEmail: "ann@example.com",
         text: "b",
         createdAt: "2026-12-02",
       }),
       created({
-        id: 3,
-        userId: 2,
+        id: 4,
+        conversationId: 10,
         text: "c",
         fromAdmin: true,
         createdAt: "2026-12-03",
@@ -141,85 +197,110 @@ describe("contactService.getAdminThreads", () => {
     ]);
     const { threads, unreadCount } = await contactService.getAdminThreads();
     expect(threads.map((t) => t.key)).toEqual([
-      "user-2",
-      "visitor-ann@example.com",
+      "conversation-10",
+      "conversation-11",
+      "conversation-12",
     ]);
+    expect(threads[0]).toMatchObject({ id: 10, resolved: false });
     expect(threads[0].user.userName).toBe("bob");
-    expect(threads[0].messages).toHaveLength(2);
+    expect(threads[0].messages.map((m) => m.text)).toEqual(["a", "c"]);
     expect(threads[1].visitor).toEqual({
       name: "Ann",
       email: "ann@example.com",
     });
+    // A resolved conversation of the same user, apart
+    expect(threads[2]).toMatchObject({ resolved: true, unreadCount: 0 });
     // The answer of the team is not unread for the team
     expect(unreadCount).toBe(2);
-    expect(threads[0].resolved).toBe(false);
-  });
-
-  it("shows a thread as resolved until a new message reopens it", async () => {
-    Contactmessage.findAll.mockResolvedValue([
-      created({ id: 1, userId: 2, text: "a", resolved: true }),
-      created({ id: 2, visitorEmail: "ann@example.com", resolved: true }),
-      created({ id: 3, visitorEmail: "ann@example.com", resolved: false }),
-    ]);
-    User.findAll.mockResolvedValue([
-      { id: 2, userName: "bob", profilSettings: "{}" },
-    ]);
-    const { threads } = await contactService.getAdminThreads();
-    const byKey = Object.fromEntries(threads.map((t) => [t.key, t]));
-    expect(byKey["user-2"].resolved).toBe(true);
-    expect(byKey["visitor-ann@example.com"].resolved).toBe(false);
   });
 });
 
 describe("contactService.setThreadResolved", () => {
-  it("resolves a thread and reads it", async () => {
-    await contactService.setThreadResolved("user-2", true);
-    expect(Contactmessage.update).toHaveBeenCalledWith(
-      { resolved: true },
-      { where: { userId: 2 } },
+  it("resolves a conversation and reads it", async () => {
+    Contactconversation.findOne.mockResolvedValueOnce({
+      id: 10,
+      userId: 2,
+      resolvedAt: null,
+    });
+    await contactService.setThreadResolved("conversation-10", true);
+    expect(Contactconversation.update).toHaveBeenCalledWith(
+      { resolvedAt: expect.any(Date) },
+      { where: { id: 10 } },
     );
     expect(Contactmessage.update).toHaveBeenCalledWith(
       { read: true },
-      { where: { userId: 2, fromAdmin: false, read: false } },
+      { where: { conversationId: 10, fromAdmin: false, read: false } },
     );
   });
 
-  it("reopens a thread without reading it", async () => {
-    await contactService.setThreadResolved("visitor-ann@example.com", false);
-    expect(Contactmessage.update).toHaveBeenCalledTimes(1);
-    expect(Contactmessage.update).toHaveBeenCalledWith(
-      { resolved: false },
-      { where: { userId: null, visitorEmail: "ann@example.com" } },
+  it("reopens a conversation without reading it", async () => {
+    Contactconversation.findOne
+      .mockResolvedValueOnce({
+        id: 11,
+        userId: null,
+        visitorEmail: "ann@example.com",
+        resolvedAt: "2026-12-01",
+      })
+      // No newer open conversation
+      .mockResolvedValueOnce(null);
+    await contactService.setThreadResolved("conversation-11", false);
+    expect(Contactconversation.update).toHaveBeenCalledWith(
+      { resolvedAt: null },
+      { where: { id: 11 } },
     );
+    expect(Contactmessage.update).not.toHaveBeenCalled();
   });
 
-  it("refuses an invalid key or value", async () => {
-    await expect(contactService.setThreadResolved("nope")).rejects.toThrow(
+  it("does not reopen a conversation once a newer one is open", async () => {
+    Contactconversation.findOne
+      .mockResolvedValueOnce({ id: 11, userId: 2, resolvedAt: "2026-12-01" })
+      .mockResolvedValueOnce({ id: 14, userId: 2, resolvedAt: null });
+    await expect(
+      contactService.setThreadResolved("conversation-11", false),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(Contactconversation.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses an invalid key or value, or an unknown conversation", async () => {
+    await expect(contactService.setThreadResolved("user-2")).rejects.toThrow(
       "Invalid thread",
     );
     await expect(
-      contactService.setThreadResolved("user-2", "yes"),
+      contactService.setThreadResolved("conversation-2", "yes"),
     ).rejects.toThrow("Invalid resolved value");
-    expect(Contactmessage.update).not.toHaveBeenCalled();
+    Contactconversation.findOne.mockResolvedValueOnce(null);
+    await expect(
+      contactService.setThreadResolved("conversation-2"),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(Contactconversation.update).not.toHaveBeenCalled();
   });
 });
 
 describe("contactService.reply", () => {
-  it("answers as the team, reads the thread and mails the user", async () => {
+  beforeEach(() => {
+    Contactconversation.findOne.mockResolvedValue({
+      id: 10,
+      userId: 2,
+      resolvedAt: null,
+    });
+  });
+
+  it("answers as the team, reads the conversation and mails the user", async () => {
     User.findOne.mockResolvedValue({
       id: 2,
       email: "bob@example.com",
       emailSettings: "{}",
     });
-    await contactService.reply(2, "Thanks!");
+    await contactService.reply(10, "Thanks!");
     expect(Contactmessage.create).toHaveBeenCalledWith({
       userId: 2,
+      conversationId: 10,
       text: "Thanks!",
       fromAdmin: true,
     });
     expect(Contactmessage.update).toHaveBeenCalledWith(
       { read: true },
-      { where: { userId: 2, fromAdmin: false, read: false } },
+      { where: { conversationId: 10, fromAdmin: false, read: false } },
     );
     expect(mailService.mail).toHaveBeenCalledWith(
       "bob@example.com",
@@ -234,24 +315,33 @@ describe("contactService.reply", () => {
       email: "bob@example.com",
       emailSettings: "false",
     });
-    await contactService.reply(2, "Thanks!");
+    await contactService.reply(10, "Thanks!");
     expect(mailService.mail).not.toHaveBeenCalled();
+  });
+
+  it("refuses a resolved conversation or a visitor's", async () => {
+    Contactconversation.findOne.mockResolvedValueOnce({
+      id: 10,
+      userId: 2,
+      resolvedAt: "2026-12-01",
+    });
+    await expect(contactService.reply(10, "Hi")).rejects.toThrow("Reopen");
+    Contactconversation.findOne.mockResolvedValueOnce({
+      id: 11,
+      userId: null,
+      visitorEmail: "ann@example.com",
+    });
+    await expect(contactService.reply(11, "Hi")).rejects.toThrow("email");
+    expect(Contactmessage.create).not.toHaveBeenCalled();
   });
 });
 
 describe("contactService.markThreadAsRead", () => {
-  it("reads a visitor's thread from its key", async () => {
-    await contactService.markThreadAsRead("visitor-ann@example.com");
+  it("reads a conversation from its key", async () => {
+    await contactService.markThreadAsRead("conversation-11");
     expect(Contactmessage.update).toHaveBeenCalledWith(
       { read: true },
-      {
-        where: {
-          userId: null,
-          visitorEmail: "ann@example.com",
-          fromAdmin: false,
-          read: false,
-        },
-      },
+      { where: { conversationId: 11, fromAdmin: false, read: false } },
     );
   });
 
@@ -335,13 +425,28 @@ describe("contactService.deleteMessage", () => {
   });
 });
 
-describe("contactService.getThread", () => {
-  it("tells the user which messages the team resolved", async () => {
-    Contactmessage.findAll.mockResolvedValue([
-      { id: 1, text: "Help", fromAdmin: false, read: true, resolved: true },
-      { id: 2, text: "Done", fromAdmin: true, read: false, resolved: true },
+describe("contactService.getConversations", () => {
+  it("gives each conversation of the user with its messages", async () => {
+    Contactconversation.findAll.mockResolvedValue([
+      { id: 10, userId: 4, resolvedAt: "2026-12-01" },
+      { id: 11, userId: 4, resolvedAt: null },
+      { id: 12, userId: 4, resolvedAt: null },
     ]);
-    const { messages } = await contactService.getThread(4);
-    expect(messages.map((m) => m.resolved)).toEqual([true, true]);
+    Contactmessage.findAll.mockResolvedValue([
+      created({ id: 1, conversationId: 10, text: "Help" }),
+      created({ id: 2, conversationId: 10, text: "Done", fromAdmin: true }),
+      created({ id: 3, conversationId: 11, text: "Again" }),
+    ]);
+    const { conversations } = await contactService.getConversations(4);
+    expect(Contactconversation.findAll).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userId: 4 } }),
+    );
+    // The empty conversation is left out
+    expect(
+      conversations.map((c) => [c.id, c.resolved, c.messages.length]),
+    ).toEqual([
+      [10, true, 2],
+      [11, false, 1],
+    ]);
   });
 });

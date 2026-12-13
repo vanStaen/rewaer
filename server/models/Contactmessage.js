@@ -2,7 +2,7 @@ import { sequelize, DataTypes } from "../lib/sequelizedb.js";
 
 // A message of the contact conversation with "rewaer": the team, answering
 // from the admin page. A thread is either a logged-in user's (userId) or a
-// visitor's (visitorEmail, answered by email).
+// visitor's (visitorEmail, answered by email), split in conversations.
 export const Contactmessage = sequelize.sequelize.define("contactmessage", {
   id: {
     type: DataTypes.INTEGER,
@@ -39,8 +39,13 @@ export const Contactmessage = sequelize.sequelize.define("contactmessage", {
     allowNull: false,
     defaultValue: false,
   },
-  // Marked as resolved by the team. A thread is resolved when all its
-  // messages are: a new message reopens it.
+  // The conversation of the message (see Contactconversation)
+  conversationId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  // Before the conversations: marked as resolved by the team. Only read to
+  // split the older messages in conversations (attachContactConversations)
   resolved: {
     type: DataTypes.BOOLEAN,
     allowNull: false,

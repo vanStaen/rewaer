@@ -22,9 +22,10 @@ import { notifyError } from "@helpers/notifyError";
 import {
   CONTACT_MESSAGE_MAX_LENGTH,
   CONTACT_USERNAME,
+  ContactConversation,
   ContactMessage,
-  getContactThread,
-  isContactResolved,
+  getContactConversations,
+  openContactConversation,
   postContactMessage,
   postContactRead,
   postVisitorContactMessage,
@@ -42,24 +43,30 @@ const REGEX_EMAIL = /^\w+([\.+-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,})+$/;
 interface ContactViewProps {
   /** A visitor gives a name and an email, and is answered by email */
   isVisitor?: boolean;
+  /** A resolved conversation, read only; else the open one (or a new one) */
+  conversationId?: number;
   /** Called when the list of conversations should be reloaded */
   onChange?: () => void;
 }
 
 /**
- * The conversation with "rewaer": the team. Looks like any conversation of
- * the inbox, but the messages go to the admin page, not to a user.
+ * A conversation with "rewaer": the team. Looks like any conversation of
+ * the inbox, but the messages go to the admin page, not to a user. Without
+ * `conversationId`, the open conversation, or a new one when the team
+ * resolved the last: the resolved ones are archived.
  */
 export const ContactView: React.FC<ContactViewProps> = ({
   isVisitor = false,
+  conversationId,
   onChange,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   // Visitors only see the messages they sent from this page
-  const [messages, setMessages] = useState<ContactMessage[] | null>(
-    isVisitor ? [] : null,
-  );
+  const [visitorMessages, setVisitorMessages] = useState<ContactMessage[]>([]);
+  const [conversations, setConversations] = useState<
+    ContactConversation[] | null
+  >(null);
   const [error, setError] = useState<unknown>(null);
   const [text, setText] = useState("");
   const [name, setName] = useState("");
@@ -72,11 +79,11 @@ export const ContactView: React.FC<ContactViewProps> = ({
   const load = useCallback(async () => {
     if (isVisitor) return;
     try {
-      const data = await getContactThread();
-      setMessages(data);
+      const data = await getContactConversations();
+      setConversations(data);
       setError(null);
       loadedRef.current = true;
-      if (data.some((m) => m.fromAdmin && !m.read)) {
+      if (data.some((c) => c.messages.some((m) => m.fromAdmin && !m.read))) {
         await postContactRead();
         onChange?.();
       }
@@ -93,6 +100,27 @@ export const ContactView: React.FC<ContactViewProps> = ({
     return () => clearInterval(interval);
   }, [isVisitor, load]);
 
+  // The conversation shown: a resolved one, or the open one
+  const conversation = !conversations
+    ? undefined
+    : conversationId === undefined
+      ? openContactConversation(conversations)
+      : conversations.find((c) => c.id === conversationId);
+  const messages: ContactMessage[] | null = isVisitor
+    ? visitorMessages
+    : conversations && (conversation?.messages ?? []);
+  // Not a resolved conversation (anymore): the open one is at /inbox/rewaer
+  const leaveArchived =
+    !isVisitor &&
+    conversationId !== undefined &&
+    !!conversations &&
+    !conversation?.resolved;
+  useEffect(() => {
+    if (leaveArchived) {
+      navigate(`/inbox/${CONTACT_USERNAME}`, { replace: true });
+    }
+  }, [leaveArchived, navigate]);
+
   // Keep the last message in sight
   const messageCount = messages?.length ?? 0;
   useLayoutEffect(() => {
@@ -108,7 +136,7 @@ export const ContactView: React.FC<ContactViewProps> = ({
     );
   }
 
-  if (!messages) {
+  if (!messages || leaveArchived) {
     return (
       <div className="inboxThread inboxThread--centered">
         <Spin />
@@ -132,7 +160,7 @@ export const ContactView: React.FC<ContactViewProps> = ({
           text: content,
           honeypot,
         });
-        setMessages((current) => [...(current ?? []), message]);
+        setVisitorMessages((current) => [...current, message]);
       } else {
         await postContactMessage(content);
         await load();
@@ -157,7 +185,7 @@ export const ContactView: React.FC<ContactViewProps> = ({
 
   const sentByVisitor = isVisitor && messages.length > 0;
   // Washed out and read only, like an archived conversation
-  const isResolved = !isVisitor && isContactResolved(messages);
+  const isResolved = !isVisitor && !!conversation?.resolved;
 
   return (
     <div

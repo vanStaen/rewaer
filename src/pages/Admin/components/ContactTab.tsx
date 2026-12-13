@@ -10,6 +10,7 @@ import {
   message,
 } from "antd";
 import {
+  CheckCircleOutlined,
   CheckOutlined,
   DeleteOutlined,
   EditOutlined,
@@ -192,7 +193,7 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
     if (!selected?.user || !text) return;
     setSending(true);
     try {
-      await replyToContact(selected.user.id, text);
+      await replyToContact(selected.id, text);
       setReply("");
       await load();
     } catch (e) {
@@ -454,7 +455,23 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
               ))}
             </ul>
 
-            {selected.user ? (
+            {selected.user && selected.resolved ? (
+              <div className="contactTab__resolvedNote" role="status">
+                <CheckCircleOutlined className="contactTab__resolvedIcon" />
+                <span className="contactTab__resolvedText">
+                  <strong>Resolved.</strong> Reopen the conversation to answer
+                  in it. If the user writes again, a new conversation starts.
+                </span>
+                <Button
+                  size="small"
+                  icon={<UndoOutlined />}
+                  onClick={toggleResolved}
+                  loading={resolving}
+                >
+                  Reopen
+                </Button>
+              </div>
+            ) : selected.user ? (
               <div className="contactTab__reply">
                 <Input.TextArea
                   value={reply}

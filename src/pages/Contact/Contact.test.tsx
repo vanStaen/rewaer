@@ -14,7 +14,7 @@ jest.mock("@stores/authStore/authStore", () => ({
 }));
 jest.mock("@pages/Inbox/contactApi", () => ({
   ...jest.requireActual("@pages/Inbox/contactApi"),
-  getContactThread: jest.fn(),
+  getContactConversations: jest.fn(),
   postVisitorContactMessage: jest.fn(),
 }));
 

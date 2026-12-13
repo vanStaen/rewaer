@@ -9,10 +9,10 @@ const router = Router();
 // Visitors: a few messages an hour from one address
 const visitorLimit = createRateLimit({ max: 5, windowMs: 60 * 60 * 1000 });
 
-// The contact thread of the logged-in user
+// The conversations of the logged-in user with rewaer
 router.get("/", requireAuth, async (req, res) => {
   try {
-    res.status(200).json(await contactService.getThread(req.userId));
+    res.status(200).json(await contactService.getConversations(req.userId));
   } catch (err) {
     sendError(res, err);
   }

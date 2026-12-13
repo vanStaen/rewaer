@@ -14,7 +14,7 @@ import {
   postMessage,
   postMessagesRead,
 } from "./messageApi";
-import { getContactThread, postContactMessage } from "./contactApi";
+import { getContactConversations, postContactMessage } from "./contactApi";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -56,7 +56,7 @@ jest.mock("../../helpers/confirmAction", () => ({
 }));
 jest.mock("./contactApi", () => ({
   ...jest.requireActual("./contactApi"),
-  getContactThread: jest.fn(),
+  getContactConversations: jest.fn(),
   postContactMessage: jest.fn(),
   postContactRead: jest.fn(),
 }));
@@ -139,17 +139,23 @@ describe("Inbox", () => {
     jest.clearAllMocks();
     (getConversations as jest.Mock).mockResolvedValue(conversations);
     (getConversationWith as jest.Mock).mockResolvedValue(thread());
-    (getContactThread as jest.Mock).mockResolvedValue([]);
+    (getContactConversations as jest.Mock).mockResolvedValue([]);
   });
 
   it("lists the conversation with rewaer once it has messages", async () => {
-    (getContactThread as jest.Mock).mockResolvedValue([
+    (getContactConversations as jest.Mock).mockResolvedValue([
       {
-        id: 1,
-        text: "We fixed it!",
-        fromAdmin: true,
-        read: false,
-        createdAt: "2026-12-02T10:00:00Z",
+        id: 4,
+        resolved: false,
+        messages: [
+          {
+            id: 1,
+            text: "We fixed it!",
+            fromAdmin: true,
+            read: false,
+            createdAt: "2026-12-02T10:00:00Z",
+          },
+        ],
       },
     ]);
     await renderAt("/inbox");
@@ -372,35 +378,46 @@ describe("Inbox", () => {
     expect(screen.queryByLabelText("inbox.placeholder")).toBeNull();
   });
 
-  describe("contact conversation resolved by the team", () => {
-    const resolvedThread = [
-      {
-        id: 1,
-        text: "My picture won't upload",
-        fromAdmin: false,
-        read: true,
-        resolved: true,
-        createdAt: "2026-12-01T10:00:00Z",
-      },
-      {
-        id: 2,
-        text: "We fixed it!",
-        fromAdmin: true,
-        read: true,
-        resolved: true,
-        createdAt: "2026-12-02T10:00:00Z",
-      },
-    ];
+  describe("contact conversations resolved by the team", () => {
+    const contactMessage = (
+      id: number,
+      text: string,
+      fromAdmin = false,
+      day = id,
+    ) => ({
+      id,
+      text,
+      fromAdmin,
+      read: true,
+      createdAt: `2026-12-0${day}T10:00:00Z`,
+    });
+    const resolvedConversation = {
+      id: 4,
+      resolved: true,
+      messages: [
+        contactMessage(1, "My picture won't upload"),
+        contactMessage(2, "We fixed it!", true),
+      ],
+    };
+    const newConversation = {
+      id: 5,
+      resolved: false,
+      messages: [contactMessage(3, "It's broken again")],
+    };
+    const threadOf = () =>
+      document.querySelector(".inboxThread__messages") as HTMLElement;
 
-    it("is listed with the archived conversations", async () => {
-      (getContactThread as jest.Mock).mockResolvedValue(resolvedThread);
+    it("is listed with the archived conversations, at its own page", async () => {
+      (getContactConversations as jest.Mock).mockResolvedValue([
+        resolvedConversation,
+      ]);
       await renderAt("/inbox");
       const titles = screen
         .getAllByRole("heading", { level: 2 })
         .map((h) => h.textContent);
       expect(titles[titles.length - 1]).toBe("inbox.archived");
       const entry = screen.getByRole("link", { name: /@rewaer/ });
-      expect(entry).toHaveAttribute("href", "/inbox/rewaer");
+      expect(entry).toHaveAttribute("href", "/inbox/rewaer/4");
       expect(entry).toHaveClass("inboxEntry--archived");
       expect(
         within(entry).getByText("inbox.contact.resolvedShort"),
@@ -408,8 +425,11 @@ describe("Inbox", () => {
     });
 
     it("looks archived and can't be written in", async () => {
-      (getContactThread as jest.Mock).mockResolvedValue(resolvedThread);
-      await renderAt("/inbox/rewaer");
+      (getContactConversations as jest.Mock).mockResolvedValue([
+        resolvedConversation,
+      ]);
+      await renderAt("/inbox/rewaer/4");
+      expect(within(threadOf()).getByText("We fixed it!")).toBeInTheDocument();
       expect(screen.getByText("inbox.contact.resolved")).toBeInTheDocument();
       expect(
         screen.getByText("inbox.contact.resolvedNotice"),
@@ -417,23 +437,44 @@ describe("Inbox", () => {
       expect(screen.queryByLabelText("inbox.placeholder")).toBeNull();
     });
 
-    it("is open again once a message is not resolved", async () => {
-      (getContactThread as jest.Mock).mockResolvedValue([
-        ...resolvedThread,
-        {
-          id: 3,
-          text: "It's broken again",
-          fromAdmin: false,
-          read: false,
-          resolved: false,
-          createdAt: "2026-12-03T10:00:00Z",
-        },
+    it("leaves a brand new conversation to write in at /inbox/rewaer", async () => {
+      (getContactConversations as jest.Mock).mockResolvedValue([
+        resolvedConversation,
+      ]);
+      (postContactMessage as jest.Mock).mockResolvedValue({});
+      await renderAt("/inbox/rewaer");
+      expect(screen.getByText("inbox.contact.intro")).toBeInTheDocument();
+      expect(within(threadOf()).queryByText("We fixed it!")).toBeNull();
+      expect(screen.queryByText("inbox.contact.resolved")).toBeNull();
+      fireEvent.change(screen.getByLabelText("inbox.placeholder"), {
+        target: { value: "A new question" },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "inbox.send" }));
+      });
+      expect(postContactMessage).toHaveBeenCalledWith("A new question");
+    });
+
+    it("lists the new conversation apart from the archived one", async () => {
+      (getContactConversations as jest.Mock).mockResolvedValue([
+        resolvedConversation,
+        newConversation,
       ]);
       await renderAt("/inbox/rewaer");
-      expect(screen.queryByText("inbox.contact.resolved")).toBeNull();
+      const entries = screen.getAllByRole("link", { name: /@rewaer/ });
+      expect(entries.map((e) => e.getAttribute("href"))).toEqual([
+        "/inbox/rewaer",
+        "/inbox/rewaer/4",
+      ]);
+      expect(entries[0]).not.toHaveClass("inboxEntry--archived");
+      expect(entries[1]).toHaveClass("inboxEntry--archived");
+      // Only the new conversation, open to write in
+      expect(
+        within(threadOf()).getByText("It's broken again"),
+      ).toBeInTheDocument();
+      expect(within(threadOf()).queryByText("We fixed it!")).toBeNull();
       expect(screen.getByText("inbox.contact.notice")).toBeInTheDocument();
-      const entry = screen.getByRole("link", { name: /@rewaer/ });
-      expect(entry).not.toHaveClass("inboxEntry--archived");
+      expect(screen.getByLabelText("inbox.placeholder")).toBeInTheDocument();
     });
   });
 

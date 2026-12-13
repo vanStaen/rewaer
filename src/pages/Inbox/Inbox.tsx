@@ -12,8 +12,8 @@ import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ConversationListEntry, getConversations } from "./messageApi";
 import {
   CONTACT_USERNAME,
-  contactListEntry,
-  getContactThread,
+  contactListEntries,
+  getContactConversations,
 } from "./contactApi";
 import { ContactView } from "./components/ContactView";
 import { ConversationList } from "./components/ConversationList";
@@ -47,13 +47,13 @@ export const Inbox: React.FC = observer(() => {
     try {
       const [list, contact] = await Promise.all([
         getConversations(),
-        // The conversation with rewaer is not needed to show the others
-        getContactThread().catch(() => []),
+        // The conversations with rewaer are not needed to show the others
+        getContactConversations().catch(() => []),
       ]);
-      const contactEntry = contactListEntry(contact, userStore.id);
+      const contactEntries = contactListEntries(contact, userStore.id);
       setConversations(
-        contactEntry
-          ? [...list, contactEntry].sort(
+        contactEntries.length
+          ? [...list, ...contactEntries].sort(
               (a, b) =>
                 new Date(b.lastMessage.createdAt).getTime() -
                 new Date(a.lastMessage.createdAt).getTime(),
@@ -133,7 +133,11 @@ export const Inbox: React.FC = observer(() => {
 
           <section className="inbox__content">
             {userName === CONTACT_USERNAME && authStore.hasAccess ? (
-              <ContactView onChange={loadConversations} />
+              <ContactView
+                key={conversationId ?? "open"}
+                conversationId={conversationId}
+                onChange={loadConversations}
+              />
             ) : userName && !isMe && authStore.hasAccess ? (
               <ConversationView
                 key={`${userName}/${conversationId ?? ""}`}

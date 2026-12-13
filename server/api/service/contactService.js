@@ -1,4 +1,5 @@
 import { Contactmessage } from "../../models/Contactmessage.js";
+import { Contactconversation } from "../../models/Contactconversation.js";
 import { User } from "../../models/User.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import { HttpError } from "../../lib/httpError.js";
@@ -7,9 +8,10 @@ import { parseProfilSettings } from "../../lib/privateSharing.js";
 import { mailService } from "./mailService.js";
 import { wantsMessageEmail } from "./messageService.js";
 
-// The contact conversation with "rewaer": users and visitors write to the
-// team, who answer from the admin page. Kept apart from the messages
-// between users.
+// The conversations with "rewaer": users and visitors write to the team,
+// who answer from the admin page. Kept apart from the messages between
+// users, but split in conversations the same way: once the team marks one
+// as resolved, writing again starts a new one.
 
 export const CONTACT_MESSAGE_MAX_LENGTH = 2000;
 export const VISITOR_NAME_MAX_LENGTH = 100;
@@ -32,10 +34,43 @@ const messageSummary = (message) => ({
   text: message.text,
   fromAdmin: !!message.fromAdmin,
   read: !!message.read,
-  // Marked as resolved by the team (a thread is when all its messages are)
-  resolved: !!message.resolved,
   createdAt: message.createdAt,
 });
+
+/** A conversation and its messages, oldest first */
+const conversationSummary = (conversation, messages) => ({
+  id: Number(conversation.id),
+  // Marked as resolved by the team: read only
+  resolved: !!conversation.resolvedAt,
+  resolvedAt: conversation.resolvedAt ?? null,
+  messages: messages.map(messageSummary),
+});
+
+/** The messages of the conversations `ids`, oldest first, by conversation */
+const messagesByConversation = async (ids) => {
+  const byConversation = new Map(ids.map((id) => [Number(id), []]));
+  if (!ids.length) return byConversation;
+  const messages = await Contactmessage.findAll({
+    where: { conversationId: ids },
+    order: [
+      ["createdAt", "ASC"],
+      ["id", "ASC"],
+    ],
+  });
+  for (const message of messages) {
+    byConversation.get(Number(message.conversationId))?.push(message);
+  }
+  return byConversation;
+};
+
+/**
+ * The open conversation of a user or visitor (`owner`: their userId and
+ * visitorEmail), created if they have none
+ */
+const openConversationOf = async (owner) =>
+  (await Contactconversation.findOne({
+    where: { ...owner, resolvedAt: null },
+  })) ?? (await Contactconversation.create({ ...owner, resolvedAt: null }));
 
 const userSummary = (user) => ({
   id: Number(user.id),
@@ -52,6 +87,14 @@ const toUserId = (value) => {
   const id = Number(value);
   if (!Number.isInteger(id) || id <= 0) {
     throw new HttpError(400, "Invalid user id");
+  }
+  return id;
+};
+
+const toConversationId = (value) => {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new HttpError(400, "Invalid conversation");
   }
   return id;
 };
@@ -112,13 +155,26 @@ const escapeHtml = (text) =>
   );
 
 export const contactService = {
-  /** The contact thread of a user, oldest first */
-  async getThread(userId) {
-    const messages = await Contactmessage.findAll({
+  /**
+   * The conversations of a user with rewaer, oldest first, each with its
+   * messages; the empty ones are left out
+   */
+  async getConversations(userId) {
+    const conversations = await Contactconversation.findAll({
       where: { userId: toUserId(userId) },
-      order: [["createdAt", "ASC"]],
+      order: [
+        ["createdAt", "ASC"],
+        ["id", "ASC"],
+      ],
     });
-    return { messages: messages.map(messageSummary) };
+    const messages = await messagesByConversation(
+      conversations.map((c) => c.id),
+    );
+    return {
+      conversations: conversations
+        .map((c) => conversationSummary(c, messages.get(Number(c.id)) ?? []))
+        .filter((c) => c.messages.length > 0),
+    };
   },
 
   /** Number of answers of the team the user has not read yet */
@@ -141,7 +197,16 @@ export const contactService = {
   async sendFromUser(userId, text) {
     const id = toUserId(userId);
     const content = checkText(text);
-    const message = await Contactmessage.create({ userId: id, text: content });
+    // The open conversation, or a new one after a resolved one
+    const conversation = await openConversationOf({
+      userId: id,
+      visitorEmail: null,
+    });
+    const message = await Contactmessage.create({
+      userId: id,
+      conversationId: conversation.id,
+      text: content,
+    });
     const user = await User.findOne({
       where: { id },
       attributes: ["userName"],
@@ -176,7 +241,12 @@ export const contactService = {
       throw new HttpError(400, "Please give a valid email address");
     }
     const content = checkText(input.text);
+    const conversation = await openConversationOf({
+      userId: null,
+      visitorEmail: email,
+    });
     const message = await Contactmessage.create({
+      conversationId: conversation.id,
       visitorName: name,
       visitorEmail: email,
       text: content,
@@ -189,15 +259,17 @@ export const contactService = {
   },
 
   /**
-   * Every thread (admin), the most recent first: the user or visitor, the
-   * messages oldest first, and how many the team has not read.
+   * Every conversation (admin), the most recent first: the user or visitor,
+   * the messages oldest first, and how many the team has not read. A
+   * thread is a conversation: its key is "conversation-<id>".
    */
   async getAdminThreads() {
-    const messages = await Contactmessage.findAll({
-      order: [["createdAt", "ASC"]],
-    });
+    const conversations = await Contactconversation.findAll();
+    const messages = await messagesByConversation(
+      conversations.map((c) => c.id),
+    );
     const userIds = [
-      ...new Set(messages.filter((m) => m.userId).map((m) => +m.userId)),
+      ...new Set(conversations.filter((c) => c.userId).map((c) => +c.userId)),
     ];
     const users = userIds.length
       ? await User.findAll({
@@ -207,39 +279,32 @@ export const contactService = {
       : [];
     const usersById = new Map(users.map((u) => [Number(u.id), u]));
 
-    const threads = new Map();
-    for (const message of messages) {
-      const key = message.userId
-        ? `user-${message.userId}`
-        : `visitor-${message.visitorEmail}`;
-      if (!threads.has(key)) {
-        const user = message.userId
-          ? usersById.get(Number(message.userId))
-          : null;
-        threads.set(key, {
-          key,
-          user: message.userId
-            ? user
-              ? userSummary(user)
-              : { id: Number(message.userId), userName: null }
-            : null,
-          visitor: message.userId
-            ? null
-            : { name: message.visitorName, email: message.visitorEmail },
-          messages: [],
-          unreadCount: 0,
-          resolved: true,
-        });
-      }
-      const thread = threads.get(key);
+    const list = [];
+    for (const conversation of conversations) {
+      const owned = messages.get(Number(conversation.id)) ?? [];
+      if (!owned.length) continue;
+      const user = conversation.userId
+        ? usersById.get(Number(conversation.userId))
+        : null;
       // A visitor may give another name in a later message: the last one
-      if (thread.visitor) thread.visitor.name = message.visitorName;
-      thread.messages.push(messageSummary(message));
-      if (!message.fromAdmin && !message.read) thread.unreadCount += 1;
-      if (!message.resolved) thread.resolved = false;
+      const visitorName = owned.findLast((m) => m.visitorName)?.visitorName;
+      list.push({
+        key: `conversation-${conversation.id}`,
+        id: Number(conversation.id),
+        user: conversation.userId
+          ? user
+            ? userSummary(user)
+            : { id: Number(conversation.userId), userName: null }
+          : null,
+        visitor: conversation.userId
+          ? null
+          : { name: visitorName ?? null, email: conversation.visitorEmail },
+        messages: owned.map(messageSummary),
+        unreadCount: owned.filter((m) => !m.fromAdmin && !m.read).length,
+        resolved: !!conversation.resolvedAt,
+      });
     }
-
-    const list = [...threads.values()].sort(
+    list.sort(
       (a, b) =>
         new Date(b.messages.at(-1).createdAt).getTime() -
         new Date(a.messages.at(-1).createdAt).getTime(),
@@ -250,39 +315,76 @@ export const contactService = {
     };
   },
 
-  /** Marks the messages of a thread (see getAdminThreads) as read by the team */
+  /** Marks the messages of a conversation as read by the team */
   async markThreadAsRead(key) {
-    const where = whereOfThread(key);
+    const conversationId = conversationIdOfKey(key);
     await Contactmessage.update(
       { read: true },
-      { where: { ...where, fromAdmin: false, read: false } },
+      { where: { conversationId, fromAdmin: false, read: false } },
     );
     return true;
   },
 
   /**
-   * Marks a thread (see getAdminThreads) as resolved by the team, which
-   * also reads it, or reopens it with `resolved` false
+   * Marks a conversation as resolved by the team, which also reads it, or
+   * reopens it with `resolved` false. A conversation can't be reopened
+   * once its user or visitor has started a new one.
    */
   async setThreadResolved(key, resolved = true) {
     if (typeof resolved !== "boolean") {
       throw new HttpError(400, "Invalid resolved value");
     }
-    const where = whereOfThread(key);
-    await Contactmessage.update({ resolved }, { where });
+    const conversation = await findConversation(conversationIdOfKey(key));
+    if (!resolved && conversation.resolvedAt) {
+      const open = await Contactconversation.findOne({
+        where: {
+          userId: conversation.userId ?? null,
+          visitorEmail: conversation.visitorEmail ?? null,
+          resolvedAt: null,
+        },
+      });
+      if (open) {
+        throw new HttpError(
+          409,
+          "A newer conversation is open: it can't be reopened",
+        );
+      }
+    }
+    await Contactconversation.update(
+      { resolvedAt: resolved ? (conversation.resolvedAt ?? new Date()) : null },
+      { where: { id: conversation.id } },
+    );
     if (resolved) {
       await Contactmessage.update(
         { read: true },
-        { where: { ...where, fromAdmin: false, read: false } },
+        {
+          where: {
+            conversationId: conversation.id,
+            fromAdmin: false,
+            read: false,
+          },
+        },
       );
     }
     return true;
   },
 
-  /** The team answers a user, who gets a mail if they want one */
-  async reply(userId, text) {
-    const id = toUserId(userId);
+  /**
+   * The team answers a user in one of their conversations, which must be
+   * open; the user gets a mail if they want one
+   */
+  async reply(conversationId, text) {
+    const conversation = await findConversation(
+      toConversationId(conversationId),
+    );
     const content = checkText(text);
+    if (!conversation.userId) {
+      throw new HttpError(400, "Visitors are answered by email");
+    }
+    if (conversation.resolvedAt) {
+      throw new HttpError(400, "Reopen the conversation to answer");
+    }
+    const id = Number(conversation.userId);
     const user = await User.findOne({
       where: { id },
       attributes: ["id", "email", "emailSettings"],
@@ -292,13 +394,20 @@ export const contactService = {
     }
     const message = await Contactmessage.create({
       userId: id,
+      conversationId: conversation.id,
       text: content,
       fromAdmin: true,
     });
-    // Answering reads the thread
+    // Answering reads the conversation
     await Contactmessage.update(
       { read: true },
-      { where: { userId: id, fromAdmin: false, read: false } },
+      {
+        where: {
+          conversationId: conversation.id,
+          fromAdmin: false,
+          read: false,
+        },
+      },
     );
     if (user.email && wantsMessageEmail(user.emailSettings)) {
       await mailService.mail(
@@ -346,14 +455,20 @@ const findTeamAnswer = async (id) => {
   return message;
 };
 
-/** The `where` of the messages of a thread, from its key */
-const whereOfThread = (key) => {
-  if (typeof key === "string" && key.startsWith("user-")) {
-    return { userId: toUserId(key.slice("user-".length)) };
-  }
-  if (typeof key === "string" && key.startsWith("visitor-")) {
-    const email = key.slice("visitor-".length);
-    if (email) return { userId: null, visitorEmail: email };
+/** The id of a conversation, from its key (see getAdminThreads) */
+const conversationIdOfKey = (key) => {
+  if (typeof key === "string" && key.startsWith("conversation-")) {
+    const id = Number(key.slice("conversation-".length));
+    if (Number.isInteger(id) && id > 0) return id;
   }
   throw new HttpError(400, "Invalid thread");
+};
+
+/** A conversation with rewaer, or an error */
+const findConversation = async (id) => {
+  const conversation = await Contactconversation.findOne({ where: { id } });
+  if (!conversation) {
+    throw new HttpError(404, "Conversation not found");
+  }
+  return conversation;
 };

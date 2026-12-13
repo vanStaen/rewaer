@@ -9,7 +9,10 @@ export const markContactThreadRead = async (key: string): Promise<void> => {
   await apiRequest("/admin/contact/read", "POST", { key });
 };
 
-/** Marks a thread as resolved, or reopens it */
+/**
+ * Marks a conversation as resolved, or reopens it (refused once its user
+ * or visitor has started a newer one)
+ */
 export const setContactThreadResolved = async (
   key: string,
   resolved: boolean,
@@ -17,12 +20,12 @@ export const setContactThreadResolved = async (
   await apiRequest("/admin/contact/resolve", "POST", { key, resolved });
 };
 
-/** Answers a user, as "rewaer": it shows in their inbox */
+/** Answers a user in an open conversation, as "rewaer": it shows in their inbox */
 export const replyToContact = async (
-  userId: number,
+  conversationId: number,
   text: string,
 ): Promise<void> => {
-  await apiJson("/admin/contact/reply", "POST", { userId, text });
+  await apiJson("/admin/contact/reply", "POST", { conversationId, text });
 };
 
 /** Corrects the text of a message of a thread, the team's or the user's */
