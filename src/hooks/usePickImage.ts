@@ -1,6 +1,8 @@
 import React, { useRef } from "react";
 
 import { ACCEPTED_IMAGE_TYPES_ATTRIBUTE } from "@helpers/picture/acceptedImageTypes";
+import { pickNativeImage } from "@helpers/picture/pickNativeImage";
+import { isNativeApp } from "@helpers/platform";
 
 export interface UsePickImageOptions {
   /** Called with the picture the user picked (never on cancel) */
@@ -17,6 +19,7 @@ export interface PickImageInputProps {
   ref: React.RefObject<HTMLInputElement>;
   type: "file";
   accept?: string;
+  onClick: (event: React.MouseEvent<HTMLInputElement>) => void;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -31,11 +34,9 @@ export interface PickImageInputProps {
  *
  * Every path ends in a click on this input (`pickImage` clicks it, a label
  * forwards its click and keyboard activation to it), and every picked file
- * comes out through `onPick`. So to use a native picker later (e.g.
- * @capacitor/camera in the iOS app), change only this hook: add an `onClick`
- * to `inputProps` that, on native platforms, prevents the browser dialog,
- * opens the native camera / photo library and passes the result to `onPick`
- * as a File. The components using it need no change.
+ * comes out through `onPick`. In the native app (iOS), that click opens the
+ * native camera / photo library instead of the browser dialog, and the photo
+ * also comes out through `onPick` as a File.
  */
 export const usePickImage = ({
   onPick,
@@ -49,6 +50,14 @@ export const usePickImage = ({
     ref: inputRef,
     type: "file",
     accept: accept ?? undefined,
+    onClick: (event) => {
+      if (!isNativeApp()) return;
+      // No browser dialog: the native camera / photo library replaces it
+      event.preventDefault();
+      pickNativeImage().then((file) => {
+        if (file) onPick(file);
+      });
+    },
     onChange: (event) => {
       const file = event.target.files?.[0];
       // Allows picking the same file again (e.g. after a failed upload)
