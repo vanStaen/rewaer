@@ -1,8 +1,17 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { usePickImage, UsePickImageOptions } from "./usePickImage";
 import { ACCEPTED_IMAGE_TYPES_ATTRIBUTE } from "@helpers/picture/acceptedImageTypes";
+import { pickNativeImage } from "@helpers/picture/pickNativeImage";
+import type { WindowWithCapacitor } from "@type/platformTypes";
+
+jest.mock("@helpers/picture/pickNativeImage", () => ({
+  pickNativeImage: jest.fn(),
+}));
+const mockPickNativeImage = pickNativeImage as jest.MockedFunction<
+  typeof pickNativeImage
+>;
 
 const Picker: React.FC<UsePickImageOptions & { asLabel?: boolean }> = ({
   asLabel = false,
@@ -102,5 +111,57 @@ describe("usePickImage", () => {
     render(<Picker onPick={onPick} />);
     pick(screen.getByTestId("picker-input") as HTMLInputElement, []);
     expect(onPick).not.toHaveBeenCalled();
+  });
+
+  describe("in the native app", () => {
+    const win = window as WindowWithCapacitor;
+
+    beforeEach(() => {
+      win.Capacitor = { isNativePlatform: () => true };
+      mockPickNativeImage.mockReset();
+    });
+
+    afterEach(() => {
+      delete win.Capacitor;
+    });
+
+    /** Clicks the input; false when the browser dialog was prevented */
+    const clickInput = (input: HTMLElement) => fireEvent.click(input);
+
+    it("opens the native picker instead of the file dialog", async () => {
+      const file = picture();
+      mockPickNativeImage.mockResolvedValue(file);
+      const onPick = jest.fn();
+      render(<Picker onPick={onPick} />);
+      const opensDialog = clickInput(screen.getByTestId("picker-input"));
+      expect(opensDialog).toBe(false);
+      expect(mockPickNativeImage).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(onPick).toHaveBeenCalledWith(file));
+    });
+
+    it("opens the native picker from pickImage", async () => {
+      mockPickNativeImage.mockResolvedValue(picture());
+      const onPick = jest.fn();
+      render(<Picker onPick={onPick} />);
+      fireEvent.click(screen.getByRole("button", { name: "Choose" }));
+      await waitFor(() => expect(onPick).toHaveBeenCalledTimes(1));
+    });
+
+    it("does nothing when the user cancels", async () => {
+      mockPickNativeImage.mockResolvedValue(null);
+      const onPick = jest.fn();
+      render(<Picker onPick={onPick} />);
+      clickInput(screen.getByTestId("picker-input"));
+      await waitFor(() => expect(mockPickNativeImage).toHaveBeenCalled());
+      await Promise.resolve();
+      expect(onPick).not.toHaveBeenCalled();
+    });
+  });
+
+  it("keeps the file dialog on the web", () => {
+    mockPickNativeImage.mockReset();
+    render(<Picker onPick={jest.fn()} />);
+    expect(fireEvent.click(screen.getByTestId("picker-input"))).toBe(true);
+    expect(mockPickNativeImage).not.toHaveBeenCalled();
   });
 });
