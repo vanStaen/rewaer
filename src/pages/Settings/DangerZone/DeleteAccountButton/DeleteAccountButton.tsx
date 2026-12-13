@@ -33,8 +33,15 @@ export const DeleteAccountButton: React.FC = () => {
     }, 5000);
   };
 
-  const deleteAccountHandler = (): void => {
-    archiveAccount(true);
+  const deleteAccountHandler = async (): Promise<void> => {
+    // Log out only once the account is archived: logging out first would
+    // forget the login before the request is sent. A failure is already
+    // shown by archiveAccount, and the user stays logged in to try again.
+    try {
+      await archiveAccount(true);
+    } catch {
+      return;
+    }
     notification.error({
       message: (
         <>

@@ -8,12 +8,15 @@ import { Usersfollower } from "../../models/Usersfollower.js";
 import { Notification } from "../../models/Notification.js";
 import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
+import { Usersblock } from "../../models/Usersblock.js";
+import { Userreport } from "../../models/Userreport.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import { Op } from "sequelize";
 import { sequelize } from "../../lib/sequelizedb.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 import { computeAdminStats } from "../../lib/adminStats.js";
 import { ADMIN_USER_ID } from "../../middleware/isAdmin.js";
+import { archiveFields } from "../../lib/archiveFields.js";
 
 // Never load the password (nor any secret) of the users
 const USER_ATTRIBUTES = [
@@ -91,10 +94,19 @@ const arrayRemove = (model, column, value, transaction) =>
 export const ARCHIVED_AGES = [30, 60, 120, 365];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// There is no archive date: the last change of an archived account is when it
-// was archived (archived users make no request until they log in again, which
-// restores the account). Never earlier than the archiving, so never too soon.
-const archivedSince = (user) => new Date(user.updatedAt);
+// When an account was archived. The accounts archived before archivedAt
+// existed have none: their last change is when they were archived (archived
+// users make no request until they log in again, which restores the
+// account). Never earlier than the archiving, so never too soon.
+const archivedSince = (user) => new Date(user.archivedAt ?? user.updatedAt);
+
+// Archived at or before `cutoff`
+const archivedBefore = (cutoff) => ({
+  [Op.or]: [
+    { archivedAt: { [Op.lte]: cutoff } },
+    { archivedAt: null, updatedAt: { [Op.lte]: cutoff } },
+  ],
+});
 
 const checkAge = (days) => {
   if (!ARCHIVED_AGES.includes(days)) {
@@ -125,10 +137,9 @@ export const adminService = {
     if (userId === ADMIN_USER_ID) {
       throw new AdminError("The admin account can't be archived", 400);
     }
-    const [updated] = await User.update(
-      { archived },
-      { where: { id: userId } },
-    );
+    const [updated] = await User.update(archiveFields(archived), {
+      where: { id: userId },
+    });
     if (updated === 0) {
       throw new AdminError("User not found", 404);
     }
@@ -136,8 +147,9 @@ export const adminService = {
   },
 
   // Delete an archived account for good: the user, their items, looks and
-  // inspirations (and photos), friendships, follows, messages and notifications, and every trace
-  // of them in the content of the others (likes, shares, looks).
+  // inspirations (and photos), friendships, follows, blocks, reports,
+  // messages and notifications, and every trace of them in the content of
+  // the others (likes, shares, looks).
   async deleteUser(userId) {
     if (!Number.isInteger(userId) || userId <= 0) {
       throw new AdminError("Invalid user id", 400);
@@ -208,6 +220,15 @@ export const adminService = {
         where: { [Op.or]: [{ userOneId: userId }, { userTwoId: userId }] },
         transaction,
       });
+      await Usersblock.destroy({
+        where: { [Op.or]: [{ blockerId: userId }, { blockedId: userId }] },
+        transaction,
+      });
+      // The reports they wrote, and the ones about them
+      await Userreport.destroy({
+        where: { [Op.or]: [{ reporterId: userId }, { reportedId: userId }] },
+        transaction,
+      });
       // Their likes, dislikes and shares on the content of the others
       for (const column of ["likes", "dislikes", "sharedWith"]) {
         await arrayRemove(Item, column, userId, transaction);
@@ -272,9 +293,9 @@ export const adminService = {
       where: {
         archived: true,
         id: { [Op.ne]: ADMIN_USER_ID },
-        updatedAt: { [Op.lte]: new Date(now - days * DAY_MS) },
+        ...archivedBefore(new Date(now - days * DAY_MS)),
       },
-      attributes: ["id", "userName", "updatedAt"],
+      attributes: ["id", "userName", "archivedAt", "updatedAt"],
       order: [["id", "ASC"]],
       raw: true,
     });
@@ -284,7 +305,7 @@ export const adminService = {
   async countArchived(now = Date.now()) {
     const users = await User.findAll({
       where: { archived: true, id: { [Op.ne]: ADMIN_USER_ID } },
-      attributes: ["id", "updatedAt"],
+      attributes: ["id", "archivedAt", "updatedAt"],
       raw: true,
     });
     const counts = {};
