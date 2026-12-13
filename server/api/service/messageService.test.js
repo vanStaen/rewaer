@@ -3,6 +3,7 @@ import {
   MessageError,
   MESSAGE_MAX_LENGTH,
   wantsMessageEmail,
+  messagePreview,
 } from "./messageService.js";
 import { User } from "../../models/User.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
@@ -113,6 +114,7 @@ describe("messageService.sendMessage", () => {
           /^https:\/\/rewaer\.com\/email-preferences\/2-[\w-]{43}$/,
         ),
         isRequest: false,
+        preview: "Hi Bob!",
       }),
     );
   });
@@ -157,6 +159,8 @@ describe("messageService.sendMessage", () => {
 
     expect(result.conversation.status).toBe("pending");
     expect(mailService.sendTemplate.mock.calls[0][2].isRequest).toBe(true);
+    // A stranger's message is not shown in the mail
+    expect(mailService.sendTemplate.mock.calls[0][2].preview).toBe("");
   });
 
   it("accepts a request when answering it", async () => {
@@ -173,6 +177,10 @@ describe("messageService.sendMessage", () => {
 
     expect(conversation.status).toBe("accepted");
     expect(conversation.save).toHaveBeenCalled();
+    expect(mailService.sendTemplate.mock.calls[0][2]).toMatchObject({
+      isRequest: false,
+      preview: "Sure",
+    });
   });
 
   it("keeps waiting when writing again to someone who didn't accept", async () => {
@@ -337,6 +345,24 @@ describe("messageService.getUnreadCount", () => {
     ]);
     moderationService.getBlockedUsers.mockResolvedValue([{ id: 2 }]);
     await expect(messageService.getUnreadCount(1)).resolves.toBe(2);
+  });
+});
+
+describe("messagePreview", () => {
+  it("keeps a short message whole, on one line", () => {
+    expect(messagePreview("  Hi\n\nBob,   how are you? ")).toBe(
+      "Hi Bob, how are you?",
+    );
+  });
+
+  it("cuts a message after 100 characters", () => {
+    expect(messagePreview("a".repeat(100))).toBe("a".repeat(100));
+    expect(messagePreview("a".repeat(150))).toBe(`${"a".repeat(100)}…`);
+  });
+
+  it("never cuts an emoji in half", () => {
+    const preview = messagePreview("😍".repeat(120));
+    expect(preview).toBe(`${"😍".repeat(100)}…`);
   });
 });
 

@@ -16,6 +16,23 @@ button,
   font-size: 16px;
 }
 
+// The rule above loses to antd's runtime styles and to page-level overrides
+// (e.g. the search field at 15px), so iOS still zoomed in on focus. On touch
+// screens, force every form control to 16px, the size below which iOS Safari
+// and the iOS app's WebView zoom the page. Desktop keeps the compact sizes.
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .ant-select,
+  .ant-select-selector,
+  .ant-select-selection-search-input,
+  .ant-select-selection-item,
+  .ant-select-selection-placeholder {
+    font-size: 16px !important;
+  }
+}
+
 html {
   font-family: sans-serif;
   line-height: 1.15;

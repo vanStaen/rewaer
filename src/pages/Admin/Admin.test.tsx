@@ -388,7 +388,9 @@ describe("Admin page", () => {
     renderPage();
     fireEvent.click(await screen.findByRole("tab", { name: "Dev" }));
     expect(await screen.findByText("Be another user")).toBeInTheDocument();
-    expect(screen.getByText("Ad Min (@admin) · id 1")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Ad Min (@admin) · id 1"),
+    ).toBeInTheDocument();
   });
 
   it("shows only the Dev tab to another user in development", async () => {

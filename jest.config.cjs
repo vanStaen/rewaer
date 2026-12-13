@@ -13,8 +13,9 @@ module.exports = {
     "^@components/(.*)$": "<rootDir>/src/components/$1",
     "^@helpers/(.*)$": "<rootDir>/src/helpers/$1",
     "^@hooks/(.*)$": "<rootDir>/src/hooks/$1",
-    // (sharp-* are the native packages of sharp, under the same @img scope)
-    "^@img/(?!sharp-)(.*)$": "<rootDir>/mocks/fileMock.js",
+    // (sharp-* are the native packages of sharp and colour its colour parser,
+    // under the same @img scope)
+    "^@img/(?!sharp-|colour$)(.*)$": "<rootDir>/mocks/fileMock.js",
     "^@lib/(.*)$": "<rootDir>/src/lib/$1",
     "^@pages/(.*)$": "<rootDir>/src/pages/$1",
     "^@stores/(.*)$": "<rootDir>/src/stores/$1",

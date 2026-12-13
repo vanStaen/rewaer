@@ -9,7 +9,9 @@ export const MAIN_DOMAIN = "rewaer.com";
  *  - {{#name}}...{{/name}}    the block, only when the value is truthy
  *  - {{^name}}...{{/name}}    the block, only when the value is falsy
  * Unknown names render as nothing. With `escape: false` (subjects, which
- * are plain text) {{name}} is not escaped either.
+ * are plain text) {{name}} is not escaped either. The values are put in
+ * in one pass, so a value is never read as a template: "{{name}}" written
+ * in a message stays as it is.
  */
 export const renderTemplate = (template, vars = {}, { escape = true } = {}) =>
   String(template ?? "")
@@ -17,10 +19,10 @@ export const renderTemplate = (template, vars = {}, { escape = true } = {}) =>
       /\{\{([#^])\s*(\w+)\s*\}\}([\s\S]*?)\{\{\/\s*\2\s*\}\}/g,
       (_, kind, name, block) => ((kind === "#") === !!vars[name] ? block : ""),
     )
-    .replace(/\{\{\{\s*(\w+)\s*\}\}\}/g, (_, name) => String(vars[name] ?? ""))
-    .replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) =>
-      escape ? escapeHtml(vars[name]) : String(vars[name] ?? ""),
-    );
+    .replace(/\{\{\{\s*(\w+)\s*\}\}\}|\{\{\s*(\w+)\s*\}\}/g, (_, raw, name) => {
+      if (raw) return String(vars[raw] ?? "");
+      return escape ? escapeHtml(vars[name]) : String(vars[name] ?? "");
+    });
 
 const disclaimer = `<hr size="1px" width="100%" color="#CCC">
 <br/>
@@ -191,11 +193,17 @@ Rewaer App<br/>`,
         type: "boolean",
         sample: true,
       },
+      preview: {
+        description:
+          "Start of the message (up to 100 characters), only when the users are friends or the conversation is accepted; empty for a request",
+        sample: "Hi Bob! Do you still have the blue jacket?",
+      },
     },
     subject: "Rewaer.app | New message from {{userName}}",
     body: `Hello {{firstName}},<br/>
 <br/><b>{{userName}}</b> sent you a message on Rewaer.<br/>
 {{#isRequest}}As you are not friends, the message is waiting for you to accept it.<br/>{{/isRequest}}
+{{#preview}}<br/><i>“{{preview}}”</i><br/>{{/preview}}
 <br/>Read it in your inbox: {{link}}<br/>
 <br/>
 <span style="color: #999">You can turn off these emails in your settings:

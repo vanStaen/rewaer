@@ -159,7 +159,29 @@ const areFriends = async (me, other) =>
 export const wantsMessageEmail = (emailSettings) =>
   wantsEmail(emailSettings, "sendEmailNewMessage");
 
-const sendNewMessageEmail = async (sender, recipientId, isRequest) => {
+/** How many characters of a message its email shows */
+export const MESSAGE_EMAIL_PREVIEW_LENGTH = 100;
+
+/**
+ * The start of a message for its email: on one line, at most
+ * MESSAGE_EMAIL_PREVIEW_LENGTH characters (an emoji counts as one, and is
+ * never cut in half), with "…" when it was cut.
+ */
+export const messagePreview = (text) => {
+  const oneLine = String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const chars = Array.from(oneLine);
+  if (chars.length <= MESSAGE_EMAIL_PREVIEW_LENGTH) return oneLine;
+  return `${chars.slice(0, MESSAGE_EMAIL_PREVIEW_LENGTH).join("").trimEnd()}…`;
+};
+
+/**
+ * Mails the recipient about a new message. The mail shows the start of the
+ * message (`text`) only when it is not a request: from a friend, or in a
+ * conversation the recipient accepted.
+ */
+const sendNewMessageEmail = async (sender, recipientId, isRequest, text) => {
   try {
     const recipient = await User.findOne({
       where: { id: recipientId },
@@ -180,6 +202,7 @@ const sendNewMessageEmail = async (sender, recipientId, isRequest) => {
       )}`,
       settingsLink: emailPreferencesPage(recipient.id, recipient.email),
       isRequest,
+      preview: isRequest ? "" : messagePreview(text),
     });
   } catch (err) {
     console.error("Could not send the new message email:", err);
@@ -458,6 +481,7 @@ export const messageService = {
           sender,
           other,
           conversation.status === "pending",
+          content,
         );
       }
     }
