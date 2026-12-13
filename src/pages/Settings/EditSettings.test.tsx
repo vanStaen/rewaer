@@ -49,6 +49,9 @@ jest.mock("./ProfileSettings/ProfileSettings.tsx", () => ({
 jest.mock("./BlockedUsers/BlockedUsers.tsx", () => ({
   BlockedUsers: () => <div data-testid="blocked-users" />,
 }));
+jest.mock("./PrivacyLegal/PrivacyLegal.tsx", () => ({
+  PrivacyLegal: () => <div data-testid="privacy-legal" />,
+}));
 jest.mock("./DangerZone/DangerZone.tsx", () => ({
   DangerZone: () => <div data-testid="danger-zone" />,
 }));
@@ -102,6 +105,7 @@ describe("EditSettings", () => {
     expect(screen.getByTestId("display-settings")).toBeInTheDocument();
     expect(screen.getByTestId("profile-settings")).toBeInTheDocument();
     expect(screen.getByTestId("email-settings")).toBeInTheDocument();
+    expect(screen.getByTestId("privacy-legal")).toBeInTheDocument();
     expect(screen.getByTestId("danger-zone")).toBeInTheDocument();
   });
 

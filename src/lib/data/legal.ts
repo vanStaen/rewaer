@@ -21,7 +21,7 @@ export const LEGAL_OPERATOR = {
 };
 
 /** Date of the current version of the legal texts (YYYY-MM-DD) */
-export const LEGAL_LAST_UPDATED = "2026-12-10";
+export const LEGAL_LAST_UPDATED = "2026-12-13";
 
 export type LegalPageKey = "impressum" | "privacy" | "terms";
 

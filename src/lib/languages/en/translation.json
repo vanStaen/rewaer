@@ -805,7 +805,9 @@
     "blockedUsers": "Blocked users",
     "blockedUsersDescription": "These users can't see your looks and items, follow you or send you friend requests.",
     "noBlockedUsers": "You haven't blocked anyone. You can block a user from their profile.",
-    "deletedUser": "Deleted account"
+    "deletedUser": "Deleted account",
+    "privacyLegal": "Privacy and legal",
+    "privacyLegalDescription": "How we handle your data, the terms of use and who runs rewaer."
   },
   "search": {
     "placeholder": "Search for people, items or looks",
@@ -1357,7 +1359,7 @@
           "content": [
             "When you use rewaer, we process the content you add: photos and descriptions of your clothes, looks, inspirations and links in your moodboard, comments, likes, friendships, followers, blocks and your messages. The legal basis is Art. 6(1)(b) GDPR.",
             "You decide who can see your content through your settings. Content shared publicly or with friends, your username and your profile picture are visible to other users.",
-            "Uploaded pictures are resized and processed on our server. Metadata embedded in the picture (EXIF), such as location or camera data, is removed in the process. Private pictures are only delivered through links that expire after a short time.",
+            "Uploaded pictures are resized and processed on our server. Before a picture is stored, we remove the metadata embedded in it (EXIF, XMP, IPTC), such as location or camera data. Private pictures are only delivered through links that expire after a short time.",
             "Please do not upload photos of other people without their consent, and do not share special categories of personal data (e.g. health data)."
           ]
         },
@@ -1370,19 +1372,26 @@
           ]
         },
         {
-          "title": "6. Emails",
+          "title": "6. Image search and links to other websites",
+          "content": [
+            "On the page of an item, you can search the web for similar pictures with Google Lens. Only when you tap this link, your browser opens Google Lens with the address of the picture, and Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland) loads the picture. Google also receives your IP address and the usual data of your browser. The link is not offered for private items. Google processes this data under its own responsibility; its privacy policy applies (policies.google.com/privacy). The legal basis is Art. 6(1)(b) GDPR, as you request this search yourself.",
+            "When you open a link to another website, for example in an inspiration or a message, that website is loaded directly from its operator, who receives your IP address and the data of your browser. The operator of that website is responsible for this processing."
+          ]
+        },
+        {
+          "title": "7. Emails",
           "content": [
             "We send you emails to confirm your email address, to reset your password and about important changes (Art. 6(1)(b) GDPR). We only send notifications, for example about new friend requests or messages, according to your email settings, where you can turn them off at any time (Art. 6(1)(b) and (f) GDPR)."
           ]
         },
         {
-          "title": "7. Reports and moderation",
+          "title": "8. Reports and moderation",
           "content": [
             "When you report a user, we store your report (reason, description, reported user) together with your account. The reported person is not told who reported them unless we are legally required to disclose it. We process reports and the data of the reported person to review and act on illegal content and breaches of our Terms of Service. The legal bases are Art. 6(1)(c) GDPR in conjunction with the Digital Services Act and Art. 6(1)(f) GDPR (protecting our users and our service). We keep reports for as long as necessary to handle them, for documentation, or to establish, exercise or defend legal claims."
           ]
         },
         {
-          "title": "8. Cookies and local storage",
+          "title": "9. Cookies and local storage",
           "content": [
             "rewaer only uses strictly necessary storage:",
             [
@@ -1393,7 +1402,21 @@
           ]
         },
         {
-          "title": "9. Recipients and service providers",
+          "title": "10. The iPhone app",
+          "content": [
+            "You can also use rewaer as an app for iPhone. The app offers the same service and processes the same data as described in this policy, with the following additions:",
+            [
+              "Camera and photos: the app only accesses your camera or photo library when you choose to add a picture, and only once you have allowed it in iOS. Only the picture you take or pick is uploaded. You can withdraw access at any time in the iOS settings.",
+              "Login: instead of a cookie, the app keeps a login token on your device so that you stay logged in. It is deleted when you log out.",
+              "Links to other websites open in Safari, within the app or in the Safari app. Apple’s privacy policy applies to your use of Safari.",
+              "The app contains no advertising, tracking or analytics tools and does not use the advertising identifier of your device."
+            ],
+            "Storing and reading this data on your device is strictly necessary for the service you request (§ 25(2) no. 2 TDDDG); access to the camera and photos also requires your permission in iOS. Further processing is based on Art. 6(1)(b) GDPR.",
+            "You download the app from Apple’s App Store. Apple processes the data needed for this (e.g. your Apple account and the download) under its own responsibility; we do not receive any data that identifies you. If you have agreed in your device settings to share analytics data with app developers, Apple provides us with crash reports and statistics that do not identify you."
+          ]
+        },
+        {
+          "title": "11. Recipients and service providers",
           "content": [
             "We use the following service providers as processors to run rewaer, with whom we have concluded agreements under Art. 28 GDPR:",
             [
@@ -1406,13 +1429,13 @@
           ]
         },
         {
-          "title": "10. Retention and deletion",
+          "title": "12. Retention and deletion",
           "content": [
-            "We keep your data for as long as your account exists. You can delete individual content at any time and deactivate or permanently delete your account in the settings. Once your account is deleted, we delete your data unless we are legally required to keep it or need it to establish, exercise or defend legal claims. Backups are overwritten as part of their regular rotation."
+            "We keep your data for as long as your account exists. You can delete individual content at any time and delete your account in the settings. Your account is then deactivated first: other users no longer see it, and you can restore it by logging in again within 30 days. After that, we permanently delete your account and your content. Once your account is deleted, we delete your data unless we are legally required to keep it or need it to establish, exercise or defend legal claims. Backups are overwritten as part of their regular rotation."
           ]
         },
         {
-          "title": "11. Your rights",
+          "title": "13. Your rights",
           "content": [
             "Regarding your personal data, you have the right to:",
             [
@@ -1428,25 +1451,25 @@
           ]
         },
         {
-          "title": "12. Minimum age",
+          "title": "14. Minimum age",
           "content": [
             "rewaer is intended for people aged 16 and over. We do not knowingly process data of children under 16. If we learn of it, we delete the account concerned."
           ]
         },
         {
-          "title": "13. No automated decision-making",
+          "title": "15. No automated decision-making",
           "content": [
             "We do not make automated decisions within the meaning of Art. 22 GDPR and we do not build profiles for advertising. The look assistant puts together suggestions from your own items entirely in your browser."
           ]
         },
         {
-          "title": "14. Data security",
+          "title": "16. Data security",
           "content": [
             "Connections to rewaer are encrypted with TLS. Passwords are only stored as hashes, and private pictures are only delivered through expiring links. We continuously adapt our technical and organisational measures to the state of the art."
           ]
         },
         {
-          "title": "15. Changes to this policy",
+          "title": "17. Changes to this policy",
           "content": [
             "We update this policy when our service or the law changes. The version published here applies."
           ]

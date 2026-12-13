@@ -66,4 +66,12 @@ describe("buildEmail", () => {
     expect(email.html).toContain(">Unsubscribe</a>");
     expect(email.headers).toBeUndefined();
   });
+
+  it("turns off open and click tracking in every email", () => {
+    const email = buildEmail({ ...base, links: null });
+    expect(email.trackingSettings).toEqual({
+      clickTracking: { enable: false, enableText: false },
+      openTracking: { enable: false },
+    });
+  });
 });

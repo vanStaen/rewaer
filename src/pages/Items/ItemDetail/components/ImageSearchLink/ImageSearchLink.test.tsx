@@ -33,4 +33,12 @@ describe("ImageSearchLink", () => {
 
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
+
+  it("never offers the search for a private item", () => {
+    mockedUseMediaUrl.mockReturnValue([null, false, false]);
+    render(<ImageSearchLink mediaId="pic" isPrivate />);
+
+    expect(mockedUseMediaUrl).toHaveBeenLastCalledWith(null, "items", "m");
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
 });

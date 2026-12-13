@@ -117,7 +117,7 @@ export const ItemDetail: React.FC = observer(() => {
             badgeVariant={badge.variant}
             canEdit={canEdit}
           />
-          <ImageSearchLink mediaId={item.mediaId} />
+          <ImageSearchLink mediaId={item.mediaId} isPrivate={item.private} />
         </div>
 
         <div className="itemDetail__info">
