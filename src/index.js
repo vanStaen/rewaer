@@ -3,11 +3,15 @@ import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 
 import { consoleGreetings } from "./helpers/dev/consoleGreetings.js";
+import { installKeychainTokenStore } from "./helpers/keychainTokenStore.ts";
 import App from "./App.tsx";
 import { AppErrorBoundary } from "./components/AppErrorBoundary/AppErrorBoundary.tsx";
 import { ErrorState } from "./components/ErrorState/ErrorState.tsx";
 
 process.env.PROD && consoleGreetings();
+
+// Native app: keep the login tokens in the iOS Keychain
+installKeychainTokenStore();
 
 const rootElement = document.getElementById("root");
 if (rootElement) {

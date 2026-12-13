@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  act,
+  waitFor,
+} from "@testing-library/react";
 import { notification } from "antd";
 import { DeleteAccountButton } from "./DeleteAccountButton";
 import { authStore } from "@stores/authStore/authStore";
@@ -40,6 +46,7 @@ jest.mock("antd", () => ({
 describe("DeleteAccountButton", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (archiveAccount as jest.Mock).mockResolvedValue(true);
     jest.useFakeTimers();
   });
 
@@ -134,7 +141,7 @@ describe("DeleteAccountButton", () => {
     ).not.toBeDisabled();
   });
 
-  it("calls archiveAccount and logout when confirmation button is clicked", () => {
+  it("calls archiveAccount and logout when confirmation button is clicked", async () => {
     render(<DeleteAccountButton />);
 
     const deleteButton = screen.getByRole("button", {
@@ -152,14 +159,50 @@ describe("DeleteAccountButton", () => {
     });
 
     expect(archiveAccount).toHaveBeenCalledWith(true);
-    expect(authStore.logout).toHaveBeenCalled();
+    await waitFor(() => expect(authStore.logout).toHaveBeenCalled());
     expect(notification.error).toHaveBeenCalledWith({
       message: expect.any(Object),
       placement: "bottomRight",
     });
   });
 
-  it("displays notification with correct message when account is deleted", () => {
+  it("logs out only after the account is archived", async () => {
+    let archived: (value: boolean) => void = () => {};
+    (archiveAccount as jest.Mock).mockReturnValue(
+      new Promise((resolve) => {
+        archived = resolve;
+      }),
+    );
+    render(<DeleteAccountButton />);
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /delete account/i }));
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /are you sure/i }));
+    });
+
+    expect(authStore.logout).not.toHaveBeenCalled();
+    await act(async () => {
+      archived(true);
+    });
+    expect(authStore.logout).toHaveBeenCalled();
+  });
+
+  it("stays logged in when the account could not be archived", async () => {
+    (archiveAccount as jest.Mock).mockRejectedValue(new Error("offline"));
+    render(<DeleteAccountButton />);
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /delete account/i }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /are you sure/i }));
+    });
+
+    expect(authStore.logout).not.toHaveBeenCalled();
+    expect(notification.error).not.toHaveBeenCalled();
+  });
+
+  it("displays notification with correct message when account is deleted", async () => {
     render(<DeleteAccountButton />);
 
     const deleteButton = screen.getByRole("button", {
@@ -176,6 +219,7 @@ describe("DeleteAccountButton", () => {
       fireEvent.click(confirmButton);
     });
 
+    await waitFor(() => expect(notification.error).toHaveBeenCalled());
     expect(notification.error).toHaveBeenCalledWith({
       message: (
         <React.Fragment>

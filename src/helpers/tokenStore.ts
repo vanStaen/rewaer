@@ -23,7 +23,7 @@ export interface TokenStore {
 
 const STORAGE_KEY = "rewaer.authTokens";
 
-const isAuthTokens = (value: unknown): value is AuthTokens =>
+export const isAuthTokens = (value: unknown): value is AuthTokens =>
   typeof (value as AuthTokens)?.accessToken === "string" &&
   typeof (value as AuthTokens)?.refreshToken === "string" &&
   (value as AuthTokens).accessToken !== "" &&
@@ -32,7 +32,8 @@ const isAuthTokens = (value: unknown): value is AuthTokens =>
 /**
  * Keeps the tokens in the localStorage of the native app's web view. Writes
  * nothing outside the native app, so that no token ever lands in the
- * localStorage of a browser.
+ * localStorage of a browser. The native app replaces it at startup by the
+ * Keychain (keychainTokenStore.ts), which moves tokens found here.
  */
 export const localStorageTokenStore: TokenStore = {
   async get() {

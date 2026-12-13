@@ -9,6 +9,14 @@ const config: CapacitorConfig = {
   appId: "com.rewaer.app",
   appName: "Rewaer",
   webDir: "build-native",
+  ios: {
+    // The web view fills the whole screen, behind the status bar, the notch
+    // and the home bar; the CSS keeps the content clear of them with
+    // env(safe-area-inset-*) (viewport-fit=cover in index.html). "always"
+    // would add the same room a second time. "never" is Capacitor's default:
+    // written here so that it isn't changed by mistake
+    contentInset: "never",
+  },
 };
 
 export default config;

@@ -43,6 +43,7 @@ import { Footer } from "./components/Footer/Footer";
 import { OfflineBanner } from "./components/OfflineBanner/OfflineBanner";
 import { ErrorState } from "./components/ErrorState/ErrorState";
 import { PageErrorBoundary } from "./components/AppErrorBoundary/PageErrorBoundary";
+import { NativeLinks } from "./components/NativeLinks/NativeLinks";
 import { FETCH_NEW_NOTIF_IN_MILLISECONDS } from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
 
@@ -168,6 +169,7 @@ const App: React.FC = observer(() => {
         <Maintenance />
       ) : (
         <BrowserRouter>
+          <NativeLinks />
           <div className="App">
             <MaintenanceBanner />
             <OfflineBanner />
