@@ -17,6 +17,15 @@ Running with node 22: `nvm use 22`.
 - `npm run build` builds the web app into `build/`, served by the Express server at the site root.
 - `npm run build:native` builds the bundle for the native iOS app (Capacitor, served from `capacitor://localhost`) into `build-native/` (git-ignored). It calls the production API (`https://rewaer.com`), loads its files relative to `index.html` and sets `process.env.NATIVE`, so web-only features (such as the "Download App" button) are hidden. To try it in a browser from a sub-path: `mkdir -p /tmp/www && rm -rf /tmp/www/app && cp -r build-native /tmp/www/app && npx http-server /tmp/www -p 8080`, then open http://localhost:8080/app/index.html.
 
+### iOS app (Capacitor)
+
+The iOS app wraps the native bundle with [Capacitor](https://capacitorjs.com) 8 (which runs on Node 22). The Xcode project lives in `ios/` and is committed; the web files copied into it (`ios/App/App/public`) are not. The configuration is in `capacitor.config.ts` (app ID `com.rewaer.app`, `webDir: "build-native"`).
+
+- `npm run ios:sync` builds `build-native/` and copies it, with the plugins, into `ios/` (`cap sync ios`). Run it after every change to the web code or to the Capacitor packages.
+- `npm run ios:open` opens the project in Xcode (macOS only). Run the app from there in a simulator or on a device. Native dependencies come from Swift Package Manager, so there is no `pod install`.
+
+Building, signing and uploading the app needs a Mac with Xcode and an Apple Developer account. The website is not affected: Heroku still serves `build/` from `npm run build`.
+
 ## ACCESS/DEPLOY
 
 The app can be accessed (after being started) on http://localhost:3003/ locally.
