@@ -65,6 +65,12 @@ html {
       align-items: center;
       letter-spacing: 1.5px;
       font-size: 15px;
+      // iPhones in landscape: the pages stay clear of the notch and of the
+      // rounded corners, on the page color (0 in a browser tab). The menu
+      // bar is fixed and makes room for them itself
+      padding-right: env(safe-area-inset-right, 0);
+      padding-left: env(safe-area-inset-left, 0);
+      background-color: var(--rw-bg);
 
       a {
         text-decoration: none;

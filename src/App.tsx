@@ -40,6 +40,7 @@ import { Maintenance } from "./pages/Maintenance/Maintenance";
 import { maintenanceStore } from "./stores/maintenanceStore/maintenanceStore";
 import { MaintenanceBanner } from "./components/MaintenanceBanner/MaintenanceBanner";
 import { Footer } from "./components/Footer/Footer";
+import { NativeLinks } from "./components/NativeLinks/NativeLinks";
 import { FETCH_NEW_NOTIF_IN_MILLISECONDS } from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
 
@@ -165,6 +166,7 @@ const App: React.FC = observer(() => {
         <Maintenance />
       ) : (
         <BrowserRouter>
+          <NativeLinks />
           <div className="App">
             <MaintenanceBanner />
             {authStore.hasAccess && <MenuBar visitor={false} />}

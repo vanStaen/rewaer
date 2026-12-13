@@ -9,8 +9,14 @@
 @viewer-hairline: 1px solid @moodboard-border;
 
 .inspirationViewer {
+  // Room for the notch of iPhones in landscape, on both sides so that the
+  // post stays centered: 0 in a browser tab
+  --viewer-inset-x: max(
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
   // Room around the post (for the arrows), and the width of its panel
-  --viewer-gutter-x: 88px;
+  --viewer-gutter-x: calc(88px + var(--viewer-inset-x));
   --viewer-gutter-y: 24px;
   --viewer-panel: @viewer-panel-width;
 
@@ -40,7 +46,7 @@
   &__close {
     position: absolute;
     top: calc(12px + env(safe-area-inset-top, 0px));
-    right: 16px;
+    right: calc(16px + env(safe-area-inset-right, 0px));
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -81,7 +87,7 @@
     }
 
     &--prev {
-      left: 16px;
+      left: calc(16px + env(safe-area-inset-left, 0px));
 
       &:hover {
         transform: translateY(-50%) translateX(-3px);
@@ -89,7 +95,7 @@
     }
 
     &--next {
-      right: 16px;
+      right: calc(16px + env(safe-area-inset-right, 0px));
 
       &:hover {
         transform: translateY(-50%) translateX(3px);
@@ -497,15 +503,15 @@
 // Narrow windows: a slimmer panel, the arrows closer to the edges
 @media (width <= 1100px) {
   .inspirationViewer {
-    --viewer-gutter-x: 64px;
+    --viewer-gutter-x: calc(64px + var(--viewer-inset-x));
     --viewer-panel: 340px;
 
     &__arrow--prev {
-      left: 4px;
+      left: calc(4px + env(safe-area-inset-left, 0px));
     }
 
     &__arrow--next {
-      right: 4px;
+      right: calc(4px + env(safe-area-inset-right, 0px));
     }
   }
 }
@@ -521,7 +527,7 @@
 
     &__close {
       top: calc(10px + env(safe-area-inset-top, 0px));
-      right: 10px;
+      right: calc(10px + env(safe-area-inset-right, 0px));
       z-index: 3;
       width: 36px;
       height: 36px;
@@ -577,6 +583,8 @@
       bottom: 0;
       order: 5;
       margin-top: auto;
+      // Clear of the home bar of iPhones: 0 in a browser tab
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       background: @moodboard-surface;
     }
   }

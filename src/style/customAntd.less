@@ -331,3 +331,38 @@
     }
   }
 }
+
+/* iPhones (iOS app, or the web app added to the home screen): popups stay
+   clear of the status bar, the notch and the home bar. All 0 in a browser
+   tab. antd places messages and notifications with an inline top / bottom,
+   so the room is added as a margin */
+.ant-modal-wrap {
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+    env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+}
+
+.ant-message {
+  margin-top: env(safe-area-inset-top, 0);
+}
+
+.ant-notification-topLeft,
+.ant-notification-topRight,
+.ant-notification-top {
+  margin-top: env(safe-area-inset-top, 0);
+}
+
+.ant-notification-bottomLeft,
+.ant-notification-bottomRight,
+.ant-notification-bottom {
+  margin-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.ant-notification-topLeft,
+.ant-notification-bottomLeft {
+  margin-left: env(safe-area-inset-left, 0);
+}
+
+.ant-notification-topRight,
+.ant-notification-bottomRight {
+  margin-right: env(safe-area-inset-right, 0);
+}
