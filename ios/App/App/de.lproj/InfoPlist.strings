@@ -1,0 +1,4 @@
+/* Texte der iOS-Berechtigungsabfragen, auf Deutsch */
+"NSCameraUsageDescription" = "Rewaer nutzt die Kamera, um Fotos deiner Kleidungsstücke, Looks und Inspirationen aufzunehmen.";
+"NSPhotoLibraryUsageDescription" = "Rewaer öffnet deine Fotomediathek, damit du Fotos deiner Kleidungsstücke, Looks und Inspirationen hinzufügen kannst.";
+"NSPhotoLibraryAddUsageDescription" = "Rewaer speichert Fotos nur dann in deiner Fotomediathek, wenn du darum bittest.";
