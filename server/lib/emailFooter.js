@@ -37,11 +37,20 @@ export const withFooter = (html, footer) => {
  * List-Unsubscribe headers, so that mail clients show their own one-click
  * "Unsubscribe" button (RFC 8058).
  */
+// No open or click tracking, whatever the SendGrid account settings: the
+// privacy policy promises no tracking, and tracked links would rewrite the
+// links of the emails through SendGrid
+export const NO_TRACKING = {
+  clickTracking: { enable: false, enableText: false },
+  openTracking: { enable: false },
+};
+
 export const buildEmail = ({ from, to, subject, html, links }) => ({
   from,
   to,
   subject,
   html: withFooter(html, emailFooter(links?.page)),
+  trackingSettings: NO_TRACKING,
   ...(links?.oneClick && {
     headers: {
       "List-Unsubscribe": `<${links.oneClick}>`,
