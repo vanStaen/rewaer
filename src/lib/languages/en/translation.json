@@ -1374,7 +1374,7 @@
         {
           "title": "6. Image search and links to other websites",
           "content": [
-            "On the page of an item, you can search the web for similar pictures with Google Lens. Only when you tap this link, your browser opens Google Lens with the address of the picture, and Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland) loads the picture. Google also receives your IP address and the usual data of your browser. For a private picture, the address is a link that expires after one hour. Google processes this data under its own responsibility; its privacy policy applies (policies.google.com/privacy). The legal basis is Art. 6(1)(b) GDPR, as you request this search yourself.",
+            "On the page of an item, you can search the web for similar pictures with Google Lens. Only when you tap this link, your browser opens Google Lens with the address of the picture, and Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland) loads the picture. Google also receives your IP address and the usual data of your browser. The link is not offered for private items. Google processes this data under its own responsibility; its privacy policy applies (policies.google.com/privacy). The legal basis is Art. 6(1)(b) GDPR, as you request this search yourself.",
             "When you open a link to another website, for example in an inspiration or a message, that website is loaded directly from its operator, who receives your IP address and the data of your browser. The operator of that website is responsible for this processing."
           ]
         },

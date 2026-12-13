@@ -1377,7 +1377,7 @@
         {
           "title": "6. Bildersuche und Links zu anderen Websites",
           "content": [
-            "Auf der Seite eines Kleidungsstücks kannst du mit Google Lens im Web nach ähnlichen Bildern suchen. Erst wenn du auf diesen Link tippst, öffnet dein Browser Google Lens mit der Adresse des Bildes, und Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland) lädt das Bild. Google erhält dabei auch deine IP-Adresse und die üblichen Daten deines Browsers. Bei einem privaten Bild ist die Adresse ein Link, der nach einer Stunde abläuft. Google verarbeitet diese Daten in eigener Verantwortung; es gilt dessen Datenschutzerklärung (policies.google.com/privacy). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da du diese Suche selbst anforderst.",
+            "Auf der Seite eines Kleidungsstücks kannst du mit Google Lens im Web nach ähnlichen Bildern suchen. Erst wenn du auf diesen Link tippst, öffnet dein Browser Google Lens mit der Adresse des Bildes, und Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland) lädt das Bild. Google erhält dabei auch deine IP-Adresse und die üblichen Daten deines Browsers. Bei privaten Kleidungsstücken wird dieser Link nicht angeboten. Google verarbeitet diese Daten in eigener Verantwortung; es gilt dessen Datenschutzerklärung (policies.google.com/privacy). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da du diese Suche selbst anforderst.",
             "Wenn du einen Link zu einer anderen Website öffnest, etwa in einer Inspiration oder einer Nachricht, wird diese Website direkt bei ihrem Betreiber geladen, der dabei deine IP-Adresse und die Daten deines Browsers erhält. Für diese Verarbeitung ist der Betreiber der Website verantwortlich."
           ]
         },
