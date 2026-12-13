@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
@@ -199,8 +200,17 @@ describe("ContactTab", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /@bob/ }));
     });
-    expect(screen.getByText(/reopen the conversation to answer/)).toBeVisible();
+    expect(screen.getByText(/Reopen the conversation to answer/)).toBeVisible();
     expect(screen.queryByLabelText("Answer")).toBeNull();
+    // The note offers to reopen it, as the header does
+    const note = screen.getByRole("status");
+    await act(async () => {
+      fireEvent.click(within(note).getByRole("button", { name: /Reopen/ }));
+    });
+    expect(setContactThreadResolved).toHaveBeenCalledWith(
+      "conversation-10",
+      false,
+    );
   });
 
   it("offers to edit or delete the answers of the team only", async () => {

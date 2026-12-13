@@ -1570,11 +1570,60 @@
     gap: 10px;
     margin-top: 16px;
   }
+
+  // In place of the reply box, once resolved: quiet, like the "resolved"
+  // line of the inbox
+  &__resolvedNote {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 10px 12px 10px 14px;
+    border: 1px dashed var(--rw-border-strong);
+    border-radius: 12px;
+    color: var(--rw-text-muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  &__resolvedIcon {
+    flex: none;
+    color: var(--rw-accent);
+    font-size: 16px;
+  }
+
+  &__resolvedText {
+    flex: 1;
+    min-width: 0;
+
+    strong {
+      color: var(--rw-text);
+      font-weight: 600;
+    }
+  }
 }
 
 @media (width <= 800px) {
   .contactTab {
     grid-template-columns: 1fr;
+  }
+
+  // The button below the text, aligned with it
+  .contactTab__resolvedNote {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .contactTab__resolvedIcon {
+    margin-top: 2px;
+  }
+
+  .contactTab__resolvedText {
+    flex-basis: calc(100% - 26px);
+  }
+
+  .contactTab__resolvedNote .ant-btn {
+    margin-left: 26px;
   }
 }
 
