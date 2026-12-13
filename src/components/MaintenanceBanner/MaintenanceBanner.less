@@ -2,7 +2,8 @@
 // layout (the menu bar is fixed at the top)
 .maintenanceBanner {
   position: fixed;
-  bottom: 16px;
+  // Above the home bar of iPhones (0 in a browser tab)
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   z-index: 1000;
   max-width: calc(100vw - 32px);

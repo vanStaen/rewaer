@@ -16,7 +16,9 @@
     var(--menuBarHeight) + var(--safeAreaTop) - var(--safeAreaTrim)
   );
 
-  @media (width <= 800px) {
+  // Phones in landscape get the compact bar too: wider than 800px, but
+  // the full bar doesn't fit next to the notch
+  @media (width <= 800px), (pointer: coarse) and (height <= 500px) {
     --menuBarHeight: 64px;
   }
 }
@@ -327,7 +329,7 @@
   }
 }
 
-@media (width <= 800px) {
+@media (width <= 800px), (pointer: coarse) and (height <= 500px) {
   .menu__inner {
     gap: 12px;
     padding: 0 16px;
