@@ -26,6 +26,7 @@
     "build:native": "BUILD_TARGET=native webpack --config webpack.config.cjs --mode production",
     "ios:sync": "npm run build:native && cap sync ios",
     "ios:open": "cap open ios",
+    "pictures:strip-metadata": "node server/scripts/stripPictureMetadata.js",
     "deploy": "npm i; npm run lint; npm run test; heroku git:remote -a rewaer; git push heroku master;",
     "log": "heroku logs --tail",
     "lint": "npm run style:css && npm run prettier:less && npm run lint:js",
