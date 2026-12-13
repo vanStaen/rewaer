@@ -904,6 +904,10 @@
     }
   },
   "errors": {
+    "offlineBanner": {
+      "title": "Vous êtes hors ligne.",
+      "text": "Certains contenus ne se chargeront qu'une fois la connexion rétablie."
+    },
     "tryAgain": "Réessayer",
     "logIn": "Se connecter",
     "goHome": "Retour à l'accueil",

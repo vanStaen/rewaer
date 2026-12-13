@@ -8,6 +8,9 @@ import { userStore } from "../userStore/userStore.js";
 export class AuthStore {
   hasAccess = false;
   isCheckingAccess = true;
+  // Why the last access check got no answer (offline, server down, ...), or
+  // null: the access is then unknown, and the user is not logged out
+  accessError = null;
 
   constructor() {
     makeObservable(this, {
@@ -15,6 +18,8 @@ export class AuthStore {
       setHasAccess: action,
       isCheckingAccess: observable,
       setIsCheckingAccess: action,
+      accessError: observable.ref,
+      setAccessError: action,
       login: action,
       logout: action,
       checkAccess: action,
@@ -59,11 +64,19 @@ export class AuthStore {
     this.isCheckingAccess = isCheckingAccess;
   };
 
+  setAccessError = (accessError) => {
+    this.accessError = accessError;
+  };
+
   checkAccess = async () => {
     this.setIsCheckingAccess(true);
     try {
       const hasAccess = await getHasAccess();
       this.setHasAccess(hasAccess);
+      this.setAccessError(null);
+    } catch (err) {
+      // No answer from the server: keep the current access
+      this.setAccessError(err);
     } finally {
       this.setIsCheckingAccess(false);
     }
