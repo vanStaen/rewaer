@@ -19,6 +19,7 @@ import { NotFound } from "./pages/NotFound/NotFound";
 import { Info } from "./pages/Info/Info";
 import { Legal } from "./pages/Legal/Legal";
 import { Contact } from "./pages/Contact/Contact";
+import { Help } from "./pages/Help/Help";
 import { Profile } from "./pages/Profile/Profile";
 import { EditSettings } from "./pages/Settings/EditSettings";
 import { Welcome } from "./pages/Welcome/Welcome";
@@ -179,6 +180,7 @@ const App: React.FC = observer(() => {
                 element={<EmailPreferences />}
               />
               <Route path="info/" element={<Info />} />
+              <Route path="help/" element={<Help />} />
               <Route path="impressum/" element={<Legal page="impressum" />} />
               <Route path="privacy/" element={<Legal page="privacy" />} />
               <Route path="terms/" element={<Legal page="terms" />} />

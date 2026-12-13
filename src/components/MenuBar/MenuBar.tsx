@@ -305,15 +305,15 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                       <MessageOutlined />
                       {t("menu.contact")}
                     </Link>
-                    {/* Not available yet: shown greyed out */}
-                    <div
+                    <Link
+                      to="/help"
                       role="menuitem"
-                      aria-disabled="true"
-                      className="menu__dropdownItem menu__dropdownItem--disabled"
+                      className="menu__dropdownItem"
+                      onClick={() => pageStore.setMenuSelected("help")}
                     >
                       <ReadOutlined />
                       {t("menu.helpFaq")}
-                    </div>
+                    </Link>
                     <div className="menu__dropdownDivider" />
                     <Link
                       to="/"

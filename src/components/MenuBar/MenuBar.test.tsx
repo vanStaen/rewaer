@@ -130,15 +130,15 @@ describe("MenuBar", () => {
     expect(authStore.logout).toHaveBeenCalled();
   });
 
-  it("shows contact rewaer and a disabled help & faq entry", () => {
+  it("shows contact rewaer and help & faq entries", () => {
     render(<MenuBar />);
     fireEvent.click(screen.getByRole("button", { name: /menu.myAccount/ }));
     expect(
       screen.getByRole("menuitem", { name: /menu.contact/ }),
     ).toHaveAttribute("href", "/inbox/rewaer");
-    const help = screen.getByRole("menuitem", { name: /menu.helpFaq/ });
-    expect(help).toHaveAttribute("aria-disabled", "true");
-    expect(help).not.toHaveAttribute("href");
+    expect(
+      screen.getByRole("menuitem", { name: /menu.helpFaq/ }),
+    ).toHaveAttribute("href", "/help");
     const entries = screen
       .getAllByRole("menuitem")
       .map((entry) => entry.textContent);
