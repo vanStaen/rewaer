@@ -121,6 +121,33 @@ export const cropImage = async (
     .toBuffer();
 };
 
+// Removes the metadata embedded in an uploaded picture (EXIF with the GPS
+// position and camera details, XMP, IPTC) before it is stored: other users
+// can open the original. The orientation tag is applied to the pixels, so the
+// picture looks the same, and the colour profile is kept. JPEG and WebP stay
+// in their format; anything else is stored as PNG.
+const STRIPPED_JPEG_QUALITY = 92;
+
+export const stripImageMetadata = async (imageBuffer) => {
+  const { format } = await sharp(imageBuffer).metadata();
+  const image = sharp(imageBuffer).autoOrient().keepIccProfile();
+  if (format === "jpeg") {
+    return {
+      buffer: await image
+        .jpeg({ quality: STRIPPED_JPEG_QUALITY, mozjpeg: true })
+        .toBuffer(),
+      mimetype: "image/jpeg",
+    };
+  }
+  if (format === "webp") {
+    return {
+      buffer: await image.webp({ quality: STRIPPED_JPEG_QUALITY }).toBuffer(),
+      mimetype: "image/webp",
+    };
+  }
+  return { buffer: await image.png().toBuffer(), mimetype: "image/png" };
+};
+
 export const getImageMimetype = async (imageBuffer) => {
   const { format } = await sharp(imageBuffer).metadata();
   return format === "jpeg" || format === "jpg"
