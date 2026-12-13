@@ -1,6 +1,25 @@
 import { Router } from "express";
 import { pictureService } from "../service/pictureService.js";
+import { canGetPicture } from "../../lib/pictureAccess.js";
+import { HttpError, sendError } from "../../lib/httpError.js";
+import requireAuth from "../../middleware/requireAuth.js";
 const router = Router();
+
+// Every edit reads a stored picture and saves the result as a new upload of
+// the user: only for logged-in users, and only for a picture they may see,
+// or an edit would hand them a copy of anyone's private picture
+const canReadPicture = async (req, res, next) => {
+  try {
+    const { path } = req.body ?? {};
+    if (path !== undefined && !(await canGetPicture(path, req.userId))) {
+      throw new HttpError(404, "Not found!");
+    }
+    next();
+  } catch (err) {
+    sendError(res, err);
+  }
+};
+router.use(requireAuth, canReadPicture);
 
 // Picture Processing
 router.post("/flip/", async (req, res) => {
