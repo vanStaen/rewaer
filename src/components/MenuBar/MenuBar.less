@@ -1,8 +1,9 @@
 @import url("../../pages/Items/itemsTokens.less");
 
 :root {
-  // Height of the bar's content
-  --menuBarHeight: 80px;
+  // Height of the bar's content: every control is 40px tall and centred,
+  // with the same space above and below it
+  --menuBarHeight: 72px;
   // Room for the status bar and the notch on iPhones (iOS app, or the web
   // app added to the home screen): 0 in a normal browser tab
   --safeAreaTop: env(safe-area-inset-top, 0px);
@@ -62,32 +63,35 @@
 .menu__main .menu__logo:hover {
   display: inline-flex;
   align-items: center;
-  color: @items-accent;
+  // Lighter sage green, so the wordmark doesn't outweigh the menu
+  color: @items-add;
   line-height: 1;
 }
 
 .menu__main .menu__logo .wordmark {
-  height: 34px;
+  height: 27px;
+  // Sits 6px above the bar's centre line; the shift doesn't change the layout
+  transform: translateY(-6px);
 }
 
-// The wordmark's bottom edge is its baseline, so baseline alignment puts the
-// nav text on the same line as "Rewaer"
+// Logo and nav are centred in the bar, like the controls on the right
 .menu__brand {
   display: flex;
-  align-items: baseline;
-  gap: 40px;
+  align-items: center;
+  gap: 32px;
 }
 
 .menu__nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .menu__main .menu__navLink {
   display: inline-flex;
   align-items: center;
-  height: 44px;
+  justify-content: center;
+  height: 40px;
   padding: 0 14px;
   border-radius: @items-radius;
   color: @items-text-muted;
@@ -121,15 +125,20 @@
 
 .menu__actions {
   display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
+  min-width: 0;
   margin-left: auto;
 }
 
 .menu__search {
   position: relative;
-  width: 318px;
-  margin-right: 12px;
+  // 318px wide, narrower only when the bar runs out of room
+  flex: 0 1 318px;
+  min-width: 200px;
+  margin-right: 16px;
 
   .menu__searchIcon {
     position: absolute;
@@ -143,14 +152,14 @@
 
   .menu__searchInput {
     width: 100%;
-    height: 44px;
+    height: 40px;
     padding: 0 16px 0 44px;
     border: 1px solid transparent;
     border-radius: @items-radius;
     outline: none;
     background: @items-bg;
     color: @items-text;
-    font-size: 14px;
+    font-size: 15px;
     letter-spacing: normal;
     transition:
       border-color 0.2s,
@@ -193,7 +202,7 @@
   height: 40px;
   border-radius: @items-radius;
   color: @items-text;
-  font-size: 19px;
+  font-size: 18px;
   transition:
     background-color 0.2s,
     color 0.2s;
@@ -233,7 +242,7 @@
   align-items: center;
   gap: 8px;
   height: 40px;
-  padding: 0 12px;
+  padding: 0 12px 0 6px;
   border: none;
   border-radius: @items-radius;
   background: transparent;
@@ -328,14 +337,33 @@
   }
 }
 
+// Not enough room for the wordmark: the nav starts the bar
+@media (width < 1100px) {
+  .menu__main .menu__logo {
+    display: none;
+  }
+}
+
+// Not enough room for the "My account" label: the avatar and the chevron
+// stay
+@media (width < 1200px) {
+  .menu__accountButton .menu__accountLabel {
+    display: none;
+  }
+}
+
 @media (width <= 1100px) {
   .menu__inner {
     gap: 24px;
     padding: 0 32px;
   }
 
+  .menu__brand {
+    gap: 24px;
+  }
+
   .menu__search {
-    width: 220px;
+    margin-right: 8px;
   }
 }
 
@@ -345,17 +373,10 @@
     padding: 0 16px;
   }
 
-  .menu__main .menu__logo {
-    display: none;
-  }
-
-  .menu__nav {
-    gap: 4px;
-  }
-
+  // Square icon buttons, like the ones on the right
   .menu__main .menu__navLink {
-    height: 40px;
-    padding: 0 14px;
+    width: 40px;
+    padding: 0;
   }
 
   .menu__navIcon {
