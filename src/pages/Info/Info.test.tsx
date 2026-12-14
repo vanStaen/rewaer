@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { pageStore } from "@stores/pageStore/pageStore";
-import { Info, CONTACT_EMAIL, INITIATIVES } from "./Info";
+import { Info, CARD_PICTURES, CONTACT_EMAIL, INITIATIVES } from "./Info";
 
 jest.mock("@stores/pageStore/pageStore", () => ({
   pageStore: { setMenuSelected: jest.fn() },
@@ -32,6 +32,30 @@ describe("Info", () => {
     expect(screen.getByText("info.how.looks.title")).toBeInTheDocument();
     expect(screen.getByText("info.social.share.title")).toBeInTheDocument();
     expect(screen.getByText("info.social.inspire.title")).toBeInTheDocument();
+  });
+
+  it("gives every card a picture, or a placeholder until it has one", () => {
+    renderInfo();
+    const placeholders = screen.getAllByTestId(/^info-picture-placeholder-/);
+    // 4 wardrobe cards, 4 social cards and 4 initiatives
+    expect(placeholders).toHaveLength(12);
+    placeholders.forEach((placeholder) =>
+      expect(placeholder).toHaveAttribute("aria-hidden", "true"),
+    );
+  });
+
+  it("shows the picture of a card once it has one", () => {
+    CARD_PICTURES["how.items"] = "items-screenshot.png";
+    const { container } = renderInfo();
+    expect(
+      screen.queryByTestId("info-picture-placeholder-how.items"),
+    ).not.toBeInTheDocument();
+    expect(
+      container.querySelector(
+        'img.info__cardPicture[src="items-screenshot.png"]',
+      ),
+    ).toBeInTheDocument();
+    delete CARD_PICTURES["how.items"];
   });
 
   it("shows a picture of clothes with an alt text", () => {

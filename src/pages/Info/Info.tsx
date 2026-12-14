@@ -73,6 +73,40 @@ export const INITIATIVES: Initiative[] = [
   },
 ];
 
+// Pictures of the cards (screenshots of Rewaer, logos of the initiatives),
+// keyed by "<section>.<card key>", e.g. "how.items" or "movement.remake".
+// To add one: put the file in src/img/info/, import it with
+// `import howItems from "@img/info/how-items.png";` and add it here. A card
+// without a picture shows its icon as a placeholder.
+export const CARD_PICTURES: Partial<Record<string, string>> = {};
+
+interface CardPictureProps {
+  id: string;
+  icon: React.ReactNode;
+  /** Logos are shown whole; screenshots fill the frame */
+  logo?: boolean;
+}
+
+/** Picture at the top of a card, or the card's icon while it has none */
+const CardPicture: React.FC<CardPictureProps> = ({ id, icon, logo }) => {
+  const picture = CARD_PICTURES[id];
+  return picture ? (
+    <img
+      className={`info__cardPicture${logo ? " info__cardPicture--logo" : ""}`}
+      src={picture}
+      alt=""
+    />
+  ) : (
+    <span
+      className="info__cardPicture info__cardPicture--placeholder"
+      aria-hidden="true"
+      data-testid={`info-picture-placeholder-${id}`}
+    >
+      {icon}
+    </span>
+  );
+};
+
 /** Hostname shown in the link text, e.g. "fashionrevolution.org" */
 const siteName = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
@@ -88,9 +122,7 @@ export const Info: React.FC = () => {
     <ul className="info__cards">
       {cards.map(({ key, icon, to, soon }) => (
         <li className="info__card" key={key}>
-          <span className="info__cardIcon" aria-hidden="true">
-            {icon}
-          </span>
+          <CardPicture id={`${section}.${key}`} icon={icon} />
           <h3 className="info__cardTitle">
             {t(`info.${section}.${key}.title`)}
             {soon && <span className="info__soon">{t("info.comingSoon")}</span>}
@@ -150,9 +182,11 @@ export const Info: React.FC = () => {
           <ul className="info__cards">
             {INITIATIVES.map(({ key, name, url }) => (
               <li className="info__card" key={key}>
-                <span className="info__cardIcon" aria-hidden="true">
-                  <GlobalOutlined />
-                </span>
+                <CardPicture
+                  id={`movement.${key}`}
+                  icon={<GlobalOutlined />}
+                  logo
+                />
                 <h3 className="info__cardTitle">{name}</h3>
                 <p className="info__cardText">{t(`info.movement.${key}`)}</p>
                 <a
