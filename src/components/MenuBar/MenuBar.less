@@ -1,11 +1,9 @@
 @import url("../../pages/Items/itemsTokens.less");
 
 :root {
-  // Height of the bar's content
-  --menuBarHeight: 76px;
-  // Extra room above the content, so the bar has less space below it than
-  // above it
-  --menuBarTopSpace: 4px;
+  // Height of the bar's content: every control is 40px tall and centred,
+  // with the same space above and below it
+  --menuBarHeight: 72px;
   // Room for the status bar and the notch on iPhones (iOS app, or the web
   // app added to the home screen): 0 in a normal browser tab
   --safeAreaTop: env(safe-area-inset-top, 0px);
@@ -23,7 +21,6 @@
   // the full bar doesn't fit next to the notch
   @media (width <= 800px), (pointer: coarse) and (height <= 500px) {
     --menuBarHeight: 64px;
-    --menuBarTopSpace: 0px;
   }
 }
 
@@ -58,7 +55,7 @@
   max-width: 1440px;
   height: 100%;
   margin: 0 auto;
-  padding: var(--menuBarTopSpace) 64px 0;
+  padding: 0 64px;
 }
 
 .menu__main .menu__logo,
@@ -74,24 +71,24 @@
   height: 34px;
 }
 
-// Logo and nav are centred in the bar, so the nav buttons line up with the
-// search field
+// Logo and nav are centred in the bar, like the controls on the right
 .menu__brand {
   display: flex;
   align-items: center;
-  gap: 40px;
+  gap: 32px;
 }
 
 .menu__nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .menu__main .menu__navLink {
   display: inline-flex;
   align-items: center;
-  height: 44px;
+  justify-content: center;
+  height: 40px;
   padding: 0 14px;
   border-radius: @items-radius;
   color: @items-text-muted;
@@ -126,14 +123,14 @@
 .menu__actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
   margin-left: auto;
 }
 
 .menu__search {
   position: relative;
   width: 318px;
-  margin-right: 12px;
+  margin-right: 16px;
 
   .menu__searchIcon {
     position: absolute;
@@ -147,14 +144,14 @@
 
   .menu__searchInput {
     width: 100%;
-    height: 44px;
+    height: 40px;
     padding: 0 16px 0 44px;
     border: 1px solid transparent;
     border-radius: @items-radius;
     outline: none;
     background: @items-bg;
     color: @items-text;
-    font-size: 14px;
+    font-size: 15px;
     letter-spacing: normal;
     transition:
       border-color 0.2s,
@@ -197,7 +194,7 @@
   height: 40px;
   border-radius: @items-radius;
   color: @items-text;
-  font-size: 19px;
+  font-size: 18px;
   transition:
     background-color 0.2s,
     color 0.2s;
@@ -237,7 +234,7 @@
   align-items: center;
   gap: 8px;
   height: 40px;
-  padding: 0 12px;
+  padding: 0 12px 0 6px;
   border: none;
   border-radius: @items-radius;
   background: transparent;
@@ -335,11 +332,16 @@
 @media (width <= 1100px) {
   .menu__inner {
     gap: 24px;
-    padding: var(--menuBarTopSpace) 32px 0;
+    padding: 0 32px;
+  }
+
+  .menu__brand {
+    gap: 24px;
   }
 
   .menu__search {
     width: 220px;
+    margin-right: 8px;
   }
 }
 
@@ -353,13 +355,10 @@
     display: none;
   }
 
-  .menu__nav {
-    gap: 4px;
-  }
-
+  // Square icon buttons, like the ones on the right
   .menu__main .menu__navLink {
-    height: 40px;
-    padding: 0 14px;
+    width: 40px;
+    padding: 0;
   }
 
   .menu__navIcon {
