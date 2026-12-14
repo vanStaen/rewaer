@@ -26,6 +26,7 @@ import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { AddToHomeScreen } from "../AddToHomeScreen/AddToHomeScreen";
+import { Wordmark } from "../Wordmark/Wordmark";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { isAdminUser } from "@pages/Admin/helpers/isAdmin";
 import { isDevMode } from "@pages/Admin/helpers/isDevMode";
@@ -126,19 +127,24 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
       <div className="menu__spacer" />
       <header className="menu__main">
         <div className="menu__inner">
-          <Link
-            to="/"
-            className="menu__logo"
-            onClick={() => pageStore.setMenuSelected("looks")}
-          >
-            Rewaer
-          </Link>
+          {/* Logo and nav share a baseline, so the nav text sits on the
+              wordmark's line */}
+          <div className="menu__brand">
+            <Link
+              to="/"
+              className="menu__logo"
+              aria-label="Rewaer"
+              onClick={() => pageStore.setMenuSelected("looks")}
+            >
+              <Wordmark />
+            </Link>
 
-          <nav className="menu__nav" aria-label="Main">
-            {navLink("looks")}
-            {navLink("items")}
-            {navLink("moodboard")}
-          </nav>
+            <nav className="menu__nav" aria-label="Main">
+              {navLink("looks")}
+              {navLink("items")}
+              {navLink("moodboard")}
+            </nav>
+          </div>
 
           <div className="menu__actions">
             <form

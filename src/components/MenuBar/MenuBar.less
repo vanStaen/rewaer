@@ -60,12 +60,22 @@
 .menu__main .menu__logo,
 .menu__main .menu__logo:visited,
 .menu__main .menu__logo:hover {
+  display: inline-flex;
+  align-items: center;
   color: @items-accent;
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
   line-height: 1;
-  white-space: nowrap;
+}
+
+.menu__main .menu__logo .wordmark {
+  height: 34px;
+}
+
+// The wordmark's bottom edge is its baseline, so baseline alignment puts the
+// nav text on the same line as "Rewaer"
+.menu__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 40px;
 }
 
 .menu__nav {

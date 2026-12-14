@@ -62,7 +62,7 @@ describe("MenuBar", () => {
 
   it("renders the logo, navigation and actions", () => {
     render(<MenuBar />);
-    expect(screen.getByText("Rewaer")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Rewaer" })).toBeInTheDocument();
     expect(screen.getByText("menu.looks")).toBeInTheDocument();
     expect(screen.getByText("menu.items")).toBeInTheDocument();
     expect(screen.getByText("menu.moodboard")).toBeInTheDocument();
