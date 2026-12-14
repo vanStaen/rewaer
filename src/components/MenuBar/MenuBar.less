@@ -2,7 +2,10 @@
 
 :root {
   // Height of the bar's content
-  --menuBarHeight: 80px;
+  --menuBarHeight: 72px;
+  // Extra room above the content, so the bar has less space below it than
+  // above it
+  --menuBarTopSpace: 8px;
   // Room for the status bar and the notch on iPhones (iOS app, or the web
   // app added to the home screen): 0 in a normal browser tab
   --safeAreaTop: env(safe-area-inset-top, 0px);
@@ -20,6 +23,7 @@
   // the full bar doesn't fit next to the notch
   @media (width <= 800px), (pointer: coarse) and (height <= 500px) {
     --menuBarHeight: 64px;
+    --menuBarTopSpace: 0px;
   }
 }
 
@@ -54,7 +58,7 @@
   max-width: 1440px;
   height: 100%;
   margin: 0 auto;
-  padding: 0 64px;
+  padding: var(--menuBarTopSpace) 64px 0;
 }
 
 .menu__main .menu__logo,
@@ -331,7 +335,7 @@
 @media (width <= 1100px) {
   .menu__inner {
     gap: 24px;
-    padding: 0 32px;
+    padding: var(--menuBarTopSpace) 32px 0;
   }
 
   .menu__search {
