@@ -228,15 +228,25 @@
     padding: 8px 18px;
     border-radius: @items-radius;
     background: @items-accent;
-    color: @items-on-accent;
     font-size: 14px;
     font-weight: 500;
 
     &:hover,
     &:focus-visible {
       background: @items-accent-hover;
-      color: @items-on-accent;
     }
+  }
+}
+
+// The global link colours of App.less (visited, hover) are more specific
+// than the class: keep the text of the button readable in every state
+#root .App a.info__contactButton {
+  &,
+  &:link,
+  &:visited,
+  &:hover,
+  &:focus-visible {
+    color: @items-on-accent;
   }
 }
 
