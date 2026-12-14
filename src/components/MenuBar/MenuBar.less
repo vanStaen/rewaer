@@ -125,14 +125,19 @@
 
 .menu__actions {
   display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
   align-items: center;
   gap: 4px;
+  min-width: 0;
   margin-left: auto;
 }
 
 .menu__search {
   position: relative;
-  width: 318px;
+  // 318px wide, narrower only when the bar runs out of room
+  flex: 0 1 318px;
+  min-width: 200px;
   margin-right: 16px;
 
   .menu__searchIcon {
@@ -332,6 +337,13 @@
   }
 }
 
+// Not enough room for the wordmark: the nav starts the bar
+@media (width < 1100px) {
+  .menu__main .menu__logo {
+    display: none;
+  }
+}
+
 // Not enough room for the "My account" label: the avatar and the chevron
 // stay
 @media (width < 1200px) {
@@ -351,7 +363,6 @@
   }
 
   .menu__search {
-    width: 220px;
     margin-right: 8px;
   }
 }
@@ -360,10 +371,6 @@
   .menu__inner {
     gap: 12px;
     padding: 0 16px;
-  }
-
-  .menu__main .menu__logo {
-    display: none;
   }
 
   // Square icon buttons, like the ones on the right
