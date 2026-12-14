@@ -1075,6 +1075,16 @@
         "text": "Put together a look for a friend using the items in their own wardrobe, and help them see their clothes with new eyes."
       }
     },
+    "movement": {
+      "title": "Part of a bigger movement",
+      "text1": "Rewaer is not alone. All around the world, people and organisations are working to change the way we make, buy and wear clothes. They share our conviction: the answer to fashion's impact is not only better clothes, it is fewer new ones, loved for longer.",
+      "text2": "Rewaer is our contribution, the everyday side of these ideas: seeing what you own, wearing it more often and in new ways. Discover these initiatives and join them.",
+      "visit": "Visit {{site}}",
+      "fashionRevolution": "A global movement for a fashion industry that conserves and restores the environment and values people over growth. Its question #WhoMadeMyClothes asks us to look at what is behind every garment.",
+      "wear30": "Before buying something new, ask yourself: will I wear it at least 30 times? The #30wears challenge is the very idea behind Rewaer: get the most out of every piece you own.",
+      "remake": "A community of fashion lovers, advocates and makers who campaign for fair pay and climate justice in fashion, and encourage everyone to buy less and wear what they own for longer.",
+      "cleanClothes": "A global network defending the rights of the workers who make our clothes, a reminder that every piece we keep wearing has a human story."
+    },
     "privacy": {
       "title": "You decide who sees what",
       "text": "Every item and look can be public or private. Hide your looks and items from search results, make your profile visible to friends only, and block or report anyone who bothers you.",

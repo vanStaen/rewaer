@@ -6,6 +6,7 @@ import {
   CameraOutlined,
   EyeInvisibleOutlined,
   GiftOutlined,
+  GlobalOutlined,
   HeartOutlined,
   MailOutlined,
   PictureOutlined,
@@ -44,6 +45,35 @@ const SOCIAL_CARDS: InfoCard[] = [
   { key: "inspire", icon: <HeartOutlined /> },
   { key: "style", icon: <BgColorsOutlined />, soon: true },
 ];
+
+interface Initiative {
+  key: string;
+  name: string;
+  url: string;
+}
+
+// "Part of a bigger movement": initiatives that share Rewaer's goal
+export const INITIATIVES: Initiative[] = [
+  {
+    key: "fashionRevolution",
+    name: "Fashion Revolution",
+    url: "https://www.fashionrevolution.org",
+  },
+  {
+    key: "wear30",
+    name: "Wear Me 30 Times",
+    url: "https://wearme30times.com/",
+  },
+  { key: "remake", name: "Remake", url: "https://remake.world" },
+  {
+    key: "cleanClothes",
+    name: "Clean Clothes Campaign",
+    url: "https://cleanclothes.org",
+  },
+];
+
+/** Hostname shown in the link text, e.g. "fashionrevolution.org" */
+const siteName = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
 /** Help page: what Rewaer is for and how to use it */
 export const Info: React.FC = () => {
@@ -103,6 +133,31 @@ export const Info: React.FC = () => {
           <h2 className="info__sectionTitle">{t("info.social.title")}</h2>
           <p className="info__text">{t("info.social.intro")}</p>
           {renderCards("social", SOCIAL_CARDS)}
+        </section>
+
+        <section className="info__section">
+          <h2 className="info__sectionTitle">{t("info.movement.title")}</h2>
+          <p className="info__text">{t("info.movement.text1")}</p>
+          <p className="info__text">{t("info.movement.text2")}</p>
+          <ul className="info__cards">
+            {INITIATIVES.map(({ key, name, url }) => (
+              <li className="info__card" key={key}>
+                <span className="info__cardIcon" aria-hidden="true">
+                  <GlobalOutlined />
+                </span>
+                <h3 className="info__cardTitle">{name}</h3>
+                <p className="info__cardText">{t(`info.movement.${key}`)}</p>
+                <a
+                  className="info__cardLink"
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("info.movement.visit", { site: siteName(url) })} ↗
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="info__section info__section--split">

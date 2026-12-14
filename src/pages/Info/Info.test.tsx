@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { pageStore } from "@stores/pageStore/pageStore";
-import { Info, CONTACT_EMAIL } from "./Info";
+import { Info, CONTACT_EMAIL, INITIATIVES } from "./Info";
 
 jest.mock("@stores/pageStore/pageStore", () => ({
   pageStore: { setMenuSelected: jest.fn() },
@@ -47,6 +47,21 @@ describe("Info", () => {
     expect(
       screen.getByRole("link", { name: /info\.how\.moodboard\.link/ }),
     ).toHaveAttribute("href", "/moodboard");
+  });
+
+  it("links to initiatives that share Rewaer's goal in a new tab", () => {
+    renderInfo();
+    expect(screen.getByText("info.movement.title")).toBeInTheDocument();
+    const urls = screen
+      .getAllByRole("link", { name: /info\.movement\.visit/ })
+      .map((link) => {
+        expect(link).toHaveAttribute("target", "_blank");
+        expect(link).toHaveAttribute("rel", "noopener noreferrer");
+        return link.getAttribute("href");
+      });
+    expect(urls).toEqual(INITIATIVES.map(({ url }) => url));
+    expect(urls).toContain("https://www.fashionrevolution.org");
+    expect(urls).toContain("https://wearme30times.com/");
   });
 
   it("shows the contact email as a mailto link", () => {

@@ -1073,6 +1073,16 @@
         "text": "Stelle einen Look für einen Freund aus den Teilen seines eigenen Kleiderschranks zusammen und hilf ihm, seine Kleidung mit neuen Augen zu sehen."
       }
     },
+    "movement": {
+      "title": "Teil einer größeren Bewegung",
+      "text1": "Rewaer ist nicht allein. Überall auf der Welt setzen sich Menschen und Organisationen dafür ein, wie wir Kleidung herstellen, kaufen und tragen, zu verändern. Sie teilen unsere Überzeugung: Die Antwort auf die Folgen der Mode sind nicht nur bessere Kleidungsstücke, sondern weniger neue – und länger geliebte.",
+      "text2": "Rewaer ist unser Beitrag, die alltägliche Seite dieser Ideen: sehen, was du besitzt, und es öfter und auf neue Weise tragen. Entdecke diese Initiativen und mach mit.",
+      "visit": "{{site}} besuchen",
+      "fashionRevolution": "Eine weltweite Bewegung für eine Modeindustrie, die die Umwelt schützt und wiederherstellt und Menschen über Wachstum stellt. Ihre Frage #WhoMadeMyClothes lädt dazu ein, hinter jedes Kleidungsstück zu blicken.",
+      "wear30": "Bevor du etwas Neues kaufst, frag dich: Werde ich es mindestens 30 Mal tragen? Die #30wears-Challenge ist genau die Idee hinter Rewaer: das Beste aus jedem Teil herausholen, das du besitzt.",
+      "remake": "Eine Gemeinschaft aus Modebegeisterten, Aktivist:innen und Macher:innen, die sich für faire Löhne und Klimagerechtigkeit in der Mode einsetzt und alle ermutigt, weniger zu kaufen und länger zu tragen, was sie haben.",
+      "cleanClothes": "Ein weltweites Netzwerk, das die Rechte der Menschen verteidigt, die unsere Kleidung herstellen – eine Erinnerung daran, dass hinter jedem Teil, das wir weiter tragen, eine menschliche Geschichte steht."
+    },
     "privacy": {
       "title": "Du entscheidest, wer was sieht",
       "text": "Jedes Teil und jeder Look kann öffentlich oder privat sein. Blende deine Looks und Teile aus Suchergebnissen aus, mache dein Profil nur für Freunde sichtbar und blockiere oder melde alle, die dich stören.",

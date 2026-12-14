@@ -1077,6 +1077,16 @@
         "text": "Composez un look pour un ami avec les articles de sa propre garde-robe, et aidez-le à voir ses vêtements d’un œil nouveau."
       }
     },
+    "movement": {
+      "title": "Un mouvement plus large",
+      "text1": "Rewaer n’est pas seul. Partout dans le monde, des personnes et des organisations s’engagent pour changer notre façon de fabriquer, d’acheter et de porter nos vêtements. Elles partagent notre conviction : la réponse à l’impact de la mode, ce n’est pas seulement de meilleurs vêtements, c’est moins de vêtements neufs, aimés plus longtemps.",
+      "text2": "Rewaer est notre contribution, le côté quotidien de ces idées : voir ce que vous possédez, le porter plus souvent et autrement. Découvrez ces initiatives et rejoignez-les.",
+      "visit": "Visiter {{site}}",
+      "fashionRevolution": "Un mouvement mondial pour une industrie de la mode qui préserve et restaure l’environnement et place les personnes avant la croissance. Sa question #WhoMadeMyClothes nous invite à regarder ce qui se cache derrière chaque vêtement.",
+      "wear30": "Avant d’acheter quelque chose de neuf, demandez-vous : vais-je le porter au moins 30 fois ? Le défi #30wears est l’idée même de Rewaer : tirer le meilleur de chaque pièce que vous possédez.",
+      "remake": "Une communauté de passionnés de mode, de militants et de créateurs qui se mobilise pour des salaires justes et la justice climatique dans la mode, et encourage chacun à acheter moins et à porter plus longtemps ce qu’il possède.",
+      "cleanClothes": "Un réseau mondial qui défend les droits des personnes qui fabriquent nos vêtements, pour rappeler que chaque pièce que nous continuons à porter a une histoire humaine."
+    },
     "privacy": {
       "title": "Vous décidez qui voit quoi",
       "text": "Chaque article et chaque look peut être public ou privé. Masquez vos looks et articles des résultats de recherche, rendez votre profil visible uniquement par vos amis, et bloquez ou signalez toute personne qui vous importune.",

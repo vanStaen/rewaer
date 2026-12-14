@@ -5,8 +5,8 @@
 - [!] ALWAYS : Translate in all three languages
 - [!] ALWAYS : Add notification
 - [ ] Redo info page,
-  - [ ] include https://wearme30times.com/
-  - [ ] fashion revolution
+  - [x] include https://wearme30times.com/
+  - [x] fashion revolution
 - [ ] Due to Url limitation, restrict some username, and characters
 - [ ] 404 for the win
 - [ ] Finish the "visitor" mode of the Menubar + Setting parameter to hide profile from non-logged user
