@@ -44,6 +44,7 @@ import { OfflineBanner } from "./components/OfflineBanner/OfflineBanner";
 import { ErrorState } from "./components/ErrorState/ErrorState";
 import { PageErrorBoundary } from "./components/AppErrorBoundary/PageErrorBoundary";
 import { NativeLinks } from "./components/NativeLinks/NativeLinks";
+import { LoadingScreen } from "./components/LoadingScreen/LoadingScreen";
 import { FETCH_NEW_NOTIF_IN_MILLISECONDS } from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
 
@@ -60,6 +61,14 @@ const App: React.FC = observer(() => {
 
   // Dark mode is a user setting: only applied once logged in
   const isDarkMode = authStore.hasAccess && pageStore.darkMode;
+
+  // Startup: whether the app is in maintenance and whether the user is logged
+  // in are not known yet. A retry after a failed check keeps its error page.
+  const isStarting =
+    !maintenanceStore.isChecked ||
+    (authStore.isCheckingAccess &&
+      !authStore.hasAccess &&
+      !authStore.accessError);
 
   useEffect(() => {
     document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";
@@ -165,7 +174,9 @@ const App: React.FC = observer(() => {
         },
       }}
     >
-      {!maintenanceStore.isChecked ? null : maintenanceStore.isOffline ? (
+      {isStarting ? (
+        <LoadingScreen />
+      ) : maintenanceStore.isOffline ? (
         <Maintenance />
       ) : (
         <BrowserRouter>

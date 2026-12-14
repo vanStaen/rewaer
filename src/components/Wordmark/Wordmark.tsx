@@ -5,6 +5,7 @@ import "./Wordmark.less";
 // "Rewaer" drawn as one continuous cursive line, starting from the looped R
 // of the app icon. The stroke uses currentColor, so the wordmark takes the
 // text colour of its parent and follows the light and dark themes.
+// pathLength 1 lets CSS animate the drawing with stroke-dashoffset 1 -> 0.
 // The viewBox ends on the letters' baseline (y = 80), so the svg's bottom edge
 // is the text baseline; the rounded stroke ends overflow it slightly.
 const WORDMARK_PATH =
@@ -25,6 +26,7 @@ export const Wordmark: React.FC<WordmarkProps> = ({ className }) => (
     <g transform="translate(14 0) skewX(-10)">
       <path
         d={WORDMARK_PATH}
+        pathLength={1}
         fill="none"
         stroke="currentColor"
         strokeWidth="7.5"
