@@ -34,6 +34,13 @@ describe("Info", () => {
     expect(screen.getByText("info.social.inspire.title")).toBeInTheDocument();
   });
 
+  it("shows a picture of clothes with an alt text", () => {
+    renderInfo();
+    expect(
+      screen.getByRole("img", { name: "info.heroAlt" }),
+    ).toBeInTheDocument();
+  });
+
   it("marks styling friends as coming soon", () => {
     renderInfo();
     expect(screen.getAllByText("info.comingSoon")).toHaveLength(1);

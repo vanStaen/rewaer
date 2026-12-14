@@ -18,6 +18,7 @@ import {
 
 import { pageStore } from "@stores/pageStore/pageStore";
 import { CONTACT_EMAIL } from "@lib/data/legal";
+import clothesImage from "@img/clothes.jpg";
 
 import "./Info.less";
 
@@ -108,6 +109,13 @@ export const Info: React.FC = () => {
   return (
     <div className="info__main">
       <div className="info">
+        {/* Shown on mobile only, above the title */}
+        <img
+          className="info__heroImage"
+          src={clothesImage}
+          alt={t("info.heroAlt")}
+        />
+
         <header className="info__header">
           <h1 className="info__title">{t("info.title")}</h1>
           <p className="info__subtitle">{t("info.subtitle")}</p>
