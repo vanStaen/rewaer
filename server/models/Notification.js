@@ -57,4 +57,5 @@ types:
   15: New Item dislike ✓
   16: New Look dislike ✓
   17: Friend requested accepted ✓
+  18: Someone sent you an inspiration ✓
 */

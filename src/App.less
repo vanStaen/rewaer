@@ -16,6 +16,23 @@ button,
   font-size: 16px;
 }
 
+// The rule above loses to antd's runtime styles and to page-level overrides
+// (e.g. the search field at 15px), so iOS still zoomed in on focus. On touch
+// screens, force every form control to 16px, the size below which iOS Safari
+// and the iOS app's WebView zoom the page. Desktop keeps the compact sizes.
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .ant-select,
+  .ant-select-selector,
+  .ant-select-selection-search-input,
+  .ant-select-selection-item,
+  .ant-select-selection-placeholder {
+    font-size: 16px !important;
+  }
+}
+
 html {
   font-family: sans-serif;
   line-height: 1.15;
@@ -48,24 +65,36 @@ html {
       align-items: center;
       letter-spacing: 1.5px;
       font-size: 15px;
+      // iPhones in landscape: the pages stay clear of the notch and of the
+      // rounded corners, on the page color (0 in a browser tab). The menu
+      // bar is fixed and makes room for them itself
+      padding-right: env(safe-area-inset-right, 0);
+      padding-left: env(safe-area-inset-left, 0);
+      background-color: var(--rw-bg);
 
       a {
         text-decoration: none;
 
         &:visited {
           transition: color 0.3s;
-          color: rgba(109, 145, 126, 0.75);
+          color: var(--rw-link);
         }
 
         &:hover {
-          color: rgba(109, 145, 126, 1);
+          color: var(--rw-link-hover);
         }
       }
     }
   }
 }
 
-// Avatars shown inside tooltips are square
+// Avatars shown inside tooltips are squares with rounded corners
 .ant-tooltip .ant-avatar {
-  border-radius: 0;
+  border-radius: 5px;
+}
+
+// Page background and default text color in dark mode
+[data-theme="dark"] body {
+  background-color: var(--rw-bg);
+  color: var(--rw-text);
 }

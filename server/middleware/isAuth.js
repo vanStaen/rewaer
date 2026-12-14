@@ -1,15 +1,15 @@
-import jsonwebtoken from "jsonwebtoken";
-import path from "path";
-import dotenv from "dotenv";
+import "../lib/loadEnv.js";
 import { User } from "../models/User.js";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: __dirname + "/./../../.env" });
+import {
+  getAccessTokenUserId,
+  getBearerToken,
+  getSessionUserId,
+  isRememberedSession,
+  setAuthSession,
+} from "../lib/authSession.js";
+import { getDevUserId } from "../lib/devUser.js";
 
 const LOOPBACK_ADDRESSES = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
-const DEV_USER_ID = "1";
 
 // The dev auth bypass must be explicitly enabled (npm run dev:backend does it)
 // and is never available in production.
@@ -19,7 +19,7 @@ export const devBypassEnabled =
 
 if (devBypassEnabled) {
   console.warn(
-    `>>>> Development mode: local requests are authenticated as user ${DEV_USER_ID} <<<<`,
+    `>>>> Development mode: local requests are authenticated as user ${getDevUserId()} <<<<`,
   );
 }
 
@@ -31,63 +31,66 @@ export const isLoopbackRequest = (req) =>
 export default async (req, res, next) => {
   if (devBypassEnabled && isLoopbackRequest(req)) {
     req.isAuth = true;
-    req.userId = DEV_USER_ID;
+    // The user chosen in the "Dev" tab of the admin page (1 by default)
+    req.userId = getDevUserId();
     return next();
   }
 
-  // Authorization: Bearer <token>
-  const token = req.session.token;
-  const refreshToken = req.session.refreshToken;
+  // Token mode (native app): a Bearer header alone decides, the session
+  // cookie is neither read nor written. An invalid token is answered with a
+  // 401 by rejectInvalidBearer, after the CORS headers are set.
+  const bearerToken = getBearerToken(req);
+  if (bearerToken !== undefined) {
+    const userId = getAccessTokenUserId(bearerToken);
+    if (!userId) {
+      req.isAuth = false;
+      req.invalidBearerToken = true;
+      return next();
+    }
+    req.isAuth = true;
+    req.userId = userId;
+    await updateLastActive(userId);
+    return next();
+  }
 
-  // Check tokens are valid:
-  if (!token || token === "undefined" || token === "") {
+  const userId = getSessionUserId(req.session);
+  if (!userId) {
     req.isAuth = false;
     return next();
   }
-  let decodedToken;
-  try {
-    decodedToken = jsonwebtoken.verify(token, process.env.AUTH_SECRET_KEY);
-  } catch (err) {
-    try {
-      // if refreshToken exist = user checked remind me
-      decodedToken = jsonwebtoken.verify(
-        refreshToken,
-        process.env.AUTH_SECRET_KEY_REFRESH,
-      );
-    } catch (err) {
-      req.isAuth = false;
-      return next();
-    }
-  }
 
-  // Set Auth variable
   req.isAuth = true;
-  req.userId = decodedToken.userId;
+  req.userId = userId;
 
-  // Update token in session cookie
-  const accessToken = await jsonwebtoken.sign(
-    { userId: decodedToken.userId },
-    process.env.AUTH_SECRET_KEY,
-    { expiresIn: "15m" },
-  );
+  // Renew both tokens (and the cookie's expiry) so the session slides
+  // forward while the user is active.
+  setAuthSession(req, userId, isRememberedSession(req.session));
 
-  req.session.token = accessToken;
-
-  // Update refrehstoken in session cookie
-  if (refreshToken) {
-    const refreshToken = await jsonwebtoken.sign(
-      { userId: decodedToken.userId },
-      process.env.AUTH_SECRET_KEY_REFRESH,
-      { expiresIn: "7d" },
-    );
-    req.session.refreshToken = refreshToken;
-  }
-
-  // Update lastLogin in user table
-  await User.update(
-    { lastActive: Date.now() },
-    { where: { id: decodedToken.userId } },
-  );
+  await updateLastActive(userId);
 
   next();
+};
+
+// Update lastActive in user table. A failure here must not fail the
+// request, nor log the user out.
+const updateLastActive = async (userId) => {
+  try {
+    await User.update({ lastActive: Date.now() }, { where: { id: userId } });
+  } catch (err) {
+    console.error("Could not update lastActive:", err);
+  }
+};
+
+/**
+ * Answers 401 to a request whose Bearer token is missing, malformed,
+ * expired, tampered or signed with another secret, whatever the route: the
+ * client then refreshes its tokens (or forgets them) and tries again. Runs
+ * after the CORS middleware, so the native app can read the 401.
+ */
+export const rejectInvalidBearer = (req, res, next) => {
+  if (!req.invalidBearerToken) {
+    return next();
+  }
+  res.set("WWW-Authenticate", 'Bearer error="invalid_token"');
+  return res.status(401).json({ error: "Unauthorized!" });
 };

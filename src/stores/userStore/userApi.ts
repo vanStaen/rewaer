@@ -1,23 +1,15 @@
-import { notification } from "antd";
+import { notifyError } from "@helpers/notifyError";
 
-import { graphqlRequest } from "@helpers/api";
+import { apiJson } from "@helpers/api";
 
 /** Partially updates the logged-in user: only the given fields are changed. */
 export async function updateUser(
   userInput: Record<string, unknown>,
 ): Promise<boolean> {
   try {
-    await graphqlRequest(
-      `mutation ($userInput: UserInputData!) {
-        updateUser(userInput: $userInput) { id }
-      }`,
-      { userInput },
-    );
+    await apiJson("/user/me", "PATCH", userInput);
   } catch (err) {
-    notification.error({
-      message: `Unauthenticated!`,
-      placement: "bottomRight",
-    });
+    notifyError(err);
     throw err;
   }
   return true;
@@ -39,3 +31,6 @@ export const updateAvatar = (avatar: string) => updateUser({ avatar });
 
 export const updateUserName = (userName: string, usernameChange: number) =>
   updateUser({ userName, usernameChange });
+
+export const updateName = (firstName: string, lastName: string) =>
+  updateUser({ firstName, lastName });

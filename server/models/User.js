@@ -38,13 +38,21 @@ export const User = sequelize.sequelize.define("user", {
     type: DataTypes.STRING,
     required: false,
   },
+  // JSON of the user settings: TEXT, as it outgrows VARCHAR(255)
   emailSettings: {
-    type: DataTypes.STRING,
+    type: DataTypes.TEXT,
     allowNull: true,
     defaultValue: "{}",
   },
+  // JSON of the user settings: TEXT, as it outgrows VARCHAR(255)
   profilSettings: {
-    type: DataTypes.STRING,
+    type: DataTypes.TEXT,
+    allowNull: true,
+    defaultValue: "{}",
+  },
+  // JSON { emoji: count } of the emojis used in messages
+  emojiUsage: {
+    type: DataTypes.TEXT,
     allowNull: true,
     defaultValue: "{}",
   },
@@ -65,6 +73,11 @@ export const User = sequelize.sequelize.define("user", {
   archived: {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
+  },
+  // When the account was archived: it is deleted for good 30 days later
+  archivedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
   },
   usernameChange: {
     type: DataTypes.INTEGER,

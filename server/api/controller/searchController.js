@@ -2,48 +2,44 @@ import { Router } from "express";
 import { searchService } from "../service/searchService.js";
 const router = Router();
 
-router.post("/", async (req, res) => {
+const search = (contains) => async (req, res) => {
   if (!req.isAuth) {
-    throw new Error("Unauthorized!");
+    return res.status(401).json({ error: "Unauthorized!" });
+  }
+  const searchText =
+    typeof req.body?.searchText === "string" ? req.body.searchText.trim() : "";
+  if (!searchText) {
+    return res.status(200).json({ count: 0, users: [], items: [], looks: [] });
   }
   try {
-    const searchText = req.body.searchText.toLowerCase();
-    const foundUsers = await searchService.searchUsersStartingWith(searchText);
-    const foundItems = await searchService.searchItemsStartingWith(searchText);
-    const foundLooks = await searchService.searchLooksStartingWith(searchText);
+    const [users, items, looks] = contains
+      ? await Promise.all([
+          searchService.searchUsersAll(searchText),
+          searchService.searchItemsAll(searchText, req.userId),
+          searchService.searchLooksAll(searchText, req.userId),
+        ])
+      : await Promise.all([
+          searchService.searchUsersStartingWith(searchText),
+          searchService.searchItemsStartingWith(searchText, req.userId),
+          searchService.searchLooksStartingWith(searchText, req.userId),
+        ]);
     res.status(200).json({
-      count: foundUsers.length + foundItems.length + foundLooks.length,
-      users: foundUsers,
-      items: foundItems,
-      looks: foundLooks,
+      count: users.length + items.length + looks.length,
+      users,
+      items,
+      looks,
     });
   } catch (err) {
     res.status(400).json({
       error: `${err}`,
     });
   }
-});
+};
 
-router.post("/more", async (req, res) => {
-  if (!req.isAuth) {
-    throw new Error("Unauthorized!");
-  }
-  try {
-    const searchText = req.body.searchText.toLowerCase();
-    const foundUsersAll = await searchService.searchUsersAll(searchText);
-    const foundItemsAll = await searchService.searchItemsAll(searchText);
-    const foundLooksAll = await searchService.searchLooksAll(searchText);
-    res.status(200).json({
-      count: foundUsersAll.length + foundItemsAll.length + foundLooksAll.length,
-      users: foundUsersAll,
-      items: foundItemsAll,
-      looks: foundLooksAll,
-    });
-  } catch (err) {
-    res.status(400).json({
-      error: `${err}`,
-    });
-  }
-});
+// Search as you type: words starting with the search text
+router.post("/", search(false));
+
+// Full search: the search text anywhere
+router.post("/more", search(true));
 
 export { router };

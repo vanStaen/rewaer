@@ -33,6 +33,7 @@ export const ItemPhoto: React.FC<ItemPhotoProps> = ({
     "items",
     "m",
   );
+  const isPictureMissing = !isLoadingMedia && (!!mediaError || !mediaUrl);
 
   return (
     <div className="itemPhoto">
@@ -49,6 +50,9 @@ export const ItemPhoto: React.FC<ItemPhotoProps> = ({
         <div className="itemPhoto__placeholder">
           <PictureOutlined className="itemPhoto__placeholderIcon" />
           {t("items.pictureNotFound")}
+          {item.mediaId && (
+            <span className="itemPhoto__mediaKey">{`${item.mediaId}_m`}</span>
+          )}
         </div>
       ) : (
         <img
@@ -60,7 +64,12 @@ export const ItemPhoto: React.FC<ItemPhotoProps> = ({
       )}
 
       {canEdit &&
-        (isEditing ? (
+        (isPictureMissing ? (
+          // Nothing to edit: only offer to replace the picture
+          <div className="itemPhoto__editBar">
+            <ImageEditBar page="items" error selectedElement={item} />
+          </div>
+        ) : isEditing ? (
           <div className="itemPhoto__editBar">
             <ImageEditBar
               page="items"

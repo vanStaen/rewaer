@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ItemInput } from "@type/itemTypes";
 import { itemsStore } from "../../itemsStore";
 import { saveItemChanges } from "../helpers/saveItemChanges";
+import { notifyError } from "@helpers/notifyError";
 
 /**
  * Returns a function saving changes on the selected item, with user feedback.
@@ -25,10 +26,7 @@ export const useItemUpdater = () => {
         });
         return true;
       } catch (error) {
-        notification.error({
-          message: (error as Error).message,
-          placement: "bottomRight",
-        });
+        notifyError(error);
         return false;
       }
     },

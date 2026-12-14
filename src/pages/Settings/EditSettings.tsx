@@ -1,119 +1,94 @@
-import React, { useEffect, useState } from "react";
-import { Spin, Segmented } from "antd";
+import React, { useEffect } from "react";
+import { Spin } from "antd";
 import { observer } from "mobx-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  UserOutlined,
-  SettingOutlined,
-  MailOutlined,
-  WarningOutlined,
-  FundProjectionScreenOutlined,
-} from "@ant-design/icons";
 
 import { UserSettings } from "./UserSettings/UserSettings";
 import { DisplaySettings } from "./DisplaySettings/DisplaySettings";
 import { EmailSettings } from "./EmailSettings/EmailSettings";
 import { ProfileSettings } from "./ProfileSettings/ProfileSettings";
+import { BlockedUsers } from "./BlockedUsers/BlockedUsers";
 import { DangerZone } from "./DangerZone/DangerZone";
+import { PrivacyLegal } from "./PrivacyLegal/PrivacyLegal";
 
-import { isMobileCheck } from "@helpers/dev/checkMobileTablet.js";
 import { authStore } from "@stores/authStore/authStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 
 import "./EditSettings.less";
 
-interface SettingsOption {
-  value: number;
-  label: string | false;
-  icon: React.ReactNode;
-}
+/** Class (see SettingRow.less) and time of the highlight of a linked setting */
+const HIGHLIGHT_CLASS = "settingRow--highlight";
+const HIGHLIGHT_DURATION = 3000;
 
-// improve subdivision within the pages, show user data (non editable)
-
+/** Every setting of the user, on a single page of cards */
 export const EditSettings: React.FC = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [pageSelected, setPageSelected] = useState<number>(1);
-
-  const isMobile = isMobileCheck();
+  const { hash } = useLocation();
+  const isReady = !authStore.isCheckingAccess && !userStore.isLoading;
 
   useEffect(() => {
-    if (authStore.hasAccess === false) {
+    // Wait for the access check: hasAccess is false until it resolves
+    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
       navigate("/");
     }
-  }, [authStore.hasAccess, navigate]);
+  }, [authStore.hasAccess, authStore.isCheckingAccess, navigate]);
 
-  const settingsOption: SettingsOption[] = [
-    {
-      value: 1,
-      label: !isMobile && t("profile.accountSettings"),
-      icon: <UserOutlined />,
-    },
-    {
-      value: 2,
-      label: !isMobile && t("profile.displaySettings"),
-      icon: <FundProjectionScreenOutlined />,
-    },
-    {
-      value: 3,
-      label: !isMobile && t("profile.profileSettings"),
-      icon: <SettingOutlined />,
-    },
-    {
-      value: 4,
-      label: !isMobile && t("profile.emailSettings"),
-      icon: <MailOutlined />,
-    },
-    {
-      value: 5,
-      label: !isMobile && t("profile.dangerZone"),
-      icon: <WarningOutlined />,
-    },
-  ];
-
-  const segmentedChangeHandler = (value: string | number): void => {
-    setPageSelected(value as number);
-  };
-
-  const renderSwitch = (settingPage: number): React.ReactNode => {
-    switch (settingPage) {
-      case 1:
-        return <UserSettings />;
-      case 2:
-        return <DisplaySettings />;
-      case 3:
-        return <ProfileSettings />;
-      case 4:
-        return <EmailSettings />;
-      case 5:
-        return <DangerZone />;
-      default:
-        return "Error";
+  // Scroll to the setting a link points to (e.g. /editsettings#showPrivateToFriends)
+  // and highlight it for a moment, so the user sees what to change
+  useEffect(() => {
+    if (!isReady || !hash) {
+      return;
     }
-  };
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) {
+      return;
+    }
+    target.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    target.classList.add(HIGHLIGHT_CLASS);
+    const timer = window.setTimeout(
+      () => target.classList.remove(HIGHLIGHT_CLASS),
+      HIGHLIGHT_DURATION,
+    );
+    return () => {
+      window.clearTimeout(timer);
+      target.classList.remove(HIGHLIGHT_CLASS);
+    };
+  }, [isReady, hash]);
 
-  return (
-    <div className="EditSettings__main">
-      {userStore.isLoading ? (
+  if (!isReady) {
+    return (
+      <div className="editSettings__main">
         <div className="spinner">
           <Spin size="large" />
         </div>
-      ) : (
-        <div className="EditSettings__container">
-          <div className="EditSettings__centerDiv">
-            <div className="EditSettings__title">
-              {t("profile.editYourSetting")}
-            </div>
-            <Segmented
-              size={isMobile ? "large" : "middle"}
-              onChange={segmentedChangeHandler}
-              options={settingsOption}
-            />
+      </div>
+    );
+  }
+
+  return (
+    <div className="editSettings__main">
+      <div className="editSettings">
+        <header className="editSettings__header">
+          <h1 className="editSettings__title">{t("settings.title")}</h1>
+          <p className="editSettings__subtitle">{t("settings.subtitle")}</p>
+        </header>
+
+        <div className="editSettings__layout">
+          <div className="editSettings__column">
+            <UserSettings />
+            <EmailSettings />
+            <DisplaySettings />
           </div>
-          {renderSwitch(pageSelected)}
+          <div className="editSettings__column">
+            <ProfileSettings />
+            <BlockedUsers />
+            <PrivacyLegal />
+            <DangerZone />
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 });

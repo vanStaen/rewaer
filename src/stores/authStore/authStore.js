@@ -1,13 +1,16 @@
 import { action, makeObservable, observable } from "mobx";
 
-import { deleteLogout } from "./deleteLogout.js";
-import { postLogin } from "./postLogin.js";
+import { deleteLogout } from "./deleteLogout.ts";
+import { postLogin } from "./postLogin.ts";
 import { getHasAccess } from "./getHasAccess.js";
 import { userStore } from "../userStore/userStore.js";
 
 export class AuthStore {
   hasAccess = false;
   isCheckingAccess = true;
+  // Why the last access check got no answer (offline, server down, ...), or
+  // null: the access is then unknown, and the user is not logged out
+  accessError = null;
 
   constructor() {
     makeObservable(this, {
@@ -15,6 +18,8 @@ export class AuthStore {
       setHasAccess: action,
       isCheckingAccess: observable,
       setIsCheckingAccess: action,
+      accessError: observable.ref,
+      setAccessError: action,
       login: action,
       logout: action,
       checkAccess: action,
@@ -22,15 +27,13 @@ export class AuthStore {
   }
 
   login = async (email, username, password, remind) => {
-    if (!remind) {
-      remind = false;
-    }
+    remind = remind === true;
     // Call login endpoint
     const resultLogIn = await postLogin(email, username, password, remind);
-    if (resultLogIn.success) {
+    if (resultLogIn?.success) {
       this.setHasAccess(true);
     } else {
-      return resultLogIn.error;
+      return resultLogIn?.error || "Error: Login failed, please try again.";
     }
   };
 
@@ -61,11 +64,22 @@ export class AuthStore {
     this.isCheckingAccess = isCheckingAccess;
   };
 
+  setAccessError = (accessError) => {
+    this.accessError = accessError;
+  };
+
   checkAccess = async () => {
     this.setIsCheckingAccess(true);
-    const hasAccess = await getHasAccess();
-    this.setHasAccess(hasAccess);
-    this.setIsCheckingAccess(false);
+    try {
+      const hasAccess = await getHasAccess();
+      this.setHasAccess(hasAccess);
+      this.setAccessError(null);
+    } catch (err) {
+      // No answer from the server: keep the current access
+      this.setAccessError(err);
+    } finally {
+      this.setIsCheckingAccess(false);
+    }
   };
 }
 

@@ -1,9 +1,11 @@
-import React, { useRef, useState } from "react";
-import { notification, Spin } from "antd";
+import React, { useState } from "react";
+import { Spin } from "antd";
 import { CameraOutlined, FileAddOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { postPicture } from "@helpers/picture/postPicture";
+import { notifyError } from "@helpers/notifyError";
+import { usePickImage } from "@hooks/usePickImage";
 
 interface PhotoPanelProps {
   mediaUrl: string;
@@ -14,7 +16,7 @@ interface PhotoPanelProps {
 
 /**
  * Upload area of the "From a photo" mode. Upload logic mirrors
- * UploadModal/UploadForm: the file is posted to the "looks" bucket and the
+ * the former upload modal: the file is posted to the "looks" bucket and the
  * returned path is used as mediaId of the new look.
  */
 export const PhotoPanel: React.FC<PhotoPanelProps> = ({
@@ -24,7 +26,6 @@ export const PhotoPanel: React.FC<PhotoPanelProps> = ({
   onRemove,
 }) => {
   const { t } = useTranslation();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
@@ -39,25 +40,15 @@ export const PhotoPanel: React.FC<PhotoPanelProps> = ({
       }
       onUploaded(mediaPath);
     } catch (err) {
-      notification.error({
-        message: t("main.uploadFail"),
-        placement: "bottomRight",
-      });
+      notifyError(err, t("main.uploadFail"));
       console.error(err);
     }
     setIsUploading(false);
   };
 
-  const fileSelectHandler = async (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = event.target.files?.[0];
-    // allow selecting the same file again later
-    event.target.value = "";
-    await uploadFile(file);
-  };
-
-  const openFilePicker = () => inputRef.current?.click();
+  const { pickImage: openFilePicker, inputProps } = usePickImage({
+    onPick: uploadFile,
+  });
 
   const preventDefaults = (e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
@@ -73,11 +64,8 @@ export const PhotoPanel: React.FC<PhotoPanelProps> = ({
 
   const fileInput = (
     <input
-      ref={inputRef}
-      type="file"
-      accept="image/png, image/jpeg"
+      {...inputProps}
       className="createLook__fileInput"
-      onChange={fileSelectHandler}
       data-testid="create-look-file-input"
       tabIndex={-1}
       aria-hidden="true"

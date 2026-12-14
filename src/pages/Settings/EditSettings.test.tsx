@@ -1,74 +1,59 @@
 import React from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
-import { EditSettings } from "../Settings/EditSettings";
+import { act, render, screen } from "@testing-library/react";
+import { EditSettings } from "./EditSettings";
 import { authStore } from "@stores/authStore/authStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 
-// Mock dependencies
 const mockNavigate = jest.fn();
+let mockHash = "";
 
 jest.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
+  useLocation: () => ({ hash: mockHash }),
 }));
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        "profile.editYourSetting": "Edit Your Settings",
-        "profile.accountSettings": "Account Settings",
-        "profile.displaySettings": "Display Settings",
-        "profile.profileSettings": "Profile Settings",
-        "profile.emailSettings": "Email Settings",
-        "profile.dangerZone": "Danger Zone",
-      };
-      return translations[key] || key;
-    },
+    t: (key: string) =>
+      ({
+        "settings.title": "Settings",
+        "settings.subtitle": "Manage everything",
+      })[key] || key,
   }),
 }));
 
-jest.mock("../../helpers/dev/checkMobileTablet.js", () => ({
-  isMobileCheck: jest.fn(() => false),
-}));
-
 jest.mock("../../stores/authStore/authStore.js", () => ({
-  authStore: {
-    hasAccess: true,
-  },
+  authStore: { hasAccess: true, isCheckingAccess: false },
 }));
 
 jest.mock("../../stores/userStore/userStore.js", () => ({
-  userStore: {
-    isLoading: false,
-  },
+  userStore: { isLoading: false },
 }));
 
 jest.mock("./UserSettings/UserSettings.tsx", () => ({
-  UserSettings: () => (
-    <div data-testid="user-settings">User Settings Component</div>
-  ),
+  UserSettings: () => <div data-testid="user-settings" />,
 }));
-
 jest.mock("./DisplaySettings/DisplaySettings.tsx", () => ({
-  DisplaySettings: () => (
-    <div data-testid="display-settings">Display Settings Component</div>
-  ),
+  DisplaySettings: () => <div data-testid="display-settings" />,
 }));
-
 jest.mock("./EmailSettings/EmailSettings.tsx", () => ({
-  EmailSettings: () => (
-    <div data-testid="email-settings">Email Settings Component</div>
-  ),
+  EmailSettings: () => <div data-testid="email-settings" />,
 }));
-
 jest.mock("./ProfileSettings/ProfileSettings.tsx", () => ({
   ProfileSettings: () => (
-    <div data-testid="profile-settings">Profile Settings Component</div>
+    <div data-testid="profile-settings">
+      <div id="showPrivateToFriends" data-testid="linked-setting" />
+    </div>
   ),
 }));
-
+jest.mock("./BlockedUsers/BlockedUsers.tsx", () => ({
+  BlockedUsers: () => <div data-testid="blocked-users" />,
+}));
+jest.mock("./PrivacyLegal/PrivacyLegal.tsx", () => ({
+  PrivacyLegal: () => <div data-testid="privacy-legal" />,
+}));
 jest.mock("./DangerZone/DangerZone.tsx", () => ({
-  DangerZone: () => <div data-testid="danger-zone">Danger Zone Component</div>,
+  DangerZone: () => <div data-testid="danger-zone" />,
 }));
 
 jest.mock("mobx-react", () => ({
@@ -78,19 +63,59 @@ jest.mock("mobx-react", () => ({
 describe("EditSettings", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Reset store states
     authStore.hasAccess = true;
+    authStore.isCheckingAccess = false;
     userStore.isLoading = false;
+    mockHash = "";
   });
 
-  it("renders the edit settings page with correct structure", () => {
-    authStore.hasAccess = true;
+  it("scrolls to the setting the link points to and highlights it for a moment", () => {
+    jest.useFakeTimers();
+    mockHash = "#showPrivateToFriends";
+    const scrollIntoView = jest.fn();
+    window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
 
     render(<EditSettings />);
 
-    expect(screen.getByText("Edit Your Settings")).toBeInTheDocument();
-    expect(screen.getByRole("radiogroup")).toBeInTheDocument();
+    const setting = screen.getByTestId("linked-setting");
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.instances[0]).toBe(setting);
+    expect(setting).toHaveClass("settingRow--highlight");
+
+    act(() => {
+      jest.advanceTimersByTime(3000);
+    });
+    expect(setting).not.toHaveClass("settingRow--highlight");
+    jest.useRealTimers();
+  });
+
+  it("renders the page title and subtitle", () => {
+    render(<EditSettings />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Settings" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Manage everything")).toBeInTheDocument();
+  });
+
+  it("shows every settings section on the same page", () => {
+    render(<EditSettings />);
+
     expect(screen.getByTestId("user-settings")).toBeInTheDocument();
+    expect(screen.getByTestId("display-settings")).toBeInTheDocument();
+    expect(screen.getByTestId("profile-settings")).toBeInTheDocument();
+    expect(screen.getByTestId("email-settings")).toBeInTheDocument();
+    expect(screen.getByTestId("privacy-legal")).toBeInTheDocument();
+    expect(screen.getByTestId("danger-zone")).toBeInTheDocument();
+  });
+
+  it("lays the sections out in two columns", () => {
+    render(<EditSettings />);
+
+    const columns = document.querySelectorAll(
+      ".editSettings__main .editSettings__column",
+    );
+    expect(columns).toHaveLength(2);
   });
 
   it("navigates to home when user has no access", () => {
@@ -101,126 +126,23 @@ describe("EditSettings", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });
 
-  it("shows loading spinner when userStore is loading", () => {
-    authStore.hasAccess = true;
+  it("does not navigate away while the access check is pending", () => {
+    authStore.hasAccess = false;
+    authStore.isCheckingAccess = true;
+
+    render(<EditSettings />);
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(document.querySelector(".spinner")).toBeInTheDocument();
+  });
+
+  it("shows a spinner while the user is loading", () => {
     userStore.isLoading = true;
 
     render(<EditSettings />);
 
-    const spinner = document.querySelector(".spinner");
-    expect(spinner).toBeInTheDocument();
-    expect(screen.queryByText("Edit Your Settings")).not.toBeInTheDocument();
-  });
-
-  it("renders segmented control with all options", () => {
-    authStore.hasAccess = true;
-
-    render(<EditSettings />);
-
-    expect(screen.getByText("Account Settings")).toBeInTheDocument();
-    expect(screen.getByText("Display Settings")).toBeInTheDocument();
-    expect(screen.getByText("Profile Settings")).toBeInTheDocument();
-    expect(screen.getByText("Email Settings")).toBeInTheDocument();
-    expect(screen.getByText("Danger Zone")).toBeInTheDocument();
-  });
-
-  it("renders UserSettings component by default", () => {
-    authStore.hasAccess = true;
-
-    render(<EditSettings />);
-
-    expect(screen.getByTestId("user-settings")).toBeInTheDocument();
-    expect(screen.queryByTestId("display-settings")).not.toBeInTheDocument();
-  });
-
-  it("switches to DisplaySettings when option 2 is selected", () => {
-    authStore.hasAccess = true;
-
-    render(<EditSettings />);
-
-    const displayOption = screen.getByText("Display Settings");
-
-    act(() => {
-      fireEvent.click(displayOption);
-    });
-
-    expect(screen.getByTestId("display-settings")).toBeInTheDocument();
+    expect(document.querySelector(".spinner")).toBeInTheDocument();
+    expect(screen.queryByText("Settings")).not.toBeInTheDocument();
     expect(screen.queryByTestId("user-settings")).not.toBeInTheDocument();
-  });
-
-  it("switches to ProfileSettings when option 3 is selected", () => {
-    authStore.hasAccess = true;
-
-    render(<EditSettings />);
-
-    const profileOption = screen.getByText("Profile Settings");
-
-    act(() => {
-      fireEvent.click(profileOption);
-    });
-
-    expect(screen.getByTestId("profile-settings")).toBeInTheDocument();
-    expect(screen.queryByTestId("user-settings")).not.toBeInTheDocument();
-  });
-
-  it("switches to EmailSettings when option 4 is selected", () => {
-    authStore.hasAccess = true;
-
-    render(<EditSettings />);
-
-    const emailOption = screen.getByText("Email Settings");
-
-    act(() => {
-      fireEvent.click(emailOption);
-    });
-
-    expect(screen.getByTestId("email-settings")).toBeInTheDocument();
-    expect(screen.queryByTestId("user-settings")).not.toBeInTheDocument();
-  });
-
-  it("switches to DangerZone when option 5 is selected", () => {
-    authStore.hasAccess = true;
-
-    render(<EditSettings />);
-
-    const dangerOption = screen.getByText("Danger Zone");
-
-    act(() => {
-      fireEvent.click(dangerOption);
-    });
-
-    expect(screen.getByTestId("danger-zone")).toBeInTheDocument();
-    expect(screen.queryByTestId("user-settings")).not.toBeInTheDocument();
-  });
-
-  it("handles mobile view correctly", async () => {
-    authStore.hasAccess = true;
-    const { isMobileCheck } =
-      await import("../../helpers/dev/checkMobileTablet.js");
-    (isMobileCheck as jest.Mock).mockReturnValue(true);
-
-    render(<EditSettings />);
-
-    // On mobile, labels should not be shown but icons should still be present
-    const segmentedControl = screen.getByRole("radiogroup");
-    expect(segmentedControl).toBeInTheDocument();
-  });
-
-  it("has proper CSS classes on main elements", () => {
-    authStore.hasAccess = true;
-
-    render(<EditSettings />);
-
-    const mainContainer = document.querySelector(".EditSettings__main");
-    expect(mainContainer).toBeInTheDocument();
-
-    const container = document.querySelector(".EditSettings__container");
-    expect(container).toBeInTheDocument();
-
-    const centerDiv = document.querySelector(".EditSettings__centerDiv");
-    expect(centerDiv).toBeInTheDocument();
-
-    const title = document.querySelector(".EditSettings__title");
-    expect(title).toBeInTheDocument();
   });
 });

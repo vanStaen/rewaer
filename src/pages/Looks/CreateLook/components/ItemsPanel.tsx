@@ -10,6 +10,8 @@ interface ItemsPanelProps {
   getItemSubtitle: (item: Item) => string;
   onAddItems: () => void;
   onRemoveItem: (id: number) => void;
+  /** Text of the empty panel (default: noItemsYetDesc) */
+  emptyDescription?: string;
 }
 
 export const ItemsPanel: React.FC<ItemsPanelProps> = ({
@@ -17,6 +19,7 @@ export const ItemsPanel: React.FC<ItemsPanelProps> = ({
   getItemSubtitle,
   onAddItems,
   onRemoveItem,
+  emptyDescription,
 }) => {
   const { t } = useTranslation();
   const count = selectedItems.length;
@@ -57,7 +60,7 @@ export const ItemsPanel: React.FC<ItemsPanelProps> = ({
             {t("createLook.noItemsYet")}
           </h3>
           <p className="createLook__dropzoneText">
-            {t("createLook.noItemsYetDesc")}
+            {emptyDescription ?? t("createLook.noItemsYetDesc")}
           </p>
           <button
             type="button"

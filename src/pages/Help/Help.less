@@ -1,0 +1,240 @@
+@import url("../Items/itemsTokens.less");
+
+// Full-width background, as on the info, items and settings pages
+.help__main {
+  width: 100%;
+  min-height: calc(100vh - var(--menuHeight) - var(--footerHeight));
+  background: @items-bg;
+}
+
+.help {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 64px 48px;
+  color: @items-text;
+  text-align: left;
+  letter-spacing: normal;
+
+  &__header {
+    margin-bottom: 16px;
+  }
+
+  &__title {
+    margin: 0;
+    color: @items-text;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  &__subtitle {
+    margin: 4px 0 0;
+    color: @items-text-muted;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  // Quick links to each section
+  &__toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  &__tocLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid @items-border;
+    border-radius: 16px;
+    background: @items-surface;
+    color: @items-text;
+    font-size: 13px;
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      border-color: @items-accent;
+      color: @items-accent;
+    }
+  }
+
+  // Two columns of cards, as on the settings page
+  &__layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  &__section {
+    scroll-margin-top: calc(var(--menuHeight) + 16px);
+
+    .detailCard__header {
+      margin-bottom: 6px;
+    }
+  }
+
+  &__sectionTitle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__sectionIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: @items-accent-soft;
+    color: @items-accent;
+    font-size: 16px;
+  }
+
+  // Questions as rows of the card, separated like the setting rows
+  &__faq.ant-collapse {
+    > .ant-collapse-item {
+      border-bottom: 1px solid @items-border;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      > .ant-collapse-header {
+        padding: 12px 0;
+        color: @items-text;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      > .ant-collapse-header:hover {
+        color: @items-accent;
+      }
+
+      > .ant-collapse-content > .ant-collapse-content-box {
+        padding: 0 0 14px;
+      }
+    }
+  }
+
+  &__answer {
+    margin: 0;
+    color: @items-text-muted;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-line;
+  }
+
+  &__contact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+    padding: 24px;
+    border: 1px solid @items-border;
+    border-radius: @items-radius;
+    background: @items-surface;
+    text-align: center;
+  }
+
+  &__contactIcon {
+    margin-bottom: 12px;
+    color: @items-accent;
+    font-size: 22px;
+  }
+
+  &__contactTitle {
+    margin: 0 0 8px;
+    color: @items-text;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  &__contactText {
+    margin: 0 0 12px;
+    color: @items-text-muted;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  &__contactButton {
+    margin-bottom: 16px;
+    padding: 8px 18px;
+    border-radius: 6px;
+    background: @items-accent;
+    color: @items-on-accent;
+    font-weight: 500;
+
+    &:hover,
+    &:focus-visible {
+      background: @items-accent-hover;
+      color: @items-on-accent;
+    }
+  }
+
+  &__email,
+  &__about {
+    color: @items-accent;
+    font-weight: 500;
+
+    &:hover {
+      color: @items-accent-hover;
+      text-decoration: underline;
+    }
+  }
+
+  &__about {
+    font-size: 14px;
+  }
+}
+
+@media (width <= 1100px) {
+  .help {
+    padding: 20px 32px 48px;
+  }
+}
+
+@media (width <= 900px) {
+  .help {
+    padding: 16px 16px 32px;
+
+    &__header {
+      margin-bottom: 12px;
+    }
+
+    &__title {
+      font-size: 24px;
+    }
+
+    &__layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    &__column {
+      gap: 16px;
+    }
+
+    &__contact {
+      margin-top: 16px;
+    }
+
+    .detailCard {
+      padding: 20px 16px;
+    }
+  }
+}

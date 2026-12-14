@@ -1,5 +1,6 @@
 import { action, makeObservable, observable } from "mobx";
 
+import { ApiError, toApiError } from "@helpers/errors";
 import { fetchLooks } from "./fetchLooks";
 import { userStore } from "@stores/userStore/userStore.js";
 import { Look } from "@type/lookTypes";
@@ -10,13 +11,14 @@ export class LooksStore {
   looks: Look[] = [];
   isLoading: boolean = true;
   isOutOfDate: boolean = true;
-  error: string | null = null;
+  error: ApiError | null = null;
   numberOfArchivedLook: number = 0;
   numberOfPrivateLook: number = 0;
   selectedLook: Look | null = null;
   originalScrollPosition: number | null = null;
   lastKnownScrollPosition: number | null = null;
-  showPrivateLooks: boolean = userStore.profilSettings?.displayPrivate;
+  // Private looks are shown unless the user chose to hide them
+  showPrivateLooks: boolean = !userStore.profilSettings?.hidePrivate;
   showOnlyPrivateLooks: boolean = false;
   sortOrder: LooksSortOrder = "newest";
   searchQuery: string = "";
@@ -49,7 +51,9 @@ export class LooksStore {
       setLastKnownScrollPosition: action,
       error: observable,
       setError: action,
+      patchLook: action,
       loadLooks: action,
+      retryLooks: action,
     });
   }
 
@@ -73,7 +77,7 @@ export class LooksStore {
     this.numberOfPrivateLook = parseInt(numberOfPrivateLook.toString());
   };
 
-  setError = (error: string | null): void => {
+  setError = (error: ApiError | null): void => {
     this.error = error;
   };
 
@@ -97,12 +101,19 @@ export class LooksStore {
     this.selectedLook = selectedLook;
   };
 
-  setOriginalScrollPosition = (originalScrollPosition: number): void => {
+  setOriginalScrollPosition = (originalScrollPosition: number | null): void => {
     this.originalScrollPosition = originalScrollPosition;
   };
 
   setLastKnownScrollPosition = (lastKnownScrollPosition: number): void => {
     this.lastKnownScrollPosition = lastKnownScrollPosition;
+  };
+
+  /** Updates some fields of a look in the list, e.g. optimistically */
+  patchLook = (id: number | string, changes: Partial<Look>): void => {
+    this.looks = this.looks.map((look) =>
+      look && look.id === id ? { ...look, ...changes } : look,
+    );
   };
 
   loadLooks = async (): Promise<void> => {
@@ -113,6 +124,7 @@ export class LooksStore {
       this.setLooks(looks);
       this.setNumberOfArchivedLook(archivedLooks.length);
       this.setNumberOfPrivateLook(privateLooks.length);
+      this.setError(null);
       this.setIsLoading(false);
       this.setIsOutOfDate(false);
       if (this.selectedLook) {
@@ -122,9 +134,17 @@ export class LooksStore {
         this.setSelectedLook(udpateSelectedLook[0]);
       }
     } catch (error) {
-      console.error((error as Error).message);
-      this.setError((error as Error).message);
+      console.error(error);
+      this.setError(toApiError(error));
+      this.setIsLoading(false);
     }
+  };
+
+  /** Shows the loader again and retries after an error. */
+  retryLooks = (): Promise<void> => {
+    this.setError(null);
+    this.setIsLoading(true);
+    return this.loadLooks();
   };
 }
 

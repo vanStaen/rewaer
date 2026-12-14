@@ -1,0 +1,44 @@
+.userPageActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+
+  // The default (outlined) buttons turn the antd blue on hover: the app's
+  // accent here, as on the other pages
+  .upload-button.ant-btn:not(:disabled, .ant-btn-disabled):hover,
+  .upload-button.ant-btn:not(:disabled, .ant-btn-disabled):focus-visible {
+    border-color: var(--rw-accent);
+    color: var(--rw-accent);
+  }
+
+  .upload-button.ant-btn:not(:disabled, .ant-btn-disabled):active {
+    border-color: var(--rw-accent-hover);
+    color: var(--rw-accent-hover);
+  }
+}
+
+// Centered next to the heading, with as much room below the header as
+// the page has above it: the button sits as far from the menu bar as
+// from the first picture
+.moodboard__header--userPage {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+@media (width <= 900px) {
+  .moodboard__header--userPage {
+    margin-bottom: 20px;
+  }
+}
+
+@media (width <= 540px) {
+  .moodboard__header--userPage {
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+
+  .userPageActions .upload-button.ant-btn {
+    flex: 1;
+    min-width: 0;
+  }
+}

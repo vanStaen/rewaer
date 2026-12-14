@@ -42,5 +42,7 @@ export const switchElement = (next, showPrivate, page) => {
     ? getNextIndex(currentIndex, store.items.length, next)
     : getNextVisibleIndex(currentIndex, store.items, next);
 
-  store.setSelectedItem(store.items[nextIndex]);
+  const nextElement = store.items[nextIndex];
+  store.setSelectedItem(nextElement);
+  return nextElement;
 };

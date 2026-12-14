@@ -1,10 +1,13 @@
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "../itemsStore";
 import { ElementCard } from "@components/ElementCard/ElementCard";
 import { Item } from "@type/itemTypes";
+import { Look } from "@type/lookTypes";
+import { getItemPath } from "@helpers/routes";
 
 export interface ItemListProps {
   items: Item[];
@@ -12,6 +15,7 @@ export interface ItemListProps {
 
 export const ItemList: React.FC<ItemListProps> = observer(({ items }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const scrollEventHandler = (): void => {
@@ -23,9 +27,11 @@ export const ItemList: React.FC<ItemListProps> = observer(({ items }) => {
     };
   }, []);
 
-  const showDetailView = (item: Item): void => {
-    itemsStore.setSelectedItem(item);
+  // The card is shared with looks, but here it only ever shows items
+  const showDetailView = (element: Item | Look): void => {
     itemsStore.setOriginalScrollPosition(itemsStore.lastKnownScrollPosition);
+    itemsStore.setSelectedItem(element as Item);
+    navigate(getItemPath(element.id));
   };
 
   if (items.length === 0) {

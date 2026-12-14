@@ -6,8 +6,9 @@ import { UserOutlined } from "@ant-design/icons";
 import { getUserAvatarFromId } from "./getUserAvatarFromId.js";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 
-import "./LikeDislikeButton.css";
+import "./LikeDislikeButton.less";
 
+import { getProfilePath } from "@helpers/routes";
 // Users already resolved, keyed by user id
 const cachedUsers = {};
 
@@ -61,20 +62,30 @@ export const TooltipLike = (props) => {
             src={user.avatarUrl || undefined}
             icon={<UserOutlined />}
             shape="square"
-            size={25}
+            size={42}
             alt={user.username || ""}
           />
         );
         return user.username ? (
           <Tooltip
             title={
-              <Link to={`/${user.username}`} className="linkAvatarUsername">
+              <Link
+                to={getProfilePath(user.username)}
+                className="linkAvatarUsername"
+              >
                 {user.username}
               </Link>
             }
             key={`avatar_${user.id}`}
           >
-            {avatar}
+            <Link
+              to={getProfilePath(user.username)}
+              className="likeAvatarLink"
+              aria-label={user.username}
+              data-testid="likeAvatarLink"
+            >
+              {avatar}
+            </Link>
           </Tooltip>
         ) : (
           <span key={`avatar_${user.id}`}>{avatar}</span>

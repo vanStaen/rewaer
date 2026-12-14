@@ -5,8 +5,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: #fff;
-  border: 1px solid #e6e6e1;
+  background: var(--rw-surface);
+  border: 1px solid var(--rw-border);
   border-radius: 8px;
   overflow: hidden;
   transition:
@@ -14,19 +14,19 @@
     border-color 0.2s;
 
   &:hover {
-    border-color: #d9d9d3;
-    box-shadow: 0 6px 20px rgba(31, 42, 36, 0.08);
+    border-color: var(--rw-border-strong);
+    box-shadow: 0 6px 20px var(--rw-shadow);
   }
 
   &__media {
     position: relative;
     aspect-ratio: 3 / 4;
-    background: #ebece8;
+    background: var(--rw-image-bg);
     cursor: pointer;
     overflow: hidden;
 
     &:focus-visible {
-      outline: 2px solid #2f5442;
+      outline: 2px solid var(--rw-accent);
       outline-offset: -2px;
     }
   }
@@ -66,8 +66,8 @@
     padding: 0;
     border: none;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.5);
-    color: #1f2a24;
+    background: var(--rw-surface-overlay);
+    color: var(--rw-text);
     font-size: 18px;
     cursor: pointer;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
@@ -76,14 +76,24 @@
       transform 0.2s;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.92);
+      background: var(--rw-surface-overlay);
       transform: scale(1.08);
     }
 
     &:focus-visible {
-      outline: 2px solid #2f5442;
+      outline: 2px solid var(--rw-accent);
       outline-offset: 2px;
     }
+  }
+
+  &__mediaKey {
+    margin-top: -6px;
+    padding: 0 12px;
+    font-size: 11px;
+    opacity: 0.7;
+    word-break: break-all;
+    text-align: center;
+    user-select: all;
   }
 
   &__mediaError {
@@ -93,7 +103,7 @@
     justify-content: center;
     gap: 8px;
     height: 100%;
-    color: #6b716c;
+    color: var(--rw-image-text);
     font-size: 13px;
 
     .anticon {
@@ -119,13 +129,20 @@
     justify-content: center;
     padding: 0 8px;
     border-radius: 13px;
-    background: rgba(255, 255, 255, 0.92);
-    color: #1f2a24;
+    background: var(--rw-surface-overlay);
+    color: var(--rw-text);
     font-size: 12px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 
     &--favorite {
       color: #c94f4f;
+    }
+
+    // Stands out on any picture, so private elements are easy to spot
+    &--private {
+      background: var(--rw-private);
+      color: var(--rw-private-text);
+      font-weight: 500;
     }
   }
 
@@ -140,9 +157,31 @@
     height: 26px;
     border-radius: 50%;
     background: #c94f4f;
-    color: #fff;
     font-size: 14px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition:
+      transform 0.15s,
+      background-color 0.15s;
+  }
+
+  // The exclamation mark stays white in every state: the global link styles
+  // (#root .App a, a:visited, a:hover) are more specific than this rule and
+  // would turn it green, hence the !important.
+  &__missingInfo,
+  &__missingInfo:link,
+  &__missingInfo:visited,
+  &__missingInfo:hover,
+  &__missingInfo:focus-visible,
+  &__missingInfo:active {
+    color: #fff !important;
+  }
+
+  a&__missingInfo {
+    &:hover,
+    &:focus-visible {
+      background: #ad3a34;
+      transform: scale(1.1);
+    }
   }
 
   &__meta {
@@ -166,7 +205,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: #1f2a24;
+    color: var(--rw-text);
     font-size: 17px;
     font-weight: 500;
     cursor: pointer;
@@ -182,15 +221,15 @@
     border: none;
     border-radius: 6px;
     background: transparent;
-    color: #6b716c;
+    color: var(--rw-text-muted);
     font-size: 18px;
     cursor: pointer;
 
     &:hover,
     &:focus-visible,
     &.ant-dropdown-open {
-      background: #e7efe9;
-      color: #1f2a24;
+      background: var(--rw-accent-soft);
+      color: var(--rw-text);
     }
   }
 
@@ -201,12 +240,21 @@
 
   &__date {
     white-space: nowrap;
-    color: #6b716c;
+    color: var(--rw-text-muted);
+    font-size: 13px;
+  }
+
+  &__private {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    color: var(--rw-text-muted);
     font-size: 13px;
   }
 
   &__likes {
-    color: #6b716c;
+    color: var(--rw-text-muted);
 
     // Items and looks use a different container class; style both the same
     .likeContainerCard,
@@ -244,7 +292,7 @@
     }
 
     .card__title {
-      color: #6b716c;
+      color: var(--rw-text-muted);
     }
   }
 

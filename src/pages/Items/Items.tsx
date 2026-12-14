@@ -1,19 +1,23 @@
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
 import { Spin } from "antd";
-import { MehOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { itemsStore } from "./itemsStore";
-import { authStore } from "@stores/authStore/authStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { ItemDetail } from "./ItemDetail/ItemDetail";
 import { ItemList } from "./ItemList/ItemList";
 import { Banner } from "@components/Banner/Banner";
+import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
 import { getVisibleItems } from "./helpers/getVisibleItems";
+import { getItemsMissingInfo } from "./helpers/getMissingInfo";
+import { ITEMS_QUICK_EDIT_PATH } from "@helpers/routes";
+import { useRoutedElement } from "@hooks/useRoutedElement";
+import { NotFound } from "@pages/NotFound/NotFound";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "./Items.less";
 
@@ -21,24 +25,23 @@ import "./Items.less";
 
 export const Items: React.FC = observer(() => {
   const { t } = useTranslation();
-
-  useEffect(() => {
-    itemsStore.setSelectedItem(null);
-  }, []);
+  // /item/:id shows the detail view of the item, /items the item list
+  const { id, isResolving } = useRoutedElement({
+    elements: itemsStore.items,
+    isLoading: itemsStore.isLoading,
+    isOutOfDate: itemsStore.isOutOfDate,
+    setSelected: itemsStore.setSelectedItem,
+  });
 
   useEffect(() => {
     itemsStore.loadItems();
     pageStore.setMenuSelected("items");
     if (userStore.profilSettings) {
-      itemsStore.setShowPrivateItems(userStore.profilSettings.displayPrivate);
+      itemsStore.setShowPrivateItems(!userStore.profilSettings.hidePrivate);
     }
   }, [itemsStore.isOutOfDate, userStore.profilSettings]);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   useEffect(() => {
     if (!itemsStore.selectedItem) {
@@ -63,28 +66,43 @@ export const Items: React.FC = observer(() => {
     sortOrder: itemsStore.sortOrder,
   });
 
+  // The banner only shows up when some items need to be completed
+  const missingInfoCount = getItemsMissingInfo(itemsStore.items, {
+    userId: userStore.id,
+    displayArchived: userStore.profilSettings?.displayArchived ?? false,
+  }).length;
+
   return (
     <div className="items__main">
       {itemsStore.error !== null ? (
-        <div className="spinner">
-          <MehOutlined style={{ fontSize: "120px", color: "#b6c8bf" }} />
-          <div className="errorText">
-            {t("main.pleaseReload")}
-            <br />({itemsStore.error})
-          </div>
-        </div>
+        <ErrorState error={itemsStore.error} onRetry={itemsStore.retryItems} />
       ) : itemsStore.isLoading || userStore.isLoading ? (
         <div className="spinner">
           <Spin size="large" />
         </div>
       ) : itemsStore.selectedItem ? (
         <ItemDetail />
+      ) : isResolving ? (
+        // The element may not be in the list yet (e.g. right after it was
+        // created): wait for the reload before showing a 404
+        <div className="spinner">
+          <Spin size="large" />
+        </div>
+      ) : id ? (
+        <NotFound message={t("items.itemNotFound")} />
       ) : (
         <>
           <Banner
             id="missingTag"
-            desc={t("items.missingTagsAlert")}
-            show={true}
+            desc={t("items.missingTagsAlert", { count: missingInfoCount })}
+            link={{
+              to: ITEMS_QUICK_EDIT_PATH,
+              label: t("items.missingTagsAlertLink"),
+            }}
+            show={
+              userStore.profilSettings?.showMissingInfo !== false &&
+              missingInfoCount > 0
+            }
           />
           <div className="items__page">
             <ElementHeader type="items" total={visibleItems.length} />

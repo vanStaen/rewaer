@@ -1,0 +1,49 @@
+// Fixed at the bottom of the screen, above the pages: it doesn't move their
+// layout (the menu bar is fixed at the top)
+.maintenanceBanner {
+  position: fixed;
+  // Above the home bar of iPhones (0 in a browser tab)
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 1000;
+  max-width: calc(100vw - 32px);
+  padding: 8px 16px;
+  border-radius: 14px;
+  color: #fff;
+  background: #b42318;
+  box-shadow: 0 6px 20px rgba(122, 39, 26, 0.35);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: center;
+  transform: translateX(-50%);
+
+  &__icon {
+    margin-right: 6px;
+  }
+
+  // On its own line. It stays white in every state, visited included: the
+  // global link styles (#root .App a, a:visited, a:hover) are more specific
+  // than this rule, hence the !important
+  &__link {
+    display: block;
+    margin-top: 2px;
+    font-weight: 600;
+    text-decoration: underline !important;
+    text-underline-offset: 2px;
+
+    &,
+    &:link,
+    &:visited,
+    &:hover,
+    &:focus-visible,
+    &:active {
+      color: #fff !important;
+    }
+
+    &:hover,
+    &:focus-visible {
+      text-decoration-thickness: 2px !important;
+    }
+  }
+}

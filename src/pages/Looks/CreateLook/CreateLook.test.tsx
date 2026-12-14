@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { CreateLook } from "./CreateLook";
-import { postNewLook } from "@components/UploadModal/UploadForm/postNewLook";
+import { postNewLook } from "../lookApi";
 import { postPicture } from "@helpers/picture/postPicture";
 import { looksStore } from "../looksStore";
 
@@ -15,7 +15,17 @@ jest.mock("react-i18next", () => ({
 }));
 
 jest.mock("../looksStore", () => ({
-  looksStore: { setIsOutOfDate: jest.fn() },
+  looksStore: {
+    looks: [
+      { id: 1, title: "Sunday brunch", user: { id: 1 } },
+      { id: 2, title: "Office day", user: { id: 1 } },
+      // Someone else's look: not a suggestion
+      { id: 3, title: "Sunset party", user: { id: 2 } },
+    ],
+    isOutOfDate: false,
+    setIsOutOfDate: jest.fn(),
+    loadLooks: jest.fn(),
+  },
 }));
 
 jest.mock("@pages/Items/itemsStore", () => ({
@@ -67,10 +77,8 @@ jest.mock("@stores/userStore/userStore.js", () => ({
   userStore: { id: 1, language: "en", gender: null },
 }));
 
-jest.mock("@components/UploadModal/UploadForm/postNewLook", () => ({
-  postNewLook: jest.fn(() =>
-    Promise.resolve({ data: { addLook: { id: "1" } } }),
-  ),
+jest.mock("../lookApi", () => ({
+  postNewLook: jest.fn(() => Promise.resolve({ id: "1" })),
 }));
 
 jest.mock("@helpers/picture/postPicture", () => ({
@@ -173,6 +181,7 @@ describe("CreateLook", () => {
       expect(screen.getByText("looks list")).toBeInTheDocument(),
     );
     expect(looksStore.setIsOutOfDate).toHaveBeenCalledWith(true);
+    expect(looksStore.loadLooks).toHaveBeenCalled();
   });
 
   it("pre-selects the item passed in the url and creates a look from items", async () => {
@@ -237,6 +246,18 @@ describe("CreateLook", () => {
         selector: ".createLook__selectedCount",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("suggests the titles of the user's looks", async () => {
+    renderPage();
+    const title = screen.getByLabelText("createLook.title");
+    fireEvent.change(title, { target: { value: "sun" } });
+    expect(await screen.findByTitle("Sunday brunch")).toBeInTheDocument();
+    expect(screen.queryByTitle("Sunset party")).toBeNull();
+    expect(screen.queryByTitle("Office day")).toBeNull();
+
+    fireEvent.click(screen.getByTitle("Sunday brunch"));
+    expect(title).toHaveValue("Sunday brunch");
   });
 
   it("goes back to the looks list on cancel", () => {

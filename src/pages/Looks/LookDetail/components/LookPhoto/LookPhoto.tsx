@@ -38,6 +38,8 @@ export const LookPhoto: React.FC<LookPhotoProps> = ({
 
   // Looks created from wardrobe items have no photo: show a patchwork instead
   const isPatchwork = !look.mediaId;
+  const isPictureMissing =
+    !isPatchwork && !isLoadingMedia && (!!mediaError || !mediaUrl);
 
   const renderVisual = () => {
     if (isPatchwork) {
@@ -62,16 +64,28 @@ export const LookPhoto: React.FC<LookPhotoProps> = ({
         <div className="lookPhoto__placeholder">
           <PictureOutlined className="lookPhoto__placeholderIcon" />
           {t("items.pictureNotFound")}
+          {look.mediaId && (
+            <span className="lookPhoto__mediaKey">{`${look.mediaId}_m`}</span>
+          )}
         </div>
       );
     }
     return (
-      <img
-        className="lookPhoto__image"
-        id={`selected_item_picture_${look.id}`}
-        src={mediaUrl}
-        alt={look.title}
-      />
+      <>
+        {/* Blurred copy of the picture fills the empty sides of the frame */}
+        <img
+          className="lookPhoto__backdrop"
+          src={mediaUrl}
+          alt=""
+          aria-hidden="true"
+        />
+        <img
+          className="lookPhoto__image"
+          id={`selected_item_picture_${look.id}`}
+          src={mediaUrl}
+          alt={look.title}
+        />
+      </>
     );
   };
 
@@ -87,7 +101,12 @@ export const LookPhoto: React.FC<LookPhotoProps> = ({
       {renderVisual()}
 
       {canEdit &&
-        (isEditing ? (
+        (isPictureMissing ? (
+          // Nothing to edit: only offer to replace the picture
+          <div className="lookPhoto__editBar">
+            <ImageEditBar page="looks" error selectedElement={look} />
+          </div>
+        ) : isEditing ? (
           <div className="lookPhoto__editBar">
             <ImageEditBar
               page="looks"

@@ -16,6 +16,12 @@ interface ItemPickerModalProps {
   getItemSubtitle: (item: Item) => string;
   onConfirm: (ids: number[]) => void;
   onClose: () => void;
+  /** Title of the modal (default: pickerTitle) */
+  title?: string;
+  /** Text shown when there are no items at all (default: noItemsInWardrobe) */
+  emptyText?: string;
+  /** Placeholder of the search (default: searchItems) */
+  searchPlaceholder?: string;
 }
 
 export const ItemPickerModal: React.FC<ItemPickerModalProps> = ({
@@ -26,6 +32,9 @@ export const ItemPickerModal: React.FC<ItemPickerModalProps> = ({
   getItemSubtitle,
   onConfirm,
   onClose,
+  title,
+  emptyText,
+  searchPlaceholder,
 }) => {
   const { t } = useTranslation();
   const [draftIds, setDraftIds] = useState<number[]>(selectedIds);
@@ -59,7 +68,7 @@ export const ItemPickerModal: React.FC<ItemPickerModalProps> = ({
     <Modal
       open={open}
       onCancel={onClose}
-      title={t("createLook.pickerTitle")}
+      title={title ?? t("createLook.pickerTitle")}
       width={760}
       centered
       className="createLookPicker"
@@ -91,7 +100,7 @@ export const ItemPickerModal: React.FC<ItemPickerModalProps> = ({
       <Input
         allowClear
         prefix={<SearchOutlined />}
-        placeholder={t("createLook.searchItems")}
+        placeholder={searchPlaceholder ?? t("createLook.searchItems")}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         className="createLookPicker__search"
@@ -102,7 +111,7 @@ export const ItemPickerModal: React.FC<ItemPickerModalProps> = ({
         </div>
       ) : items.length === 0 ? (
         <div className="createLookPicker__state">
-          {t("createLook.noItemsInWardrobe")}
+          {emptyText ?? t("createLook.noItemsInWardrobe")}
         </div>
       ) : visibleItems.length === 0 ? (
         <div className="createLookPicker__state">

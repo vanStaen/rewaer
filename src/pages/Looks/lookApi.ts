@@ -1,21 +1,22 @@
-import { graphqlRequest } from "@helpers/api";
+import { apiJson } from "@helpers/api";
+import { notifyError } from "@helpers/notifyError";
+import { Look, LookInput } from "@type/lookTypes";
 
 /** Partially updates a look: only the fields present in `lookInput` are changed. */
 export const updateLook = (
   id: number | string,
   lookInput: Record<string, unknown>,
-) =>
-  graphqlRequest(
-    `mutation ($id: ID!, $lookInput: LookInputData!) {
-      updateLook(lookId: $id, lookInput: $lookInput) { id }
-    }`,
-    { id, lookInput },
-  );
+) => apiJson(`/look/${encodeURIComponent(id)}`, "PATCH", lookInput);
 
 export const deleteLook = (id: number | string) =>
-  graphqlRequest(
-    `mutation ($id: ID!) {
-      deleteLook(lookId: $id)
-    }`,
-    { id },
-  );
+  apiJson(`/look/${encodeURIComponent(id)}`, "DELETE");
+
+/** Creates a look and returns it. */
+export async function postNewLook(lookInput: LookInput): Promise<Look> {
+  try {
+    return await apiJson<Look>("/look", "POST", lookInput);
+  } catch (err) {
+    notifyError(err);
+    throw err;
+  }
+}

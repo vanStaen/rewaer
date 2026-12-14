@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  render as rtlRender,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { ElementCard } from "./ElementCard";
 import { Item } from "@type/itemTypes";
 import { Look } from "@type/lookTypes";
@@ -31,6 +37,7 @@ jest.mock("../../stores/userStore/userStore.js", () => ({
   userStore: {
     id: 1,
     language: "en",
+    profilSettings: {},
   },
 }));
 
@@ -49,7 +56,9 @@ jest.mock("../../helpers/picture/getPictureUrl", () => ({
 }));
 
 jest.mock("../LikeDislikeButton/LikeDislikeButton", () => ({
-  LikeDislikeButton: () => <div>LikeDislikeButton</div>,
+  LikeDislikeButton: ({ readOnly }: { readOnly?: boolean }) => (
+    <div>{readOnly ? "LikeDislikeButton readOnly" : "LikeDislikeButton"}</div>
+  ),
 }));
 
 jest.mock("../UserAvatar/UserAvatar.jsx", () => ({
@@ -73,6 +82,10 @@ class MockImage {
 
 global.Image = MockImage as any;
 
+// The missing-info badge of items is a router link
+const render = (ui: React.ReactElement) =>
+  rtlRender(ui, { wrapper: MemoryRouter });
+
 describe("ElementCard", () => {
   const mockShowDetailView = jest.fn();
 
@@ -88,6 +101,7 @@ describe("ElementCard", () => {
     favorite: false,
     private: false,
     mediaId: "test-media-id",
+    originalMediaId: null,
     likes: [],
     dislikes: [],
     createdAt: "2023-01-01T00:00:00.000Z",
@@ -100,14 +114,13 @@ describe("ElementCard", () => {
   const mockLook: Look = {
     id: 2,
     title: "Test Look",
-    brand: "Test Brand",
     category: "Test Category",
-    colors: ["black", "white"],
-    pattern: "striped",
+    season: "S1",
     active: true,
     favorite: false,
     private: false,
     mediaId: "test-look-media-id",
+    originalMediaId: null,
     likes: [],
     dislikes: [],
     createdAt: "2023-01-01T00:00:00.000Z",
@@ -127,7 +140,7 @@ describe("ElementCard", () => {
     );
   });
 
-  it("shows the like/dislike buttons on look cards", () => {
+  it("shows the like/dislike counts read-only on look cards", () => {
     render(
       <ElementCard
         element={mockLook}
@@ -135,7 +148,7 @@ describe("ElementCard", () => {
         showDetailView={mockShowDetailView}
       />,
     );
-    expect(screen.getByText("LikeDislikeButton")).toBeInTheDocument();
+    expect(screen.getByText("LikeDislikeButton readOnly")).toBeInTheDocument();
   });
 
   it("renders loading spinner initially", () => {
@@ -180,6 +193,7 @@ describe("ElementCard", () => {
     await waitFor(() => {
       expect(screen.getByText("items.pictureNotFound")).toBeInTheDocument();
     });
+    expect(screen.getByText("test-media-id_t")).toBeInTheDocument();
   });
 
   it("calls showDetailView when clicking on active item", async () => {
@@ -225,6 +239,46 @@ describe("ElementCard", () => {
     });
   });
 
+  it("links the missing info icon of an item to the quick edit page", async () => {
+    render(
+      <ElementCard
+        element={{ ...mockItem, size: null }}
+        type="items"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    const link = await screen.findByTestId("card-missing-info-link");
+    expect(link).toHaveAttribute("href", "/items/quickedits");
+    fireEvent.click(link);
+    expect(mockShowDetailView).not.toHaveBeenCalled();
+  });
+
+  it("hides missing info icon when the showMissingInfo setting is off", async () => {
+    const { userStore } = jest.requireMock(
+      "../../stores/userStore/userStore.js",
+    );
+    userStore.profilSettings = { showMissingInfo: false };
+    try {
+      render(
+        <ElementCard
+          element={{ ...mockItem, brand: null, category: null }}
+          type="items"
+          showDetailView={mockShowDetailView}
+        />,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByAltText(mockItem.title)).toBeInTheDocument();
+      });
+      expect(
+        document.querySelector(".card__missingInfo"),
+      ).not.toBeInTheDocument();
+    } finally {
+      userStore.profilSettings = {};
+    }
+  });
+
   it("displays archived overlay for inactive items", () => {
     const archivedItem: Item = {
       ...mockItem,
@@ -260,8 +314,41 @@ describe("ElementCard", () => {
     const metaDiv = document.querySelector(".card__meta");
     expect(metaDiv).toBeInTheDocument();
     // Verify badges are shown for private and favorite
-    expect(screen.getByRole("img", { hidden: true, name: "eye-invisible" }));
+    expect(
+      screen.getAllByRole("img", { hidden: true, name: "eye-invisible" }),
+    ).not.toHaveLength(0);
     expect(screen.getByRole("img", { hidden: true, name: "heart" }));
+  });
+
+  it("labels private elements on the picture and in the card meta", () => {
+    render(
+      <ElementCard
+        element={{ ...mockItem, private: true }}
+        type="items"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    expect(screen.getByTestId("card-private-badge")).toHaveTextContent(
+      "main.private",
+    );
+    expect(screen.getAllByText("main.private")).toHaveLength(2);
+    expect(
+      screen.queryByText("LikeDislikeButton readOnly"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not label public elements as private", () => {
+    render(
+      <ElementCard
+        element={mockItem}
+        type="items"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    expect(screen.queryByTestId("card-private-badge")).not.toBeInTheDocument();
+    expect(screen.queryByText("main.private")).not.toBeInTheDocument();
   });
 
   it("does not show missing info for shared items", async () => {
@@ -385,6 +472,35 @@ describe("ElementCard", () => {
     expect(screen.queryByTestId("look-patchwork")).not.toBeInTheDocument();
   });
 
+  it("shows the item grid first when the showLookItemGrid setting is on", async () => {
+    const { userStore } = jest.requireMock(
+      "../../stores/userStore/userStore.js",
+    );
+    userStore.profilSettings = { showLookItemGrid: true };
+    try {
+      render(
+        <ElementCard
+          element={{ ...mockLook, itemMediaIds: ["1/tee", "1/jeans"] }}
+          type="looks"
+          showDetailView={mockShowDetailView}
+        />,
+      );
+
+      expect(await screen.findByTestId("look-patchwork")).toBeInTheDocument();
+      expect(document.querySelector(".card__image")).not.toBeInTheDocument();
+      const toggle = screen.getByTestId("card-view-toggle");
+      expect(toggle).toHaveAttribute("aria-label", "looks.showPhoto");
+
+      fireEvent.click(toggle);
+      await waitFor(() => {
+        expect(document.querySelector(".card__image")).toBeInTheDocument();
+      });
+      expect(screen.queryByTestId("look-patchwork")).not.toBeInTheDocument();
+    } finally {
+      userStore.profilSettings = {};
+    }
+  });
+
   it("does not show the view switch for a look with a photo but no items", async () => {
     render(
       <ElementCard
@@ -414,12 +530,26 @@ describe("ElementCard", () => {
     expect(screen.queryByTestId("card-view-toggle")).not.toBeInTheDocument();
   });
 
-  it("does not check for missing colors when type is looks", async () => {
+  it("links the missing info icon of a look to the looks quick edit page", async () => {
+    render(
+      <ElementCard
+        element={{ ...mockLook, season: null }}
+        type="looks"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    const link = await screen.findByTestId("card-missing-info-link");
+    expect(link).toHaveAttribute("href", "/looks/quickedits");
+    fireEvent.click(link);
+    expect(mockShowDetailView).not.toHaveBeenCalled();
+  });
+
+  it("shows missing info for a look without category", async () => {
+    // Looks have no brand, colors or pattern: category and season are checked
     const lookWithMissingData: Look = {
       ...mockLook,
-      brand: null,
       category: null,
-      colors: [], // Empty colors should not trigger missing info for looks
     };
 
     render(
@@ -432,7 +562,6 @@ describe("ElementCard", () => {
 
     await waitFor(() => {
       const missingInfoIcon = document.querySelector(".card__missingInfo");
-      // Should still show missing info for brand and category, but not colors
       expect(missingInfoIcon).toBeInTheDocument();
     });
   });

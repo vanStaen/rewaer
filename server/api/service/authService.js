@@ -1,10 +1,20 @@
 import { User } from "../../models/User.js";
 import bcrypt from "bcryptjs";
-import jsonwebtoken from "jsonwebtoken";
 import sequelize from "sequelize";
+import {
+  readTokenModeRefreshToken,
+  setAuthSession,
+  signTokenModeTokens,
+} from "../../lib/authSession.js";
+import { HttpError } from "../../lib/httpError.js";
 
 export const authService = {
-  async login(req, email, username, password, remindMe) {
+  /**
+   * Checks the credentials and opens a session. With `tokenAuth` (native
+   * app only), no cookie is set: the tokens are returned instead. Otherwise
+   * returns true.
+   */
+  async login(req, email, username, password, remindMe, tokenAuth = false) {
     let foundUser;
     if (username) {
       foundUser = await User.findOne({
@@ -29,22 +39,21 @@ export const authService = {
         throw new Error("Password is incorrect!");
       }
 
-      // Set token in session cookie
-      const accessToken = await jsonwebtoken.sign(
-        { userId: foundUser.id },
-        process.env.AUTH_SECRET_KEY,
-        { expiresIn: "15m" },
-      );
-      req.session.token = accessToken;
+      // check if user has validated his email (before opening a session)
+      if (foundUser.verifiedEmail === false) {
+        console.log("Email is not verified!");
+        throw new Error("Email is not verified!");
+      }
 
-      // Set refreshtoken in session cookie
-      if (remindMe) {
-        const refreshToken = await jsonwebtoken.sign(
-          { userId: foundUser.id },
-          process.env.AUTH_SECRET_KEY_REFRESH,
-          { expiresIn: "7d" },
-        );
-        req.session.refreshToken = refreshToken;
+      // Token mode: the session cookie is left untouched
+      const tokens = tokenAuth
+        ? signTokenModeTokens(foundUser.id, remindMe === true)
+        : null;
+      if (!tokenAuth) {
+        // Start a fresh session: tokens and cookie lifetime depend on
+        // "Remember me" (persistent cookie, or browser-session cookie)
+        req.session = {};
+        setAuthSession(req, foundUser.id, remindMe === true);
       }
 
       // Update lastLogin in user table
@@ -53,15 +62,27 @@ export const authService = {
         { where: { id: foundUser.id } },
       );
 
-      // check if user has validated his email
-      if (foundUser.verifiedEmail === false) {
-        console.log("Email is not verified!");
-        throw new Error("Email is not verified!");
-      }
-
-      // Return true if success
-      return true;
+      // Return true (or the tokens) if success
+      return tokens ?? true;
     }
+  },
+
+  /**
+   * Token mode: exchanges a valid refresh token for a new access token and a
+   * new refresh token (rotation), with the "Remember me" lifetime of login.
+   * Throws a 401 for an invalid, expired or tampered token, a refresh token
+   * from a session cookie, or a user that no longer exists.
+   */
+  async refreshTokens(refreshToken) {
+    const session = readTokenModeRefreshToken(refreshToken);
+    if (!session) {
+      throw new HttpError(401, "Unauthorized!");
+    }
+    const user = await User.findByPk(session.userId, { attributes: ["id"] });
+    if (!user) {
+      throw new HttpError(401, "Unauthorized!");
+    }
+    return signTokenModeTokens(user.id, session.remember);
   },
 
   async logout(req) {

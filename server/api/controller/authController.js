@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authService } from "../service/authService.js";
+import { sendError } from "../../lib/httpError.js";
 const router = Router();
 
 // Login
@@ -11,15 +12,25 @@ router.post("/login", async (req, res) => {
     if (req.body.remind === undefined) {
       throw new Error("The 'remind me'-flag shoud not be missing!");
     }
-    const loginSuccess = await authService.login(
+    // Token mode (native app only): the tokens are returned in the body
+    // instead of being stored in the session cookie. Web logins never ask
+    // for it, so their response holds no token.
+    const tokenAuth = req.body.tokenAuth === true;
+    const loginResult = await authService.login(
       req,
       req.body.email,
       req.body.username,
       req.body.password,
       req.body.remind,
+      tokenAuth,
     );
+    if (tokenAuth) {
+      res.set("Cache-Control", "no-store");
+      res.status(200).json({ success: true, ...loginResult });
+      return;
+    }
     res.status(200).json({
-      success: loginSuccess,
+      success: loginResult,
     });
   } catch (err) {
     res.status(403).json({
@@ -29,7 +40,20 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// Logout
+// Token mode: exchange a refresh token for new tokens
+router.post("/refresh", async (req, res) => {
+  try {
+    const tokens = await authService.refreshTokens(req.body?.refreshToken);
+    res.set("Cache-Control", "no-store");
+    res.status(200).json({ success: true, ...tokens });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Logout. Token-mode clients forget their tokens: they are signed, not
+// stored, so the server has nothing to delete (the access token expires
+// after 15 minutes).
 router.delete("/logout", async (req, res) => {
   try {
     const logoutSuccess = await authService.logout(req);

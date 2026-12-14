@@ -1,10 +1,25 @@
 @import url("../../pages/Items/itemsTokens.less");
 
 :root {
-  --menuHeight: 80px;
+  // Height of the bar's content
+  --menuBarHeight: 80px;
+  // Room for the status bar and the notch on iPhones (iOS app, or the web
+  // app added to the home screen): 0 in a normal browser tab
+  --safeAreaTop: env(safe-area-inset-top, 0px);
+  // With a status bar above it, the bar needs less room of its own: the
+  // bottom of the safe area is empty, so the bar starts a little into it and
+  // is a little shorter. 0 in a normal browser tab, 12px on iPhones
+  --safeAreaTrim: min(var(--safeAreaTop), 12px);
+  // What the menu covers at the top of the screen: pages, sticky headers
+  // and banners use it to start below the menu
+  --menuHeight: calc(
+    var(--menuBarHeight) + var(--safeAreaTop) - var(--safeAreaTrim)
+  );
 
-  @media (width <= 800px) {
-    --menuHeight: 64px;
+  // Phones in landscape get the compact bar too: wider than 800px, but
+  // the full bar doesn't fit next to the notch
+  @media (width <= 800px), (pointer: coarse) and (height <= 500px) {
+    --menuBarHeight: 64px;
   }
 }
 
@@ -21,6 +36,10 @@
   z-index: 10;
   width: 100%;
   height: var(--menuHeight);
+  // The bar's content starts below the status bar, and clear of the notch
+  // in landscape; the background still fills the area behind them
+  padding: calc(var(--safeAreaTop) - var(--safeAreaTrim) / 2)
+    env(safe-area-inset-right, 0) 0 env(safe-area-inset-left, 0);
   background: @items-surface;
   border-bottom: 1px solid @items-border;
   color: @items-text;
@@ -41,25 +60,35 @@
 .menu__main .menu__logo,
 .menu__main .menu__logo:visited,
 .menu__main .menu__logo:hover {
+  display: inline-flex;
+  align-items: center;
   color: @items-accent;
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
   line-height: 1;
-  white-space: nowrap;
+}
+
+.menu__main .menu__logo .wordmark {
+  height: 34px;
+}
+
+// The wordmark's bottom edge is its baseline, so baseline alignment puts the
+// nav text on the same line as "Rewaer"
+.menu__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 40px;
 }
 
 .menu__nav {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
 }
 
 .menu__main .menu__navLink {
   display: inline-flex;
   align-items: center;
   height: 44px;
-  padding: 0 22px;
+  padding: 0 14px;
   border-radius: @items-radius;
   color: @items-text-muted;
   font-size: 15px;
@@ -73,7 +102,7 @@
 
   &:hover {
     color: @items-accent;
-    background: #f1f5f2;
+    background: var(--rw-surface-hover);
   }
 
   &--active,
@@ -131,9 +160,27 @@
       color: @items-text-muted;
     }
 
+    // Light green when focused, also when the browser autofills the field
+    // (it paints autofilled fields blue), with a green clear button
     &:focus {
-      border-color: @items-border-strong;
-      background: @items-surface;
+      border-color: @items-add;
+      background: @items-accent-soft;
+    }
+
+    &::-webkit-search-cancel-button {
+      width: 12px;
+      height: 12px;
+      background: @items-accent;
+      cursor: pointer;
+      appearance: none;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1l10 10M11 1L1 11' stroke='black' stroke-width='2'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+
+    &:-webkit-autofill,
+    &:autofill {
+      box-shadow: 0 0 0 100px @items-accent-soft inset;
+      -webkit-text-fill-color: @items-text;
     }
   }
 }
@@ -168,6 +215,11 @@
   }
 }
 
+.menu__navIcon {
+  display: none;
+  font-size: 18px;
+}
+
 .menu__searchMobile {
   display: none !important;
 }
@@ -189,6 +241,7 @@
   font-family: inherit;
   font-size: 15px;
   letter-spacing: normal;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.2s;
 
@@ -223,7 +276,7 @@
   border: 1px solid @items-border;
   border-radius: @items-radius;
   background: @items-surface;
-  box-shadow: 0 12px 32px rgb(31 42 36 / 0.1);
+  box-shadow: 0 12px 32px var(--rw-shadow);
 
   &[hidden] {
     display: none;
@@ -245,10 +298,6 @@
     transition:
       background-color 0.2s,
       color 0.2s;
-  }
-
-  .a2hs__button {
-    display: none; // shown (display: block) by AddToHomeScreen when installable
   }
 
   .a2hs__button .anticon,
@@ -290,7 +339,7 @@
   }
 }
 
-@media (width <= 800px) {
+@media (width <= 800px), (pointer: coarse) and (height <= 500px) {
   .menu__inner {
     gap: 12px;
     padding: 0 16px;
@@ -307,6 +356,14 @@
   .menu__main .menu__navLink {
     height: 40px;
     padding: 0 14px;
+  }
+
+  .menu__navIcon {
+    display: inline-flex;
+  }
+
+  .menu__navText {
+    display: none;
   }
 
   .menu__actions {

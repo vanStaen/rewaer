@@ -5,7 +5,7 @@
 }
 
 .spinner {
-  width: calc(100vw);
+  width: 100%;
   height: calc(
     100vh - var(--menuHeight) - var(--footerHeight)
   ); /* menu height */
@@ -21,6 +21,10 @@
   color: rgba(180, 0, 0, 1);
 }
 
+.iconGreen {
+  color: #6c917d;
+}
+
 .iconRedHover:hover {
   color: rgba(180, 0, 0, 1);
 }
@@ -34,9 +38,9 @@
 }
 
 .greyed {
-  color: #aaa;
+  color: var(--rw-text-faint);
 }
 
 .lightGreyed {
-  color: #ddd;
+  color: var(--rw-text-faint);
 }

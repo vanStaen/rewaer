@@ -32,7 +32,8 @@ const validateImageUrl = (url) =>
  * Gets a picture URL with caching and validation
  * @param {string} path - The picture path
  * @param {string} bucket - The S3 bucket name
- * @param {string} size - The image size (t, m, b)
+ * @param {string} size - The image size: t (thumbnail, 240px), m (medium,
+ *   800px), b (blurred thumbnail) or o (the original, as uploaded)
  * @returns {Promise<string>} - The picture URL
  */
 export const getPictureUrl = async (path, bucket, size) => {
@@ -61,7 +62,7 @@ export const getPictureUrl = async (path, bucket, size) => {
 
     // Fetch new URL from API
     const response = await apiFetch("/upload/url", "POST", {
-      path: `${path}_${size}`,
+      path: size === "o" ? path : `${path}_${size}`,
       bucket,
     });
     const responseJson = await response.json();

@@ -119,6 +119,42 @@ describe("ImageEditBar", () => {
       expect(items.length).toBe(1); // only upload button
     });
 
+    it("hides flip, mirror, rotate and replace for an inspiration", () => {
+      const { container, queryByLabelText } = render(
+        <ImageEditBar
+          page="moodboard"
+          selectedElement={mockLookElement}
+          hideTransforms
+          replaceOnlyOnError
+        />,
+      );
+
+      const items = container.querySelectorAll(
+        ".imageEditBar__imageEditBarItem",
+      );
+      expect(items.length).toBe(3); // crop, white balance, restore
+      expect(queryByLabelText("Crop")).toBeInTheDocument();
+      expect(container.querySelector("input[type=file]")).toBeNull();
+    });
+
+    it("only offers to replace a broken inspiration picture", () => {
+      const { container } = render(
+        <ImageEditBar
+          page="moodboard"
+          error
+          selectedElement={mockLookElement}
+          hideTransforms
+          replaceOnlyOnError
+        />,
+      );
+
+      const items = container.querySelectorAll(
+        ".imageEditBar__imageEditBarItem",
+      );
+      expect(items.length).toBe(1);
+      expect(container.querySelector("input[type=file]")).toBeInTheDocument();
+    });
+
     it("should show loading icon when loading prop is true", () => {
       const { container } = render(
         <ImageEditBar
@@ -457,6 +493,7 @@ describe("ImageEditBar", () => {
         expect(postPicture).toHaveBeenCalledWith(file, "looks");
         expect(updateLook).toHaveBeenCalledWith(1, {
           mediaId: "new-uploaded-media-id",
+          replaceOriginal: true,
         });
         expect(looksStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
@@ -476,6 +513,7 @@ describe("ImageEditBar", () => {
         expect(postPicture).toHaveBeenCalledWith(file, "items");
         expect(updateItem).toHaveBeenCalledWith(2, {
           mediaId: "new-uploaded-media-id",
+          replaceOriginal: true,
         });
         expect(itemsStore.setIsOutOfDate).toHaveBeenCalledWith(true);
       });
@@ -498,6 +536,26 @@ describe("ImageEditBar", () => {
         expect(consoleErrorSpy).toHaveBeenCalledWith(expect.any(Error));
       });
 
+      consoleErrorSpy.mockRestore();
+    });
+
+    it("should not save the element when the upload returns no path", async () => {
+      const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
+      (postPicture as jest.Mock).mockResolvedValue({ error: "Wrong format" });
+
+      const { container } = render(
+        <ImageEditBar page="looks" selectedElement={mockLookElement} />,
+      );
+
+      const file = new File(["test"], "test.jpg", { type: "image/jpeg" });
+      const fileInput = container.querySelector("#file") as HTMLInputElement;
+
+      fireEvent.change(fileInput, { target: { files: [file] } });
+
+      await waitFor(() => {
+        expect(consoleErrorSpy).toHaveBeenCalledWith(expect.any(Error));
+      });
+      expect(updateLook).not.toHaveBeenCalled();
       consoleErrorSpy.mockRestore();
     });
 

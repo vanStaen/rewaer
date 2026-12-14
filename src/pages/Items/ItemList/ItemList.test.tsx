@@ -10,6 +10,11 @@ const mockItemsStore = {
   setOriginalScrollPosition: jest.fn(),
 };
 
+const mockNavigate = jest.fn();
+jest.mock("react-router-dom", () => ({
+  useNavigate: () => mockNavigate,
+}));
+
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -79,12 +84,13 @@ describe("ItemList", () => {
     );
   });
 
-  it("opens the detail view and stores the scroll position", () => {
+  it("opens the item page and stores the scroll position", () => {
     const item = makeItem(1, "A");
     render(<ItemList items={[item]} />);
     fireEvent.click(screen.getByTestId("items-card-1"));
     expect(mockItemsStore.setSelectedItem).toHaveBeenCalledWith(item);
     expect(mockItemsStore.setOriginalScrollPosition).toHaveBeenCalledWith(120);
+    expect(mockNavigate).toHaveBeenCalledWith("/item/1");
   });
 
   it("tracks the scroll position and cleans up the listener", () => {

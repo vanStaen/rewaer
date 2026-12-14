@@ -1,0 +1,92 @@
+@import url("../../Items/itemsTokens.less");
+
+.profileActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 18px 0 14px;
+    border: 1px solid @items-border;
+    border-radius: 6px;
+    background: @items-surface;
+    color: @items-text;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+
+    .anticon {
+      font-size: 16px;
+    }
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      border-color: @items-accent;
+      background: @items-accent-soft;
+      color: @items-accent;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &--primary {
+      border-color: @items-accent;
+      background: @items-accent;
+      color: @items-on-accent;
+
+      &:hover:not(:disabled),
+      &:focus-visible {
+        border-color: @items-accent-hover;
+        background: @items-accent-hover;
+        color: @items-on-accent;
+      }
+    }
+  }
+
+  // "..." button opening the report / block menu, at the top right of the
+  // profile header (positioned against .profileHeader)
+  &__more {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: @items-text-muted;
+    font-size: 20px;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+
+    &:hover:not(:disabled),
+    &:focus-visible,
+    &.ant-dropdown-open {
+      border-color: @items-border;
+      background: @items-accent-soft;
+      color: @items-text;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}

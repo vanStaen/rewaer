@@ -1,39 +1,17 @@
-import { graphqlRequest } from "@helpers/api";
+import { apiFetch, isOk } from "@helpers/api";
+import { apiErrorFromStatus } from "@helpers/errors";
 
+/**
+ * The logged-in user, with their friends, followers and followed, or null
+ * when nobody is logged in.
+ */
 export const getUserInfo = async () => {
-  const data = await graphqlRequest(`
-        {
-            getUser {
-              id,
-              firstName,
-              lastName,
-              userName,
-              email,
-              avatar,
-              emailSettings,
-              profilSettings,
-              language,
-              gender,
-              friends {
-                id,
-                userName,
-                avatar,
-              },
-              followers {
-                id,
-                userName,
-                avatar,
-              },
-              followed {
-                id,
-                userName,
-                avatar,
-              },
-              lastActive,
-              archived,
-              usernameChange,
-            }
-          }
-          `);
-  return data.data.getUser;
+  const response = await apiFetch("/user/me", "GET");
+  if (response.status === 401) {
+    return null;
+  }
+  if (!isOk(response)) {
+    throw apiErrorFromStatus(response.status);
+  }
+  return response.json();
 };

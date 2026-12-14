@@ -1,6 +1,87 @@
 import { Router } from "express";
 import { userService } from "../service/userService.js";
+import requireAuth from "../../middleware/requireAuth.js";
+import { sendError } from "../../lib/httpError.js";
+import { clientIp } from "../../lib/clientIp.js";
 const router = Router();
+
+// Sign up
+router.post("/", async (req, res) => {
+  try {
+    res.status(201).json(await userService.addUser(req.body, clientIp(req)));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// The logged-in user
+router.get("/me", requireAuth, async (req, res) => {
+  try {
+    res.status(200).json(await userService.getOwnUser(req.userId));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Partially update the logged-in user: only the fields in the body change
+router.patch("/me", requireAuth, async (req, res) => {
+  try {
+    res.status(200).json(await userService.updateUser(req.userId, req.body));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Delete the account of the logged-in user, and log them out
+router.delete("/me", requireAuth, async (req, res) => {
+  try {
+    await userService.deleteUser(req.userId);
+    req.session = null;
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// The public profile of a user
+router.get("/profile/:userName", async (req, res) => {
+  try {
+    const viewer = { isAuth: !!req.isAuth, userId: req.userId };
+    res
+      .status(200)
+      .json(await userService.getProfileByName(req.params.userName, viewer));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// A page of the looks or items of a profile: ?offset=&limit=
+router.get("/profile/:userName/:kind(looks|items)", async (req, res) => {
+  try {
+    const viewer = { isAuth: !!req.isAuth, userId: req.userId };
+    res
+      .status(200)
+      .json(
+        await userService.getProfileElements(
+          req.params.userName,
+          req.params.kind,
+          viewer,
+          { offset: req.query.offset, limit: req.query.limit },
+        ),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// The user name and avatar of a user
+router.get("/:id/summary", async (req, res) => {
+  try {
+    res.status(200).json(await userService.getUserSummary(req.params.id));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
 
 // Username Taken?
 router.post("/taken", async (req, res) => {

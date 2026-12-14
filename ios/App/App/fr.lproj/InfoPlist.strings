@@ -1,0 +1,4 @@
+/* Textes des demandes d’autorisation d’iOS, en français */
+"NSCameraUsageDescription" = "Rewaer utilise l’appareil photo pour prendre en photo tes vêtements, tes looks et tes inspirations.";
+"NSPhotoLibraryUsageDescription" = "Rewaer ouvre ta photothèque pour que tu puisses ajouter des photos de tes vêtements, de tes looks et de tes inspirations.";
+"NSPhotoLibraryAddUsageDescription" = "Rewaer n’enregistre des photos dans ta photothèque que lorsque tu le demandes.";

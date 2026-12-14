@@ -6,11 +6,19 @@ import { Avatar, Badge, Spin } from "antd";
 import {
   UserOutlined,
   BellOutlined,
+  MailOutlined,
   QuestionCircleOutlined,
   LogoutOutlined,
   SearchOutlined,
   SettingOutlined,
   DownOutlined,
+  DashboardOutlined,
+  CameraOutlined,
+  SkinOutlined,
+  BulbOutlined,
+  RobotOutlined,
+  MessageOutlined,
+  ReadOutlined,
 } from "@ant-design/icons";
 
 import { authStore } from "@stores/authStore/authStore.js";
@@ -18,7 +26,11 @@ import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { AddToHomeScreen } from "../AddToHomeScreen/AddToHomeScreen";
+import { Wordmark } from "../Wordmark/Wordmark";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
+import { isAdminUser } from "@pages/Admin/helpers/isAdmin";
+import { isDevMode } from "@pages/Admin/helpers/isDevMode";
+import { CONTACT_INBOX_PATH } from "@lib/data/legal";
 
 import "./MenuBar.less";
 
@@ -85,16 +97,28 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
     navigate(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
   };
 
-  const navLink = (key: "looks" | "items") => (
+  const NAV_ICONS = {
+    looks: <CameraOutlined />,
+    items: <SkinOutlined />,
+    moodboard: <BulbOutlined />,
+  };
+
+  const navLink = (key: "looks" | "items" | "moodboard") => (
     <Link
       to={`/${key}`}
       className={`menu__navLink ${isActive(key) ? "menu__navLink--active" : ""} ${
         props.visitor ? "menu__navLink--disabled" : ""
       }`}
       aria-current={isActive(key) ? "page" : undefined}
+      aria-label={t(`menu.${key}`)}
+      title={t(`menu.${key}`)}
       onClick={() => pageStore.setMenuSelected(key)}
     >
-      {t(`menu.${key}`)}
+      {/* Icon on small screens, text otherwise */}
+      <span className="menu__navIcon" aria-hidden="true">
+        {NAV_ICONS[key]}
+      </span>
+      <span className="menu__navText">{t(`menu.${key}`)}</span>
     </Link>
   );
 
@@ -103,18 +127,24 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
       <div className="menu__spacer" />
       <header className="menu__main">
         <div className="menu__inner">
-          <Link
-            to="/"
-            className="menu__logo"
-            onClick={() => pageStore.setMenuSelected("looks")}
-          >
-            Rewaer
-          </Link>
+          {/* Logo and nav share a baseline, so the nav text sits on the
+              wordmark's line */}
+          <div className="menu__brand">
+            <Link
+              to="/"
+              className="menu__logo"
+              aria-label="Rewaer"
+              onClick={() => pageStore.setMenuSelected("looks")}
+            >
+              <Wordmark />
+            </Link>
 
-          <nav className="menu__nav" aria-label="Main">
-            {navLink("looks")}
-            {navLink("items")}
-          </nav>
+            <nav className="menu__nav" aria-label="Main">
+              {navLink("looks")}
+              {navLink("items")}
+              {navLink("moodboard")}
+            </nav>
+          </div>
 
           <div className="menu__actions">
             <form
@@ -143,6 +173,23 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
               onClick={() => pageStore.setMenuSelected("search")}
             >
               <SearchOutlined />
+            </Link>
+
+            <Link
+              to="/inbox"
+              className={`menu__iconButton ${
+                isActive("inbox") ? "menu__iconButton--active" : ""
+              }`}
+              aria-label={t("menu.inbox")}
+              title={t("menu.inbox")}
+              onClick={() => {
+                pageStore.setMenuSelected("inbox");
+                pageStore.fetchUnreadMessagesCount();
+              }}
+            >
+              <Badge dot count={pageStore.unreadMessagesCount}>
+                <MailOutlined />
+              </Badge>
             </Link>
 
             <Link
@@ -223,6 +270,15 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                       {t("menu.profile")}
                     </Link>
                     <Link
+                      to="/assistant"
+                      role="menuitem"
+                      className="menu__dropdownItem"
+                      onClick={() => pageStore.setMenuSelected("assistant")}
+                    >
+                      <RobotOutlined />
+                      {t("menu.assistant")}
+                    </Link>
+                    <Link
                       to="/editsettings/"
                       role="menuitem"
                       className="menu__dropdownItem"
@@ -231,10 +287,40 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                       <SettingOutlined />
                       {t("menu.editSetting")}
                     </Link>
+                    {(isAdminUser(userStore.id) || isDevMode()) && (
+                      <Link
+                        to="/admin"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={() => pageStore.setMenuSelected("admin")}
+                      >
+                        <DashboardOutlined />
+                        {t("menu.admin")}
+                      </Link>
+                    )}
                     <div className="menu__dropdownDivider" />
                     <div className="menu__dropdownA2hs">
                       <AddToHomeScreen />
                     </div>
+                    <Link
+                      to={CONTACT_INBOX_PATH}
+                      role="menuitem"
+                      className="menu__dropdownItem"
+                      onClick={() => pageStore.setMenuSelected("inbox")}
+                    >
+                      <MessageOutlined />
+                      {t("menu.contact")}
+                    </Link>
+                    <Link
+                      to="/help"
+                      role="menuitem"
+                      className="menu__dropdownItem"
+                      onClick={() => pageStore.setMenuSelected("help")}
+                    >
+                      <ReadOutlined />
+                      {t("menu.helpFaq")}
+                    </Link>
+                    <div className="menu__dropdownDivider" />
                     <Link
                       to="/"
                       role="menuitem"

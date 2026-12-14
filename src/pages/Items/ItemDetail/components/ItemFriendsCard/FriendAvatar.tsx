@@ -12,11 +12,13 @@ export interface Friend {
 interface FriendAvatarProps {
   friend: Friend;
   size?: number;
+  shape?: "circle" | "square";
 }
 
 export const FriendAvatar: React.FC<FriendAvatarProps> = ({
   friend,
   size = 32,
+  shape = "circle",
 }) => {
   const [mediaUrl] = useMediaUrl(friend.avatar, "users", "t");
 
@@ -24,6 +26,7 @@ export const FriendAvatar: React.FC<FriendAvatarProps> = ({
     <Avatar
       className="friendAvatar"
       size={size}
+      shape={shape}
       src={mediaUrl ?? undefined}
       alt={friend.userName}
     >

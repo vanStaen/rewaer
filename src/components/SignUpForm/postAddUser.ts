@@ -1,5 +1,9 @@
-import { fetchJson } from "@helpers/api";
+import { apiJson } from "@helpers/api";
 
+/**
+ * Signs up a new user. Throws an ApiError with the message of the server
+ * (e.g. email already used) when the account cannot be created.
+ */
 export const postAddUser = (
   firstName: string,
   lastName: string,
@@ -8,37 +12,13 @@ export const postAddUser = (
   password: string,
   language: string,
   honeypot: string,
-): Promise<any> =>
-  fetchJson(`/graphql`, "POST", {
-    query: `mutation ( $firstName: String, 
-                       $lastName: String, 
-                       $userName: String, 
-                       $email: String, 
-                       $password: String,
-                       $language: String,
-                       $honeypot: String ) {
-                addUser (
-                    userInput: { 
-                        firstName: $firstName, 
-                        lastName: $lastName,
-                        userName: $userName, 
-                        email: $email, 
-                        password: $password, 
-                        language: $language,
-                        honeypot: $honeypot,
-                        }
-                    ) {
-                    id
-                    email
-                    }
-                }`,
-    variables: {
-      firstName,
-      lastName,
-      userName,
-      email,
-      password,
-      language,
-      honeypot,
-    },
+): Promise<{ id: string }> =>
+  apiJson<{ id: string }>("/user", "POST", {
+    firstName,
+    lastName,
+    userName,
+    email,
+    password,
+    language,
+    honeypot,
   });

@@ -1,0 +1,50 @@
+@import url("../../pages/Items/itemsTokens.less");
+
+// Large and centered: the text scrolls inside, the page stays behind it
+.legalModal {
+  max-width: calc(100vw - 32px);
+
+  .ant-modal-content {
+    padding: 0;
+    overflow: hidden;
+    background: @items-bg;
+  }
+
+  .ant-modal-body {
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+
+  &__legal.legal {
+    max-width: none;
+    padding: 32px 56px 40px;
+  }
+
+  &__contact.contact {
+    max-width: none;
+    padding: 32px 32px 24px;
+
+    // Fits in the modal, below its header
+    .inboxThread {
+      height: min(640px, calc(100vh - 220px));
+      min-height: 360px;
+    }
+  }
+}
+
+@media (width <= 800px) {
+  .legalModal {
+    &__legal.legal {
+      padding: 24px 16px 32px;
+
+      // Room for the close button, on the right of the languages
+      .legal__titleRow {
+        padding-right: 32px;
+      }
+    }
+
+    &__contact.contact {
+      padding: 24px 16px 16px;
+    }
+  }
+}

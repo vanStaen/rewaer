@@ -1,0 +1,181 @@
+@import url("../Items/itemsTokens.less");
+
+@profile-aside-duration: 0.3s;
+@profile-aside-transition: @profile-aside-duration ease;
+
+// Full-width background, as on the items and looks pages
+.profile__main {
+  width: 100%;
+  // Visitors get no footer, so --footerHeight is unset: fall back to 0
+  min-height: calc(100vh - var(--menuHeight) - var(--footerHeight, 0px));
+  background: @items-bg;
+}
+
+// Same width and padding as the item detail and settings pages
+.profile {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 26px 64px 48px;
+  color: @items-text;
+  text-align: left;
+  letter-spacing: normal;
+
+  // Loading and error states fill the page so the content sits in its middle
+  &--centered {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - var(--menuHeight) - var(--footerHeight, 0px));
+  }
+
+  // Doubled class so the responsive paddings below do not push it off-centre
+  &.profile--centered {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  &__layout {
+    --profile-aside-width: 340px;
+    --profile-aside-gap: 32px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--profile-aside-width);
+    gap: var(--profile-aside-gap);
+    align-items: start;
+    margin-top: 28px;
+    // Grid tracks animate between two lengths: the gallery grows smoothly
+    transition:
+      grid-template-columns @profile-aside-transition,
+      gap @profile-aside-transition;
+
+    // The gallery takes the whole width, the side panel slides out
+    &--asideCollapsed {
+      grid-template-columns: minmax(0, 1fr) 0;
+      gap: 0;
+    }
+  }
+
+  &__content {
+    min-width: 0;
+  }
+
+  &__aside {
+    min-width: 0;
+    overflow: hidden;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity @profile-aside-transition,
+      visibility 0s linear 0s;
+  }
+
+  &__layout--asideCollapsed &__aside {
+    opacity: 0;
+    // Hidden once the panel has slid out: out of the tab order too
+    visibility: hidden;
+    transition:
+      opacity @profile-aside-transition,
+      visibility 0s linear @profile-aside-duration;
+  }
+
+  // Keeps its width while the column shrinks, so the cards do not reflow
+  &__asideInner {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: var(--profile-aside-width);
+  }
+
+  &__asideToggle.ant-btn {
+    flex-shrink: 0;
+    color: @items-text-muted;
+
+    &:hover {
+      color: @items-text;
+    }
+  }
+
+  &__hint {
+    margin: 0 0 16px;
+    color: @items-text-muted;
+    font-size: 14px;
+  }
+
+  &__hintLink {
+    color: @items-accent;
+    text-decoration: underline;
+
+    &:hover,
+    &:focus-visible {
+      color: @items-accent-hover;
+    }
+  }
+
+  // Loading, error and private states
+  &__state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 80px 16px;
+    color: @items-text-muted;
+    font-size: 15px;
+    text-align: center;
+  }
+
+  &__stateIcon {
+    color: @items-border-strong;
+    font-size: 56px;
+  }
+}
+
+@media (width <= 1100px) {
+  .profile {
+    padding: 32px 32px 48px;
+
+    &__layout {
+      --profile-aside-width: 280px;
+      --profile-aside-gap: 24px;
+    }
+  }
+}
+
+@media (width <= 900px) {
+  .profile {
+    padding: 20px 16px 32px;
+
+    // The side panel sits under the gallery: nothing to collapse
+    &__layout,
+    &__layout--asideCollapsed {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--profile-aside-gap);
+      margin-top: 20px;
+    }
+
+    &__layout--asideCollapsed &__aside {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    &__asideInner {
+      width: auto;
+    }
+
+    &__asideToggle.ant-btn {
+      display: none;
+    }
+
+    .detailCard {
+      padding: 20px 16px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile__layout,
+  .profile__aside,
+  .profile__layout--asideCollapsed .profile__aside {
+    transition: none;
+  }
+}

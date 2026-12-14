@@ -1,13 +1,27 @@
 import React, { useEffect, useCallback } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { notification } from "antd";
+import { ConfigProvider, notification } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
+import { getAntdTheme } from "@helpers/antdTheme";
+
 import { Looks } from "./pages/Looks/Looks";
 import { CreateLook } from "./pages/Looks/CreateLook/CreateLook";
+import { StyleLook } from "./pages/Looks/StyleLook/StyleLook";
 import { Items } from "./pages/Items/Items";
+import { QuickEdit } from "./pages/Items/QuickEdit/QuickEdit";
+import { LookQuickEdit } from "./pages/Looks/QuickEdit/LookQuickEdit";
+import { Moodboard } from "./pages/Moodboard/Moodboard";
+import { AddInspiration } from "./pages/Moodboard/AddInspiration/AddInspiration";
+import { UserMoodboard } from "./pages/Moodboard/UserMoodboard/UserMoodboard";
+import { UserItems, UserLooks } from "./pages/UserWardrobe/UserWardrobe";
+import { AddItem } from "./pages/Items/AddItem/AddItem";
+import { NotFound } from "./pages/NotFound/NotFound";
 import { Info } from "./pages/Info/Info";
+import { Legal } from "./pages/Legal/Legal";
+import { Contact } from "./pages/Contact/Contact";
+import { Help } from "./pages/Help/Help";
 import { Profile } from "./pages/Profile/Profile";
 import { EditSettings } from "./pages/Settings/EditSettings";
 import { Welcome } from "./pages/Welcome/Welcome";
@@ -16,11 +30,22 @@ import { authStore } from "./stores/authStore/authStore";
 import { userStore } from "./stores/userStore/userStore";
 import { pageStore } from "./stores/pageStore/pageStore";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
+import { EmailPreferences } from "@pages/EmailPreferences/EmailPreferences";
 import { MenuBar } from "./components/MenuBar/MenuBar";
 import { archiveAccount } from "./stores/userStore/userApi";
 import { Notifications } from "./pages/Notifications/Notifications";
+import { Inbox } from "./pages/Inbox/Inbox";
 import { SearchPage } from "./pages/SearchPage/SearchPage";
+import { Admin } from "./pages/Admin/Admin";
+import { Assistant } from "./pages/Assistant/Assistant";
+import { Maintenance } from "./pages/Maintenance/Maintenance";
+import { maintenanceStore } from "./stores/maintenanceStore/maintenanceStore";
+import { MaintenanceBanner } from "./components/MaintenanceBanner/MaintenanceBanner";
 import { Footer } from "./components/Footer/Footer";
+import { OfflineBanner } from "./components/OfflineBanner/OfflineBanner";
+import { ErrorState } from "./components/ErrorState/ErrorState";
+import { PageErrorBoundary } from "./components/AppErrorBoundary/PageErrorBoundary";
+import { NativeLinks } from "./components/NativeLinks/NativeLinks";
 import { FETCH_NEW_NOTIF_IN_MILLISECONDS } from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
 
@@ -30,13 +55,32 @@ import "./App.less";
 import "./style/colors.less";
 import "./style/customAntd.less";
 import "./style/commun.less";
+import "./style/theme.less";
 
 const App: React.FC = observer(() => {
   const { t, i18n } = useTranslation();
 
+  // Dark mode is a user setting: only applied once logged in
+  const isDarkMode = authStore.hasAccess && pageStore.darkMode;
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";
+  }, [isDarkMode]);
+
   useEffect(() => {
     authStore.checkAccess();
   }, []);
+
+  // Offline for maintenance? Checked again once logged in or out (the admin
+  // can use the app anyway), and every minute
+  useEffect(() => {
+    maintenanceStore.check();
+    const interval = setInterval(
+      maintenanceStore.check,
+      FETCH_NEW_NOTIF_IN_MILLISECONDS,
+    );
+    return () => clearInterval(interval);
+  }, [authStore.hasAccess]);
 
   useEffect(() => {
     userStore.fetchUserData();
@@ -50,6 +94,17 @@ const App: React.FC = observer(() => {
     );
     return () => clearInterval(interval);
   }, []);
+
+  // Unread messages (badge of the envelope in the menu)
+  useEffect(() => {
+    if (!authStore.hasAccess) return;
+    pageStore.fetchUnreadMessagesCount();
+    const interval = setInterval(
+      pageStore.fetchUnreadMessagesCount,
+      FETCH_NEW_NOTIF_IN_MILLISECONDS,
+    );
+    return () => clearInterval(interval);
+  }, [authStore.hasAccess]);
 
   const resetWindowInners = useCallback(() => {
     pageStore.setWindowInnerHeight(window.innerHeight);
@@ -92,30 +147,91 @@ const App: React.FC = observer(() => {
   }, [userStore.archived, t]);
 
   return (
-    <BrowserRouter>
-      <div className="App">
-        {authStore.hasAccess && <MenuBar visitor={false} />}
-        <Routes>
-          <Route path="recoverpwd/:key" element={<NewPassword />} />
-          <Route path="emailverify/:verifyCode" element={<EmailVerified />} />
-          <Route path="info/" element={<Info />} />
-          <Route path="looks/" element={<Looks />} />
-          <Route path="looks/create" element={<CreateLook />} />
-          <Route path="items/" element={<Items />} />
-          <Route path="profile/" element={<Profile />} />
-          <Route path="editsettings/" element={<EditSettings />} />
-          <Route path="notifications/" element={<Notifications />} />
-          <Route path="search/" element={<SearchPage />} />
-          <Route path="/:username" element={<Profile />} />
-          {authStore.hasAccess ? (
-            <Route path="/" element={<Looks />} />
-          ) : (
-            <Route path="/" element={<Welcome showLogin={true} />} />
-          )}
-        </Routes>
-        {authStore.hasAccess && <Footer />}
-      </div>
-    </BrowserRouter>
+    <ConfigProvider theme={getAntdTheme(isDarkMode)}>
+      {!maintenanceStore.isChecked ? null : maintenanceStore.isOffline ? (
+        <Maintenance />
+      ) : (
+        <BrowserRouter>
+          <NativeLinks />
+          <div className="App">
+            <MaintenanceBanner />
+            <OfflineBanner />
+            {authStore.hasAccess && <MenuBar visitor={false} />}
+            {/* The server didn't answer whether the user is logged in (e.g.
+                the app was opened offline): say so, instead of showing the
+                login form to a user who is logged in */}
+            {authStore.accessError && !authStore.hasAccess ? (
+              <ErrorState
+                error={authStore.accessError}
+                onRetry={authStore.checkAccess}
+              />
+            ) : (
+              <PageErrorBoundary>
+                <Routes>
+                  <Route path="recoverpwd/:key" element={<NewPassword />} />
+                  <Route
+                    path="emailverify/:verifyCode"
+                    element={<EmailVerified />}
+                  />
+                  {/* From the "Unsubscribe" link of the emails: no login */}
+                  <Route
+                    path="email-preferences/:token"
+                    element={<EmailPreferences />}
+                  />
+                  <Route path="info/" element={<Info />} />
+                  <Route path="help/" element={<Help />} />
+                  <Route
+                    path="impressum/"
+                    element={<Legal page="impressum" />}
+                  />
+                  <Route path="privacy/" element={<Legal page="privacy" />} />
+                  <Route path="terms/" element={<Legal page="terms" />} />
+                  <Route path="contact/" element={<Contact />} />
+                  <Route path="looks/" element={<Looks />} />
+                  <Route path="looks/create" element={<CreateLook />} />
+                  <Route path="looks/quickedits" element={<LookQuickEdit />} />
+                  <Route path="looks/:userName" element={<UserLooks />} />
+                  <Route path="look/:id" element={<Looks />} />
+                  <Route path="items/" element={<Items />} />
+                  <Route path="items/quickedits" element={<QuickEdit />} />
+                  <Route path="items/add" element={<AddItem />} />
+                  <Route path="items/:userName" element={<UserItems />} />
+                  <Route path="item/:id" element={<Items />} />
+                  <Route path="moodboard/" element={<Moodboard />} />
+                  <Route path="moodboard/add" element={<AddInspiration />} />
+                  <Route
+                    path="moodboard/:userName"
+                    element={<UserMoodboard />}
+                  />
+                  <Route path="profile/" element={<Profile />} />
+                  <Route path="editsettings/" element={<EditSettings />} />
+                  <Route path="notifications/" element={<Notifications />} />
+                  <Route path="inbox/" element={<Inbox />} />
+                  <Route path="inbox/:userName" element={<Inbox />} />
+                  <Route
+                    path="inbox/:userName/:conversationId"
+                    element={<Inbox />}
+                  />
+                  <Route path="search/" element={<SearchPage />} />
+                  <Route path="assistant/" element={<Assistant />} />
+                  <Route path="admin/" element={<Admin />} />
+                  <Route path="user/:username" element={<Profile />} />
+                  <Route path="user/:username/style" element={<StyleLook />} />
+                  {authStore.hasAccess ? (
+                    <Route path="/" element={<Looks />} />
+                  ) : (
+                    <Route path="/" element={<Welcome showLogin={true} />} />
+                  )}
+                  {/* Includes /items/:id and /looks/:id: detail pages are /item/:id and /look/:id */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </PageErrorBoundary>
+            )}
+            {authStore.hasAccess && <Footer />}
+          </div>
+        </BrowserRouter>
+      )}
+    </ConfigProvider>
   );
 });
 

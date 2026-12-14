@@ -9,6 +9,7 @@ import { itemsStore } from "../../pages/Items/itemsStore";
 
 import "./UserAvatar.less";
 
+import { getProfilePath } from "@helpers/routes";
 // TODO make square and reuse it
 
 export const UserAvatar = ({ user, page }) => {
@@ -21,7 +22,7 @@ export const UserAvatar = ({ user, page }) => {
 
   return (
     <Link
-      to={`/${user.userName}`}
+      to={getProfilePath(user.userName)}
       onClick={() => {
         profileStore.fetchProfileData(user.userName);
         page === "items" &&

@@ -1,71 +1,60 @@
-import React, { useState, ChangeEvent } from "react";
+import React, { useRef, useState, ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Tooltip, notification, Button, Input } from "antd";
-import {
-  InfoCircleOutlined,
-  UserOutlined,
-  ArrowRightOutlined,
-} from "@ant-design/icons";
+import { notification, Button, Input } from "antd";
 
 import { userStore } from "@stores/userStore/userStore";
 import { updateUserName } from "@stores/userStore/userApi";
 import { postUsernameTaken } from "@components/SignUpForm/postUsernameTaken";
-import { MAX_USERNAME_CHANGE_ALLOWED } from "@lib/data/setup";
 
-export const UserNameUpdate: React.FC = () => {
+interface UserNameUpdateProps {
+  onClose: () => void;
+}
+
+/** Inline editor to pick a new username */
+export const UserNameUpdate: React.FC<UserNameUpdateProps> = ({ onClose }) => {
   const { t } = useTranslation();
-  const [userNameIsValidating, setUserNameIsValidating] =
-    useState<boolean>(false);
-  const [userNameAvailable, setUserNameAvailable] = useState<boolean>(false);
+  const [isValidating, setIsValidating] = useState<boolean>(false);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
   const [newUserName, setNewUserName] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const userNameChange = userStore.usernameChange ?? 0;
-  const canNotChangeUserName =
-    MAX_USERNAME_CHANGE_ALLOWED - (userStore.usernameChange ?? 0) === 0;
-  const [errorMsgUsername, setErrorMsgUsername] = useState<string | null>(
-    canNotChangeUserName ? t("profile.MaxUserNameChange") : null,
-  );
+  // Last typed value, to ignore availability checks that come back late
+  const latestValue = useRef<string>("");
 
-  const onInputUsernameHandler = async (
-    event: ChangeEvent<HTMLInputElement>,
-  ) => {
-    setUserNameIsValidating(true);
-    const usernameTemp = event.target.value;
+  const onInputHandler = async (event: ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value.trim();
+    latestValue.current = value;
+    setNewUserName(null);
+    setErrorMsg(null);
+    setIsValidating(false);
+    if (!value) return;
     // eslint-disable-next-line
     const regexEmail = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-    if (usernameTemp) {
-      if (usernameTemp.includes(" ")) {
-        setUserNameAvailable(false);
-        setErrorMsgUsername(t("login.spacesinUsername"));
-      } else if (usernameTemp.match(regexEmail)) {
-        setUserNameAvailable(false);
-        setErrorMsgUsername(t("login.usernameShouldNotBeAnEmail"));
-      } else {
-        const isTaken = await postUsernameTaken(usernameTemp);
-        setUserNameAvailable(!isTaken);
-        if (isTaken) {
-          setUserNameAvailable(false);
-          setErrorMsgUsername(t("login.usernameIsAlreadyTaken"));
-        } else {
-          setNewUserName(usernameTemp);
-          setErrorMsgUsername(null);
-        }
-      }
+    if (value.includes(" ")) {
+      setErrorMsg(t("login.spacesinUsername"));
+    } else if (value.match(regexEmail)) {
+      setErrorMsg(t("login.usernameShouldNotBeAnEmail"));
     } else {
-      setUserNameAvailable(false);
+      setIsValidating(true);
+      const isTaken = await postUsernameTaken(value);
+      if (latestValue.current !== value) return;
+      setIsValidating(false);
+      if (isTaken) {
+        setErrorMsg(t("login.usernameIsAlreadyTaken"));
+      } else {
+        setNewUserName(value);
+      }
     }
-    setUserNameIsValidating(false);
   };
 
-  const onChangeUserNameHandler = async () => {
-    setUserNameIsValidating(true);
-    if (!newUserName) {
-      setUserNameIsValidating(false);
-      return;
-    }
+  const onSaveHandler = async () => {
+    if (!newUserName) return;
+    setIsSaving(true);
     const response = await updateUserName(
       newUserName.toLowerCase(),
       userNameChange + 1,
     );
+    setIsSaving(false);
     if (response) {
       userStore.setUserName(newUserName);
       userStore.setUsernameChange(userNameChange + 1);
@@ -78,43 +67,38 @@ export const UserNameUpdate: React.FC = () => {
         ),
         placement: "bottomRight",
       });
-      setNewUserName(null);
+      onClose();
     }
-    setUserNameIsValidating(false);
   };
 
   return (
-    <div className="EditSettings__singleSetting">
-      {t("profile.changeUserName")}:&nbsp;&nbsp;
-      <div className="EditSettings__inputGroup">
-        <Input
-          placeholder={userStore.userName ?? undefined}
-          style={{ width: "250px" }}
-          prefix={<UserOutlined className="site-form-item-icon" />}
-          suffix={
-            <Tooltip
-              title={
-                <>
-                  {MAX_USERNAME_CHANGE_ALLOWED - userNameChange}{" "}
-                  {t("profile.changesLeft")}
-                </>
-              }
-            >
-              <InfoCircleOutlined style={{ color: "rgba(0,0,0,.45)" }} />
-            </Tooltip>
-          }
-          onChange={onInputUsernameHandler}
-        />{" "}
-        <Tooltip title={errorMsgUsername || undefined} placement="right">
-          <Button
-            type="primary"
-            shape="circle"
-            onClick={onChangeUserNameHandler}
-            icon={<ArrowRightOutlined />}
-            loading={userNameIsValidating}
-            disabled={canNotChangeUserName || !userNameAvailable}
-          />
-        </Tooltip>
+    <div className="userNameUpdate">
+      <Input
+        autoFocus
+        aria-label={t("profile.changeUserName")}
+        placeholder={userStore.userName ?? undefined}
+        status={errorMsg ? "error" : undefined}
+        onChange={onInputHandler}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onClose();
+          if (e.key === "Enter") onSaveHandler();
+        }}
+      />
+      {errorMsg && <div className="userNameUpdate__error">{errorMsg}</div>}
+      <div className="userNameUpdate__buttons">
+        <Button size="small" onClick={onClose}>
+          {t("itemDetail.cancel")}
+        </Button>
+        <Button
+          size="small"
+          type="primary"
+          className="userNameUpdate__save"
+          loading={isSaving || isValidating}
+          disabled={!newUserName}
+          onClick={onSaveHandler}
+        >
+          {t("itemDetail.save")}
+        </Button>
       </div>
     </div>
   );

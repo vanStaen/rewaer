@@ -1,0 +1,45 @@
+@import url("../../Items/itemsTokens.less");
+
+@danger: var(--rw-danger);
+@danger-border: var(--rw-danger-border);
+// Red tints derived from the theme's danger colour, so they work in both themes
+@danger-tint: color-mix(in srgb, @danger 8%, @items-surface);
+@danger-border-strong: color-mix(in srgb, @danger 40%, @items-surface);
+
+.detailCard.dangerZone {
+  border-color: @danger-border-strong;
+  background: @danger-tint;
+
+  .detailCard__title {
+    color: @danger;
+  }
+}
+
+.deleteAccount {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+
+  // Solid red with white text in both themes
+  &__button.ant-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid #b42318;
+    border-radius: 8px;
+    background: #b42318;
+    color: #fff;
+    font-size: 14px;
+    box-shadow: none;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      border-color: #9a1d13 !important;
+      background: #9a1d13 !important;
+      color: #fff !important;
+    }
+  }
+}

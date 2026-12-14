@@ -3,7 +3,13 @@
   "hideProfilToStrangers": false,
   "hideLooksToStrangers": false,
   "hideItemsToStrangers": false,
+  "showPrivateToFriends": false,
   "displayArchived": true,
-  "displayPrivate": false,
-  "showLastName": false
+  "hidePrivate": false,
+  "showLookItemGrid": false,
+  "showMissingInfo": true,
+  "showLastName": false,
+  "inspirationsFromFriendsOnly": false,
+  "looksFromFriendsOnly": false,
+  "profileLooksWithPictureOnly": false
 }

@@ -13,7 +13,7 @@ import {
 import "./ImageCropModal.less";
 
 interface ImageCropModalProps {
-  page: "looks" | "items";
+  page: "looks" | "items" | "moodboard";
   mediaId: string;
   isLoading: boolean;
   onCancel: () => void;

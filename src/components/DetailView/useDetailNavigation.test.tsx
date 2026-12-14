@@ -329,4 +329,49 @@ describe("useDetailNavigation", () => {
       expect(setSelectedElement).toHaveBeenCalledWith(null);
     });
   });
+
+  describe("onSwitch and browser history", () => {
+    const OptionsHarness: React.FC<{
+      onSwitch: (element: { id: number | string }) => void;
+      handleBrowserBack?: boolean;
+      onClose?: () => void;
+    }> = ({ onSwitch, handleBrowserBack, onClose = jest.fn() }) => {
+      useDetailNavigation({
+        page: "items",
+        showPrivate: true,
+        onClose,
+        onSwitch,
+        handleBrowserBack,
+      });
+      return null;
+    };
+
+    it("calls onSwitch with the element shown after an arrow key", () => {
+      const next = { id: 64 };
+      (switchElementModule.switchElement as jest.Mock).mockReturnValue(next);
+      const onSwitch = jest.fn();
+      render(<OptionsHarness onSwitch={onSwitch} />);
+      fireEvent.keyDown(window, { key: "ArrowRight" });
+      expect(switchElementModule.switchElement).toHaveBeenCalledWith(
+        true,
+        true,
+        "items",
+      );
+      expect(onSwitch).toHaveBeenCalledWith(next);
+    });
+
+    it("leaves the history alone when handleBrowserBack is false", () => {
+      const onClose = jest.fn();
+      render(
+        <OptionsHarness
+          onSwitch={jest.fn()}
+          onClose={onClose}
+          handleBrowserBack={false}
+        />,
+      );
+      expect(window.history.pushState).not.toHaveBeenCalled();
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      expect(onClose).not.toHaveBeenCalled();
+    });
+  });
 });

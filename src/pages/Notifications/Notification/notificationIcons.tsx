@@ -1,36 +1,53 @@
 import React from "react";
 import {
+  BulbOutlined,
   CameraOutlined,
-  LikeOutlined,
+  CheckOutlined,
   DislikeOutlined,
-  UserAddOutlined,
-  PictureOutlined,
-  SkinOutlined,
+  GiftOutlined,
+  HeartOutlined,
   MailOutlined,
+  PictureOutlined,
+  RetweetOutlined,
+  ShareAltOutlined,
+  SkinOutlined,
+  UserAddOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 
-// TODO : Review this
-
+/** Small icon telling at a glance what kind of notification it is */
 export const getNotificationIcon = (type: number): React.ReactNode => {
   switch (type) {
+    case 1:
+      return <UserAddOutlined />;
+    case 2:
+      return <UserOutlined />;
     case 3:
       return <MailOutlined />;
     case 4:
-      return <SkinOutlined />;
-    case 6:
+    case 8:
       return <SkinOutlined />;
     case 5:
       return <CameraOutlined />;
+    case 6:
+      return <ShareAltOutlined />;
     case 12:
-      return <SkinOutlined />;
     case 13:
-      return <LikeOutlined />;
+      return <HeartOutlined />;
     case 14:
       return <PictureOutlined />;
     case 15:
-      return <DislikeOutlined />;
     case 16:
-      return <UserAddOutlined />;
+      return <DislikeOutlined />;
+    case 17:
+    case 20:
+      return <CheckOutlined />;
+    case 18:
+      return <BulbOutlined />;
+    case 19:
+      return <RetweetOutlined />;
+    case 22:
+      return <GiftOutlined />;
     default:
       return null;
   }

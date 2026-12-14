@@ -5,6 +5,7 @@ import defaultProfilSettings from "./defaultProfilSettings.json";
 import { getUserInfo } from "./getUserInfo.js";
 import { getPending } from "./getPending.js";
 import { updateSettings } from "./userApi.ts";
+import { getBlockedUsers } from "../../helpers/moderationApi.ts";
 
 export class UserStore {
   isLoading = true;
@@ -23,8 +24,12 @@ export class UserStore {
   friendsPending = [];
   followers = [];
   followed = [];
+  blockedUsers = [];
+  /** @type {string[]} The emojis used the most in messages, most used first */
+  favoriteEmojis = [];
   lastActive = null;
   archived = null;
+  /** @type {number | null} */
   usernameChange = null;
 
   constructor() {
@@ -43,6 +48,8 @@ export class UserStore {
       gender: observable,
       friends: observable,
       friendsPending: observable,
+      blockedUsers: observable,
+      favoriteEmojis: observable,
       lastActive: observable,
       archived: observable,
       usernameChange: observable,
@@ -65,7 +72,10 @@ export class UserStore {
       setLastActive: action,
       setArchived: action,
       setUsernameChange: action,
+      setFavoriteEmojis: action,
       fetchUserData: action,
+      setBlockedUsers: action,
+      fetchBlockedUsers: action,
     });
   }
 
@@ -137,6 +147,10 @@ export class UserStore {
     this.usernameChange = usernameChange;
   };
 
+  setFavoriteEmojis = (favoriteEmojis) => {
+    this.favoriteEmojis = favoriteEmojis;
+  };
+
   setFollowers = (followers) => {
     this.followers = followers;
   };
@@ -145,14 +159,34 @@ export class UserStore {
     this.followed = followed;
   };
 
+  setBlockedUsers = (blockedUsers) => {
+    this.blockedUsers = blockedUsers;
+  };
+
+  /** Whether the logged-in user blocked the user `id` */
+  hasBlocked = (id) =>
+    id !== null &&
+    id !== undefined &&
+    this.blockedUsers.some((user) => Number(user.id) === Number(id));
+
+  fetchBlockedUsers = async () => {
+    try {
+      this.setBlockedUsers(await getBlockedUsers());
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   fetchUserData = async (loader = true) => {
     try {
       if (loader) {
         this.setIsLoading(true);
       }
       const userData = await getUserInfo();
-      const pendingData = await getPending();
-      if (userData && pendingData) {
+      // A failed request for the pending friend requests must not keep the
+      // user from loading: without an id, the app treats them as a visitor
+      const pendingData = (await getPending()) ?? [];
+      if (userData) {
         const friendsNotPending = userData.friends.filter((friend) => {
           const isPending = pendingData.findIndex(
             (pending) => pending.friendId === parseInt(friend.id),
@@ -177,6 +211,8 @@ export class UserStore {
         this.setGender(userData.gender);
         this.setUsernameChange(userData.usernameChange);
         this.setArchived(userData.archived);
+        this.setFavoriteEmojis(userData.favoriteEmojis ?? []);
+        this.fetchBlockedUsers();
 
         if (
           userData.profilSettings === "{}" ||

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <base href="/" />
+    <% if (htmlWebpackPlugin.options.baseHref) { %><base href="<%= htmlWebpackPlugin.options.baseHref %>" /><% } %>
     <link rel="icon" href="./rewaer_logo_24.png" />
     <link rel="manifest" href="./manifest.webmanifest">
     <meta

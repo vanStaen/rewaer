@@ -7,6 +7,10 @@
     "startWithPhoto": "Start with a picture",
     "clickDragFile": "Click, or drag here a file",
     "uploadFail": "File upload failed",
+    "takePhoto": "Take photo",
+    "chooseFromLibrary": "Choose from library",
+    "photoPickFail": "The picture could not be loaded",
+    "photoAccessDenied": "Rewaer has no access to your camera or photos. You can allow it in the Settings app.",
     "uploadSuccess": "File updated successfully",
     "hideQuickEdit": "Hide quick edits",
     "showQuickEdit": "Show quick edits",
@@ -31,9 +35,9 @@
     "makePrivate": "Make private",
     "makePublic": "Make public",
     "isPrivate": "Only you can see this",
+    "private": "Private",
     "item": "item",
     "look": "look",
-    "pleaseReload": "Please reload the page",
     "detailView": "Detail view",
     "error": "Error",
     "errorLoadingImage": "Failed to load image. Please try again.",
@@ -125,7 +129,14 @@
     "updatePassword": "Update password",
     "linkNotValidAnymore": "Link not valid anymore.",
     "usernameShouldNotBeAnEmail": "Your username should not be an email",
-    "forbiddenUsername": "This username is not available"
+    "forbiddenUsername": "This username is not available",
+    "welcomeBack": "Welcome back",
+    "loginSubtitle": "Log in to your wardrobe, looks and moodboard.",
+    "forgotPassword": "Forgot password?",
+    "signupTitle": "Create your account",
+    "signupSubtitle": "Join rewaer and give your clothes a longer life.",
+    "recoverSubtitle": "Enter your email and we will send you a link to reset your password.",
+    "tagline": "Wear what you own. Love it longer."
   },
   "menu": {
     "profile": "Profile",
@@ -133,14 +144,19 @@
     "logout": "Logout",
     "looks": "Looks",
     "items": "Items",
+    "moodboard": "Moodboard",
     "mail": "Mail",
     "friends": "Friends",
     "notifications": "Notifications",
     "search": "Search",
-    "assistant": "Creator (AI)",
+    "assistant": "Assistant",
     "searchPlaceholder": "Search your wardrobe",
     "myAccount": "My account",
-    "help": "Help"
+    "help": "Help",
+    "admin": "Admin",
+    "inbox": "Messages",
+    "contact": "Contact rewaer",
+    "helpFaq": "Help & FAQ"
   },
   "profile": {
     "hello": "Hello",
@@ -156,9 +172,10 @@
     "settingSendEmailWhenNewMessage": "Send me a mail when I get a new message",
     "settingKeepMeInformedAboutRewaer": "Keep me informed about all changes happening with Rewaer",
     "settingShowArchived": "Display archived looks and items (Archive will never show up in your profile)",
-    "settingDisplayPrivate": "Display private looks and items per default (you can still hide them later)",
-    "settingShowLastName": "Display your lastname in your Profile",
-    "settingDarkMode": "Enable dark mode",
+    "settingHidePrivate": "Hide private looks and items",
+    "settingShowLookItemGrid": "Show the item grid of a look per default (instead of the look photo)",
+    "settingShowMissingInfo": "Show missing info indicators (badge on cards and reminder banner)",
+    "settingShowLastName": "Display your lastname in your Profile/Messages",
     "changeAvatar": "Change your avatar",
     "avatarUpdateSuccess": "Avatar updated successfully",
     "avatarUpdateFail": "File upload failed",
@@ -198,7 +215,92 @@
     "following": "Following",
     "search": "Search in",
     "hideLooksToStrangers": "Do not show my looks in any search result",
-    "hideItemsToStrangers": "Do not show my items in any search result"
+    "hideItemsToStrangers": "Do not show my items in any search result",
+    "showPrivateToFriends": "Show my private looks, items and inspirations to my friends",
+    "inspirationsFromFriendsOnly": "Only my friends can send me inspirations (otherwise, any user)",
+    "looksFromFriendsOnly": "Only my friends can create looks for me (otherwise, any user)",
+    "profileLooksWithPictureOnly": "Hide my looks without a picture from my profile",
+    "inspirationsFriendsOnly": "Only {{name}}'s friends can send them inspirations.",
+    "looksFriendsOnly": "Only {{name}}'s friends can create looks for them.",
+    "looks": "Looks",
+    "items": "Items",
+    "moodboard": "Moodboard",
+    "untitled": "Untitled",
+    "lastSeen": "Last seen {{date}}",
+    "editSettings": "Edit settings",
+    "collapseSidePanel": "Hide the side panel",
+    "expandSidePanel": "Show the side panel",
+    "openFullPage": {
+      "looks": "Open the looks in full page",
+      "items": "Open the items in full page",
+      "moodboard": "Open the moodboard in full page"
+    },
+    "noFriends": "No friends yet",
+    "noFollowers": "No followers yet",
+    "styleThem": "Style {{name}}",
+    "styleThemDescription": "Put together a look for {{name}}, using items from their wardrobe. {{name}} validates it before it joins their looks.",
+    "createLookFor": "Create a look for {{name}}",
+    "inspireThem": "Inspire {{name}}",
+    "inspireThemDescription": "Send {{name}} a picture of a look you love, with a link or a note. Only {{name}} will see it.",
+    "inspirationLinkPlaceholder": "Link to the look (optional)",
+    "inspirationPicture": "Choose or drop a picture",
+    "sendInspiration": "Send to {{name}}",
+    "styledForYou": "Looks styled for you",
+    "styledForYouDescription": "Looks your visitors put together for you, from your wardrobe, wait here for your approval. Once accepted, they move to your looks.",
+    "noSuggestedLooks": "No looks waiting for your approval",
+    "inspiredForYou": "Inspiration for you",
+    "inspiredForYouDescription": "Pictures of looks your visitors send you land on your moodboard.",
+    "noInspirations": "No inspiration received yet",
+    "noFollowing": "Not following anyone yet",
+    "noPublicLooks": "No public looks yet",
+    "noPublicItems": "No public items yet",
+    "noPublicInspirations": "No inspirations to show yet",
+    "privateProfile": "This profile is only visible to friends",
+    "loading": "Loading the profile",
+    "publicOnlyHint": "This is how other users see your profile: only your public looks and available items are shown.",
+    "privateToFriendsHint": "Your friends will see your private looks and items.",
+    "looksWithPictureOnlyHint": "Only your looks with a picture are shown.",
+    "changeInSettings": "Change this in the settings",
+    "report": "Report",
+    "block": "Block",
+    "unblock": "Unblock",
+    "blockConfirmTitle": "Block @{{userName}}?",
+    "blockConfirmDescription": "You will no longer be friends nor follow each other, and they won't be able to see your looks and items, follow you or send you a friend request. They won't be notified. You can unblock them anytime in your settings.",
+    "blockedProfile": "You blocked this user. Unblock them to see their profile again.",
+    "moreActions": "More actions",
+    "inspirationNotePlaceholder": "A note (optional)",
+    "inspirationSent": "Inspiration sent to {{name}}",
+    "inspirationSendFailed": "The inspiration could not be sent",
+    "seeMoodboard_one": "See it on your moodboard",
+    "seeMoodboard_other": "See all {{count}} on your moodboard",
+    "styledBy": "Styled by",
+    "acceptLook": "Accept",
+    "declineLook": "Decline",
+    "openLook": "Open the look",
+    "suggestionAccepted": "The look was added to your looks",
+    "suggestionDeclined": "The look was declined",
+    "suggestionModerationFailed": "The look could not be updated. Please try again.",
+    "loadMoreLooks": "Load more",
+    "hideLook": "Hide this look",
+    "hideLookForever": "Hide this look forever?",
+    "hideLookForeverDescription": "It won't show here anymore. It stays in {{name}}'s looks.",
+    "hideLookConfirm": "Hide",
+    "keepLook": "Keep",
+    "hideLookFailed": "The look could not be hidden. Please try again.",
+    "suggestionStatus": {
+      "pending": "Waiting for approval",
+      "accepted": "Accepted",
+      "declined": "Declined"
+    },
+    "showAllItems_one": "Show the {{count}} item",
+    "showAllItems_other": "Show all {{count}} items",
+    "showFewerItems": "Show fewer items",
+    "less": "Less",
+    "acceptLookAs": "Add it to your looks as…",
+    "acceptLookAsDescription": "A public look shows on your profile. A private one stays with you.",
+    "privateLook": "Private",
+    "publicLook": "Public",
+    "suggestionAcceptedPrivate": "The look was added to your private looks"
   },
   "items": {
     "yourItems": "Your items",
@@ -208,6 +310,7 @@
     "addAnItem": "Add an item",
     "searchItems": "Search items",
     "allItems": "All items",
+    "itemNotFound": "This item doesn't exist, or you can't see it.",
     "publicItems": "Public items",
     "privateItems": "Private items",
     "filters": "Filters",
@@ -227,13 +330,18 @@
     "material": "material",
     "linkPlaceholder": "https://…",
     "linkInvalid": "This doesn't look like a valid link.",
-    "missingTagsAlert": "Some items are missing mandatory tags/attributes. Click here to add those.",
+    "missingTagsAlert_one": "{{count}} item is missing mandatory tags/attributes.",
+    "missingTagsAlert_other": "{{count}} items are missing mandatory tags/attributes.",
+    "missingTagsAlertLink": "Click here to add those.",
     "deletedSuccess": "Item deleted successfully!",
-    "deleteConfirm": "Delete this item forever?",
+    "deleteConfirm": "Delete this item?",
+    "deleteConfirmText": "This item will be permanently removed from your wardrobe. This can't be undone.",
     "archiveSuccess": "Item archived successfully!",
-    "archiveConfirm": "You want to archive this item?",
+    "archiveConfirm": "Archive this item?",
+    "archiveConfirmText": "It will be hidden from your wardrobe and your profile. You can restore it at any time.",
     "restoreSuccess": "Item restored successfully!",
     "restoreConfirm": "Restore this item?",
+    "restoreConfirmText": "It will be back in your wardrobe.",
     "showPrivateItems": "Show Private items",
     "hidePrivateItems": "Hide Private items",
     "makePrivateItem": "Make this item private",
@@ -241,6 +349,137 @@
     "backToItems": "Back to all Items",
     "statusTooltip": "How availaible is this items?",
     "notesTooltip": "Add any extra information"
+  },
+  "addItem": {
+    "tagline": "Snap it, name it, and it's in your wardrobe.",
+    "addPicture": "Add a picture",
+    "chooseOrDrag": "Choose a picture of the item, or drag and drop it here.",
+    "choosePicture": "Choose a picture",
+    "pictureFormats": "PNG, JPEG or WebP.",
+    "pictureAlt": "Picture of the item",
+    "pictureTip": "Tip: a plain background makes your item easier to spot. You can crop or remove the background later.",
+    "replacePicture": "Replace picture",
+    "remove": "Remove",
+    "essentials": "Essentials",
+    "essentialsDesc": "A title and a category are all it takes. The rest helps you find it again.",
+    "titlePlaceholder": "e.g. Blue denim jacket",
+    "selectCategory": "Select a category",
+    "moreDetails": "More details",
+    "selectColors": "Select colors",
+    "selectPattern": "Select a pattern",
+    "link": "Link",
+    "private": "Private",
+    "privateDesc": "Only you will see this item.",
+    "needEverything": "Add a picture, a title and a category to continue.",
+    "needDetails": "Add a title and a category to continue.",
+    "needPicture": "Add a picture to continue.",
+    "needTitle": "Give your item a title to continue.",
+    "needCategory": "Pick a category to continue.",
+    "invalidLink": "This link doesn't look like a web address.",
+    "ready": "Ready to add to your wardrobe.",
+    "uploading": "Uploading the picture…",
+    "add": "Add item",
+    "adding": "Adding…",
+    "addFailed": "The item could not be added"
+  },
+  "moodboard": {
+    "yourMoodboard": "Your moodboard",
+    "tagline": "Styling ideas, from you and your visitors.",
+    "addInspiration": "Add an inspiration",
+    "all": "All",
+    "fromMe": "From me",
+    "fromVisitors": "From visitors",
+    "repost": "Add to my moodboard",
+    "reposted": "Already on your moodboard",
+    "repostDonePrefix": "Added to ",
+    "repostDoneLink": "your moodboard",
+    "repostDoneSuffix": "",
+    "repostFailed": "The inspiration could not be added to your moodboard",
+    "repostedFrom": "From",
+    "repostedFromUnknown": "Reposted",
+    "userMoodboard": "{{name}}'s moodboard",
+    "userTagline": "Their styling ideas: add the ones you love to your moodboard.",
+    "seeProfile": "See {{name}}'s profile",
+    "noPublicInspiration": "{{name}} has no inspiration to show yet.",
+    "commentsCount_one": "{{count}} comment",
+    "commentsCount_other": "{{count}} comments",
+    "linkedItemsCount_one": "Linked to {{count}} item",
+    "linkedItemsCount_other": "Linked to {{count}} items",
+    "linkedLooksCount_one": "Linked to {{count}} look",
+    "linkedLooksCount_other": "Linked to {{count}} looks",
+    "noInspiration": "No inspiration matches these filters.",
+    "visibility": "Visibility",
+    "allInspirations": "All inspirations",
+    "publicInspirations": "Public inspirations",
+    "privateInspirations": "Private inspirations",
+    "private": "Private",
+    "inspirationsCount_one": "{{count}} inspiration",
+    "inspirationsCount_other": "{{count}} inspirations",
+    "noInspirationYet": "No inspiration yet. Add a picture of a look you love!",
+    "sentBy": "Sent by",
+    "makePrivate": "Make private",
+    "makePublic": "Make public",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this inspiration?",
+    "deleteConfirmText": "This inspiration will be permanently removed from your moodboard.",
+    "deleted": "Inspiration deleted",
+    "deleteFailed": "The inspiration could not be deleted",
+    "updateFailed": "The inspiration could not be updated",
+    "viewer": {
+      "open": "Open the inspiration",
+      "close": "Close",
+      "previous": "Previous inspiration",
+      "next": "Next inspiration",
+      "position": "{{current}} / {{total}}",
+      "noComment": "Start the conversation.",
+      "addComment": "Add a comment…",
+      "commentFailed": "The comment could not be added",
+      "commentsFailed": "The comments could not be loaded",
+      "retry": "Try again",
+      "deleteComment": "Delete",
+      "deleteCommentConfirm": "Delete this comment?",
+      "deleteCommentConfirmText": "This comment will be permanently removed.",
+      "commentDeleteFailed": "The comment could not be deleted",
+      "public": "Public",
+      "justNow": "just now",
+      "moreActions": "More actions",
+      "post": "Post",
+      "noCommentTitle": "No comments yet.",
+      "commentsCount_one": "comment",
+      "commentsCount_other": "comments",
+      "openLink": "Open the link",
+      "addedOn": "Added on {{date}}",
+      "comments": "Comments",
+      "editPicture": "Edit picture",
+      "done": "Done"
+    },
+    "savedFromLookOf": "Look of",
+    "savedFromLookUnknown": "Saved look"
+  },
+  "addInspiration": {
+    "tagline": "Save a picture or a link that inspires your style.",
+    "addPicture": "Add a picture",
+    "chooseOrDrag": "Choose a picture, or drag and drop it here.",
+    "choosePicture": "Choose a picture",
+    "pictureFormats": "PNG, JPEG or WebP.",
+    "pictureAlt": "Picture of the inspiration",
+    "replacePicture": "Replace picture",
+    "remove": "Remove",
+    "details": "Details",
+    "detailsDesc": "Add a link and a note, and link it to your items and looks.",
+    "link": "Link",
+    "linkPlaceholder": "https://…",
+    "text": "Note",
+    "textPlaceholder": "What do you like about it?",
+    "privateDesc": "Only you will see this inspiration.",
+    "needPicture": "Add a picture to continue.",
+    "invalidLink": "This link doesn't look like a web address.",
+    "ready": "Ready to add to your moodboard.",
+    "add": "Add",
+    "uploading": "Uploading the picture…",
+    "adding": "Adding…",
+    "added": "Inspiration added to your moodboard",
+    "addFailed": "The inspiration could not be added"
   },
   "looks": {
     "showItemGrid": "Show items",
@@ -252,6 +491,7 @@
     "createALook": "Create a look",
     "searchLooks": "Search looks",
     "allLooks": "All looks",
+    "lookNotFound": "This look doesn't exist, or you can't see it.",
     "publicLooks": "Public looks",
     "privateLooks": "Private looks",
     "filters": "Filters",
@@ -261,7 +501,10 @@
     "titleAsc": "Name (A–Z)",
     "titleDesc": "Name (Z–A)",
     "noLooks": "No looks to show yet.",
-    "missingTagsAlert": "Make sure to tag your looks for better organization",
+    "missing": "Missing",
+    "missingTagsAlert_one": "{{count}} look is missing a category or season.",
+    "missingTagsAlert_other": "{{count}} looks are missing a category or season.",
+    "missingTagsAlertLink": "Click here to add those.",
     "look": "look",
     "addLook": "Add Look",
     "addNewLook": "Add a new Look",
@@ -269,11 +512,14 @@
     "createFromPicture": "Create look from a picture",
     "createFromItems": "Create look from items",
     "deletedSuccess": "Look deleted successfully!",
-    "deleteConfirm": "Delete this look forever?",
+    "deleteConfirm": "Delete this look?",
+    "deleteConfirmText": "This look will be permanently removed. This can't be undone, but the items in it stay in your wardrobe.",
     "archiveSuccess": "Look archived successfully!",
-    "archiveConfirm": "You want to archive this look?",
+    "archiveConfirm": "Archive this look?",
+    "archiveConfirmText": "It will be hidden from your looks and your profile. You can restore it at any time.",
     "restoreSuccess": "Look restored successfully!",
     "restoreConfirm": "Restore this look?",
+    "restoreConfirmText": "It will be back with your looks.",
     "showPrivateLooks": "Show Private looks",
     "hidePrivateLooks": "Hide Private looks",
     "makePrivateLook": "Make this look private",
@@ -296,8 +542,7 @@
     "newsletter": "Newsletter",
     "contact": "Contact",
     "links": "Links",
-    "tagline": "A little less buying. A lot more rewaering.",
-    "taglineRight": "Your wardrobe, thoughtfully organised."
+    "tagline": "A little less buying. A lot more rewaering."
   },
   "itemDetail": {
     "allItems": "All items",
@@ -337,6 +582,10 @@
     "friendsCount_one": "{{count}} friend can see this item.",
     "friendsCount_other": "{{count}} friends can see this item.",
     "manage": "Manage",
+    "inLooks": "In your looks",
+    "looksCount_one": "Part of {{count}} look.",
+    "looksCount_other": "Part of {{count}} looks.",
+    "looksCta": "Style it again in a new look.",
     "manageFriends": "Share this item with friends",
     "hasAccess": "Have access",
     "canShareWith": "Your friends",
@@ -349,7 +598,16 @@
     "cancel": "Cancel",
     "edit": "Edit",
     "sharedBy": "Shared with you by {{userName}}",
+    "giveItem": "Give to a friend",
+    "giveItemTitle": "Give this item to a friend",
+    "giveItemIntro": "Your friend becomes the owner of this item: it leaves your wardrobe and moves to theirs.",
+    "noFriendsToGive": "You don't have any friends to give this item to yet.",
+    "give": "Give",
+    "giveConfirmTitle": "Give this item to {{userName}}?",
+    "giveConfirmContent": "{{userName}} becomes its owner. You can't undo this: only they can give it back.",
+    "giveSuccess": "The item now belongs to {{userName}}.",
     "titleRequired": "Please give this item a title",
+    "searchImageOnGoogle": "Search this picture on Google",
     "status": {
       "S0": "Available",
       "S1": "For sale",
@@ -358,6 +616,45 @@
       "S4": "Lost",
       "S5": "Thrown away"
     }
+  },
+  "quickEdit": {
+    "title": "Quick edit",
+    "description": "Complete the core information of your items: category, brand, size, color and pattern. Changes are saved automatically.",
+    "progress_one": "{{done}} of {{count}} item completed",
+    "progress_other": "{{done}} of {{count}} items completed",
+    "allDone": "All your items have their core information.",
+    "allDoneHint": "Nothing left to complete here. Well done!",
+    "backToItems": "Back to your items",
+    "filterLabel": "Missing",
+    "filterAll": "All",
+    "noItemForFilter": "No item is missing this information.",
+    "complete": "Complete",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "selectCategory": "Select a category",
+    "addBrand": "Add a brand",
+    "addSize": "Add a size",
+    "selectColors": "Select colors",
+    "selectPattern": "Select a pattern",
+    "openItem": "Open {{title}}",
+    "extraFieldsLabel": "Also maintain",
+    "extraFieldsPlaceholder": "Add fields, e.g. link",
+    "reupload": "Re-upload",
+    "reuploadPicture": "Re-upload the picture of {{title}}",
+    "pictureNotFound": "Picture not found",
+    "pictureUpdated": "Picture updated",
+    "filterBrokenPicture": "Broken picture",
+    "checkingPictures": "Checking the pictures… {{done}}/{{total}}",
+    "noBrokenPicture": "All pictures load fine."
+  },
+  "lookQuickEdit": {
+    "description": "Complete the information of your looks: category and season. Changes are saved automatically.",
+    "progress_one": "{{done}} of {{count}} look completed",
+    "progress_other": "{{done}} of {{count}} looks completed",
+    "allDone": "All your looks have a category and a season.",
+    "backToLooks": "Back to your looks",
+    "noLookForFilter": "No look is missing this information.",
+    "selectSeason": "Select a season"
   },
   "createLook": {
     "tagline": "A favourite outfit today. Easy inspiration for tomorrow.",
@@ -405,6 +702,25 @@
     "creating": "Creating…",
     "createFailed": "Your look could not be created. Please try again."
   },
+  "styleLook": {
+    "tagline": "Pick pieces from {{name}}'s wardrobe and give the look a name.",
+    "noItemsYetDesc": "Pick pieces from {{name}}'s wardrobe to build this look.",
+    "itemsTip": "Mix pieces {{name}} may not have thought of wearing together.",
+    "pickerTitle": "Add items from {{name}}'s wardrobe",
+    "searchItems": "Search {{name}}'s items",
+    "noItemsInWardrobe": "{{name}} has no items you can see yet.",
+    "lookDetailsDesc": "Give your look a name {{name}} will love, and a little context.",
+    "moderationTitle": "{{name}} has the last word",
+    "moderationText": "Your look waits for {{name}}'s approval. Once accepted, it joins {{name}}'s looks.",
+    "statusReady": "Everything looks good. Ready to send it to {{name}}.",
+    "send": "Send to {{name}}",
+    "sending": "Sending…",
+    "sent": "Your look was sent to {{name}}",
+    "sentDescription": "It is waiting for {{name}}'s approval.",
+    "sendFailed": "Your look could not be sent. Please try again.",
+    "note": "A note for {{name}} (optional)",
+    "notePlaceholder": "Why this look, how to wear it…"
+  },
   "lookDetail": {
     "editLook": "Edit look",
     "editPhoto": "Edit photo",
@@ -415,7 +731,6 @@
     "category": "Category",
     "season": "Season",
     "created": "Created on",
-    "statusVisibility": "Status & visibility",
     "visibility": "Visibility",
     "organisation": "Organisation",
     "public": "Public",
@@ -428,12 +743,987 @@
     "noItems": "No wardrobe items are linked to this look yet.",
     "editItems": "Edit items",
     "addItems": "Add items",
-    "remove": "Remove",
     "ctaTitle": "Keep the inspiration going.",
     "ctaText": "Mix your favourite pieces into a new outfit.",
     "save": "Save",
     "cancel": "Cancel",
     "titleRequired": "Please give this look a title",
-    "sharedBy": "Shared with you by {{userName}}"
+    "sharedBy": "Shared with you by {{userName}}",
+    "styledBy": "Styled by",
+    "formerMember": "A former member",
+    "aboutLook": "About this look",
+    "stylistNote": "Note",
+    "reposts": "Reposted on",
+    "repostsCount_one": "{{count}} moodboard",
+    "repostsCount_other": "{{count}} moodboards",
+    "repostsFailed": "Who reposted it could not be loaded"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account, display preferences, privacy and notifications.",
+    "account": "Account",
+    "username": "Username",
+    "name": "Name",
+    "nameUpdated": "Your name has been updated.",
+    "email": "Email",
+    "password": "Password",
+    "passwordDescription": "We will email you a link to choose a new password",
+    "sendResetLink": "Send reset link",
+    "change": "Change",
+    "display": "Display",
+    "help": "Help",
+    "tooltips": {
+      "theme": "Light or dark display. With System, Rewaer follows the setting of your computer or phone, and switches automatically when it changes.",
+      "username": "Your username is your public name on Rewaer: it is part of the address of your profile (/user/your-username) and of your public looks and items pages, so changing it changes these links. You can only change it a limited number of times.",
+      "name": "Your first name is shown on your profile and in your messages. Your last name is only shown if you turn on the matching setting in the Privacy section.",
+      "wardrobe": "The clothing categories offered when you add or edit an item, and their names, depend on this choice.",
+      "displayArchived": "Archived looks and items are set aside, not deleted. When this is on, they still appear on your own Looks and Items pages (and in the missing-info reminder). They are never shown on your profile, whatever this setting.",
+      "hidePrivate": "Private looks and items are always hidden from other users. By default your own Looks and Items pages show them; turn this on to hide them when you open those pages. You can still show them with the filter there.",
+      "showLookItemGrid": "A look card can show the photo of the look, or a grid of the pictures of the items it is made of. This chooses which one is shown first: you can still switch on each card.",
+      "showMissingInfo": "Looks and items missing useful information get a badge on their card, and your Looks and Items pages show a reminder banner. For looks: category and season. For items: category, brand, size, colours and pattern. Turn this off to hide these reminders.",
+      "showLastSeenOnline": "Other users see on your profile when you were last active on Rewaer. Turn this off to hide it.",
+      "showLastName": "When this is on, your last name is shown after your first name on your profile and in your conversations. When it is off, only your first name is shown (or your username if you have no first name).",
+      "hideProfilToStrangers": "When this is on, people who are not your friends, including visitors who are not logged in, only see your name and avatar on your profile: your looks, items, moodboard and network are hidden from them. They also can't find you when they start a new conversation from their messages. Your friends still see your profile as usual, and can still find you there.",
+      "hideLooksToStrangers": "When this is on, people who are not your friends no longer find your looks when they search on Rewaer. Your friends still find them, and your looks stay visible on your profile (unless you hide your account).",
+      "hideItemsToStrangers": "When this is on, people who are not your friends no longer find your items when they search on Rewaer. Your friends still find them, and your items stay visible on your profile (unless you hide your account).",
+      "showPrivateToFriends": "Your friends also see your private looks and items (on your profile and on your looks and items pages), and the private inspirations you added to your moodboard yourself. Everyone else still only sees what is public.",
+      "inspirationsFromFriendsOnly": "Other users can send you inspirations (a picture or a link) for your moodboard from your profile. When this is on, only your friends can: other users see a message instead.",
+      "looksFromFriendsOnly": "Other users will be able to put together looks for you out of your items, from your profile. When this is on, only your friends can: other users see a message instead.",
+      "profileLooksWithPictureOnly": "When this is on, looks that have no photo of their own (for example looks put together only from your items, shown as a patchwork of their pictures) are no longer shown on your profile and on your public looks page. They are also left out of the list of looks an item belongs to, and out of the number of looks on your profile. This applies to everyone who visits your profile, you included. The looks are not deleted: you still find all of them in your own Looks. Your items are not affected."
+    },
+    "wardrobe": "Wardrobe",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "language": "Language",
+    "privacy": "Privacy",
+    "privacyDescription": "Choose what other people can see about you",
+    "notifications": "Email notifications",
+    "dangerZone": "Danger zone",
+    "deleteAccountDescription": "Your account will be archived, then deleted after 30 days unless you log in again.",
+    "blockedUsers": "Blocked users",
+    "blockedUsersDescription": "These users can't see your looks and items, follow you or send you friend requests.",
+    "noBlockedUsers": "You haven't blocked anyone. You can block a user from their profile.",
+    "deletedUser": "Deleted account",
+    "privacyLegal": "Privacy and legal",
+    "privacyLegalDescription": "How we handle your data, the terms of use and who runs rewaer."
+  },
+  "search": {
+    "placeholder": "Search for people, items or looks",
+    "all": "All",
+    "users": "People",
+    "items": "Items",
+    "looks": "Looks",
+    "startTyping": "Start typing to search. Press Enter to search everywhere in the titles.",
+    "noResults": "No results for “{{query}}”.",
+    "error": "The search failed. Please try again.",
+    "by": "by {{userName}}",
+    "private": "Private",
+    "archived": "Archived",
+    "shared": "Shared with you"
+  },
+  "report": {
+    "title": "Report @{{userName}}",
+    "intro": "Tell us why this user breaks the law or our rules. Your report is confidential: the reported user won't know who sent it. We review every report and may remove content or suspend the account.",
+    "reason": "Reason",
+    "reasonPlaceholder": "Select a reason",
+    "reasons": {
+      "illegalContent": "Illegal content",
+      "harassment": "Harassment or bullying",
+      "hateSpeech": "Hate speech or discrimination",
+      "violence": "Violence, threats or incitement",
+      "sexualContent": "Sexual or non-consensual intimate content",
+      "childSafety": "Child sexual abuse or endangerment of minors",
+      "impersonation": "Impersonation or identity theft",
+      "privacy": "Privacy violation (personal data shared without consent)",
+      "intellectualProperty": "Intellectual property infringement (copyright, trademark, counterfeit)",
+      "fraud": "Spam, scam or fraud",
+      "other": "Other"
+    },
+    "reasonsHint": {
+      "illegalContent": "Content that is illegal under the law of your country or of the EU.",
+      "harassment": "Repeated unwanted contact, insults, intimidation or humiliation.",
+      "hateSpeech": "Attacks based on origin, religion, gender, sexual orientation, disability or other protected characteristics.",
+      "violence": "Threats of violence, glorification of violence or incitement to commit violence.",
+      "sexualContent": "Explicit sexual content, or intimate images shared without the consent of the person shown.",
+      "childSafety": "Any content that sexualises or endangers minors. If a child is in immediate danger, also contact the police.",
+      "impersonation": "The account pretends to be you, someone else or an organisation.",
+      "privacy": "Address, phone number, photos or other personal data published without consent.",
+      "intellectualProperty": "Photos or content used without the rights holder's permission, or counterfeit goods.",
+      "fraud": "Fake offers, phishing, scam or unsolicited advertising.",
+      "other": "Anything else that breaks the law or our rules: please describe it precisely."
+    },
+    "details": "Explanation",
+    "detailsPlaceholder": "Explain what happened and where (e.g. which look or item, when). Be as precise as possible.",
+    "detailsTooShort": "Please write at least {{min}} characters.",
+    "goodFaith": "I confirm in good faith that the information in this report is accurate and complete.",
+    "alsoBlock": "Also block @{{userName}}",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Report sent",
+    "sentDescription": "Thank you. We will review your report as soon as possible.",
+    "alreadyReported": "You already reported this user. Your report is being reviewed.",
+    "failed": "The report could not be sent. Please try again."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Friend requests, followers and what happens with your items and looks.",
+    "unseen": "Unseen",
+    "seen": "Seen",
+    "markAllSeen": "Mark all as seen",
+    "loading": "Loading…",
+    "emptyTitle": "You're all caught up",
+    "emptyDescription": "New friend requests, followers, likes and shares will show up here.",
+    "delete": "Delete notification",
+    "deleteFailed": "The notification could not be deleted. Please try again.",
+    "accept": "Accept",
+    "accepted": "Accepted",
+    "followBack": "Follow back",
+    "followingBack": "Following",
+    "messages": {
+      "friendRequest": "sent you a friend request",
+      "newFollower": "started following you",
+      "mail": "sent you a message",
+      "newItem": "added a new item to their wardrobe",
+      "newLook": "added a new look to their wardrobe",
+      "itemShared": "shared an item with you",
+      "itemGiven": "gave you an item",
+      "itemLiked": "liked your item",
+      "lookLiked": "liked your look",
+      "newAvatar": "has a new profile picture",
+      "itemDisliked": "disliked your item",
+      "lookDisliked": "disliked your look",
+      "friendAccepted": "accepted your friend request",
+      "default": "has something new for you",
+      "inspirationReceived": "sent you an inspiration",
+      "inspirationReposted": "added your inspiration to their moodboard",
+      "lookSuggested": "created a look for you",
+      "lookSuggestionAccepted": "accepted the look you created",
+      "lookSavedToMoodboard": "saved your look to their moodboard"
+    }
+  },
+  "errors": {
+    "offlineBanner": {
+      "title": "You're offline.",
+      "text": "Some things won't load until you're back online."
+    },
+    "tryAgain": "Try again",
+    "logIn": "Log in",
+    "goHome": "Back to home",
+    "details": "Details",
+    "offline": {
+      "title": "No internet connection",
+      "description": "You seem to be offline. Check your connection; we will try again as soon as you are back online."
+    },
+    "network": {
+      "title": "Server unreachable",
+      "description": "We couldn't reach the Rewaer server. Check your connection or try again in a moment."
+    },
+    "unauthorized": {
+      "title": "Not authorized",
+      "description": "Your session has expired or you are not logged in. Please log in again."
+    },
+    "forbidden": {
+      "title": "Access denied",
+      "description": "You don't have permission to see this."
+    },
+    "notFound": {
+      "title": "Not found",
+      "description": "What you are looking for doesn't exist or has been removed."
+    },
+    "server": {
+      "title": "Server error",
+      "description": "Something went wrong on our side. Please try again in a moment."
+    },
+    "unknown": {
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred. Please try again."
+    }
+  },
+  "notFound": {
+    "text": "This page doesn't exist."
+  },
+  "maintenance": {
+    "title": "Offline for maintenance",
+    "text": "Rewaer is getting a few alterations. We will be back shortly.",
+    "thanks": "Thank you for your patience.",
+    "adminLogin": "Admin login",
+    "adminBanner": "Maintenance mode is on: the app is offline for everybody but you.",
+    "adminBannerLink": "Manage it in Admin › Danger",
+    "back": "Back"
+  },
+  "inbox": {
+    "title": "Messages",
+    "subtitle": "Your conversations with your friends and the people you meet on Rewaer.",
+    "emptyTitle": "No messages yet",
+    "emptyDescription": "Start a conversation with the “New message” button, or from someone's profile: it will show up here.",
+    "new": {
+      "button": "New message",
+      "title": "New message",
+      "placeholder": "Search a friend or a user",
+      "hint": "Type a username or a first name. Your friends come first. People who hide their account from strangers can't be found here.",
+      "noResults": "Nobody you can write to matches “{{query}}”.",
+      "error": "The search failed. Please try again.",
+      "friend": "Friend",
+      "request": "Message request"
+    },
+    "select": "Select a conversation to read it.",
+    "requests": "Message requests",
+    "conversations": "Conversations",
+    "you": "You",
+    "unreadCount": "{{count}} unread",
+    "waitingShort": "Waiting to be accepted",
+    "back": "Back to the conversations",
+    "startConversation": "Say hello to @{{userName}}!",
+    "removePreview": "Remove the preview",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "accept": "Accept",
+    "refuseAndBlock": "Refuse and block",
+    "requestDescription": "@{{userName}} is not your friend and wants to send you a message. Accept it to read and answer, or refuse it and block this user.",
+    "refuseConfirmTitle": "Refuse the message and block @{{userName}}?",
+    "refuseConfirmDescription": "The conversation will be deleted and this user won't be able to write to you, see your profile or add you as a friend anymore. You can unblock them in your settings.",
+    "waiting": "@{{userName}} is not your friend: your message will be delivered once they accept it.",
+    "firstMessageIsRequest": "@{{userName}} is not your friend: your first message will be sent as a request they have to accept.",
+    "cantWrite": "You can't write to this user.",
+    "cantWriteToYourself": "You can't write to yourself.",
+    "archive": "Archive this conversation",
+    "archiveShort": "Archive",
+    "archived": "Archived",
+    "archivedShort": "Archived",
+    "archiveConfirmTitle": "Archive the conversation with @{{userName}}?",
+    "archiveConfirmDescription": "It will stay readable for both of you, but nobody can write in it anymore. To write again, start a new conversation: if you are not friends, it will be a request to accept again.",
+    "archivedNotice": "This conversation is archived: nobody can write in it anymore.",
+    "archivedByYou": "You archived this conversation.",
+    "archivedBy": "@{{userName}} archived this conversation.",
+    "emojis": {
+      "open": "Emojis",
+      "favorites": "Your favorites",
+      "smileys": "Smileys",
+      "gestures": "Gestures",
+      "hearts": "Hearts",
+      "fashion": "Fashion",
+      "nature": "Nature",
+      "celebration": "Celebration"
+    },
+    "contact": {
+      "title": "Contact",
+      "pageSubtitle": "A question, an idea, a problem? Write to the rewaer team.",
+      "subtitle": "The rewaer team",
+      "intro": "A question, an idea, a problem? Write to us: we read every message.",
+      "notice": "The rewaer team reads every message and answers here, usually within a few days.",
+      "visitorNotice": "Leave your name and email: we will answer you by email.",
+      "sentByEmail": "Thanks, your message was sent! We will answer you by email.",
+      "name": "Your name",
+      "email": "Your email",
+      "resolved": "The rewaer team marked this conversation as resolved.",
+      "resolvedShort": "Resolved",
+      "resolvedNotice": "This conversation is resolved: you can't write in it anymore."
+    }
+  },
+  "info": {
+    "title": "About Rewaer",
+    "subtitle": "Rewaer is a simple app to organise your wardrobe, built around one idea: wearing again what you already own, with a little help from your friends.",
+    "principle": "The most sustainable piece of clothing is the one already hanging in your wardrobe.",
+    "why": {
+      "title": "Why Rewaer?",
+      "text1": "“I have nothing to wear!” Most of us say it in front of a full wardrobe. Pieces get forgotten at the back of a drawer, and buying something new feels easier than finding a new way to wear what we have. Yet fashion is one of the most polluting industries in the world, and every garment that gets worn again is one that doesn't need to be made.",
+      "text2": "Rewaer helps you see your wardrobe as a whole again: what you own, what you love wearing together, and what you have not thought of combining yet. Without buying anything, you rediscover your own clothes, and they start to feel new again."
+    },
+    "how": {
+      "title": "How it works",
+      "intro": "Your wardrobe lives in two places: your items, the pieces you own, and your looks, the outfits you put together with them.",
+      "items": {
+        "title": "Add your items",
+        "text": "Take a picture of each piece. Crop it, remove the background, then add its category, brand, size, colours, material and even where you store it. Quick edit helps you complete everything in a few minutes.",
+        "link": "Go to your items"
+      },
+      "looks": {
+        "title": "Create looks",
+        "text": "Save the outfits you love: start from a photo of what you are wearing, or pick pieces from your wardrobe. Tag them with a category and a season to find the right look again when you need it.",
+        "link": "Go to your looks"
+      },
+      "moodboard": {
+        "title": "Collect inspiration",
+        "text": "Seen an outfit you like? Save the picture on your moodboard, with a link and a note. Then try to recreate it with the pieces you already own rather than buying them.",
+        "link": "Open your moodboard"
+      },
+      "rediscover": {
+        "title": "Rediscover what you own",
+        "text": "Search your wardrobe to find that piece you had forgotten about. From any item, start a new look around it, and from any look, see exactly which items it is made of.",
+        "link": "Search your wardrobe"
+      }
+    },
+    "social": {
+      "title": "Better together",
+      "intro": "Rewaer is also a small social network, made to wear more of what already exists: your friends can inspire you, style you and share their wardrobe with you, and you can do the same for them.",
+      "friends": {
+        "title": "Friends and followers",
+        "text": "Add friends and follow the people whose style you like. Friends get closer access: you choose whether they can see your private looks and items too. You can like their looks and write to them."
+      },
+      "share": {
+        "title": "Share your wardrobe",
+        "text": "Share an item with the friends of your choice. They can use it in their own looks, and borrow it in real life: mark it as lent and you'll always know where it is. Two wardrobes, twice the possibilities."
+      },
+      "inspire": {
+        "title": "Inspire each other",
+        "text": "Send a friend a picture of a look you think would suit them, with a link or a note. It lands on their moodboard, ready to be recreated with what they already own."
+      },
+      "style": {
+        "title": "Style your friends",
+        "text": "Put together a look for a friend using the items in their own wardrobe, and help them see their clothes with new eyes."
+      }
+    },
+    "privacy": {
+      "title": "You decide who sees what",
+      "text": "Every item and look can be public or private. Hide your looks and items from search results, make your profile visible to friends only, and block or report anyone who bothers you.",
+      "link": "Edit your settings"
+    },
+    "status": {
+      "title": "Give your clothes a second life",
+      "text": "Keep track of what happens to each piece: available, lent, for sale, sold. Archived items stay in your history without cluttering your wardrobe."
+    },
+    "contact": {
+      "title": "Questions or ideas?",
+      "text": "Rewaer is a small, independent project and it keeps growing with your feedback. Tell us what you would like to see, or what doesn't work."
+    },
+    "comingSoon": "Coming soon"
+  },
+  "inspirationLinks": {
+    "itemsAndLooks": "Items & looks",
+    "linkItemsAndLooks": "Link items & looks",
+    "pickerTitle": "Link items & looks to this inspiration",
+    "pickTheirItems": "Pick {{name}}'s items",
+    "items": "Items",
+    "looks": "Looks",
+    "searchItems": "Search items",
+    "searchLooks": "Search looks",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "noItems": "No items to link.",
+    "noLooks": "No looks to link.",
+    "noMatch": "Nothing matches your search.",
+    "done": "Done",
+    "remove": "Remove {{title}}",
+    "untitled": "Untitled",
+    "untitledItem": "Untitled item",
+    "untitledLook": "Untitled look",
+    "linkedTo": "Linked items & looks",
+    "edit": "Link item/look",
+    "item": "Item",
+    "look": "Look"
+  },
+  "userWardrobe": {
+    "userItems": "{{name}}'s items",
+    "userLooks": "{{name}}'s looks",
+    "itemsTagline": "Their wardrobe.",
+    "looksTagline": "Their looks.",
+    "noPublicItems": "{{name}} has no item to show yet.",
+    "noPublicLooks": "{{name}} has no look to show yet.",
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_other": "{{count}} items",
+    "looksCount_one": "{{count}} look",
+    "looksCount_other": "{{count}} looks"
+  },
+  "userPage": {
+    "profile": "{{name}}'s profile"
+  },
+  "elementViewer": {
+    "openLook": "Open the look",
+    "openItem": "Open the item",
+    "previousLook": "Previous look",
+    "nextLook": "Next look",
+    "previousItem": "Previous item",
+    "nextItem": "Next item",
+    "itemsOfLook": "Items of this look",
+    "looksOfItem": "In these looks",
+    "inspirationsOfItem": "Linked inspirations",
+    "untitledInspiration": "Inspiration",
+    "saveLookDonePrefix": "Saved to ",
+    "saveLookDoneLink": "your moodboard",
+    "saveLookDoneSuffix": "",
+    "saveLookFailed": "The look could not be saved to your moodboard",
+    "saveLook": "Save to my moodboard",
+    "lookSaved": "On your moodboard"
+  },
+  "assistant": {
+    "title": "Assistant",
+    "tagline": "New looks put together on the fly, out of your own wardrobe. Tell the assistant what you are after.",
+    "settings": "What should the assistant look for?",
+    "focusLabel": "Put forward",
+    "focus": {
+      "forgotten": "Forgotten items",
+      "favorites": "Favorites",
+      "balanced": "Everything"
+    },
+    "seasonLabel": "Season",
+    "anySeason": "Any",
+    "colorLabel": "Colors",
+    "colorMood": {
+      "any": "Any",
+      "neutral": "Neutral",
+      "colorful": "Colorful"
+    },
+    "anchorLabel": "Build around",
+    "anchorPlaceholder": "Any item",
+    "newIdeas": "New ideas",
+    "unusedItems_one": "{{count}} item in no look yet",
+    "unusedItems_other": "{{count}} items in no look yet",
+    "favoriteItems_one": "{{count}} favorite",
+    "favoriteItems_other": "{{count}} favorites",
+    "untitledItem": "Untitled item",
+    "titleLabel": "Name of the look",
+    "save": "Save as look",
+    "dismiss": "Skip",
+    "saved": "Saved",
+    "viewLooks": "See my looks",
+    "lookSaved": "The look was added to your looks.",
+    "emptyTitle": "Not enough items yet",
+    "emptyText": "The assistant needs at least a top and a bottom, or a dress, with a category, to put a look together.",
+    "noMoreTitle": "No more ideas with these settings",
+    "noMoreText": "Try other settings, or ask for new ideas.",
+    "uncategorized_one": "{{count}} item has no category: the assistant can't use it.",
+    "uncategorized_other": "{{count}} items have no category: the assistant can't use them.",
+    "tagThem": "Tag them",
+    "colorWords": {
+      "C1": "Ivory",
+      "C2": "Midnight",
+      "C3": "Cherry",
+      "C4": "Forest",
+      "C5": "Ocean",
+      "C6": "Sunshine",
+      "C7": "Tangerine",
+      "C8": "Petal",
+      "C9": "Cocoa",
+      "C10": "Smoke",
+      "C11": "Golden",
+      "C12": "Rainbow"
+    },
+    "names": {
+      "casual": {
+        "withColor": [
+          "{{color}} Stroll",
+          "{{color}} Weekend",
+          "{{color}} Getaway",
+          "{{color}} City Walk"
+        ],
+        "plain": ["Easy Sunday", "Off Duty", "Saturday Market", "Everyday Hero"]
+      },
+      "evening": {
+        "withColor": [
+          "{{color}} Soirée",
+          "{{color}} Night Out",
+          "{{color}} Rendezvous"
+        ],
+        "plain": ["Dinner Date", "After Dark", "Last Dance"]
+      },
+      "layered": {
+        "withColor": [
+          "{{color}} Layers",
+          "{{color}} Commute",
+          "{{color}} Downtown"
+        ],
+        "plain": ["Urban Explorer", "Layer Up", "Rush Hour"]
+      },
+      "summer": {
+        "withColor": [
+          "{{color}} Summer",
+          "{{color}} Riviera",
+          "{{color}} Heatwave"
+        ],
+        "plain": ["Golden Hour", "Terrace Season", "Holiday Mood"]
+      },
+      "winter": {
+        "withColor": [
+          "{{color}} Frost",
+          "{{color}} Fireside",
+          "{{color}} Snowfall"
+        ],
+        "plain": ["Cozy Layers", "Hot Chocolate", "First Snow"]
+      },
+      "between": {
+        "withColor": [
+          "{{color}} Breeze",
+          "{{color}} Drizzle",
+          "{{color}} Equinox"
+        ],
+        "plain": ["Falling Leaves", "Spring Awakening", "Sunny Spells"]
+      },
+      "rediscovered": {
+        "withColor": ["{{color}} Comeback"],
+        "plain": ["Second Chance", "Hidden Gems"]
+      }
+    }
+  },
+  "legal": {
+    "nav": {
+      "label": "Legal",
+      "impressum": "Legal notice",
+      "privacy": "Privacy",
+      "terms": "Terms of Service",
+      "contact": "Contact"
+    },
+    "lastUpdated": "Last updated: {{date}}",
+    "bindingVersion": "This translation is provided for your convenience. Only the German version is legally binding.",
+    "language": "Language",
+    "backHome": "Back to rewaer",
+    "close": "Close",
+    "impressum": {
+      "title": "Legal notice (Impressum)",
+      "intro": "Information about the provider of rewaer.",
+      "sections": [
+        {
+          "title": "Information pursuant to § 5 DDG",
+          "content": ["{{name}}\n{{street}}\n{{city}}\n{{country}}"]
+        },
+        {
+          "title": "Contact",
+          "content": ["Email: {{email}}\nContact form: {{contactUrl}}"]
+        },
+        {
+          "title": "Responsible for content pursuant to § 18 (2) MStV",
+          "content": ["{{name}}, address as above."]
+        },
+        {
+          "title": "Point of contact under the Digital Services Act",
+          "content": [
+            "Single point of contact for the authorities of the Member States, the European Commission and the European Board for Digital Services (Art. 11 DSA) and for users (Art. 12 DSA): {{email}}. You can write to us in German, English or French."
+          ]
+        },
+        {
+          "title": "Reporting illegal content",
+          "content": [
+            "If you find content on rewaer that you believe is illegal or breaks our Terms of Service, please use the “Report” function on the user’s profile or write to {{email}}. Your notice should include:",
+            [
+              "the exact location (e.g. the URL of the profile, look, item or inspiration),",
+              "an explanation of why the content is illegal or breaks the Terms of Service,",
+              "your name and email address (except for content that may depict child sexual abuse),",
+              "a statement that you believe in good faith that the information in your notice is accurate and complete."
+            ],
+            "We handle notices in a timely, diligent and objective manner and inform you of our decision."
+          ]
+        },
+        {
+          "title": "Consumer dispute resolution",
+          "content": [
+            "We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board."
+          ]
+        },
+        {
+          "title": "Liability for content",
+          "content": [
+            "The content of this website was created with great care. However, we cannot guarantee that it is accurate, complete or up to date.",
+            "Photos, texts, comments, messages, links and any other content that users post on rewaer is third-party information that we merely store on behalf of those users. The users who post it are solely responsible for it; it does not reflect our opinion and we do not adopt it as our own. As a hosting service provider we are not obliged under Articles 6 and 8 of Regulation (EU) 2022/2065 (Digital Services Act) to monitor this information or to actively look for facts indicating illegal activity. As soon as we gain actual knowledge of illegal content, we remove it or disable access to it without delay."
+          ]
+        },
+        {
+          "title": "Liability for links",
+          "content": [
+            "rewaer contains links to external third-party websites, in particular links that users share in inspirations or messages. We have no influence over the content of those websites; their respective providers or operators are always responsible for it. Permanent monitoring of linked pages is not reasonable without concrete indications of an infringement. If we become aware of an infringement, we remove the link concerned immediately."
+          ]
+        },
+        {
+          "title": "Copyright",
+          "content": [
+            "The content and works we created on this website (design, logo, texts, software) are subject to German copyright law. Copying, editing, distributing or any other use beyond the limits of copyright law requires our written consent. The rights to content posted by users remain with their respective rights holders. If you notice a copyright infringement, please let us know at {{email}}."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "Protecting your data matters to us. This policy explains which personal data we process when you use rewaer, why we do so and what rights you have. rewaer shows no ads, uses no tracking or analytics tools and never sells data.",
+      "sections": [
+        {
+          "title": "1. Controller",
+          "content": [
+            "The controller within the meaning of the General Data Protection Regulation (GDPR) is:",
+            "{{name}}\n{{street}}\n{{city}}\n{{country}}\nEmail: {{email}}",
+            "We have not appointed a data protection officer, as we are not legally required to do so. For any question about data protection, contact us at {{email}}."
+          ]
+        },
+        {
+          "title": "2. Visiting the website and server logs",
+          "content": [
+            "When you visit rewaer, our hosting provider automatically processes data sent by your browser: IP address, date and time of the request, requested address, HTTP status code, amount of data transferred, referrer, and browser and operating system (user agent).",
+            "This data is technically required to deliver the website to you and to keep the service stable and secure (defending against attacks, analysing errors). The legal basis is Art. 6(1)(f) GDPR; our legitimate interest is the secure and reliable operation of the service. Log data is only kept for a short time and then deleted automatically. It is not combined with other data."
+          ]
+        },
+        {
+          "title": "3. Your account",
+          "content": [
+            "To register, we need your first name, last name, a username, your email address and a password. We only store your password as a cryptographic hash, never in plain text. We also store your language, your profile, privacy and email settings, optional details such as gender and profile picture, and the time of your last activity.",
+            "The legal basis is Art. 6(1)(b) GDPR (performance of the user agreement). Without this data we cannot create an account for you. It is kept until you delete your account.",
+            "To prevent automated sign-ups, the sign-up form contains a field that is invisible to humans. If it is filled in, we store the IP address and the value entered in order to detect and prevent abuse (Art. 6(1)(f) GDPR)."
+          ]
+        },
+        {
+          "title": "4. Your content",
+          "content": [
+            "When you use rewaer, we process the content you add: photos and descriptions of your clothes, looks, inspirations and links in your moodboard, comments, likes, friendships, followers, blocks and your messages. The legal basis is Art. 6(1)(b) GDPR.",
+            "You decide who can see your content through your settings. Content shared publicly or with friends, your username and your profile picture are visible to other users.",
+            "Uploaded pictures are resized and processed on our server. Before a picture is stored, we remove the metadata embedded in it (EXIF, XMP, IPTC), such as location or camera data. Private pictures are only delivered through links that expire after a short time.",
+            "Please do not upload photos of other people without their consent, and do not share special categories of personal data (e.g. health data)."
+          ]
+        },
+        {
+          "title": "5. Messages, contact and link previews",
+          "content": [
+            "We store messages to deliver them and to show you your conversation history (Art. 6(1)(b) GDPR). Messages are encrypted in transit but not end-to-end encrypted. We only look at messages where this is necessary to handle a report, to prevent abuse or to comply with a legal obligation.",
+            "When you write to “rewaer” through the contact link, your message goes to the rewaer team, not to another user. We store it, together with your account or, if you are not logged in, the name and email address you give, in order to answer you (Art. 6(1)(b) and (f) GDPR). We delete these messages once they are no longer needed to handle your request. To prevent abuse, we briefly count in memory how many messages come from one IP address; the address is not stored. The form for visitors contains the same invisible anti-bot field as the sign-up form (see section 3).",
+            "If a message contains a link, our server fetches the linked page to show its title, description and preview picture. The linked website only learns the address of our server. Your browser, however, loads the preview picture directly from the linked website, which sends your IP address to its operator. The legal basis is Art. 6(1)(f) GDPR; our legitimate interest is displaying shared links conveniently."
+          ]
+        },
+        {
+          "title": "6. Image search and links to other websites",
+          "content": [
+            "On the page of an item, you can search the web for similar pictures with Google Lens. Only when you tap this link, your browser opens Google Lens with the address of the picture, and Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland) loads the picture. Google also receives your IP address and the usual data of your browser. The link is not offered for private items. Google processes this data under its own responsibility; its privacy policy applies (policies.google.com/privacy). The legal basis is Art. 6(1)(b) GDPR, as you request this search yourself.",
+            "When you open a link to another website, for example in an inspiration or a message, that website is loaded directly from its operator, who receives your IP address and the data of your browser. The operator of that website is responsible for this processing."
+          ]
+        },
+        {
+          "title": "7. Emails",
+          "content": [
+            "We send you emails to confirm your email address, to reset your password and about important changes (Art. 6(1)(b) GDPR). We only send notifications, for example about new friend requests or messages, according to your email settings, where you can turn them off at any time (Art. 6(1)(b) and (f) GDPR)."
+          ]
+        },
+        {
+          "title": "8. Reports and moderation",
+          "content": [
+            "When you report a user, we store your report (reason, description, reported user) together with your account. The reported person is not told who reported them unless we are legally required to disclose it. We process reports and the data of the reported person to review and act on illegal content and breaches of our Terms of Service. The legal bases are Art. 6(1)(c) GDPR in conjunction with the Digital Services Act and Art. 6(1)(f) GDPR (protecting our users and our service). We keep reports for as long as necessary to handle them, for documentation, or to establish, exercise or defend legal claims."
+          ]
+        },
+        {
+          "title": "9. Cookies and local storage",
+          "content": [
+            "rewaer only uses strictly necessary storage:",
+            [
+              "a session cookie (“session”) that keeps you logged in. Scripts cannot read it (httpOnly), and it is deleted when you close your browser or, if you choose “Remember me”, after 30 days;",
+              "entries in your browser’s local storage (localStorage) for your language and display preferences."
+            ],
+            "This storage is strictly necessary to provide the service you have explicitly requested and therefore does not require consent (§ 25(2) no. 2 TDDDG). Further processing is based on Art. 6(1)(b) and (f) GDPR. We use no tracking, analytics or advertising cookies, and we do not embed third-party content such as web fonts or social media plugins."
+          ]
+        },
+        {
+          "title": "10. The iPhone app",
+          "content": [
+            "You can also use rewaer as an app for iPhone. The app offers the same service and processes the same data as described in this policy, with the following additions:",
+            [
+              "Camera and photos: the app only accesses your camera or photo library when you choose to add a picture, and only once you have allowed it in iOS. Only the picture you take or pick is uploaded. You can withdraw access at any time in the iOS settings.",
+              "Login: instead of a cookie, the app keeps a login token on your device so that you stay logged in. It is deleted when you log out.",
+              "Links to other websites open in Safari, within the app or in the Safari app. Apple’s privacy policy applies to your use of Safari.",
+              "The app contains no advertising, tracking or analytics tools and does not use the advertising identifier of your device."
+            ],
+            "Storing and reading this data on your device is strictly necessary for the service you request (§ 25(2) no. 2 TDDDG); access to the camera and photos also requires your permission in iOS. Further processing is based on Art. 6(1)(b) GDPR.",
+            "You download the app from Apple’s App Store. Apple processes the data needed for this (e.g. your Apple account and the download) under its own responsibility; we do not receive any data that identifies you. If you have agreed in your device settings to share analytics data with app developers, Apple provides us with crash reports and statistics that do not identify you."
+          ]
+        },
+        {
+          "title": "11. Recipients and service providers",
+          "content": [
+            "We use the following service providers as processors to run rewaer, with whom we have concluded agreements under Art. 28 GDPR:",
+            [
+              "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, USA): hosting of the application and the database;",
+              "Amazon Web Services EMEA SARL (38 Avenue John F. Kennedy, L-1855 Luxembourg): storage of pictures and backups in data centres in Frankfurt am Main;",
+              "Twilio Inc. / SendGrid (101 Spear Street, San Francisco, CA 94105, USA): sending emails."
+            ],
+            "Where data is transferred to the USA, we rely on the European Commission’s adequacy decision for the EU-US Data Privacy Framework (Art. 45 GDPR), under which these companies are certified, and additionally on the European Commission’s standard contractual clauses (Art. 46(2)(c) GDPR).",
+            "Beyond that, we only share your data when you initiate it yourself (e.g. by sharing content with other users) or when we are legally required to, for example towards law enforcement authorities."
+          ]
+        },
+        {
+          "title": "12. Retention and deletion",
+          "content": [
+            "We keep your data for as long as your account exists. You can delete individual content at any time and delete your account in the settings. Your account is then deactivated first: other users no longer see it, and you can restore it by logging in again within 30 days. After that, we permanently delete your account and your content. Once your account is deleted, we delete your data unless we are legally required to keep it or need it to establish, exercise or defend legal claims. Backups are overwritten as part of their regular rotation."
+          ]
+        },
+        {
+          "title": "13. Your rights",
+          "content": [
+            "Regarding your personal data, you have the right to:",
+            [
+              "access (Art. 15 GDPR),",
+              "rectification (Art. 16 GDPR),",
+              "erasure (Art. 17 GDPR),",
+              "restriction of processing (Art. 18 GDPR),",
+              "data portability (Art. 20 GDPR),",
+              "withdraw any consent you have given, with effect for the future (Art. 7(3) GDPR)."
+            ],
+            "Right to object: where we process data on the basis of Art. 6(1)(f) GDPR, you may object to the processing at any time on grounds relating to your particular situation (Art. 21 GDPR).",
+            "To exercise your rights, an email to {{email}} is enough. You also have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR), in particular in the Member State of your habitual residence, place of work or place of the alleged infringement."
+          ]
+        },
+        {
+          "title": "14. Minimum age",
+          "content": [
+            "rewaer is intended for people aged 16 and over. We do not knowingly process data of children under 16. If we learn of it, we delete the account concerned."
+          ]
+        },
+        {
+          "title": "15. No automated decision-making",
+          "content": [
+            "We do not make automated decisions within the meaning of Art. 22 GDPR and we do not build profiles for advertising. The look assistant puts together suggestions from your own items entirely in your browser."
+          ]
+        },
+        {
+          "title": "16. Data security",
+          "content": [
+            "Connections to rewaer are encrypted with TLS. Passwords are only stored as hashes, and private pictures are only delivered through expiring links. We continuously adapt our technical and organisational measures to the state of the art."
+          ]
+        },
+        {
+          "title": "17. Changes to this policy",
+          "content": [
+            "We update this policy when our service or the law changes. The version published here applies."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "intro": "These Terms of Service govern the use of rewaer. Please read them carefully: by signing up, you agree to them.",
+      "sections": [
+        {
+          "title": "1. Provider and scope",
+          "content": [
+            "rewaer is operated by {{name}}, {{street}}, {{city}}, {{country}} (“we”). These terms apply to all users of the rewaer website and app (the “Service”). Users’ own terms do not apply."
+          ]
+        },
+        {
+          "title": "2. The Service",
+          "content": [
+            "rewaer is a free service that lets you catalogue your clothes, put together looks, collect inspirations in a moodboard and connect with other users.",
+            "There is no entitlement to use the Service or any particular feature. We may develop the Service at any time, change, limit or discontinue features, and interrupt the Service temporarily, for example for maintenance. We strive for high availability but do not guarantee it. We will give at least 30 days’ notice before discontinuing the Service as a whole, so that you can save your content.",
+            "rewaer is not a storage or backup service. Please keep your own copies of any photos and content that matter to you."
+          ]
+        },
+        {
+          "title": "3. Registration and account",
+          "content": [
+            "You must be at least 16 years old to use rewaer. Each person may only create one account. The information you give when signing up must be true and complete, and you must keep it up to date.",
+            "You are responsible for keeping your password secret and may not let others use your account. If you suspect misuse of your account, please tell us immediately. You are responsible for actions taken through your account to the extent you are at fault.",
+            "A username must not infringe the rights of others, be misleading (e.g. impersonate another person, a brand or rewaer itself) or be offensive."
+          ]
+        },
+        {
+          "title": "4. Your content and your responsibility",
+          "content": [
+            "You alone are responsible for all content you post on rewaer (photos, texts, comments, messages, links and any other content). We do not review content before it is published and we do not adopt it as our own.",
+            "You confirm that you hold all rights required for the content you post and that anyone recognisable in your photos has agreed to its publication. This applies in particular to pictures from the internet that you save as inspiration: save them as a link where possible, or only where you are entitled to.",
+            "You grant us a simple (non-exclusive), free, worldwide, non-transferable right to store your content, process it technically (e.g. resize, rotate or crop it), copy it and make it available to other users according to your visibility settings, to the extent necessary to operate the Service. This right ends as soon as you delete the content or your account, except for content that other users have taken over with your consent (e.g. shared looks) and for backups until they are routinely overwritten. All other rights remain with you."
+          ]
+        },
+        {
+          "title": "5. Prohibited content and rules of conduct",
+          "content": [
+            "You may not post or spread content, or behave in a way, that",
+            [
+              "breaks applicable law, in particular constitutes or incites a criminal offence;",
+              "infringes copyright, trademarks, personality rights or other rights of third parties, in particular the right to one’s own image;",
+              "is insulting, defamatory, threatening, harassing or discriminatory, or incites hatred or violence;",
+              "is pornographic or sexually explicit, or endangers minors in any way;",
+              "discloses other people’s personal data without their consent;",
+              "contains advertising, spam, chain letters or commercial offers without our prior consent;",
+              "contains or links to malware, phishing or fraudulent content;",
+              "impersonates other people, brands or rewaer."
+            ],
+            "You also may not disrupt or overload the Service, circumvent security measures, extract data or content automatically (scraping, bots), use other people’s accounts or misuse features of the Service, for example by submitting manifestly unfounded reports."
+          ]
+        },
+        {
+          "title": "6. Reports, moderation and measures",
+          "content": [
+            "You can report content or users you believe to be illegal or in breach of these terms through the report function or by email to {{email}}. We review reports in a timely, diligent and objective manner and inform the reporting person of our decision.",
+            "Where there are concrete indications of a breach of applicable law or of these terms, we may, taking into account the legitimate interests of everyone involved and the severity of the breach, in particular: remove content or restrict its visibility, issue a warning, restrict features, or suspend the account temporarily or permanently. In case of serious breaches or a threat to life or safety, we may inform law enforcement authorities.",
+            "We give the persons concerned the reasons for our measures, insofar as we know their contact details and no legal reasons prevent it (Art. 17 DSA). You can appeal against a decision within six months by email to {{email}}; we will review it again, not solely by automated means. Your right to go to court or to a certified out-of-court dispute settlement body (Art. 21 DSA) remains unaffected.",
+            "Decisions about content are made by human review. We only use automated tools to fight spam (e.g. when signing up)."
+          ]
+        },
+        {
+          "title": "7. Indemnification",
+          "content": [
+            "If third parties assert claims against us for infringement of their rights by content you posted or by your other use of the Service, you shall indemnify us against those claims, including reasonable costs of legal defence. This does not apply where you are not responsible for the infringement. You shall support us as best you can in defending against such claims, in particular by providing the necessary information."
+          ]
+        },
+        {
+          "title": "8. Liability",
+          "content": [
+            "As rewaer is provided free of charge, we are only liable for intent and gross negligence.",
+            "In any case, we are liable without limitation for damage resulting from injury to life, body or health, for fraudulently concealed defects, under any guarantee we have given and under the German Product Liability Act.",
+            "We are not liable for content posted by users, for the conduct of other users or for the content of linked websites. Nor are we liable for the loss of data or content insofar as the damage results from you not having kept your own backup copy.",
+            "The above limitations of liability also apply in favour of our agents. Mandatory statutory consumer protection provisions remain unaffected."
+          ]
+        },
+        {
+          "title": "9. Term, termination and suspension",
+          "content": [
+            "The user agreement runs for an indefinite period. You can end it at any time without notice by deleting your account in the settings.",
+            "We may terminate the agreement with 30 days’ notice by email. Both parties’ right to terminate for good cause remains unaffected. Good cause for us exists in particular in the case of serious or repeated breaches of these terms or of applicable law."
+          ]
+        },
+        {
+          "title": "10. Changes to these terms",
+          "content": [
+            "We may change these terms where this is necessary because of changes in the law, case law or the development of the Service, and the change does not unreasonably disadvantage you. We will inform you of the changes by email or within the Service at least six weeks before they take effect. If you do not agree, you can end the agreement free of charge before they take effect. Material changes to the main features of the Service are only made with your explicit consent."
+          ]
+        },
+        {
+          "title": "11. Final provisions",
+          "content": [
+            "The law of the Federal Republic of Germany applies, excluding the UN Convention on Contracts for the International Sale of Goods. If you are a consumer habitually resident in another country, the mandatory consumer protection provisions of that country remain unaffected.",
+            "We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.",
+            "Should individual provisions of these terms be invalid, the validity of the remaining provisions remains unaffected; the statutory provisions take the place of the invalid provision.",
+            "These terms are available in German, English and French. In the event of any discrepancy, the German version prevails."
+          ]
+        }
+      ]
+    }
+  },
+  "emailPreferences": {
+    "title": "Email preferences",
+    "subtitle": "Choose which emails Rewaer sends to the account @{{userName}}. Changes are saved right away.",
+    "loading": "Loading your email preferences",
+    "unsubscribeTitle": "Unsubscribe",
+    "unsubscribeText": "Stop all notification and news emails in one click.",
+    "unsubscribeAll": "Unsubscribe from all emails",
+    "allOff": "Unsubscribed from all emails",
+    "unsubscribedTitle": "You are unsubscribed",
+    "unsubscribedText": "Rewaer will no longer send you notification or news emails. You can turn them back on below at any time.",
+    "chooseTitle": "Choose your emails",
+    "accountEmailsNote": "Emails you ask for yourself, such as a password reset or the confirmation of your email address, are always sent.",
+    "saveFailed": "Your email preferences could not be saved.",
+    "invalidTitle": "This link is not valid",
+    "invalidText": "It may be incomplete, or the email address of the account has changed. Log in to manage your email preferences in your settings.",
+    "openSettings": "Open my settings",
+    "loadFailedTitle": "Your email preferences could not be loaded",
+    "loadFailedText": "Something went wrong on our side or with your connection. Your link is fine: please try again in a moment.",
+    "tryAgain": "Try again",
+    "backToRewaer": "Back to Rewaer"
+  },
+  "help": {
+    "title": "Help & FAQ",
+    "subtitle": "Answers to the most common questions about Rewaer. Can't find what you are looking for? Write to us at the bottom of the page.",
+    "tocLabel": "Help topics",
+    "sections": {
+      "start": {
+        "title": "Getting started",
+        "what": {
+          "q": "What is Rewaer?",
+          "a": "Rewaer is a wardrobe app built around one idea: wearing again what you already own. You catalogue your items, put together looks with them, collect inspiration on your moodboard, and share your wardrobe with your friends."
+        },
+        "install": {
+          "q": "Can I install Rewaer on my phone?",
+          "a": "Yes. When your browser supports it, choose “Download App” in your account menu to add Rewaer to your home screen. If the option is not shown, Rewaer is already installed or your browser doesn't offer it: you can still add the page to your home screen from your browser's menu."
+        },
+        "language": {
+          "q": "How do I change the language?",
+          "a": "Rewaer is available in English, German and French. Choose your language in your settings, under Display."
+        },
+        "theme": {
+          "q": "Is there a dark mode?",
+          "a": "Yes. In your settings, under Display, choose Light, Dark or System. With System, Rewaer follows the setting of your computer or phone and switches automatically when it changes."
+        }
+      },
+      "wardrobe": {
+        "title": "Items, looks and moodboard",
+        "addItem": {
+          "q": "How do I add an item?",
+          "a": "Go to Items and add a new item with a picture of the piece. A plain background makes it easier to spot, and you can crop the picture or remove its background later. Then add its category, brand, size, colours, material and even where you store it."
+        },
+        "missingInfo": {
+          "q": "What does the missing info badge mean?",
+          "a": "Looks and items missing useful information get a badge on their card. For looks: category and season. For items: category, brand, size, colours and pattern. Quick edit helps you complete everything in a few minutes, and you can turn these reminders off in your settings."
+        },
+        "createLook": {
+          "q": "How do I create a look?",
+          "a": "Start from a photo of what you are wearing, or pick pieces from your wardrobe. Tag the look with a category and a season to find it again when you need it. From any item, you can also start a new look around it."
+        },
+        "archive": {
+          "q": "What is the difference between archiving and deleting?",
+          "a": "Archived looks and items are set aside, not deleted: they stay in your history without cluttering your wardrobe, and they are never shown on your profile. You can choose in your settings whether they still appear on your own Looks and Items pages. Deleting removes them for good."
+        },
+        "status": {
+          "q": "Can I keep track of what happens to an item?",
+          "a": "Yes. Give each item a status: available, lent, for sale or sold. When you lend a piece to a friend, mark it as lent and you'll always know where it is."
+        },
+        "moodboard": {
+          "q": "What is the moodboard for?",
+          "a": "Seen an outfit you like? Save the picture on your moodboard, with a link and a note. Then try to recreate it with the pieces you already own rather than buying them."
+        },
+        "assistant": {
+          "q": "What does the assistant do?",
+          "a": "The assistant puts together new looks on the fly, out of your own wardrobe. Tell it what you are after, for example forgotten items or your favourites, and the season."
+        }
+      },
+      "friends": {
+        "title": "Friends and sharing",
+        "friendsFollow": {
+          "q": "What is the difference between a friend and someone I follow?",
+          "a": "You can follow anyone whose style you like. Friends get closer access: you choose in your settings whether they can see your private looks and items too."
+        },
+        "shareItem": {
+          "q": "How do I share an item with a friend?",
+          "a": "Share an item with the friends of your choice. They can use it in their own looks, and borrow it in real life."
+        },
+        "inspiration": {
+          "q": "Can I send an inspiration to a friend?",
+          "a": "Yes. From their profile, send them a picture of a look you think would suit them, with a link or a note. It lands on their moodboard. Some users only accept inspirations from their friends."
+        },
+        "messages": {
+          "q": "How do I send a message?",
+          "a": "Open Messages from the envelope icon in the menu, or write to someone from their profile."
+        }
+      },
+      "privacy": {
+        "title": "Privacy and safety",
+        "visibility": {
+          "q": "Who can see my looks and items?",
+          "a": "Every item and look can be public or private. Private looks and items are always hidden from other users, unless you choose to show them to your friends."
+        },
+        "hideProfile": {
+          "q": "Can I hide my profile from people I don't know?",
+          "a": "Yes. In your privacy settings, you can hide your account from anyone who is not your friend: they then only see your name and avatar, and your looks, items, moodboard and network are hidden from them."
+        },
+        "hideSearch": {
+          "q": "Can I keep my looks and items out of search results?",
+          "a": "Yes. In your privacy settings, you can hide your looks, your items, or both from the search results of people who are not your friends. Your friends still find them."
+        },
+        "block": {
+          "q": "How do I block someone?",
+          "a": "Open their profile and choose Block. You will no longer be friends nor follow each other, and they won't be able to see your looks and items, follow you or send you a friend request. They are not notified. You can unblock them anytime in your settings."
+        },
+        "report": {
+          "q": "How do I report a user?",
+          "a": "Open their profile and choose Report, then tell us why. Your report is confidential: the reported user won't know who sent it. We review every report and may remove content or suspend the account."
+        }
+      },
+      "account": {
+        "title": "Your account",
+        "password": {
+          "q": "I forgot my password. What can I do?",
+          "a": "On the login page, choose “Forgot password?” and we will email you a link to choose a new one. When you are logged in, you can also ask for this link in your settings, under Account."
+        },
+        "username": {
+          "q": "Can I change my username?",
+          "a": "Yes, in your settings, but only a limited number of times. Your username is part of the address of your profile and of your public looks and items pages, so changing it changes these links."
+        },
+        "notifications": {
+          "q": "How do I choose which emails I get?",
+          "a": "Choose them in your settings, under Email notifications: for example when you get a friend request or a new message."
+        },
+        "deleteAccount": {
+          "q": "How do I delete my account?",
+          "a": "In your settings, under Danger zone. Your account is first archived, then deleted after 30 days unless you log in again."
+        }
+      }
+    },
+    "contact": {
+      "title": "Still need help?",
+      "text": "Didn't find your answer, or have an idea for Rewaer? Write to us, we read every message.",
+      "button": "Contact rewaer",
+      "email": "Or email us at"
+    },
+    "about": "Learn more about Rewaer"
   }
 }

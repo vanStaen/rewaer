@@ -1,0 +1,144 @@
+@import url("../Items/itemsTokens.less");
+
+// Full-width background, as on the info page. Visitors get no menu or
+// footer: their heights fall back to 0
+.legal__main {
+  width: 100%;
+  min-height: calc(100vh - var(--menuHeight, 0px) - var(--footerHeight, 0px));
+  background: @items-bg;
+}
+
+.legal {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 64px 48px;
+  color: @items-text;
+  text-align: left;
+  letter-spacing: normal;
+  overflow-wrap: break-word;
+
+  &__header {
+    margin-bottom: 32px;
+  }
+
+  &__title {
+    margin: 0;
+    color: @items-text;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  // The title, and the languages to read the page in on its right
+  &__titleRow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__languages {
+    display: flex;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    color: @items-text-muted;
+    font-size: 13px;
+    list-style: none;
+
+    li + li::before {
+      margin: 0 6px;
+      content: "|";
+      opacity: 0.5;
+    }
+  }
+
+  &__languageButton {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: @items-text;
+      text-decoration: underline;
+    }
+
+    &[aria-pressed="true"] {
+      color: @items-text;
+      font-weight: 600;
+    }
+  }
+
+  &__intro {
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  &__meta {
+    margin: 8px 0 0;
+    color: @items-text-muted;
+    font-size: 13px;
+  }
+
+  &__section {
+    margin-top: 28px;
+  }
+
+  &__sectionTitle {
+    margin: 0 0 8px;
+    color: @items-text;
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  &__paragraph {
+    margin: 0 0 10px;
+    font-size: 14px;
+    line-height: 1.7;
+    // Addresses are written on several lines
+    white-space: pre-line;
+  }
+
+  &__list {
+    margin: 0 0 10px;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid @items-border;
+    color: @items-text-muted;
+    font-size: 13px;
+  }
+
+  &__home {
+    color: @items-accent;
+
+    &:hover {
+      color: @items-accent-hover;
+    }
+  }
+}
+
+@media (width <= 800px) {
+  .legal {
+    padding: 20px 16px 32px;
+
+    &__title {
+      font-size: 24px;
+    }
+  }
+}

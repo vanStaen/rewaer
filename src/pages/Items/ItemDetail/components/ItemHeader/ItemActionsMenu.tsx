@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Dropdown, Modal, notification } from "antd";
 import type { MenuProps } from "antd";
 import {
@@ -6,17 +6,23 @@ import {
   EllipsisOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
+  GiftOutlined,
   HeartFilled,
   HeartOutlined,
   StopOutlined,
   UndoOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import { Item } from "@type/itemTypes";
 import { itemsStore } from "../../../itemsStore";
 import { deleteItem } from "../../../itemApi";
 import { useItemUpdater } from "../../hooks/useItemUpdater";
+import { ITEMS_PATH } from "@helpers/routes";
+import { notifyError } from "@helpers/notifyError";
+import { ConfirmActionKind, confirmAction } from "@helpers/confirmAction";
+import { GiveItemModal } from "../GiveItemModal/GiveItemModal";
 
 interface ItemActionsMenuProps {
   item: Item;
@@ -26,21 +32,11 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
   const { t } = useTranslation();
   const [modal, contextHolder] = Modal.useModal();
   const updateItem = useItemUpdater();
+  const navigate = useNavigate();
+  const [isGiveModalOpen, setIsGiveModalOpen] = useState(false);
 
-  const confirm = (
-    title: string,
-    okText: string,
-    onOk: () => Promise<unknown>,
-    danger = false,
-  ) =>
-    modal.confirm({
-      title,
-      okText,
-      cancelText: t("main.cancel"),
-      okButtonProps: { danger },
-      centered: true,
-      onOk,
-    });
+  const confirm = (action: ConfirmActionKind, onOk: () => unknown) =>
+    confirmAction(modal.confirm, { type: "items", action, t, onOk });
 
   const handleDelete = async () => {
     try {
@@ -49,13 +45,10 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
         message: t("items.deletedSuccess"),
         placement: "bottomRight",
       });
-      itemsStore.setSelectedItem(null);
       itemsStore.setIsOutOfDate(true);
+      navigate(ITEMS_PATH);
     } catch (error) {
-      notification.error({
-        message: (error as Error).message,
-        placement: "bottomRight",
-      });
+      notifyError(error);
     }
   };
 
@@ -73,6 +66,11 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
             key: "private",
             icon: item.private ? <EyeOutlined /> : <EyeInvisibleOutlined />,
             label: item.private ? t("main.makePublic") : t("main.makePrivate"),
+          },
+          {
+            key: "give",
+            icon: <GiftOutlined />,
+            label: t("itemDetail.giveItem"),
           },
           { type: "divider" as const },
           {
@@ -105,21 +103,17 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
       case "private":
         updateItem({ private: !item.private });
         break;
+      case "give":
+        setIsGiveModalOpen(true);
+        break;
       case "archive":
-        confirm(
-          t("items.archiveConfirm"),
-          t("main.archive"),
-          () => updateItem({ active: false }),
-          true,
-        );
+        confirm("archive", () => updateItem({ active: false }));
         break;
       case "restore":
-        confirm(t("items.restoreConfirm"), t("main.restore"), () =>
-          updateItem({ active: true }),
-        );
+        confirm("restore", () => updateItem({ active: true }));
         break;
       case "delete":
-        confirm(t("items.deleteConfirm"), t("main.delete"), handleDelete, true);
+        confirm("delete", handleDelete);
         break;
     }
   };
@@ -140,6 +134,11 @@ export const ItemActionsMenu: React.FC<ItemActionsMenuProps> = ({ item }) => {
           <EllipsisOutlined />
         </button>
       </Dropdown>
+      <GiveItemModal
+        item={item}
+        open={isGiveModalOpen}
+        onClose={() => setIsGiveModalOpen(false)}
+      />
     </>
   );
 };

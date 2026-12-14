@@ -8,7 +8,8 @@ import "./ItemDetailsCard.less";
 export interface ItemDetailField {
   key: string;
   label: string;
-  value: string | null;
+  /** Text, or an element (e.g. a link); null shows "—" */
+  value: React.ReactNode;
 }
 
 interface ItemDetailsCardProps {

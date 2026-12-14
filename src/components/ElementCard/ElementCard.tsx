@@ -12,6 +12,7 @@ import {
   UndoOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import { LikeDislikeButton } from "../LikeDislikeButton/LikeDislikeButton";
 import { itemsStore } from "../../pages/Items/itemsStore";
@@ -26,8 +27,18 @@ import { UserAvatar } from "../UserAvatar/UserAvatar.jsx";
 import { LookPatchwork } from "../LookPatchwork/LookPatchwork";
 import { ElementCardMenu } from "./ElementCardMenu";
 import { ElementCardProps } from "./ElementCardTypes";
+import {
+  FIELD_LABEL_KEYS,
+  getMissingInfo,
+} from "../../pages/Items/helpers/getMissingInfo";
+import {
+  LOOK_FIELD_LABEL_KEYS,
+  getLookMissingInfo,
+} from "../../pages/Looks/helpers/getLookMissingInfo";
+import { ITEMS_QUICK_EDIT_PATH, LOOKS_QUICK_EDIT_PATH } from "@helpers/routes";
 
 import "./ElementCard.less";
+import { notifyError } from "@helpers/notifyError";
 
 const formatDate = (createdAt: string, language: string): string => {
   let date = new Date(createdAt);
@@ -71,26 +82,28 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   const hasPhoto = !!element.mediaId;
   const hasItemGrid = itemMediaIds.length > 0;
   const canSwitchView = !isItem && hasPhoto && hasItemGrid;
-  // The photo is shown by default; the user can switch to the item grid
-  const [lookView, setLookView] = useState<"grid" | "photo">("photo");
+  // The initial view follows the "showLookItemGrid" display setting; the user
+  // can still switch between the photo and the item grid on each card
+  const [lookView, setLookView] = useState<"grid" | "photo">(() =>
+    userStore.profilSettings?.showLookItemGrid ? "grid" : "photo",
+  );
   // Looks without a photo always show the patchwork (empty if no item)
   const isPatchwork =
     !isItem && (!hasPhoto || (canSwitchView && lookView === "grid"));
   // Once the photo has been requested, keep it loaded when switching back
   const [isPhotoRequested, setIsPhotoRequested] = useState<boolean>(false);
 
-  // Item-specific checks
-  const hasMissingBrand = isItem && (element as any).brand === null;
-  const hasMissingCategory = (element as any).category === null;
-  const hasMissingColor = isItem
-    ? (element as any).colors && (element as any).colors.length === 0
-    : false;
-  const hasMissingPattern = isItem && (element as any).pattern === null;
-  const hasMissingInfo =
-    hasMissingBrand ||
-    hasMissingCategory ||
-    hasMissingColor ||
-    hasMissingPattern;
+  // Items need their core information (category, brand, size, color,
+  // pattern), looks a category and a season
+  const missingFields: string[] = isItem
+    ? getMissingInfo(element as any).map((field) => FIELD_LABEL_KEYS[field])
+    : getLookMissingInfo(element as any).map(
+        (field) => LOOK_FIELD_LABEL_KEYS[field],
+      );
+  // Users can hide the missing-info badge via the "showMissingInfo" display
+  // setting (shown by default, also for settings saved before it existed)
+  const showMissingInfo = userStore.profilSettings?.showMissingInfo !== false;
+  const hasMissingInfo = showMissingInfo && missingFields.length > 0;
 
   // Lazy load the picture once the card is close to the viewport
   useEffect(() => {
@@ -195,8 +208,8 @@ export const ElementCard: React.FC<ElementCardProps> = ({
         store.setIsOutOfDate(true);
       })
       .catch((error) => {
-        notification.error({ message: `Error!`, placement: "bottomRight" });
-        console.error(error.message);
+        notifyError(error);
+        console.error(error);
       });
   };
 
@@ -214,21 +227,13 @@ export const ElementCard: React.FC<ElementCardProps> = ({
         store.setIsOutOfDate(true);
       })
       .catch((error) => {
-        notification.error({ message: `Error!`, placement: "bottomRight" });
-        console.error(error.message);
+        notifyError(error);
+        console.error(error);
       });
   };
 
-  const missingInfoLabel = isItem
-    ? [
-        hasMissingBrand && "Brand",
-        hasMissingCategory && "Category",
-        hasMissingColor && "Color",
-        hasMissingPattern && "Pattern",
-      ]
-        .filter(Boolean)
-        .join(", ")
-    : "";
+  const missingInfoLabel = missingFields.map((key) => t(key)).join(", ");
+  const missingInfoTitle = `${t(`${isItem ? "item" : "look"}s.missing`)}: ${missingInfoLabel}`;
 
   const className = `card card--${type} ${element.active ? "" : "card--archived"}`;
   const testId = `${type}-card-${element.id}`;
@@ -258,6 +263,9 @@ export const ElementCard: React.FC<ElementCardProps> = ({
           <div className="card__mediaError">
             <FileImageOutlined />
             <span>{t(`${isItem ? "item" : "look"}s.pictureNotFound`)}</span>
+            {element.mediaId && (
+              <span className="card__mediaKey">{`${element.mediaId}_t`}</span>
+            )}
           </div>
         ) : (
           !isLoading &&
@@ -298,8 +306,11 @@ export const ElementCard: React.FC<ElementCardProps> = ({
           )}
           {isPrivate && (
             <Tooltip title={t("main.isPrivate")}>
-              <span className="card__badge">
-                <EyeInvisibleOutlined />
+              <span
+                className="card__badge card__badge--private"
+                data-testid="card-private-badge"
+              >
+                <EyeInvisibleOutlined /> {t("main.private")}
               </span>
             </Tooltip>
           )}
@@ -311,12 +322,18 @@ export const ElementCard: React.FC<ElementCardProps> = ({
         </div>
 
         {hasMissingInfo && !isShared && (
-          <Tooltip
-            title={`${t(`${isItem ? "item" : "look"}s.missing`)}: ${missingInfoLabel}`}
-          >
-            <span className="card__missingInfo">
+          <Tooltip title={missingInfoTitle}>
+            {/* Opens the quick edit page, to complete the missing information */}
+            <Link
+              to={isItem ? ITEMS_QUICK_EDIT_PATH : LOOKS_QUICK_EDIT_PATH}
+              className="card__missingInfo"
+              data-testid="card-missing-info-link"
+              aria-label={missingInfoTitle}
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
               <ExclamationOutlined />
-            </span>
+            </Link>
           </Tooltip>
         )}
       </div>
@@ -341,6 +358,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
             </Tooltip>
           ) : (
             <ElementCardMenu
+              type={type}
               isActive={element.active}
               isFavorited={isFavorited}
               isPrivate={isPrivate}
@@ -355,6 +373,11 @@ export const ElementCard: React.FC<ElementCardProps> = ({
           <div className="card__date">
             {formatDate(element.createdAt, i18n.language)}
           </div>
+          {isPrivate && (
+            <div className="card__private">
+              <EyeInvisibleOutlined /> {t("main.private")}
+            </div>
+          )}
           {element.active && !isPrivate && (
             <div className="card__likes">
               <LikeDislikeButton
@@ -363,6 +386,7 @@ export const ElementCard: React.FC<ElementCardProps> = ({
                 arrayLikes={element.likes}
                 arrayDislikes={element.dislikes}
                 type={likeDislikeType}
+                readOnly
               />
             </div>
           )}

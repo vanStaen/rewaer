@@ -1,0 +1,237 @@
+// Shared look of the forms of the welcome page: login, sign up and
+// password recovery. Each form is wrapped in an element with the
+// `authForm` class, rendered inside the card of the Welcome page.
+
+.authForm {
+  width: 100%;
+  text-align: left;
+  letter-spacing: normal;
+
+  .authForm__header {
+    margin-bottom: 28px;
+  }
+
+  .authForm__title {
+    margin: 0;
+    color: var(--rw-text);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+  }
+
+  .authForm__subtitle {
+    margin: 8px 0 0;
+    color: var(--rw-text-muted);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .ant-form-item {
+    margin-bottom: 16px;
+  }
+
+  // Inputs: roomier, softly rounded, green focus ring
+  .ant-input-affix-wrapper {
+    border-radius: 10px;
+    padding-block: 9px;
+
+    .ant-input-prefix {
+      margin-inline-end: 10px;
+      color: var(--rw-text-faint);
+    }
+
+    &:focus-within .ant-input-prefix {
+      color: var(--rw-accent);
+    }
+  }
+
+  .ant-input-outlined:hover,
+  .ant-input-outlined:focus-within {
+    border-color: var(--rw-accent) !important;
+  }
+
+  .ant-input-outlined:focus-within {
+    box-shadow: 0 0 0 3px var(--rw-accent-soft) !important;
+  }
+
+  // Two fields side by side (first and last name)
+  .authForm__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  // Remember me / forgot password line
+  .authForm__options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: -4px 0 20px;
+
+    .ant-form-item {
+      margin-bottom: 0;
+    }
+  }
+
+  .ant-checkbox-wrapper {
+    color: var(--rw-text-muted);
+    font-size: 14px;
+  }
+
+  .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: var(--rw-accent) !important;
+    border-color: var(--rw-accent) !important;
+  }
+
+  .ant-checkbox-wrapper:hover .ant-checkbox-inner,
+  .ant-checkbox:hover .ant-checkbox-inner {
+    border-color: var(--rw-accent) !important;
+  }
+
+  .authForm__terms {
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.55;
+
+    .ant-checkbox {
+      margin-top: 3px;
+    }
+
+    a {
+      color: var(--rw-accent) !important;
+      font-weight: 500;
+
+      &:hover {
+        color: var(--rw-accent-hover) !important;
+        text-decoration: underline !important;
+      }
+    }
+  }
+
+  .authForm__submit {
+    width: 100%;
+    height: 46px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    background-color: var(--rw-accent) !important;
+    border-color: var(--rw-accent) !important;
+    color: var(--rw-on-accent) !important;
+    box-shadow: 0 6px 16px -8px var(--rw-accent);
+    transition:
+      background-color 0.2s,
+      transform 0.1s;
+
+    &:hover:not(:disabled) {
+      background-color: var(--rw-accent-hover) !important;
+      border-color: var(--rw-accent-hover) !important;
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      box-shadow: none;
+    }
+  }
+
+  .authForm__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+}
+
+// Text button that looks like a link. Also used in notifications and in
+// the switch between login and sign up, outside of `.authForm`.
+.authForm__link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--rw-accent);
+  font: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--rw-accent-hover);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rw-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+.authForm__notification {
+  .authForm__notificationAction {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+}
+
+@media (width <= 800px) {
+  .authForm {
+    .authForm__header {
+      margin-bottom: 22px;
+    }
+
+    .authForm__title {
+      font-size: 24px;
+    }
+
+    .authForm__subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .ant-form-item {
+      margin-bottom: 14px;
+    }
+
+    // Taller fields and button: easier to hit with a thumb
+    .ant-input-affix-wrapper {
+      padding-block: 11px;
+    }
+
+    .authForm__options {
+      flex-wrap: wrap;
+      row-gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .authForm__terms {
+      font-size: 12.5px;
+    }
+
+    .authForm__submit {
+      height: 50px;
+      border-radius: 12px;
+    }
+  }
+
+  // Bigger tap area for the text buttons, without moving the text
+  .authForm__link {
+    padding-block: 6px;
+    margin-block: -6px;
+  }
+}
+
+@media (width <= 400px) {
+  .authForm .authForm__row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

@@ -37,7 +37,9 @@ jest.mock("../../stores/pageStore/pageStore", () => ({
     menuSelected: null,
     setMenuSelected: jest.fn(),
     fetchNotifications: jest.fn(),
+    fetchUnreadMessagesCount: jest.fn(),
     unseenNotificationsCount: 3,
+    unreadMessagesCount: 2,
   },
 }));
 jest.mock("../../stores/profileStore/profileStore", () => ({
@@ -60,13 +62,18 @@ describe("MenuBar", () => {
 
   it("renders the logo, navigation and actions", () => {
     render(<MenuBar />);
-    expect(screen.getByText("Rewaer")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Rewaer" })).toBeInTheDocument();
     expect(screen.getByText("menu.looks")).toBeInTheDocument();
     expect(screen.getByText("menu.items")).toBeInTheDocument();
+    expect(screen.getByText("menu.moodboard")).toBeInTheDocument();
     expect(
       screen.getByPlaceholderText("menu.searchPlaceholder"),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("menu.notifications")).toBeInTheDocument();
+    expect(screen.getByLabelText("menu.inbox")).toHaveAttribute(
+      "href",
+      "/inbox",
+    );
     expect(screen.getByLabelText("menu.help")).toBeInTheDocument();
     expect(screen.getByText("menu.myAccount")).toBeInTheDocument();
   });
@@ -74,11 +81,13 @@ describe("MenuBar", () => {
   it("highlights the link of the current page", () => {
     mockPathname = "/items";
     render(<MenuBar />);
-    expect(screen.getByText("menu.items")).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "menu.items" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    expect(screen.getByText("menu.looks")).not.toHaveAttribute("aria-current");
+    expect(
+      screen.getByRole("link", { name: "menu.looks" }),
+    ).not.toHaveAttribute("aria-current");
   });
 
   it("navigates to the search page with the query on submit", () => {
@@ -98,6 +107,18 @@ describe("MenuBar", () => {
     expect(screen.getByRole("menu")).toBeVisible();
     expect(screen.getByText("menu.profile")).toBeInTheDocument();
     expect(screen.getByText("menu.editSetting")).toBeInTheDocument();
+    // The assistant sits between the profile and the settings
+    const entries = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent);
+    expect(entries.slice(0, 3)).toEqual([
+      "menu.profile",
+      "menu.assistant",
+      "menu.editSetting",
+    ]);
+    expect(
+      screen.getByRole("menuitem", { name: /menu.assistant/ }),
+    ).toHaveAttribute("href", "/assistant");
     expect(screen.getByText("AddToHomeScreen")).toBeInTheDocument();
   });
 
@@ -107,5 +128,24 @@ describe("MenuBar", () => {
     fireEvent.click(screen.getByRole("button", { name: /menu.myAccount/ }));
     fireEvent.click(screen.getByText("menu.logout"));
     expect(authStore.logout).toHaveBeenCalled();
+  });
+
+  it("shows contact rewaer and help & faq entries", () => {
+    render(<MenuBar />);
+    fireEvent.click(screen.getByRole("button", { name: /menu.myAccount/ }));
+    expect(
+      screen.getByRole("menuitem", { name: /menu.contact/ }),
+    ).toHaveAttribute("href", "/inbox/rewaer");
+    expect(
+      screen.getByRole("menuitem", { name: /menu.helpFaq/ }),
+    ).toHaveAttribute("href", "/help");
+    const entries = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent);
+    expect(entries.slice(-3)).toEqual([
+      "menu.contact",
+      "menu.helpFaq",
+      "menu.logout",
+    ]);
   });
 });

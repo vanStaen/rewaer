@@ -1,6 +1,16 @@
 import "@testing-library/jest-dom";
+import { TextDecoder, TextEncoder } from "util";
 
-Object.defineProperty(window, "matchMedia", {
+// jsdom does not provide TextEncoder / TextDecoder, which React Router 7
+// needs when it loads (browsers and Node have them)
+Object.assign(global, { TextDecoder, TextEncoder });
+
+// Server tests run in the "node" environment (no window): browser mocks
+// below are only installed when a window exists.
+const browserWindow: any =
+  typeof window !== "undefined" ? window : { matchMedia: undefined };
+
+Object.defineProperty(browserWindow, "matchMedia", {
   writable: true,
   value: (query: any) => ({
     matches: false,
@@ -64,7 +74,7 @@ class IntersectionObserverMock {
   });
 }
 
-Object.defineProperty(window, "IntersectionObserver", {
+Object.defineProperty(browserWindow, "IntersectionObserver", {
   writable: true,
   configurable: true,
   value: IntersectionObserverMock,

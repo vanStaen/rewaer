@@ -1,42 +1,46 @@
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
 import { Spin } from "antd";
-import { MehOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { looksStore } from "./looksStore";
-import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
 import { LookDetail } from "./LookDetail/LookDetail";
 import { LookList } from "./LookList/LookList";
 import { Banner } from "@components/Banner/Banner";
+import { ErrorState } from "@components/ErrorState/ErrorState";
 import { ElementHeader } from "@components/ElementHeader/ElementHeader";
 import { ElementToolbar } from "@components/ElementToolbar/ElementToolbar";
+import { useRoutedElement } from "@hooks/useRoutedElement";
+import { LOOKS_QUICK_EDIT_PATH } from "@helpers/routes";
+import { NotFound } from "@pages/NotFound/NotFound";
 import { getVisibleLooks } from "./helpers/getVisibleLooks";
+import { getLooksMissingInfo } from "./helpers/getLookMissingInfo";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 import "./Looks.less";
 
 export const Looks: React.FC = observer(() => {
   const { t } = useTranslation();
 
-  useEffect(() => {
-    looksStore.setSelectedLook(null);
-  }, []);
+  // /look/:id shows the detail view of the look, /looks the look list
+  const { id, isResolving } = useRoutedElement({
+    elements: looksStore.looks,
+    isLoading: looksStore.isLoading,
+    isOutOfDate: looksStore.isOutOfDate,
+    setSelected: looksStore.setSelectedLook,
+  });
 
   useEffect(() => {
     looksStore.loadLooks();
     pageStore.setMenuSelected("looks");
     if (userStore.profilSettings) {
-      looksStore.setShowPrivateLooks(userStore.profilSettings.displayPrivate);
+      looksStore.setShowPrivateLooks(!userStore.profilSettings.hidePrivate);
     }
   }, [looksStore.isOutOfDate, userStore.profilSettings]);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
   useEffect(() => {
     if (!looksStore.selectedLook) {
@@ -61,28 +65,43 @@ export const Looks: React.FC = observer(() => {
     sortOrder: looksStore.sortOrder,
   });
 
+  // The banner only shows up when some looks need to be completed
+  const missingInfoCount = getLooksMissingInfo(looksStore.looks, {
+    userId: userStore.id,
+    displayArchived: userStore.profilSettings?.displayArchived ?? false,
+  }).length;
+
   return (
     <div className="looks__main">
       {looksStore.error !== null ? (
-        <div className="spinner">
-          <MehOutlined style={{ fontSize: "120px", color: "#b6c8bf" }} />
-          <div className="errorText">
-            {t("main.pleaseReload")}
-            <br />({looksStore.error})
-          </div>
-        </div>
+        <ErrorState error={looksStore.error} onRetry={looksStore.retryLooks} />
       ) : looksStore.isLoading || userStore.isLoading ? (
         <div className="spinner">
           <Spin size="large" />
         </div>
       ) : looksStore.selectedLook ? (
         <LookDetail />
+      ) : isResolving ? (
+        // The element may not be in the list yet (e.g. right after it was
+        // created): wait for the reload before showing a 404
+        <div className="spinner">
+          <Spin size="large" />
+        </div>
+      ) : id ? (
+        <NotFound message={t("looks.lookNotFound")} />
       ) : (
         <>
           <Banner
             id="missingTag"
-            desc={t("looks.missingTagsAlert")}
-            show={true}
+            desc={t("looks.missingTagsAlert", { count: missingInfoCount })}
+            link={{
+              to: LOOKS_QUICK_EDIT_PATH,
+              label: t("looks.missingTagsAlertLink"),
+            }}
+            show={
+              userStore.profilSettings?.showMissingInfo !== false &&
+              missingInfoCount > 0
+            }
           />
           <div className="looks__page">
             <ElementHeader type="looks" total={visibleLooks.length} />

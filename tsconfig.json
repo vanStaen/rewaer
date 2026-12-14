@@ -26,6 +26,6 @@
       "@type/*": ["src/types/*"],
     }
   },
-  "include": ["src", "jest.setup.ts"],
+  "include": ["src", "jest.setup.ts", "capacitor.config.ts"],
   "exclude": ["node_modules"]
 }

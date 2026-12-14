@@ -13,10 +13,10 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { looksStore } from "../looksStore";
 import { itemsStore } from "@pages/Items/itemsStore";
-import { authStore } from "@stores/authStore/authStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
-import { postNewLook } from "@components/UploadModal/UploadForm/postNewLook";
+import { postNewLook } from "../lookApi";
+import { SavingOverlay } from "@components/SavingOverlay/SavingOverlay";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { deletePicture } from "@helpers/picture/deletePicture";
 import { getCategoryLabel } from "@pages/Items/ItemDetail/helpers/itemLabels";
@@ -34,6 +34,8 @@ import { ItemPickerModal } from "./components/ItemPickerModal";
 import { LookDetailsCard } from "./components/LookDetailsCard";
 
 import "./CreateLook.less";
+import { notifyError } from "@helpers/notifyError";
+import { useRedirectIfLoggedOut } from "@hooks/useRedirectIfLoggedOut";
 
 type Language = "en" | "de" | "fr";
 
@@ -70,6 +72,10 @@ export const CreateLook: React.FC = observer(() => {
     if (itemsStore.items.length === 0 || itemsStore.isOutOfDate) {
       itemsStore.loadItems();
     }
+    // The user's looks feed the suggestions of the title field
+    if (!looksStore.looks?.length || looksStore.isOutOfDate) {
+      looksStore.loadLooks();
+    }
     return () => {
       if (pendingMediaIdRef.current) {
         deletePicture(pendingMediaIdRef.current, "looks");
@@ -77,13 +83,9 @@ export const CreateLook: React.FC = observer(() => {
     };
   }, []);
 
-  useEffect(() => {
-    if (authStore.hasAccess === false && !authStore.isCheckingAccess) {
-      window.location.href = "../";
-    }
-  }, [authStore.hasAccess]);
+  useRedirectIfLoggedOut();
 
-  // Load the preview of the uploaded photo (same approach as UploadModal)
+  // Load the preview of the uploaded photo
   useEffect(() => {
     if (!mediaId) {
       setMediaUrl("");
@@ -125,6 +127,17 @@ export const CreateLook: React.FC = observer(() => {
           (!item.user?.id || parseInt(String(item.user.id)) === userStore.id),
       ),
     [itemsStore.items, userStore.id],
+  );
+
+  const titleSuggestions = useMemo(
+    () =>
+      (looksStore.looks ?? [])
+        .filter(
+          (look) =>
+            !look.user?.id || parseInt(String(look.user.id)) === userStore.id,
+        )
+        .map((look) => look.title),
+    [looksStore.looks, userStore.id],
   );
 
   const selectedItems = useMemo(
@@ -177,7 +190,7 @@ export const CreateLook: React.FC = observer(() => {
       // A look created from items has no photo of its own: a patchwork of
       // the item pictures is displayed as cover instead.
       const photoMediaId = mode === "photo" ? mediaId : undefined;
-      const res = await postNewLook({
+      await postNewLook({
         title: title.trim(),
         category,
         season: season ?? undefined,
@@ -185,9 +198,6 @@ export const CreateLook: React.FC = observer(() => {
         originalMediaId: photoMediaId,
         items: mode === "items" ? selectedItemIds : [],
       });
-      if (res.errors?.length || !res.data?.addLook) {
-        throw new Error(res.errors?.[0]?.message ?? "Look not created");
-      }
       if (mode === "photo") {
         pendingMediaIdRef.current = "";
       }
@@ -196,20 +206,20 @@ export const CreateLook: React.FC = observer(() => {
         placement: "bottomRight",
       });
       looksStore.setIsOutOfDate(true);
+      // Refresh the list before leaving, so that the new look is already
+      // there when the page opens (the overlay stays up meanwhile)
+      await looksStore.loadLooks();
       navigate("/looks");
     } catch (err) {
       console.error(err);
-      notification.error({
-        message: t("main.error"),
-        description: t("createLook.createFailed"),
-        placement: "bottomRight",
-      });
+      notifyError(err, t("createLook.createFailed"));
       setIsSubmitting(false);
     }
   };
 
   return (
     <div className="createLook">
+      {isSubmitting && <SavingOverlay label={t("createLook.creating")} />}
       <div className="createLook__page">
         <nav className="createLook__breadcrumb" aria-label="Breadcrumb">
           <button
@@ -269,6 +279,7 @@ export const CreateLook: React.FC = observer(() => {
               category={category}
               season={season}
               language={language}
+              titleSuggestions={titleSuggestions}
               onTitleChange={setTitle}
               onCategoryChange={setCategory}
               onSeasonChange={setSeason}

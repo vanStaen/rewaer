@@ -1,0 +1,86 @@
+// The value of a row without a select: aligned with the selects above
+.lookStatusCard__value {
+  padding-right: 14px;
+}
+
+// The note the stylist left: under its label, full width
+.detailRow.lookStatusCard__note {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.lookStatusCard__noteText {
+  margin: 0;
+  padding: 4px 0 4px 14px;
+  border-left: 2px solid var(--rw-border-strong);
+  color: var(--rw-text-muted);
+  font-style: italic;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+// The user who styled the look, in the colors of the app. The global link
+// styles (#root .App a, a:visited, a:hover) are more specific than a class.
+#root .App a.lookStatusCard__stylist {
+  &,
+  &:link,
+  &:visited {
+    color: var(--rw-accent);
+    font-weight: 500;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--rw-accent-hover);
+    text-decoration: underline;
+  }
+}
+
+// The number of moodboards the look was reposted on: who reposted it shows
+// on hover
+.lookReposts__count {
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.lookReposts__loading {
+  display: flex;
+  justify-content: center;
+  padding: 4px 12px;
+}
+
+.lookReposts__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 0;
+  list-style: none;
+}
+
+// In the dark tooltip: white, like the users of the likes. The global link
+// styles (#root .App a…) are more specific than a class.
+#root .App a.lookReposts__user,
+a.lookReposts__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &,
+  &:link,
+  &:visited {
+    color: #fff;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+    text-decoration: underline;
+  }
+}

@@ -1,20 +1,27 @@
 import React from "react";
-import { Input, Select } from "antd";
+import { Select } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { lookCategory } from "@lib/data/categories";
 import { seasons } from "@lib/data/seasons";
+import { SuggestInput } from "@components/SuggestInput/SuggestInput";
 
 type Language = "en" | "de" | "fr";
 
 interface LookDetailsCardProps {
   title: string;
-  category: string | null;
-  season: string | null;
+  category?: string | null;
+  season?: string | null;
   language: Language;
+  /** Titles the user already used, offered while typing */
+  titleSuggestions?: string[];
   onTitleChange: (value: string) => void;
-  onCategoryChange: (value: string | null) => void;
-  onSeasonChange: (value: string | null) => void;
+  onCategoryChange?: (value: string | null) => void;
+  onSeasonChange?: (value: string | null) => void;
+  /** Description under the title of the card (default: lookDetailsDesc) */
+  description?: string;
+  /** More fields, after the others */
+  children?: React.ReactNode;
 }
 
 const toOptions = (
@@ -31,28 +38,33 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
   category,
   season,
   language,
+  titleSuggestions = [],
   onTitleChange,
   onCategoryChange,
   onSeasonChange,
+  description,
+  children,
 }) => {
   const { t } = useTranslation();
 
   return (
     <section className="createLook__card createLook__details">
       <h2 className="createLook__cardTitle">{t("createLook.lookDetails")}</h2>
-      <p className="createLook__cardText">{t("createLook.lookDetailsDesc")}</p>
+      <p className="createLook__cardText">
+        {description ?? t("createLook.lookDetailsDesc")}
+      </p>
 
       <div className="createLook__field">
         <label htmlFor="create-look-title" className="createLook__label">
           {t("createLook.title")}
         </label>
-        <Input
+        <SuggestInput
           id="create-look-title"
-          size="large"
           value={title}
           maxLength={120}
           placeholder={t("createLook.titlePlaceholder")}
-          onChange={(e) => onTitleChange(e.target.value)}
+          suggestions={titleSuggestions}
+          onChange={onTitleChange}
           className="createLook__input"
         />
       </div>
@@ -65,10 +77,12 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
           id="create-look-category"
           size="large"
           allowClear
+          showSearch
+          optionFilterProp="label"
           value={category ?? undefined}
           placeholder={t("looks.selectCategory")}
           options={toOptions(lookCategory, language)}
-          onChange={(value) => onCategoryChange(value ?? null)}
+          onChange={(value) => onCategoryChange?.(value ?? null)}
           className="createLook__select"
         />
       </div>
@@ -81,13 +95,16 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
           id="create-look-season"
           size="large"
           allowClear
+          showSearch
+          optionFilterProp="label"
           value={season ?? undefined}
           placeholder={t("looks.selectSeason")}
           options={toOptions(seasons, language)}
-          onChange={(value) => onSeasonChange(value ?? null)}
+          onChange={(value) => onSeasonChange?.(value ?? null)}
           className="createLook__select"
         />
       </div>
+      {children}
     </section>
   );
 };

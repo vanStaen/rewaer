@@ -1,37 +1,50 @@
 import React from "react";
-import { Divider, Switch, Radio, Tooltip } from "antd";
+import { Segmented, Select, Switch } from "antd";
 import { observer } from "mobx-react";
-import { CloseOutlined, CheckOutlined } from "@ant-design/icons";
+import {
+  AppstoreOutlined,
+  BulbOutlined,
+  ContainerOutlined,
+  DesktopOutlined,
+  ExclamationCircleOutlined,
+  LockOutlined,
+  MoonOutlined,
+  PictureOutlined,
+  SkinOutlined,
+  SunOutlined,
+  TranslationOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { RadioChangeEvent } from "antd/es/radio";
 
 import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { LOCALES } from "@lib/data/locales";
-import {
-  updateSettings,
-  updateLanguage,
-  updateGender,
-} from "@stores/userStore/userApi";
+import { updateLanguage, updateGender } from "@stores/userStore/userApi";
+import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
+import { SettingRow } from "../components/SettingRow/SettingRow";
+import { setProfilSetting } from "../actions/toggleSetting";
+import "./DisplaySettings.less";
 
-type ProfilSettingsKey = keyof typeof userStore.profilSettings;
+type ThemeMode = "light" | "dark" | "system";
+
+const LANGUAGES = [
+  { value: "en", label: "English" },
+  { value: "fr", label: "Français" },
+  { value: "de", label: "Deutsch" },
+];
+
+const selectProps = {
+  variant: "borderless" as const,
+  popupMatchSelectWidth: false,
+  placement: "bottomRight" as const,
+  className: "settingRow__select",
+};
 
 export const DisplaySettings: React.FC = observer(() => {
   const { i18n, t } = useTranslation();
-  const initLanguage = i18n.language.slice(0, 2);
+  const language = i18n.language?.slice(0, 2);
 
-  const changeProfilSettingsHandler = (
-    setting: ProfilSettingsKey,
-    value: boolean,
-  ): void => {
-    const tempProfilSettings = { ...userStore.profilSettings };
-    tempProfilSettings[setting] = value;
-    userStore.setProfilSettings(tempProfilSettings);
-    updateSettings(userStore.emailSettings, tempProfilSettings);
-  };
-
-  const changeLanguageHandler = (event: RadioChangeEvent): void => {
-    const value = event.target.value;
+  const changeLanguageHandler = (value: string): void => {
     const locale = LOCALES[value as keyof typeof LOCALES];
     if (locale) {
       i18n.changeLanguage(locale);
@@ -39,86 +52,148 @@ export const DisplaySettings: React.FC = observer(() => {
     updateLanguage(value);
   };
 
-  const changeGenderHandler = (event: RadioChangeEvent): void => {
-    const value = parseInt(event.target.value);
+  const changeGenderHandler = (value: number): void => {
     userStore.setGender(value);
     updateGender(value);
   };
 
-  const changeDarkModeHandler = (checked: boolean): void => {
-    pageStore.setDarkMode(checked);
-  };
+  // Icon only; the name is read by screen readers and shown on hover
+  const themeOptions = (
+    [
+      { value: "light", icon: <SunOutlined />, name: t("settings.themeLight") },
+      { value: "dark", icon: <MoonOutlined />, name: t("settings.themeDark") },
+      {
+        value: "system",
+        icon: <DesktopOutlined />,
+        name: t("settings.themeSystem"),
+      },
+    ] as const
+  ).map(({ value, icon, name }) => ({
+    value,
+    title: name,
+    label: (
+      <span className="displaySettings__themeOption">
+        <span aria-hidden="true">{icon}</span>
+        <span className="displaySettings__srOnly">{name}</span>
+      </span>
+    ),
+  }));
 
   return (
-    <div className="EditSettings__subContainer">
-      <Divider orientation="left" plain>
-        {t("profile.displaySettings")}
-      </Divider>
-      <div className="EditSettings__singleSetting">
-        {t("profile.genderBasedGarderobe")}
-        <Radio.Group
-          defaultValue={String(userStore.gender)}
-          buttonStyle="solid"
+    <DetailCard title={t("settings.display")}>
+      <SettingRow
+        icon={<SkinOutlined />}
+        label={t("settings.wardrobe")}
+        tooltip={t("settings.tooltips.wardrobe")}
+        tooltipLabel={t("settings.help")}
+        description={t("profile.genderBasedGarderobe")}
+      >
+        <Select
+          {...selectProps}
+          aria-label={t("settings.wardrobe")}
+          value={userStore.gender ?? undefined}
           onChange={changeGenderHandler}
-          className="EditSettings__radioGroup"
-        >
-          <Radio.Button value="1">{t("profile.male")}</Radio.Button>
-          <Radio.Button value="2">{t("profile.female")}</Radio.Button>
-          <Tooltip placement="top" title={t("profile.tooltipNB")}>
-            <Radio.Button value="3">{t("profile.nonbinary")}</Radio.Button>
-          </Tooltip>
-        </Radio.Group>
-      </div>
-      <div className="EditSettings__singleSetting">
-        {t("profile.displayLanguage")}
-        <Radio.Group
-          defaultValue={initLanguage}
-          buttonStyle="solid"
+          options={[
+            { value: 1, label: t("profile.male") },
+            { value: 2, label: t("profile.female") },
+            {
+              value: 3,
+              label: (
+                <span title={t("profile.tooltipNB")}>
+                  {t("profile.nonbinary")}
+                </span>
+              ),
+            },
+          ]}
+        />
+      </SettingRow>
+      <SettingRow icon={<TranslationOutlined />} label={t("settings.language")}>
+        <Select
+          {...selectProps}
+          aria-label={t("settings.language")}
+          value={language}
           onChange={changeLanguageHandler}
-          className="EditSettings__radioGroup"
-        >
-          <Radio.Button value="en">English</Radio.Button>
-          <Radio.Button value="fr">Français</Radio.Button>
-          <Radio.Button value="de">Deutsch</Radio.Button>
-        </Radio.Group>
-      </div>
-      <div className="EditSettings__singleSetting">
+          options={LANGUAGES}
+        />
+      </SettingRow>
+      <SettingRow
+        icon={<BulbOutlined />}
+        label={t("settings.theme")}
+        tooltip={t("settings.tooltips.theme")}
+        tooltipLabel={t("settings.help")}
+      >
+        <Segmented<ThemeMode>
+          className="displaySettings__theme"
+          aria-label={t("settings.theme")}
+          value={pageStore.themeMode as ThemeMode}
+          onChange={(value) => pageStore.setThemeMode(value)}
+          options={themeOptions}
+        />
+      </SettingRow>
+      <SettingRow
+        icon={<ContainerOutlined />}
+        label={t("profile.settingShowArchived")}
+        tooltip={t("settings.tooltips.displayArchived")}
+        tooltipLabel={t("settings.help")}
+      >
         <Switch
-          checkedChildren={<CheckOutlined />}
-          unCheckedChildren={<CloseOutlined />}
-          onChange={changeDarkModeHandler}
-          checked={pageStore.darkMode}
-        />{" "}
-        {t("profile.settingDarkMode")}
-      </div>
-      <div className="EditSettings__singleSetting">
-        <Switch
-          checkedChildren={<CheckOutlined />}
-          unCheckedChildren={<CloseOutlined />}
-          onChange={() => {
-            changeProfilSettingsHandler(
-              "displayArchived",
-              !userStore.profilSettings.displayArchived,
-            );
-          }}
+          aria-label={t("profile.settingShowArchived")}
           checked={userStore.profilSettings.displayArchived}
-        />{" "}
-        {t("profile.settingShowArchived")}
-      </div>
-      <div className="EditSettings__singleSetting">
+          onChange={(checked) => setProfilSetting("displayArchived", checked)}
+        />
+      </SettingRow>
+      <SettingRow
+        icon={<LockOutlined />}
+        label={t("profile.settingHidePrivate")}
+        tooltip={t("settings.tooltips.hidePrivate")}
+        tooltipLabel={t("settings.help")}
+      >
         <Switch
-          checkedChildren={<CheckOutlined />}
-          unCheckedChildren={<CloseOutlined />}
-          onChange={() => {
-            changeProfilSettingsHandler(
-              "displayPrivate",
-              !userStore.profilSettings.displayPrivate,
-            );
-          }}
-          checked={userStore.profilSettings.displayPrivate}
-        />{" "}
-        {t("profile.settingDisplayPrivate")}
-      </div>
-    </div>
+          aria-label={t("profile.settingHidePrivate")}
+          checked={!!userStore.profilSettings.hidePrivate}
+          onChange={(checked) => setProfilSetting("hidePrivate", checked)}
+        />
+      </SettingRow>
+      <SettingRow
+        icon={<AppstoreOutlined />}
+        label={t("profile.settingShowLookItemGrid")}
+        tooltip={t("settings.tooltips.showLookItemGrid")}
+        tooltipLabel={t("settings.help")}
+      >
+        <Switch
+          aria-label={t("profile.settingShowLookItemGrid")}
+          checked={!!userStore.profilSettings.showLookItemGrid}
+          onChange={(checked) => setProfilSetting("showLookItemGrid", checked)}
+        />
+      </SettingRow>
+      <SettingRow
+        icon={<ExclamationCircleOutlined />}
+        label={t("profile.settingShowMissingInfo")}
+        tooltip={t("settings.tooltips.showMissingInfo")}
+        tooltipLabel={t("settings.help")}
+      >
+        <Switch
+          aria-label={t("profile.settingShowMissingInfo")}
+          checked={userStore.profilSettings.showMissingInfo !== false}
+          onChange={(checked) => setProfilSetting("showMissingInfo", checked)}
+        />
+      </SettingRow>
+      <SettingRow
+        // Anchor of the link in the hint of one's own profile
+        id="profileLooksWithPictureOnly"
+        icon={<PictureOutlined />}
+        label={t("profile.profileLooksWithPictureOnly")}
+        tooltip={t("settings.tooltips.profileLooksWithPictureOnly")}
+        tooltipLabel={t("settings.help")}
+      >
+        <Switch
+          aria-label={t("profile.profileLooksWithPictureOnly")}
+          checked={!!userStore.profilSettings.profileLooksWithPictureOnly}
+          onChange={(checked) =>
+            setProfilSetting("profileLooksWithPictureOnly", checked)
+          }
+        />
+      </SettingRow>
+    </DetailCard>
   );
 });

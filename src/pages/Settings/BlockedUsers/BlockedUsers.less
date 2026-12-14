@@ -1,0 +1,67 @@
+@import url("../../Items/itemsTokens.less");
+
+.blockedUsers {
+  &__count {
+    margin-left: 8px;
+    color: @items-text-muted;
+    font-weight: 400;
+  }
+
+  &__list {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid @items-border;
+
+    &:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+  }
+
+  &__user {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    color: @items-text;
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__unblock {
+    flex-shrink: 0;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid @items-border;
+    border-radius: 6px;
+    background: @items-surface;
+    color: @items-text;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      border-color: @items-accent;
+      background: @items-accent-soft;
+      color: @items-accent;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}

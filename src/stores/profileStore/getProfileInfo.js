@@ -1,50 +1,17 @@
-import { graphqlRequest } from "@helpers/api";
+import { apiJson } from "@helpers/api";
 
-export const getProfileInfo = async (username) => {
-  const data = await graphqlRequest(
-    `
-        query ($userName: String) {
-            getProfileByName(userName: $userName) {
-              id,
-              firstName,
-              lastName,
-              avatar,
-              gender,
-              friends {
-                id,
-                userName,
-                avatar,
-              },
-              followers {
-                id,
-                userName,
-                avatar,
-              },
-              followed {
-                id,
-                userName,
-                avatar,
-              },
-              lastActive,
-              profilSettings,
-              items {
-                id,
-                title,
-                mediaId,
-                likes, 
-                dislikes,
-              },
-              looks {
-                id,
-                title,
-                mediaId,
-                likes, 
-                dislikes,
-              }
-            }
-          }
-          `,
-    { userName: username },
+/**
+ * The public profile of a user: the first page of their looks and items,
+ * with their totals (looksCount and itemsCount).
+ */
+export const getProfileInfo = (username) =>
+  apiJson(`/user/profile/${encodeURIComponent(username)}`);
+
+/**
+ * `limit` looks or items (`kind`) of a profile from `offset` on, newest
+ * first: { elements, total }.
+ */
+export const getProfileElements = (username, kind, offset, limit) =>
+  apiJson(
+    `/user/profile/${encodeURIComponent(username)}/${kind}?offset=${offset}&limit=${limit}`,
   );
-  return data.data.getProfileByName;
-};
