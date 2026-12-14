@@ -232,6 +232,17 @@ describe("Moodboard", () => {
     expect(cards()).toHaveLength(1);
   });
 
+  // Opens the menu of a card and clicks one of its entries
+  const clickCardMenuEntry = async (card: HTMLElement, label: string) => {
+    fireEvent.click(within(card).getByTestId("inspiration-card-menu"));
+    const menu = await waitFor(() => {
+      const el = document.querySelector(".ant-dropdown-menu");
+      if (!el) throw new Error("no menu");
+      return el as HTMLElement;
+    });
+    fireEvent.click(within(menu).getByText(label));
+  };
+
   it("makes an own inspiration private", async () => {
     (updateInspiration as jest.Mock).mockResolvedValue({
       ...INSPIRATIONS[0],
@@ -239,9 +250,7 @@ describe("Moodboard", () => {
     });
     renderMoodboard();
     const [card] = await screen.findAllByTestId("inspiration-card");
-    fireEvent.click(
-      within(card).getByRole("button", { name: "moodboard.makePrivate" }),
-    );
+    await clickCardMenuEntry(card, "moodboard.makePrivate");
     expect(updateInspiration).toHaveBeenCalledWith("1", { private: true });
     expect(
       await within(card).findByTestId("inspiration-private"),
@@ -257,9 +266,7 @@ describe("Moodboard", () => {
     await screen.findAllByTestId("inspiration-card");
     const card = cards()[1];
     expect(within(card).getByTestId("inspiration-private")).toBeInTheDocument();
-    fireEvent.click(
-      within(card).getByRole("button", { name: "moodboard.makePublic" }),
-    );
+    await clickCardMenuEntry(card, "moodboard.makePublic");
     expect(updateInspiration).toHaveBeenCalledWith("2", { private: false });
     await waitFor(() =>
       expect(within(card).queryByTestId("inspiration-private")).toBeNull(),
@@ -270,9 +277,7 @@ describe("Moodboard", () => {
     (deleteInspiration as jest.Mock).mockResolvedValue({ success: true });
     renderMoodboard();
     const [, card] = await screen.findAllByTestId("inspiration-card");
-    fireEvent.click(
-      within(card).getByRole("button", { name: "moodboard.delete" }),
-    );
+    await clickCardMenuEntry(card, "moodboard.delete");
     // The confirmation dialog of the app
     const dialog = await waitFor(() => {
       const el = document.querySelector(".rwConfirm");
