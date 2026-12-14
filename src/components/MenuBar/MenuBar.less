@@ -67,7 +67,15 @@
 }
 
 .menu__main .menu__logo .wordmark {
-  height: 36px;
+  height: 34px;
+}
+
+// The wordmark's bottom edge is its baseline, so baseline alignment puts the
+// nav text on the same line as "Rewaer"
+.menu__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 40px;
 }
 
 .menu__nav {
