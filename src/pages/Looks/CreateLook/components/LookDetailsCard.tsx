@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { lookCategory } from "@lib/data/categories";
 import { seasons } from "@lib/data/seasons";
 import { SuggestInput } from "@components/SuggestInput/SuggestInput";
+import { isTouchScreen } from "@helpers/touchScreen";
 
 type Language = "en" | "de" | "fr";
 
@@ -46,6 +47,7 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
   children,
 }) => {
   const { t } = useTranslation();
+  const touchScreen = isTouchScreen();
 
   return (
     <section className="createLook__card createLook__details">
@@ -77,7 +79,9 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
           id="create-look-category"
           size="large"
           allowClear
-          showSearch
+          // No search field on touch screens: it would open the keyboard
+          // over this short list
+          showSearch={!touchScreen}
           optionFilterProp="label"
           value={category ?? undefined}
           placeholder={t("looks.selectCategory")}
@@ -95,7 +99,9 @@ export const LookDetailsCard: React.FC<LookDetailsCardProps> = ({
           id="create-look-season"
           size="large"
           allowClear
-          showSearch
+          // No search field on touch screens: it would open the keyboard
+          // over this short list
+          showSearch={!touchScreen}
           optionFilterProp="label"
           value={season ?? undefined}
           placeholder={t("looks.selectSeason")}

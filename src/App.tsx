@@ -29,6 +29,7 @@ import { NewPassword } from "./pages/NewPassword/NewPassword";
 import { authStore } from "./stores/authStore/authStore";
 import { userStore } from "./stores/userStore/userStore";
 import { pageStore } from "./stores/pageStore/pageStore";
+import { isTouchScreen, TOUCH_COMPONENT_TOKENS } from "@helpers/touchScreen";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { EmailPreferences } from "@pages/EmailPreferences/EmailPreferences";
 import { MenuBar } from "./components/MenuBar/MenuBar";
@@ -54,6 +55,7 @@ import "./lib/i18n";
 import "./App.less";
 import "./style/colors.less";
 import "./style/customAntd.less";
+import "./style/touchAntd.less";
 import "./style/commun.less";
 import "./style/theme.less";
 
@@ -62,6 +64,9 @@ const App: React.FC = observer(() => {
 
   // Dark mode is a user setting: only applied once logged in
   const isDarkMode = authStore.hasAccess && pageStore.darkMode;
+  // Touch screens (iOS app, phones): no click ripple, as native buttons have
+  // none (they dim while pressed, see style/touchAntd.less), and 44px rows
+  const touchScreen = isTouchScreen();
 
   useEffect(() => {
     document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";

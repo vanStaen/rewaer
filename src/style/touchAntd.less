@@ -1,0 +1,70 @@
+/* Touch screens (the iOS app, phones, tablets): antd controls behave like
+   native ones. Same media query as helpers/touchScreen.ts. Desktop, and any
+   device with a mouse or trackpad, is unchanged. */
+@media (hover: none) and (pointer: coarse) {
+  /* No grey flash on tap, and no 300ms wait for a double-tap zoom */
+  a,
+  button,
+  [role="button"],
+  .ant-btn,
+  .ant-select-selector,
+  .ant-select-item,
+  .ant-dropdown-trigger,
+  .ant-dropdown-menu-item,
+  .ant-switch,
+  .ant-checkbox-wrapper,
+  .ant-radio-button-wrapper,
+  .ant-segmented-item,
+  .ant-tabs-tab,
+  .ant-collapse-header {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* A long press on a control doesn't select its label or open the iOS
+     callout menu, as in native apps. Text fields keep both */
+  .ant-btn,
+  .ant-select-selector,
+  .ant-select-item,
+  .ant-dropdown-menu,
+  .ant-switch,
+  .ant-segmented,
+  .ant-tabs-tab,
+  .ant-collapse-header,
+  .ant-radio-button-wrapper {
+    user-select: none;
+
+    // The iOS WebView needs the prefixed property; the repo has no
+    // autoprefixer, so it is written here by hand
+    /* stylelint-disable-next-line property-no-vendor-prefix */
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Pressed feedback: controls dim while the finger is down (iOS style),
+     instead of antd's click ripple, which is turned off in App.tsx */
+  .ant-btn:not(:disabled):active,
+  .ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled):active,
+  .ant-select-item-option:not(.ant-select-item-option-disabled):active,
+  .ant-segmented-item:active {
+    opacity: 0.55;
+  }
+
+  /* Scrolling to the end of a popup list or dialog doesn't scroll the page
+     behind it */
+  .ant-modal-wrap,
+  .ant-dropdown-menu,
+  .ant-select-dropdown .rc-virtual-list-holder,
+  .ant-popover-inner,
+  .ant-tooltip-inner {
+    overscroll-behavior: contain;
+  }
+
+  /* Hover tooltips don't exist on touch screens: a tap would open them and
+     leave them open, and iOS can take that first tap as a hover and swallow
+     the click. Tooltips that hold content a touch user needs (who liked,
+     who reposted) carry rootClassName="rwTooltip--touch" and stay */
+  .ant-tooltip:not(.rwTooltip--touch) {
+    display: none !important;
+  }
+}
