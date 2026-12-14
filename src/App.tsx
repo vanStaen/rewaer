@@ -1,8 +1,10 @@
 import React, { useEffect, useCallback } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ConfigProvider, notification, theme } from "antd";
+import { ConfigProvider, notification } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
+
+import { getAntdTheme } from "@helpers/antdTheme";
 
 import { Looks } from "./pages/Looks/Looks";
 import { CreateLook } from "./pages/Looks/CreateLook/CreateLook";
@@ -145,26 +147,7 @@ const App: React.FC = observer(() => {
   }, [userStore.archived, t]);
 
   return (
-    <ConfigProvider
-      theme={{
-        ...(isDarkMode
-          ? {
-              algorithm: theme.darkAlgorithm,
-              token: { colorBgBase: "#262c29" },
-            }
-          : {}),
-        components: {
-          // Green accent (matches --rw-accent) instead of antd's default blue
-          Select: {
-            hoverBorderColor: isDarkMode ? "#8fc0a6" : "#2f5442",
-            activeBorderColor: isDarkMode ? "#8fc0a6" : "#2f5442",
-            activeOutlineColor: isDarkMode
-              ? "rgba(143, 192, 166, 0.2)"
-              : "rgba(47, 84, 66, 0.12)",
-          },
-        },
-      }}
-    >
+    <ConfigProvider theme={getAntdTheme(isDarkMode)}>
       {!maintenanceStore.isChecked ? null : maintenanceStore.isOffline ? (
         <Maintenance />
       ) : (

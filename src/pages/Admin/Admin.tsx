@@ -7,6 +7,7 @@ import { ReloadOutlined } from "@ant-design/icons";
 import { authStore } from "@stores/authStore/authStore";
 import { userStore } from "@stores/userStore/userStore";
 import { pageStore } from "@stores/pageStore/pageStore";
+import { ACCENT } from "@helpers/antdTheme";
 import { AdminStats } from "./adminTypes";
 import { fetchAdminStats } from "./fetchAdminStats";
 import { fetchAdminReports } from "./reports";
@@ -30,9 +31,6 @@ import { DangerTab } from "./components/DangerTab";
 import "./Admin.less";
 
 type Range = "6" | "12" | "24" | "all";
-
-// Accent of the app (--rw-accent), for the antd controls of the page
-const ACCENT = { light: "#2f5442", dark: "#8fc0a6" };
 
 const RANGES: { label: string; value: Range }[] = [
   { label: "6 months", value: "6" },
