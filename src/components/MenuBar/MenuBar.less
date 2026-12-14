@@ -332,6 +332,14 @@
   }
 }
 
+// Not enough room for the "My account" label: the avatar and the chevron
+// stay
+@media (width < 1200px) {
+  .menu__accountButton .menu__accountLabel {
+    display: none;
+  }
+}
+
 @media (width <= 1100px) {
   .menu__inner {
     gap: 24px;
