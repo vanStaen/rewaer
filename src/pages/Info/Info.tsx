@@ -16,13 +16,11 @@ import {
   TeamOutlined,
 } from "@ant-design/icons";
 
+import { ContactLink } from "@components/ContactLink/ContactLink";
 import { pageStore } from "@stores/pageStore/pageStore";
-import { CONTACT_EMAIL } from "@lib/data/legal";
 import clothesImage from "@img/clothes.jpg";
 
 import "./Info.less";
-
-export { CONTACT_EMAIL };
 
 interface InfoCard {
   key: string;
@@ -218,13 +216,17 @@ export const Info: React.FC = () => {
           </div>
         </section>
 
-        <section className="info__section info__contact">
-          <MailOutlined className="info__panelIcon" />
-          <h2 className="info__panelTitle">{t("info.contact.title")}</h2>
-          <p className="info__text">{t("info.contact.text")}</p>
-          <a className="info__email" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
+        <section className="info__contact">
+          <span className="info__contactIcon" aria-hidden="true">
+            <MailOutlined />
+          </span>
+          <div className="info__contactText">
+            <h2 className="info__contactTitle">{t("info.contact.title")}</h2>
+            <p className="info__contactLine">{t("info.contact.text")}</p>
+          </div>
+          <ContactLink className="info__contactButton">
+            {t("info.contact.link")}
+          </ContactLink>
         </section>
       </div>
     </div>

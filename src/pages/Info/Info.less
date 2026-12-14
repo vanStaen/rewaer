@@ -91,8 +91,7 @@
   }
 
   &__card,
-  &__panel,
-  &__contact {
+  &__panel {
     display: flex;
     flex-direction: column;
     padding: 20px;
@@ -180,24 +179,63 @@
     font-size: 22px;
   }
 
+  // Contact: one compact row, icon, text and button
   &__contact {
-    margin-bottom: 0;
+    display: flex;
+    gap: 16px;
     align-items: center;
-    text-align: center;
-
-    .info__text {
-      margin-bottom: 12px;
-    }
+    padding: 16px 20px;
+    border: 1px solid @items-border;
+    border-radius: @items-radius;
+    background: @items-surface;
   }
 
-  &__email {
+  &__contactIcon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: @items-accent-soft;
     color: @items-accent;
+    font-size: 20px;
+  }
+
+  &__contactText {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__contactTitle {
+    margin: 0 0 2px;
+    color: @items-text;
     font-size: 16px;
     font-weight: 500;
+    line-height: 1.4;
+  }
 
-    &:hover {
-      color: @items-accent-hover;
-      text-decoration: underline;
+  &__contactLine {
+    margin: 0;
+    color: @items-text-muted;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  &__contactButton {
+    flex: none;
+    padding: 8px 18px;
+    border-radius: @items-radius;
+    background: @items-accent;
+    color: @items-on-accent;
+    font-size: 14px;
+    font-weight: 500;
+
+    &:hover,
+    &:focus-visible {
+      background: @items-accent-hover;
+      color: @items-on-accent;
     }
   }
 }
@@ -226,6 +264,20 @@
 
     &__section--split {
       grid-template-columns: 1fr;
+    }
+
+    &__contact {
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    &__contactText {
+      flex-basis: calc(100% - 60px);
+    }
+
+    &__contactButton {
+      width: 100%;
+      text-align: center;
     }
   }
 }

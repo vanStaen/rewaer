@@ -1,13 +1,24 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { pageStore } from "@stores/pageStore/pageStore";
-import { Info, CARD_PICTURES, CONTACT_EMAIL, INITIATIVES } from "./Info";
+import { authStore } from "@stores/authStore/authStore";
+import {
+  CONTACT_EMAIL,
+  CONTACT_INBOX_PATH,
+  CONTACT_PAGE_PATH,
+} from "@lib/data/legal";
+import { Info, CARD_PICTURES, INITIATIVES } from "./Info";
 
 jest.mock("@stores/pageStore/pageStore", () => ({
   pageStore: { setMenuSelected: jest.fn() },
 }));
+
+jest.mock("@stores/authStore/authStore", () => ({
+  authStore: { hasAccess: false },
+}));
+const mockAuth = authStore as { hasAccess: boolean };
 
 const renderInfo = () =>
   render(
@@ -95,11 +106,25 @@ describe("Info", () => {
     expect(urls).toContain("https://wearme30times.com/");
   });
 
-  it("shows the contact email as a mailto link", () => {
+  it("links to the conversation with rewaer once logged in", () => {
+    mockAuth.hasAccess = true;
     renderInfo();
-    expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute(
-      "href",
-      `mailto:${CONTACT_EMAIL}`,
-    );
+    expect(
+      screen.getByRole("link", { name: "info.contact.link" }),
+    ).toHaveAttribute("href", CONTACT_INBOX_PATH);
+    mockAuth.hasAccess = false;
+  });
+
+  it("opens the contact form in a modal for visitors", async () => {
+    renderInfo();
+    const link = screen.getByRole("link", { name: "info.contact.link" });
+    expect(link).toHaveAttribute("href", CONTACT_PAGE_PATH);
+    fireEvent.click(link);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("does not show the contact email", () => {
+    renderInfo();
+    expect(screen.queryByText(CONTACT_EMAIL)).not.toBeInTheDocument();
   });
 });
