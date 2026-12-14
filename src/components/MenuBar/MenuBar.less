@@ -60,12 +60,14 @@
 .menu__main .menu__logo,
 .menu__main .menu__logo:visited,
 .menu__main .menu__logo:hover {
+  display: inline-flex;
+  align-items: center;
   color: @items-accent;
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
   line-height: 1;
-  white-space: nowrap;
+}
+
+.menu__main .menu__logo .wordmark {
+  height: 36px;
 }
 
 .menu__nav {

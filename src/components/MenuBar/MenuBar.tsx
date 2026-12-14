@@ -26,6 +26,7 @@ import { userStore } from "@stores/userStore/userStore.js";
 import { pageStore } from "@stores/pageStore/pageStore";
 import { profileStore } from "@stores/profileStore/profileStore";
 import { AddToHomeScreen } from "../AddToHomeScreen/AddToHomeScreen";
+import { Wordmark } from "../Wordmark/Wordmark";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { isAdminUser } from "@pages/Admin/helpers/isAdmin";
 import { isDevMode } from "@pages/Admin/helpers/isDevMode";
@@ -129,9 +130,10 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
           <Link
             to="/"
             className="menu__logo"
+            aria-label="Rewaer"
             onClick={() => pageStore.setMenuSelected("looks")}
           >
-            Rewaer
+            <Wordmark />
           </Link>
 
           <nav className="menu__nav" aria-label="Main">
