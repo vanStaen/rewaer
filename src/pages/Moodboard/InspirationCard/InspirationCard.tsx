@@ -1,9 +1,11 @@
 import React from "react";
-import { Spin, Tooltip } from "antd";
+import { Dropdown, Modal, Spin, Tooltip } from "antd";
+import type { MenuProps } from "antd";
 import {
   BulbOutlined,
   CameraOutlined,
   DeleteOutlined,
+  EllipsisOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
   LinkOutlined,
@@ -15,7 +17,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import { Confirm } from "@components/Confirm/Confirm";
+import { confirmDialog } from "@helpers/confirmAction";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import {
@@ -88,6 +90,43 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
   const isRepost = Boolean(inspiration.repostOf);
   const savedFromLook = inspiration.savedFromLook;
   const lookOwnerName = savedFromLook?.user?.userName;
+
+  const [modal, contextHolder] = Modal.useModal();
+
+  // The owner's actions, grouped in one menu so the picture stays clear
+  const menuItems: MenuProps["items"] = [
+    ...(onTogglePrivate
+      ? [
+          {
+            key: "private",
+            icon: isPrivate ? <EyeOutlined /> : <EyeInvisibleOutlined />,
+            label: isPrivate
+              ? t("moodboard.makePublic")
+              : t("moodboard.makePrivate"),
+            onClick: () => onTogglePrivate(inspiration),
+          },
+        ]
+      : []),
+    ...(onDelete
+      ? [
+          {
+            key: "delete",
+            icon: <DeleteOutlined />,
+            danger: true,
+            label: t("moodboard.delete"),
+            onClick: () =>
+              confirmDialog(modal.confirm, {
+                icon: <DeleteOutlined />,
+                title: t("moodboard.deleteConfirm"),
+                content: t("moodboard.deleteConfirmText"),
+                okText: t("moodboard.delete"),
+                cancelText: t("main.cancel"),
+                onOk: () => onDelete(inspiration),
+              }),
+          },
+        ]
+      : []),
+  ];
 
   const renderOrigin = () => {
     if (isSentByVisitor) {
@@ -199,7 +238,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
         {isPrivate && (
           <Tooltip title={t("main.isPrivate")}>
             <span
-              className="moodboard__badge"
+              className="moodboard__badge moodboard__badge--private"
               data-testid="inspiration-private"
               aria-label={t("moodboard.private")}
             >
@@ -207,52 +246,25 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
             </span>
           </Tooltip>
         )}
-        {(onTogglePrivate || onDelete) && (
-          <div className="moodboard__cardActions">
-            {onTogglePrivate && (
-              <Tooltip
-                title={
-                  isPrivate
-                    ? t("moodboard.makePublic")
-                    : t("moodboard.makePrivate")
-                }
-              >
-                <button
-                  type="button"
-                  className="moodboard__cardAction"
-                  onClick={() => onTogglePrivate(inspiration)}
-                  disabled={isBusy}
-                  aria-label={
-                    isPrivate
-                      ? t("moodboard.makePublic")
-                      : t("moodboard.makePrivate")
-                  }
-                >
-                  {isPrivate ? <EyeOutlined /> : <EyeInvisibleOutlined />}
-                </button>
-              </Tooltip>
-            )}
-            {onDelete && (
-              <Confirm
-                title={t("moodboard.deleteConfirm")}
-                description={t("moodboard.deleteConfirmText")}
-                icon={<DeleteOutlined />}
-                okText={t("moodboard.delete")}
-                cancelText={t("main.cancel")}
-                onConfirm={() => onDelete(inspiration)}
-              >
-                <button
-                  type="button"
-                  className="moodboard__cardAction"
-                  disabled={isBusy}
-                  aria-label={t("moodboard.delete")}
-                >
-                  <DeleteOutlined />
-                </button>
-              </Confirm>
-            )}
-          </div>
+        {menuItems.length > 0 && (
+          <Dropdown
+            menu={{ items: menuItems }}
+            trigger={["click"]}
+            placement="bottomRight"
+            disabled={isBusy}
+          >
+            <button
+              type="button"
+              className="moodboard__cardActions moodboard__cardAction"
+              disabled={isBusy}
+              aria-label={t("moodboard.viewer.moreActions")}
+              data-testid="inspiration-card-menu"
+            >
+              <EllipsisOutlined />
+            </button>
+          </Dropdown>
         )}
+        {contextHolder}
       </div>
       <div className="moodboard__cardBody">
         {text && <p className="moodboard__text">{text}</p>}
