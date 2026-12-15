@@ -15,9 +15,6 @@ let listenersAdded = false;
 // Opens a page of the app: set by the latest call of registerForPush
 let openPage: OpenPath = () => {};
 
-const loadPlugin = async () =>
-  (await import("@capacitor/push-notifications")).PushNotifications;
-
 const saveToken = async (token: string): Promise<void> => {
   deviceToken = token;
   await apiFetch("/notification/device", "POST", { token, platform: "ios" });
@@ -39,7 +36,10 @@ export const registerForPush = async (openPath: OpenPath): Promise<void> => {
   if (!isNativeApp()) return;
   openPage = openPath;
   try {
-    const PushNotifications = await loadPlugin();
+    // Destructured here, never returned from an async function: the plugin
+    // is a proxy whose `then` would be called as a native method and the
+    // promise would never settle
+    const { PushNotifications } = await import("@capacitor/push-notifications");
     if (!listenersAdded) {
       listenersAdded = true;
       await PushNotifications.addListener("registration", ({ value }) => {
