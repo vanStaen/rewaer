@@ -20,6 +20,7 @@ import {
   CONTACT_INBOX_PATH,
   CONTACT_PAGE_PATH,
 } from "@lib/data/legal";
+import { isNativeApp, isNativeBuild } from "@helpers/platform";
 
 import "./Help.less";
 
@@ -73,6 +74,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
   },
 ];
 
+// Questions about the web app only: hidden in the iPhone app, which is
+// already installed (Apple rejects apps that point to other ways of
+// installing them)
+export const WEB_ONLY_QUESTIONS = ["install"];
+
 /** Help & FAQ: answers to the most common questions about Rewaer */
 export const Help: React.FC = observer(() => {
   const { t } = useTranslation();
@@ -85,6 +91,12 @@ export const Help: React.FC = observer(() => {
   const contactPath = authStore.hasAccess
     ? CONTACT_INBOX_PATH
     : CONTACT_PAGE_PATH;
+
+  const native = isNativeApp() || isNativeBuild();
+  const shownQuestions = (questions: string[]) =>
+    native
+      ? questions.filter((question) => !WEB_ONLY_QUESTIONS.includes(question))
+      : questions;
 
   return (
     <div className="help__main">
@@ -125,7 +137,7 @@ export const Help: React.FC = observer(() => {
                       className="help__faq"
                       ghost
                       expandIconPosition="end"
-                      items={questions.map((question) => ({
+                      items={shownQuestions(questions).map((question) => ({
                         key: question,
                         label: t(`help.sections.${key}.${question}.q`),
                         children: (
