@@ -10,6 +10,7 @@ jest.mock("../../models/Inspiration.js", () => ({ Inspiration: {} }));
 jest.mock("../../models/Honeypot.js", () => ({ Honeypot: {} }));
 jest.mock("./mailService.js", () => ({ mailService: {} }));
 jest.mock("./notificationService.js", () => ({ notificationService: {} }));
+jest.mock("./pushService.js", () => ({ pushService: {} }));
 jest.mock("./moderationService.js", () => ({ moderationService: {} }));
 jest.mock("../../lib/attachLookRepostCounts.js", () => ({}));
 jest.mock("../../lib/attachItemMediaIds.js", () => ({}));
