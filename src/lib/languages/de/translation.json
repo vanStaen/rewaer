@@ -934,6 +934,10 @@
       "title": "Serverfehler",
       "description": "Bei uns ist etwas schiefgelaufen. Bitte versuche es gleich noch einmal."
     },
+    "objectionable": {
+      "title": "Text nicht erlaubt",
+      "description": "Dieser Text enthält Wörter, die auf rewaer nicht erlaubt sind (Beleidigungen, Hetze oder sexuelle Inhalte). Bitte ändere ihn und versuche es erneut."
+    },
     "unknown": {
       "title": "Etwas ist schiefgelaufen",
       "description": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut."

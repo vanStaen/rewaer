@@ -938,6 +938,10 @@
       "title": "Erreur du serveur",
       "description": "Un problème est survenu de notre côté. Veuillez réessayer dans un instant."
     },
+    "objectionable": {
+      "title": "Texte non accepté",
+      "description": "Ce texte contient des mots qui ne sont pas acceptés sur rewaer (insultes, propos haineux ou contenu sexuel). Modifie-le et réessaie."
+    },
     "unknown": {
       "title": "Une erreur est survenue",
       "description": "Une erreur inattendue s'est produite. Veuillez réessayer."

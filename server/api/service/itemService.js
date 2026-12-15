@@ -8,6 +8,7 @@ import { serializeItem, serializePublicItem } from "../../lib/serializers.js";
 import { findVisibleUser } from "../../lib/visibleUser.js";
 import { areFriends, privateVisibility } from "../../lib/privateSharing.js";
 import { HttpError } from "../../lib/httpError.js";
+import { assertAcceptableText } from "../../lib/contentFilter.js";
 
 // Notification sent to a friend when an item is given to them
 export const NOTIFICATION_ITEM_GIVEN = 22;
@@ -79,6 +80,12 @@ export const itemService = {
   },
 
   async addItem(userId, itemInput = {}) {
+    assertAcceptableText(
+      itemInput.title,
+      itemInput.notes,
+      itemInput.brand,
+      itemInput.material,
+    );
     const item = new Item({
       userId,
       title: itemInput.title,
@@ -111,6 +118,12 @@ export const itemService = {
    * Likes and dislikes have their own route (reactItem).
    */
   async updateItem(userId, itemId, itemInput = {}) {
+    assertAcceptableText(
+      itemInput.title,
+      itemInput.notes,
+      itemInput.brand,
+      itemInput.material,
+    );
     const oldItem = await findOwnElement(Item, itemId, userId);
     const updateFields = {};
     UPDATABLE_FIELDS.forEach((field) => {

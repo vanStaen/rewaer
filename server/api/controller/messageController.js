@@ -3,6 +3,7 @@ import { messageService, MessageError } from "../service/messageService.js";
 import { contactService } from "../service/contactService.js";
 import { ModerationError } from "../service/moderationService.js";
 import { getLinkPreview, LinkPreviewError } from "../../lib/linkPreview.js";
+import { HttpError } from "../../lib/httpError.js";
 const router = Router();
 
 // Messages are only for logged-in users
@@ -14,7 +15,10 @@ router.use((req, res, next) => {
 });
 
 const sendError = (res, err) => {
-  const known = err instanceof MessageError || err instanceof ModerationError;
+  const known =
+    err instanceof MessageError ||
+    err instanceof ModerationError ||
+    err instanceof HttpError;
   if (!known) console.error(err);
   res.status(known ? err.status : 400).json({
     error: known ? err.message : `${err}`,

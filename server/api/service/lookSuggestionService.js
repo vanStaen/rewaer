@@ -15,6 +15,7 @@ import {
   acceptsFromVisitor,
   privateVisibility,
 } from "../../lib/privateSharing.js";
+import { assertAcceptableText } from "../../lib/contentFilter.js";
 
 /** Someone created a look for the user: it waits for their validation */
 export const NOTIFICATION_LOOK_SUGGESTED = 8;
@@ -88,12 +89,14 @@ export const parseSuggestionInput = (input = {}) => {
   if (items.length > SUGGESTION_MAX_ITEMS) {
     throw new HttpError(400, "A look can't have that many items.");
   }
+  const note = parseNote(input.note);
+  assertAcceptableText(title, note);
   return {
     title,
     items,
     category: parseCode(input.category, "category"),
     season: parseCode(input.season, "season"),
-    note: parseNote(input.note),
+    note,
   };
 };
 

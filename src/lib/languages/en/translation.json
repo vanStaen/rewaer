@@ -936,6 +936,10 @@
       "title": "Server error",
       "description": "Something went wrong on our side. Please try again in a moment."
     },
+    "objectionable": {
+      "title": "Text not accepted",
+      "description": "This text contains words that are not accepted on rewaer (insults, slurs or sexual content). Please change it and try again."
+    },
     "unknown": {
       "title": "Something went wrong",
       "description": "An unexpected error occurred. Please try again."

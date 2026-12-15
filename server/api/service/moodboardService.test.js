@@ -566,6 +566,16 @@ describe("moodboardService", () => {
       });
     });
 
+    it("refuses an objectionable comment", async () => {
+      Inspiration.findOne.mockResolvedValue(
+        row({ ...INSPIRATION, private: false }),
+      );
+      await expect(
+        moodboardService.addComment(STRANGER, 5, { text: "salope" }),
+      ).rejects.toMatchObject({ status: 422 });
+      expect(InspirationComment.create).not.toHaveBeenCalled();
+    });
+
     it("refuses users blocked by or blocking the owner, even when public", async () => {
       Inspiration.findOne.mockResolvedValue(
         row({ ...INSPIRATION, private: false }),

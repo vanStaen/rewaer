@@ -25,6 +25,10 @@ import {
   serializeProfileElements,
   serializeUserSummary,
 } from "../../lib/serializers.js";
+import {
+  assertAcceptableText,
+  assertAcceptableUserName,
+} from "../../lib/contentFilter.js";
 
 const notPrivate = { private: { [Op.or]: [false, null] } };
 
@@ -305,6 +309,8 @@ export const userService = {
         "Please provide an email, a username and a password.",
       );
     }
+    assertAcceptableUserName(userInput.userName);
+    assertAcceptableText(userInput.firstName, userInput.lastName);
     const foundUserEmail = await User.findOne({
       where: { email: userInput.email },
     });
@@ -344,6 +350,8 @@ export const userService = {
         updateFields[field] = userInput[field];
       }
     });
+    assertAcceptableUserName(updateFields.userName);
+    assertAcceptableText(updateFields.firstName, updateFields.lastName);
     if ("firstName" in updateFields) {
       const firstName = String(updateFields.firstName ?? "").trim();
       if (!firstName) {

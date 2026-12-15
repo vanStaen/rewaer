@@ -9,6 +9,7 @@ export type ErrorKind =
   | "unauthorized"
   | "forbidden"
   | "notFound"
+  | "objectionable"
   | "server"
   | "unknown";
 
@@ -30,6 +31,7 @@ const DEFAULT_MESSAGES: Record<ErrorKind, string> = {
   unauthorized: "Unauthorized",
   forbidden: "Forbidden",
   notFound: "Not found",
+  objectionable: "This text contains words that are not accepted on rewaer.",
   server: "Server error",
   unknown: "Something went wrong",
 };
@@ -42,6 +44,8 @@ export const errorKindFromStatus = (status: number): ErrorKind => {
   if (status === 401) return "unauthorized";
   if (status === 403) return "forbidden";
   if (status === 404) return "notFound";
+  // Refused by the filter of objectionable text (server/lib/contentFilter.js)
+  if (status === 422) return "objectionable";
   if (status >= 500) return "server";
   return "unknown";
 };
@@ -57,6 +61,7 @@ export const errorKindFromMessage = (message: string): ErrorKind => {
   if (/unauthori[sz]ed|unauthenticated|not logged/i.test(message)) {
     return "unauthorized";
   }
+  if (/not accepted on rewaer/i.test(message)) return "objectionable";
   if (/forbidden|not allowed|blocked/i.test(message)) return "forbidden";
   if (/not found|does not exist/i.test(message)) return "notFound";
   if (

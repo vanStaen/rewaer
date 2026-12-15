@@ -1,4 +1,5 @@
 import { HttpError } from "./httpError.js";
+import { assertAcceptableText } from "./contentFilter.js";
 
 export const INSPIRATION_TEXT_MAX_LENGTH = 280;
 export const INSPIRATION_LINK_MAX_LENGTH = 2048;
@@ -64,7 +65,10 @@ export const parseInspirationFields = (input = {}) => {
   const fields = {};
   if ("items" in input) fields.items = normalizeIds(input.items, "item");
   if ("looks" in input) fields.looks = normalizeIds(input.looks, "look");
-  if ("text" in input) fields.text = normalizeText(input.text);
+  if ("text" in input) {
+    fields.text = normalizeText(input.text);
+    assertAcceptableText(fields.text);
+  }
   if ("link" in input) fields.link = normalizeInspirationLink(input.link);
   if ("private" in input) fields.private = Boolean(input.private);
   return fields;
