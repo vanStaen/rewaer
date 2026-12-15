@@ -1,5 +1,21 @@
 @import url("./colors.less");
 
+:root {
+  // Side margin of the menu bar, the footer, the banners and every page, so
+  // that their content lines up. It steps down at the same widths as the
+  // menu bar's layout (see MenuBar.less)
+  --pageGutter: 64px;
+
+  @media (width <= 1100px) {
+    --pageGutter: 32px;
+  }
+
+  // Phones in landscape too, like the compact menu bar
+  @media (width <= 800px), (pointer: coarse) and (height <= 500px) {
+    --pageGutter: 16px;
+  }
+}
+
 .striked {
   text-decoration: line-through;
 }

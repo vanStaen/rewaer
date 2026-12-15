@@ -15,7 +15,7 @@
 .profile {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 26px 64px 48px;
+  padding: 26px var(--pageGutter) 48px;
   color: @items-text;
   text-align: left;
   letter-spacing: normal;
@@ -132,7 +132,7 @@
 
 @media (width <= 1100px) {
   .profile {
-    padding: 32px 32px 48px;
+    padding: 32px var(--pageGutter) 48px;
 
     &__layout {
       --profile-aside-width: 280px;
@@ -143,7 +143,7 @@
 
 @media (width <= 900px) {
   .profile {
-    padding: 20px 16px 32px;
+    padding: 20px var(--pageGutter) 32px;
 
     // The side panel sits under the gallery: nothing to collapse
     &__layout,

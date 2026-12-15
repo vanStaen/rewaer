@@ -11,7 +11,7 @@
 .legal {
   max-width: 760px;
   margin: 0 auto;
-  padding: 32px 64px 48px;
+  padding: 32px var(--pageGutter) 48px;
   color: @items-text;
   text-align: left;
   letter-spacing: normal;
@@ -135,7 +135,7 @@
 
 @media (width <= 800px) {
   .legal {
-    padding: 20px 16px 32px;
+    padding: 20px var(--pageGutter) 32px;
 
     &__title {
       font-size: 24px;

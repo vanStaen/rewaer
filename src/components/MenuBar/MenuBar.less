@@ -55,7 +55,7 @@
   max-width: 1440px;
   height: 100%;
   margin: 0 auto;
-  padding: 0 64px;
+  padding: 0 var(--pageGutter);
 }
 
 .menu__main .menu__logo,
@@ -355,7 +355,6 @@
 @media (width <= 1100px) {
   .menu__inner {
     gap: 24px;
-    padding: 0 32px;
   }
 
   .menu__brand {
@@ -370,7 +369,6 @@
 @media (width <= 800px), (pointer: coarse) and (height <= 500px) {
   .menu__inner {
     gap: 12px;
-    padding: 0 16px;
   }
 
   // Square icon buttons, like the ones on the right
