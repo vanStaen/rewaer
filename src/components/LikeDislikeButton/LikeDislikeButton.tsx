@@ -108,7 +108,11 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
     return (
       <div className={containerClassName}>
         {likes.length > 0 && (
-          <Tooltip title={<TooltipLike userIds={likes} />} placement="bottom">
+          <Tooltip
+            title={<TooltipLike userIds={likes} />}
+            placement="bottom"
+            rootClassName="rwTooltip--touch"
+          >
             <div
               className={`like likeReadOnly iconGreen ${
                 type === "item" && dislikes.length > 0 ? "itemSpacer" : ""
@@ -124,6 +128,7 @@ export const LikeDislikeButton: React.FC<LikeDislikeButtonProps> = ({
           <Tooltip
             title={<TooltipLike userIds={dislikes} />}
             placement="bottom"
+            rootClassName="rwTooltip--touch"
           >
             <div
               className="like likeReadOnly iconRed"

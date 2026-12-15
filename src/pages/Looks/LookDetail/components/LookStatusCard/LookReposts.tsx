@@ -86,6 +86,8 @@ export const LookReposts: React.FC<LookRepostsProps> = ({ lookId, count }) => {
       title={<LookRepostsList lookId={lookId} />}
       trigger={["hover", "focus", "click"]}
       placement="bottomRight"
+      // Stays on touch screens: tapping the count shows who reposted
+      rootClassName="rwTooltip--touch"
     >
       <button
         type="button"

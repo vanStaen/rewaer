@@ -1,10 +1,15 @@
 @import url("./colors.less");
 
+/* Hover colors only apply with a mouse or trackpad: on touch screens (iOS)
+   :hover sticks to the last tapped control and would leave it recolored */
+
 /* Radio custom */
 .ant-radio-group  {
   .ant-radio-button-wrapper {
-    &:hover {
-      color: @primaryColor !important;
+    @media (hover: hover) {
+      &:hover {
+        color: @primaryColor !important;
+      }
     }
   }
 
@@ -12,8 +17,10 @@
     border-color: @primaryColor !important;
     background: @primaryColor !important;
 
-    &:hover {
-      color: @whiteFaded !important;
+    @media (hover: hover) {
+      &:hover {
+        color: @whiteFaded !important;
+      }
     }
 
     &::before {
@@ -35,8 +42,10 @@
 
 /* Input custom */
 .ant-input-outlined {
-  &:hover {
-    border-color: @primaryColor !important;
+  @media (hover: hover) {
+    &:hover {
+      border-color: @primaryColor !important;
+    }
   }
 
   &:focus-within {
@@ -51,9 +60,11 @@
   border-color: @primaryColor !important;
   color: @white !important;
 
-  &:hover {
-    background-color: @primaryColorDark !important;
-    border-color: @primaryColor !important;
+  @media (hover: hover) {
+    &:hover {
+      background-color: @primaryColorDark !important;
+      border-color: @primaryColor !important;
+    }
   }
 
   &:disabled {
@@ -69,8 +80,10 @@
 
 /* Checkbox custom */
 .ant-checkbox-wrapper {
-  &:hover {
-    color: @primaryColor !important;
+  @media (hover: hover) {
+    &:hover {
+      color: @primaryColor !important;
+    }
   }
 
   .ant-checkbox-inner {
@@ -99,9 +112,11 @@
   border-color: #b42318 !important;
   color: #fff !important;
 
-  &:not(:disabled):hover {
-    background-color: #9a1d13 !important;
-    border-color: #9a1d13 !important;
+  @media (hover: hover) {
+    &:not(:disabled):hover {
+      background-color: #9a1d13 !important;
+      border-color: #9a1d13 !important;
+    }
   }
 
   &:focus-visible {
