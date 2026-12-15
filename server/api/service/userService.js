@@ -8,6 +8,7 @@ import jsonwebtoken from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { mailService } from "./mailService.js";
 import { notificationService } from "./notificationService.js";
+import { pushService } from "./pushService.js";
 import { moderationService } from "./moderationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { attachLookRepostCounts } from "../../lib/attachLookRepostCounts.js";
@@ -382,6 +383,7 @@ export const userService = {
 
   async deleteUser(userId) {
     await User.destroy({ where: { id: userId } });
+    await pushService.unregisterAllDevices(userId);
     return true;
   },
 

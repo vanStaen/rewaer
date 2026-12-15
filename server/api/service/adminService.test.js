@@ -6,6 +6,7 @@ import { Look } from "../../models/Look.js";
 import { Inspiration } from "../../models/Inspiration.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
 import { Usersfollower } from "../../models/Usersfollower.js";
+import { Devicetoken } from "../../models/Devicetoken.js";
 import { Notification } from "../../models/Notification.js";
 import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
@@ -26,6 +27,7 @@ jest.mock("../../models/Inspiration.js", () => ({ Inspiration: model() }));
 jest.mock("../../models/Suggestedlook.js", () => ({ Suggestedlook: model() }));
 jest.mock("../../models/Usersfriend.js", () => ({ Usersfriend: model() }));
 jest.mock("../../models/Usersfollower.js", () => ({ Usersfollower: model() }));
+jest.mock("../../models/Devicetoken.js", () => ({ Devicetoken: model() }));
 jest.mock("../../models/Notification.js", () => ({ Notification: model() }));
 jest.mock("../../models/Conversation.js", () => ({ Conversation: model() }));
 jest.mock("../../models/Message.js", () => ({ Message: model() }));
@@ -52,6 +54,7 @@ const allModels = [
   Inspiration,
   Usersfriend,
   Usersfollower,
+  Devicetoken,
   Notification,
   Conversation,
   Message,
@@ -166,6 +169,9 @@ describe("adminService.deleteUser", () => {
       where: { [Op.or]: [{ reporterId: 4 }, { reportedId: 4 }] },
       transaction: "tx",
     });
+    expect(Devicetoken.destroy).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userId: 4 } }),
+    );
     // likes, dislikes, sharedWith on items; likes, dislikes, items on
     // looks, and their name on the looks they styled for others
     expect(Item.update).toHaveBeenCalledTimes(3);

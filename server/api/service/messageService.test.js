@@ -11,6 +11,7 @@ import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
 import { moderationService } from "./moderationService.js";
 import { mailService } from "./mailService.js";
+import { pushService } from "./pushService.js";
 import { usersHidingFrom } from "../../lib/privateSharing.js";
 import { Op } from "sequelize";
 
@@ -40,6 +41,13 @@ jest.mock("../../lib/privateSharing.js", () => ({
   ...jest.requireActual("../../lib/privateSharing.js"),
   usersHidingFrom: jest.fn(),
 }));
+jest.mock("./pushService.js", () => ({
+  pushService: {
+    notify: jest.fn(),
+    notifyMessage: jest.fn(),
+    unregisterAllDevices: jest.fn(),
+  },
+}));
 jest.mock("./mailService.js", () => ({
   mailService: { sendTemplate: jest.fn() },
 }));
@@ -52,6 +60,7 @@ beforeEach(() => {
   allModels.forEach((m) => Object.values(m).forEach((f) => f.mockReset()));
   Object.values(moderationService).forEach((f) => f.mockReset());
   mailService.sendTemplate.mockReset();
+  pushService.notifyMessage.mockReset();
   moderationService.isBlockedBetween.mockResolvedValue(false);
   moderationService.getBlockedUsers.mockResolvedValue([]);
   moderationService.getBlockedBetweenIds.mockResolvedValue([]);
@@ -161,6 +170,12 @@ describe("messageService.sendMessage", () => {
     expect(mailService.sendTemplate.mock.calls[0][2].isRequest).toBe(true);
     // A stranger's message is not shown in the mail
     expect(mailService.sendTemplate.mock.calls[0][2].preview).toBe("");
+    expect(pushService.notifyMessage).toHaveBeenCalledWith(
+      "alice",
+      2,
+      "Hello",
+      true,
+    );
   });
 
   it("accepts a request when answering it", async () => {
@@ -218,6 +233,13 @@ describe("messageService.sendMessage", () => {
     await messageService.sendMessage(1, 2, "Hi again");
 
     expect(mailService.sendTemplate).not.toHaveBeenCalled();
+    // A push all the same, for every message
+    expect(pushService.notifyMessage).toHaveBeenCalledWith(
+      "alice",
+      2,
+      "Hi again",
+      false,
+    );
   });
 
   it("refuses empty, too long, self and blocked messages", async () => {

@@ -1,6 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
 
 import { deleteLogout } from "./deleteLogout.ts";
+import { unregisterFromPush } from "../../helpers/pushNotifications.ts";
 import { postLogin } from "./postLogin.ts";
 import { getHasAccess } from "./getHasAccess.js";
 import { userStore } from "../userStore/userStore.js";
@@ -38,6 +39,8 @@ export class AuthStore {
   };
 
   logout = async () => {
+    // While still logged in: no more pushes for this user on this phone
+    await unregisterFromPush();
     // Call logout endpoint
     const resultLogOut = await deleteLogout();
     if (resultLogOut) {

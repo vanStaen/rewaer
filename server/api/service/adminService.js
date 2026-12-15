@@ -10,6 +10,7 @@ import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
 import { Usersblock } from "../../models/Usersblock.js";
 import { Userreport } from "../../models/Userreport.js";
+import { Devicetoken } from "../../models/Devicetoken.js";
 import { Honeypot } from "../../models/Honeypot.js";
 import { Op } from "sequelize";
 import { sequelize } from "../../lib/sequelizedb.js";
@@ -229,6 +230,8 @@ export const adminService = {
         where: { [Op.or]: [{ reporterId: userId }, { reportedId: userId }] },
         transaction,
       });
+      // No more push notifications to their phones
+      await Devicetoken.destroy({ where: { userId }, transaction });
       // Their likes, dislikes and shares on the content of the others
       for (const column of ["likes", "dislikes", "sharedWith"]) {
         await arrayRemove(Item, column, userId, transaction);

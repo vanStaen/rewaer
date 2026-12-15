@@ -8,12 +8,27 @@ import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { Inspiration } from "../../models/Inspiration.js";
+import { pushService } from "./pushService.js";
 
-jest.mock("../../models/Notification.js", () => ({
-  Notification: { findAll: jest.fn(), update: jest.fn() },
-}));
+jest.mock("../../models/Notification.js", () => {
+  // Constructible, as the service saves `new Notification(...)`
+  const Notification = jest.fn(function (data) {
+    Object.assign(this, data);
+    this.save = jest.fn();
+  });
+  Notification.findAll = jest.fn();
+  Notification.update = jest.fn();
+  return { Notification };
+});
 jest.mock("../../models/User.js", () => ({
   User: { findOne: jest.fn(), findAll: jest.fn() },
+}));
+jest.mock("./pushService.js", () => ({
+  pushService: {
+    notify: jest.fn(),
+    notifyMessage: jest.fn(),
+    unregisterAllDevices: jest.fn(),
+  },
 }));
 jest.mock("../../models/Item.js", () => ({ Item: { findAll: jest.fn() } }));
 jest.mock("../../models/Look.js", () => ({ Look: { findAll: jest.fn() } }));
@@ -133,5 +148,26 @@ describe("withCurrentMedia", () => {
     Item.findAll.mockResolvedValue([{ id: 5, mediaId: "2/new.jpg" }]);
     const [notification] = await notificationService.getUnseenNotifications(7);
     expect(notification.media_url).toBe("2/new.jpg");
+  });
+});
+
+describe("notificationService push notifications", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    User.findOne.mockResolvedValue({ id: 3, userName: "anna" });
+  });
+
+  it("tells the phone of the user about a new notification", async () => {
+    await notificationService.createNotificationSingle(3, 7, "m.jpg", 12, 40);
+    expect(pushService.notify).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 7, title: "anna", type: 12 }),
+    );
+  });
+
+  it("tells the user who got a friend request", async () => {
+    await notificationService.createNotificationNewFriendRequest(3, 7);
+    expect(pushService.notify).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 7, title: "anna", type: 1 }),
+    );
   });
 });

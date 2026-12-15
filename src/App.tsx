@@ -32,6 +32,7 @@ import { pageStore } from "./stores/pageStore/pageStore";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { EmailPreferences } from "@pages/EmailPreferences/EmailPreferences";
 import { MenuBar } from "./components/MenuBar/MenuBar";
+import { PushNotifications } from "./components/PushNotifications/PushNotifications";
 import { archiveAccount } from "./stores/userStore/userApi";
 import { Notifications } from "./pages/Notifications/Notifications";
 import { Inbox } from "./pages/Inbox/Inbox";
@@ -229,6 +230,7 @@ const App: React.FC = observer(() => {
             )}
             {authStore.hasAccess && <Footer />}
           </div>
+          <PushNotifications />
         </BrowserRouter>
       )}
     </ConfigProvider>
