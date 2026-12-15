@@ -1,6 +1,7 @@
 import { theme } from "antd";
 
 import { ACCENT, getAntdTheme } from "./antdTheme";
+import { TOUCH_COMPONENT_TOKENS } from "./touchScreen";
 
 describe("getAntdTheme", () => {
   it("uses the light green accent as primary color in light mode", () => {
@@ -20,5 +21,13 @@ describe("getAntdTheme", () => {
     const tokens = theme.getDesignToken(getAntdTheme(false));
     expect(tokens.colorPrimaryHover).not.toBe("#4096ff");
     expect(tokens.colorPrimary).toBe(ACCENT.light);
+  });
+
+  it("gives menus and select lists 44px rows on touch screens only", () => {
+    expect(getAntdTheme(false).components).toBeUndefined();
+    expect(getAntdTheme(false, true).components).toEqual(
+      TOUCH_COMPONENT_TOKENS,
+    );
+    expect(getAntdTheme(true, true).components?.Select?.optionHeight).toBe(44);
   });
 });

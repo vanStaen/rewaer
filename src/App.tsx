@@ -29,7 +29,7 @@ import { NewPassword } from "./pages/NewPassword/NewPassword";
 import { authStore } from "./stores/authStore/authStore";
 import { userStore } from "./stores/userStore/userStore";
 import { pageStore } from "./stores/pageStore/pageStore";
-import { isTouchScreen, TOUCH_COMPONENT_TOKENS } from "@helpers/touchScreen";
+import { isTouchScreen } from "@helpers/touchScreen";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { EmailPreferences } from "@pages/EmailPreferences/EmailPreferences";
 import { MenuBar } from "./components/MenuBar/MenuBar";
@@ -152,7 +152,10 @@ const App: React.FC = observer(() => {
   }, [userStore.archived, t]);
 
   return (
-    <ConfigProvider theme={getAntdTheme(isDarkMode)}>
+    <ConfigProvider
+      wave={{ disabled: touchScreen }}
+      theme={getAntdTheme(isDarkMode, touchScreen)}
+    >
       {!maintenanceStore.isChecked ? null : maintenanceStore.isOffline ? (
         <Maintenance />
       ) : (
