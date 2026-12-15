@@ -18,6 +18,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "run-p dev:frontend dev:backend",
+    "dev:ios": "npm ci; npm run ios:sync; npm run ios:open",
     "dev:frontend": "webpack serve --config webpack.config.cjs --mode development --hot --open",
     "dev:backend": "DEV_AUTH_BYPASS=true nodemon server/index.js",
     "prebuild": "rm -rf ./build",

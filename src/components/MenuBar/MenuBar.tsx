@@ -127,8 +127,6 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
       <div className="menu__spacer" />
       <header className="menu__main">
         <div className="menu__inner">
-          {/* Logo and nav share a baseline, so the nav text sits on the
-              wordmark's line */}
           <div className="menu__brand">
             <Link
               to="/"
@@ -227,6 +225,8 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                 className={`menu__accountButton ${
                   accountOpen ? "menu__accountButton--open" : ""
                 }`}
+                // Its label is hidden on narrow screens
+                aria-label={t("menu.myAccount")}
                 aria-haspopup="menu"
                 aria-expanded={accountOpen}
                 onClick={() => setAccountOpen((open) => !open)}
