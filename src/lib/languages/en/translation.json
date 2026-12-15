@@ -1460,10 +1460,11 @@
             [
               "Camera and photos: the app only accesses your camera or photo library when you choose to add a picture, and only once you have allowed it in iOS. Only the picture you take or pick is uploaded. You can withdraw access at any time in the iOS settings.",
               "Login: instead of a cookie, the app keeps a login token on your device so that you stay logged in. It is deleted when you log out.",
+              "Push notifications: if you allow them in iOS, the app registers your device with Apple’s push service (APNs) and sends us a device token, which we store with your account. We use it to notify you about messages, friend requests, new followers, likes and what other users send you; the notification shows the sender’s username and, for a message, its first 140 characters. To deliver it, we pass this content and the device token to Apple (Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, Ireland). You can turn push notifications off at any time in the iOS settings; when you log out or delete your account, we delete the device token.",
               "Links to other websites open in Safari, within the app or in the Safari app. Apple’s privacy policy applies to your use of Safari.",
               "The app contains no advertising, tracking or analytics tools and does not use the advertising identifier of your device."
             ],
-            "Storing and reading this data on your device is strictly necessary for the service you request (§ 25(2) no. 2 TDDDG); access to the camera and photos also requires your permission in iOS. Further processing is based on Art. 6(1)(b) GDPR.",
+            "Storing and reading this data on your device is strictly necessary for the service you request (§ 25(2) no. 2 TDDDG); access to the camera, photos and notifications also requires your permission in iOS. Further processing is based on Art. 6(1)(b) GDPR.",
             "You download the app from Apple’s App Store. Apple processes the data needed for this (e.g. your Apple account and the download) under its own responsibility; we do not receive any data that identifies you. If you have agreed in your device settings to share analytics data with app developers, Apple provides us with crash reports and statistics that do not identify you."
           ]
         },
