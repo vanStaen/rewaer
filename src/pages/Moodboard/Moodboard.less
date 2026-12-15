@@ -10,7 +10,7 @@
   &__page {
     max-width: 1440px;
     margin: 0 auto;
-    padding: 24px 64px 48px;
+    padding: 24px var(--pageGutter) 48px;
     color: @moodboard-text;
     letter-spacing: normal;
   }
@@ -349,14 +349,14 @@
 
 @media (width <= 900px) {
   .moodboard__page {
-    padding: 20px 24px 48px;
+    padding: 20px var(--pageGutter) 48px;
   }
 }
 
 @media (width <= 540px) {
   .moodboard {
     &__page {
-      padding: 16px 16px 40px;
+      padding: 16px var(--pageGutter) 40px;
     }
 
     &__header {

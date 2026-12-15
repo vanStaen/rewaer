@@ -10,7 +10,7 @@
 .info {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 20px 64px 48px;
+  padding: 20px var(--pageGutter) 48px;
   color: @items-text;
   text-align: left;
   letter-spacing: normal;
@@ -252,7 +252,7 @@
 
 @media (width <= 800px) {
   .info {
-    padding: 16px 20px 40px;
+    padding: 16px var(--pageGutter) 40px;
 
     &__heroImage {
       display: block;

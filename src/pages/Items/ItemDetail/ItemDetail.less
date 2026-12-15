@@ -6,7 +6,7 @@
 .itemDetail {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 26px 64px 48px;
+  padding: 26px var(--pageGutter) 48px;
   color: @items-text;
   letter-spacing: normal;
 
@@ -45,7 +45,7 @@
 
 @media (width <= 1100px) {
   .itemDetail {
-    padding: 32px 32px 48px;
+    padding: 32px var(--pageGutter) 48px;
 
     &__layout {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -56,7 +56,7 @@
 
 @media (width <= 900px) {
   .itemDetail {
-    padding: 20px 16px 32px;
+    padding: 20px var(--pageGutter) 32px;
 
     &__layout {
       grid-template-areas:

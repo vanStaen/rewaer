@@ -11,7 +11,7 @@
 .notifications {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 20px 64px 48px;
+  padding: 20px var(--pageGutter) 48px;
   color: @items-text;
   text-align: left;
   letter-spacing: normal;
@@ -407,13 +407,13 @@
 
 @media (width <= 1100px) {
   .notifications {
-    padding: 20px 32px 48px;
+    padding: 20px var(--pageGutter) 48px;
   }
 }
 
 @media (width <= 900px) {
   .notifications {
-    padding: 16px 16px 32px;
+    padding: 16px var(--pageGutter) 32px;
 
     &__header {
       margin-bottom: 12px;

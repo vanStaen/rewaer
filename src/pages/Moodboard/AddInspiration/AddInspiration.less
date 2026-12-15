@@ -12,7 +12,7 @@
   &__page {
     max-width: 1440px;
     margin: 0 auto;
-    padding: 22px 64px 32px;
+    padding: 22px var(--pageGutter) 32px;
     color: @moodboard-text;
     letter-spacing: normal;
     font-size: 14px;
@@ -391,7 +391,7 @@
 
 @media (width <= 1100px) {
   .addInspiration__page {
-    padding: 26px 32px 32px;
+    padding: 26px var(--pageGutter) 32px;
   }
 }
 
@@ -399,7 +399,7 @@
 @media (width <= 760px) {
   .addInspiration {
     &__page {
-      padding: 18px 16px 24px;
+      padding: 18px var(--pageGutter) 24px;
     }
 
     &__breadcrumb {

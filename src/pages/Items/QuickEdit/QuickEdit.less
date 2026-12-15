@@ -3,7 +3,7 @@
 .quickEdit {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 26px 64px 64px;
+  padding: 26px var(--pageGutter) 64px;
   color: @items-text;
   letter-spacing: normal;
 
@@ -404,7 +404,7 @@
 
 @media (width <= 900px) {
   .quickEdit {
-    padding: 20px 16px 32px;
+    padding: 20px var(--pageGutter) 32px;
 
     &__title {
       font-size: 22px;
