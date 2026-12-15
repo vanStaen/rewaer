@@ -1026,6 +1026,7 @@
     "title": "About Rewaer",
     "subtitle": "Rewaer is a simple app to organise your wardrobe, built around one idea: wearing again what you already own, with a little help from your friends.",
     "principle": "The most sustainable piece of clothing is the one already hanging in your wardrobe.",
+    "heroAlt": "Clothes on wooden hangers on a clothing rack",
     "why": {
       "title": "Why Rewaer?",
       "text1": "“I have nothing to wear!” Most of us say it in front of a full wardrobe. Pieces get forgotten at the back of a drawer, and buying something new feels easier than finding a new way to wear what we have. Yet fashion is one of the most polluting industries in the world, and every garment that gets worn again is one that doesn't need to be made.",
@@ -1075,6 +1076,16 @@
         "text": "Put together a look for a friend using the items in their own wardrobe, and help them see their clothes with new eyes."
       }
     },
+    "movement": {
+      "title": "Part of a bigger movement",
+      "text1": "Rewaer is not alone. All around the world, people and organisations are working to change the way we make, buy and wear clothes. They share our conviction: the answer to fashion's impact is not only better clothes, it is fewer new ones, loved for longer.",
+      "text2": "Rewaer is our contribution, the everyday side of these ideas: seeing what you own, wearing it more often and in new ways. Discover these initiatives and join them.",
+      "visit": "Visit {{site}}",
+      "fashionRevolution": "A global movement for a fashion industry that conserves and restores the environment and values people over growth. Its question #WhoMadeMyClothes asks us to look at what is behind every garment.",
+      "wear30": "Before buying something new, ask yourself: will I wear it at least 30 times? The #30wears challenge is the very idea behind Rewaer: get the most out of every piece you own.",
+      "remake": "A community of fashion lovers, advocates and makers who campaign for fair pay and climate justice in fashion, and encourage everyone to buy less and wear what they own for longer.",
+      "cleanClothes": "A global network defending the rights of the workers who make our clothes, a reminder that every piece we keep wearing has a human story."
+    },
     "privacy": {
       "title": "You decide who sees what",
       "text": "Every item and look can be public or private. Hide your looks and items from search results, make your profile visible to friends only, and block or report anyone who bothers you.",
@@ -1086,7 +1097,8 @@
     },
     "contact": {
       "title": "Questions or ideas?",
-      "text": "Rewaer is a small, independent project and it keeps growing with your feedback. Tell us what you would like to see, or what doesn't work."
+      "text": "Rewaer is a small, independent project and it keeps growing with your feedback. Tell us what you would like to see, or what doesn't work.",
+      "link": "Write to us"
     },
     "comingSoon": "Coming soon"
   },
@@ -1208,7 +1220,12 @@
           "{{color}} Getaway",
           "{{color}} City Walk"
         ],
-        "plain": ["Easy Sunday", "Off Duty", "Saturday Market", "Everyday Hero"]
+        "plain": [
+          "Easy Sunday",
+          "Off Duty",
+          "Saturday Market",
+          "Everyday Hero"
+        ]
       },
       "evening": {
         "withColor": [
@@ -1216,7 +1233,11 @@
           "{{color}} Night Out",
           "{{color}} Rendezvous"
         ],
-        "plain": ["Dinner Date", "After Dark", "Last Dance"]
+        "plain": [
+          "Dinner Date",
+          "After Dark",
+          "Last Dance"
+        ]
       },
       "layered": {
         "withColor": [
@@ -1224,7 +1245,11 @@
           "{{color}} Commute",
           "{{color}} Downtown"
         ],
-        "plain": ["Urban Explorer", "Layer Up", "Rush Hour"]
+        "plain": [
+          "Urban Explorer",
+          "Layer Up",
+          "Rush Hour"
+        ]
       },
       "summer": {
         "withColor": [
@@ -1232,7 +1257,11 @@
           "{{color}} Riviera",
           "{{color}} Heatwave"
         ],
-        "plain": ["Golden Hour", "Terrace Season", "Holiday Mood"]
+        "plain": [
+          "Golden Hour",
+          "Terrace Season",
+          "Holiday Mood"
+        ]
       },
       "winter": {
         "withColor": [
@@ -1240,7 +1269,11 @@
           "{{color}} Fireside",
           "{{color}} Snowfall"
         ],
-        "plain": ["Cozy Layers", "Hot Chocolate", "First Snow"]
+        "plain": [
+          "Cozy Layers",
+          "Hot Chocolate",
+          "First Snow"
+        ]
       },
       "between": {
         "withColor": [
@@ -1248,11 +1281,20 @@
           "{{color}} Drizzle",
           "{{color}} Equinox"
         ],
-        "plain": ["Falling Leaves", "Spring Awakening", "Sunny Spells"]
+        "plain": [
+          "Falling Leaves",
+          "Spring Awakening",
+          "Sunny Spells"
+        ]
       },
       "rediscovered": {
-        "withColor": ["{{color}} Comeback"],
-        "plain": ["Second Chance", "Hidden Gems"]
+        "withColor": [
+          "{{color}} Comeback"
+        ],
+        "plain": [
+          "Second Chance",
+          "Hidden Gems"
+        ]
       }
     }
   },
@@ -1275,15 +1317,21 @@
       "sections": [
         {
           "title": "Information pursuant to § 5 DDG",
-          "content": ["{{name}}\n{{street}}\n{{city}}\n{{country}}"]
+          "content": [
+            "{{name}}\n{{street}}\n{{city}}\n{{country}}"
+          ]
         },
         {
           "title": "Contact",
-          "content": ["Email: {{email}}\nContact form: {{contactUrl}}"]
+          "content": [
+            "Email: {{email}}\nContact form: {{contactUrl}}"
+          ]
         },
         {
           "title": "Responsible for content pursuant to § 18 (2) MStV",
-          "content": ["{{name}}, address as above."]
+          "content": [
+            "{{name}}, address as above."
+          ]
         },
         {
           "title": "Point of contact under the Digital Services Act",

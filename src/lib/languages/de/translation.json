@@ -1024,6 +1024,7 @@
     "title": "Über Rewaer",
     "subtitle": "Rewaer ist eine einfache App, um deinen Kleiderschrank zu organisieren – rund um eine Idee: das wieder zu tragen, was du schon besitzt, mit ein wenig Hilfe von deinen Freunden.",
     "principle": "Das nachhaltigste Kleidungsstück ist das, das schon in deinem Schrank hängt.",
+    "heroAlt": "Kleidung auf Holzbügeln an einer Kleiderstange",
     "why": {
       "title": "Warum Rewaer?",
       "text1": "„Ich habe nichts anzuziehen!“ Das sagen die meisten von uns vor einem vollen Kleiderschrank. Teile geraten hinten in der Schublade in Vergessenheit, und etwas Neues zu kaufen scheint einfacher, als eine neue Art zu finden, das zu tragen, was man hat. Dabei ist die Modeindustrie eine der umweltschädlichsten der Welt, und jedes Kleidungsstück, das wieder getragen wird, muss nicht neu hergestellt werden.",
@@ -1073,6 +1074,16 @@
         "text": "Stelle einen Look für einen Freund aus den Teilen seines eigenen Kleiderschranks zusammen und hilf ihm, seine Kleidung mit neuen Augen zu sehen."
       }
     },
+    "movement": {
+      "title": "Teil einer größeren Bewegung",
+      "text1": "Rewaer ist nicht allein. Überall auf der Welt setzen sich Menschen und Organisationen dafür ein, wie wir Kleidung herstellen, kaufen und tragen, zu verändern. Sie teilen unsere Überzeugung: Die Antwort auf die Folgen der Mode sind nicht nur bessere Kleidungsstücke, sondern weniger neue – und länger geliebte.",
+      "text2": "Rewaer ist unser Beitrag, die alltägliche Seite dieser Ideen: sehen, was du besitzt, und es öfter und auf neue Weise tragen. Entdecke diese Initiativen und mach mit.",
+      "visit": "{{site}} besuchen",
+      "fashionRevolution": "Eine weltweite Bewegung für eine Modeindustrie, die die Umwelt schützt und wiederherstellt und Menschen über Wachstum stellt. Ihre Frage #WhoMadeMyClothes lädt dazu ein, hinter jedes Kleidungsstück zu blicken.",
+      "wear30": "Bevor du etwas Neues kaufst, frag dich: Werde ich es mindestens 30 Mal tragen? Die #30wears-Challenge ist genau die Idee hinter Rewaer: das Beste aus jedem Teil herausholen, das du besitzt.",
+      "remake": "Eine Gemeinschaft aus Modebegeisterten, Aktivist:innen und Macher:innen, die sich für faire Löhne und Klimagerechtigkeit in der Mode einsetzt und alle ermutigt, weniger zu kaufen und länger zu tragen, was sie haben.",
+      "cleanClothes": "Ein weltweites Netzwerk, das die Rechte der Menschen verteidigt, die unsere Kleidung herstellen – eine Erinnerung daran, dass hinter jedem Teil, das wir weiter tragen, eine menschliche Geschichte steht."
+    },
     "privacy": {
       "title": "Du entscheidest, wer was sieht",
       "text": "Jedes Teil und jeder Look kann öffentlich oder privat sein. Blende deine Looks und Teile aus Suchergebnissen aus, mache dein Profil nur für Freunde sichtbar und blockiere oder melde alle, die dich stören.",
@@ -1084,7 +1095,8 @@
     },
     "contact": {
       "title": "Fragen oder Ideen?",
-      "text": "Rewaer ist ein kleines, unabhängiges Projekt, das mit deinem Feedback wächst. Sag uns, was du dir wünschst oder was nicht funktioniert."
+      "text": "Rewaer ist ein kleines, unabhängiges Projekt, das mit deinem Feedback wächst. Sag uns, was du dir wünschst oder was nicht funktioniert.",
+      "link": "Schreib uns"
     },
     "comingSoon": "Demnächst"
   },
@@ -1219,7 +1231,11 @@
           "{{color}}-Nacht",
           "{{color}}-Rendezvous"
         ],
-        "plain": ["Dinner-Date", "Nachtschwärmer", "Letzter Tanz"]
+        "plain": [
+          "Dinner-Date",
+          "Nachtschwärmer",
+          "Letzter Tanz"
+        ]
       },
       "layered": {
         "withColor": [
@@ -1227,7 +1243,11 @@
           "{{color}}-Pendler",
           "{{color}}-Innenstadt"
         ],
-        "plain": ["Stadtentdecker", "Zwiebellook", "Rushhour"]
+        "plain": [
+          "Stadtentdecker",
+          "Zwiebellook",
+          "Rushhour"
+        ]
       },
       "summer": {
         "withColor": [
@@ -1235,7 +1255,11 @@
           "{{color}}-Riviera",
           "{{color}}-Hitzewelle"
         ],
-        "plain": ["Goldene Stunde", "Terrassenzeit", "Urlaubslaune"]
+        "plain": [
+          "Goldene Stunde",
+          "Terrassenzeit",
+          "Urlaubslaune"
+        ]
       },
       "winter": {
         "withColor": [
@@ -1243,7 +1267,11 @@
           "{{color}}-Kaminabend",
           "{{color}}-Schneefall"
         ],
-        "plain": ["Kuschelzeit", "Heiße Schokolade", "Erster Schnee"]
+        "plain": [
+          "Kuschelzeit",
+          "Heiße Schokolade",
+          "Erster Schnee"
+        ]
       },
       "between": {
         "withColor": [
@@ -1251,11 +1279,20 @@
           "{{color}}-Nieselregen",
           "{{color}}-Übergang"
         ],
-        "plain": ["Fallende Blätter", "Frühlingserwachen", "Aprilwetter"]
+        "plain": [
+          "Fallende Blätter",
+          "Frühlingserwachen",
+          "Aprilwetter"
+        ]
       },
       "rediscovered": {
-        "withColor": ["{{color}}-Comeback"],
-        "plain": ["Zweite Chance", "Verborgene Schätze"]
+        "withColor": [
+          "{{color}}-Comeback"
+        ],
+        "plain": [
+          "Zweite Chance",
+          "Verborgene Schätze"
+        ]
       }
     }
   },
@@ -1278,15 +1315,21 @@
       "sections": [
         {
           "title": "Angaben gemäß § 5 DDG",
-          "content": ["{{name}}\n{{street}}\n{{city}}\n{{country}}"]
+          "content": [
+            "{{name}}\n{{street}}\n{{city}}\n{{country}}"
+          ]
         },
         {
           "title": "Kontakt",
-          "content": ["E-Mail: {{email}}\nKontaktformular: {{contactUrl}}"]
+          "content": [
+            "E-Mail: {{email}}\nKontaktformular: {{contactUrl}}"
+          ]
         },
         {
           "title": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV",
-          "content": ["{{name}}, Anschrift wie oben."]
+          "content": [
+            "{{name}}, Anschrift wie oben."
+          ]
         },
         {
           "title": "Kontaktstelle nach dem Digital Services Act",
