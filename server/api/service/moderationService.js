@@ -10,6 +10,47 @@ import {
   REPORT_DETAILS_MIN_LENGTH,
   REPORT_DETAILS_MAX_LENGTH,
 } from "../../lib/reportReasons.js";
+import {
+  REPORT_ELEMENT_TYPES,
+  findReportedElement,
+} from "../../lib/reportedElements.js";
+import { mailService } from "./mailService.js";
+
+const MAIN_DOMAIN = "rewaer.com";
+
+/**
+ * Tells the team about a new report, so that it is handled within a day
+ * (Apple guideline 1.2). Only the reason and the kind of content are in the
+ * mail, not who reported whom: they are on the admin page.
+ */
+const notifyAdminOfReport = async (reason, elementType) => {
+  if (!process.env.ADMIN_EMAIL) return;
+  try {
+    await mailService.mail(
+      process.env.ADMIN_EMAIL,
+      "Rewaer | New report",
+      `<p>A ${elementType ?? "user"} was reported (${reason}).</p><p><a href="https://${MAIN_DOMAIN}/admin?tab=reports">Review it on the admin page</a></p>`,
+    );
+  } catch (err) {
+    // The report is saved anyway, and shown on the admin page
+    console.error("The report mail could not be sent", err);
+  }
+};
+
+/** The reported content `{ type, id }`, checked, or null for a user report */
+const parseElement = (element) => {
+  if (element === undefined || element === null) return null;
+  const type = element?.type;
+  const id = Number(element?.id);
+  if (
+    !REPORT_ELEMENT_TYPES.includes(type) ||
+    !Number.isInteger(id) ||
+    id <= 0
+  ) {
+    throw new ModerationError("Invalid content");
+  }
+  return { type, id };
+};
 
 export class ModerationError extends Error {
   constructor(message, status = 400) {
@@ -176,9 +217,14 @@ export const moderationService = {
     }));
   },
 
-  /** Reports a user, with a reason (REPORT_REASONS) and an explanation */
-  async reportUser(userId, reportedId, reason, details) {
-    const [me, other] = await checkPair(userId, reportedId);
+  /**
+   * Reports a user, with a reason (REPORT_REASONS) and an explanation; or
+   * one of their contents (`element`: `{ type, id }`, see
+   * REPORT_ELEMENT_TYPES), of which a copy of the text is kept. For a
+   * content, `reportedId` may be left out: the author of the content is
+   * reported.
+   */
+  async reportUser(userId, reportedId, reason, details, element = null) {
     if (!REPORT_REASONS.includes(reason)) {
       throw new ModerationError("Invalid reason");
     }
@@ -193,8 +239,34 @@ export const moderationService = {
         `The explanation can't be longer than ${REPORT_DETAILS_MAX_LENGTH} characters`,
       );
     }
+    const target = parseElement(element);
+    let reported = null;
+    if (target) {
+      reported = await findReportedElement(
+        target.type,
+        target.id,
+        toId(userId),
+      );
+      const isOtherAuthor =
+        reportedId !== undefined &&
+        reportedId !== null &&
+        Number(reportedId) !== reported?.authorId;
+      if (!reported || isOtherAuthor) {
+        throw new ModerationError("Content not found", 404);
+      }
+    }
+    const [me, other] = await checkPair(
+      userId,
+      reported ? reported.authorId : reportedId,
+    );
     const open = await Userreport.findOne({
-      where: { reporterId: me, reportedId: other, status: "open" },
+      where: {
+        reporterId: me,
+        reportedId: other,
+        status: "open",
+        elementType: reported?.type ?? null,
+        elementId: reported?.id ?? null,
+      },
     });
     if (open) {
       throw new ModerationError(
@@ -207,7 +279,13 @@ export const moderationService = {
       reportedId: other,
       reason,
       details: text,
+      ...(reported && {
+        elementType: reported.type,
+        elementId: reported.id,
+        elementText: reported.text,
+      }),
     });
+    await notifyAdminOfReport(reason, reported?.type);
     return { id: report.id };
   },
 
@@ -228,6 +306,10 @@ export const moderationService = {
       reason: r.reason,
       details: r.details,
       status: r.status,
+      elementType: r.elementType ?? null,
+      elementId: r.elementId ?? null,
+      elementText: r.elementText ?? null,
+      contentRemovedAt: r.contentRemovedAt ?? null,
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
       reporter: userSummary(

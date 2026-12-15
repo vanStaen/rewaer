@@ -13,6 +13,7 @@ import { mailService } from "../service/mailService.js";
 import { maintenanceService } from "../service/maintenanceService.js";
 import { backupService, BackupError } from "../service/backupService.js";
 import { contactService } from "../service/contactService.js";
+import { reportedContentService } from "../service/reportedContentService.js";
 import { sendError as sendHttpError } from "../../lib/httpError.js";
 import { User } from "../../models/User.js";
 const router = Router();
@@ -109,6 +110,17 @@ router.post("/reports/:id/status", isAdmin, async (req, res) => {
     res.status(err instanceof ModerationError ? err.status : 400).json({
       error: err.message,
     });
+  }
+});
+
+// Delete the content a report is about (and resolve its reports)
+router.delete("/reports/:id/content", isAdmin, async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(await reportedContentService.deleteReportedContent(req.params.id));
+  } catch (err) {
+    sendHttpError(res, err);
   }
 });
 

@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Spin, Tooltip } from "antd";
-import { RetweetOutlined, SkinOutlined } from "@ant-design/icons";
+import { FlagOutlined, RetweetOutlined, SkinOutlined } from "@ant-design/icons";
 import { runInAction } from "mobx";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 import { Link, To } from "react-router-dom";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
+import { useReportContent } from "@hooks/useReportContent";
+import { userStore } from "@stores/userStore/userStore.js";
 import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButton";
 import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
 import {
@@ -175,6 +177,7 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
     );
     // The looks already saved on one's own moodboard
     const savedLooks = useSavedLooks(canSave && bucket === "looks");
+    const { openReport, reportModal } = useReportContent();
     // Width / height of the pictures: the post takes the shape of the picture
     const [ratios, setRatios] = useState<Record<string, number>>({});
     const index = Math.max(
@@ -225,6 +228,12 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
     const saveLabel = isSaved
       ? t("elementViewer.lookSaved")
       : t("elementViewer.saveLook");
+    // Logged-in users can report the looks and items of others
+    const canReport =
+      canLike &&
+      owner.userName !== userStore.userName &&
+      String(owner.id ?? "") !== String(userStore.id);
+    const reportLabel = t("report.reportContent");
     const ratio =
       ratios[String(active.id)] ??
       // The patchwork of a look is square
@@ -355,6 +364,28 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
                     </button>
                   </Tooltip>
                 )}
+                {canReport && (
+                  <Tooltip title={reportLabel}>
+                    <button
+                      type="button"
+                      className="elementViewer__report"
+                      onClick={() =>
+                        openReport({
+                          userId: owner.id,
+                          userName: owner.userName,
+                          element: {
+                            type: isLook ? "look" : "item",
+                            id: active.id,
+                          },
+                        })
+                      }
+                      aria-label={reportLabel}
+                      data-testid="element-viewer-report"
+                    >
+                      <FlagOutlined />
+                    </button>
+                  </Tooltip>
+                )}
               </div>
               {details.map((detail) => (
                 <p key={detail} className="inspirationPanel__sender">
@@ -362,6 +393,7 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
                 </p>
               ))}
             </section>
+            {reportModal}
           </aside>
         }
       />

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Checkbox, Input, Modal, Select, notification } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { postReport } from "@helpers/moderationApi";
+import { ReportedElement, postReport } from "@helpers/moderationApi";
 import {
   REPORT_DETAILS_MAX_LENGTH,
   REPORT_DETAILS_MIN_LENGTH,
@@ -14,8 +14,11 @@ import "./ReportUserModal.less";
 
 interface ReportUserModalProps {
   open: boolean;
-  userId: number;
+  /** Left out for a content whose author's id isn't known here */
+  userId?: number;
   userName: string;
+  /** The content reported, when the report is not about the user */
+  element?: ReportedElement;
   /** Whether the reported user is already blocked */
   isBlocked: boolean;
   onClose: () => void;
@@ -24,13 +27,14 @@ interface ReportUserModalProps {
 }
 
 /**
- * Report of a user: a reason (legal categories), an explanation, and the
+ * Report of a user, or of one of their contents: a reason (legal categories), an explanation, and the
  * statement that the report is made in good faith.
  */
 export const ReportUserModal: React.FC<ReportUserModalProps> = ({
   open,
   userId,
   userName,
+  element,
   isBlocked,
   onClose,
   onReported,
@@ -67,7 +71,7 @@ export const ReportUserModal: React.FC<ReportUserModalProps> = ({
     setSending(true);
     setError(null);
     try {
-      await postReport(userId, reason, details.trim());
+      await postReport(userId, reason, details.trim(), element);
       notification.success({
         message: t("report.sent"),
         description: t("report.sentDescription"),
@@ -88,7 +92,11 @@ export const ReportUserModal: React.FC<ReportUserModalProps> = ({
     <Modal
       className="reportUserModal"
       open={open}
-      title={t("report.title", { userName })}
+      title={
+        element
+          ? t(`report.titleElement.${element.type}`, { userName })
+          : t("report.title", { userName })
+      }
       okText={t("report.send")}
       cancelText={t("report.cancel")}
       okButtonProps={{ disabled: !canSend, danger: true }}

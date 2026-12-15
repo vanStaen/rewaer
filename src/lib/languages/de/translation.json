@@ -823,6 +823,15 @@
   },
   "report": {
     "title": "@{{userName}} melden",
+    "reportContent": "Melden",
+    "blocked": "@{{userName}} ist blockiert.",
+    "titleElement": {
+      "item": "Dieses Teil von @{{userName}} melden",
+      "look": "Diesen Look von @{{userName}} melden",
+      "inspiration": "Diese Inspiration von @{{userName}} melden",
+      "comment": "Diesen Kommentar von @{{userName}} melden",
+      "message": "Diese Nachricht von @{{userName}} melden"
+    },
     "intro": "Erkläre uns, warum dieser Nutzer gegen das Gesetz oder unsere Regeln verstößt. Deine Meldung ist vertraulich: Der gemeldete Nutzer erfährt nicht, wer sie gesendet hat. Wir prüfen jede Meldung und können Inhalte entfernen oder das Konto sperren.",
     "reason": "Grund",
     "reasonPlaceholder": "Grund auswählen",
@@ -1745,8 +1754,8 @@
           "a": "Öffne das Profil und wähle Blockieren. Ihr seid dann keine Freunde mehr und folgt einander nicht mehr, und die Person kann deine Looks und Teile nicht sehen, dir nicht folgen und dir keine Freundschaftsanfrage schicken. Sie wird nicht benachrichtigt. Du kannst die Blockierung jederzeit in deinen Einstellungen aufheben."
         },
         "report": {
-          "q": "Wie melde ich einen Nutzer?",
-          "a": "Öffne das Profil, wähle Melden und sag uns, warum. Deine Meldung ist vertraulich: Der gemeldete Nutzer erfährt nicht, wer sie geschickt hat. Wir prüfen jede Meldung und können Inhalte entfernen oder das Konto sperren."
+          "q": "Wie melde ich einen Nutzer oder einen Beitrag?",
+          "a": "Wähle Melden auf dem Profil, bei einem Look oder Teil, bei einer Inspiration oder einem Kommentar oder unter einer Nachricht, die du bekommen hast, und sag uns, warum. Deine Meldung ist vertraulich: Der gemeldete Nutzer erfährt nicht, wer sie geschickt hat. Wir prüfen jede Meldung innerhalb von 24 Stunden und können Inhalte entfernen oder das Konto sperren."
         }
       },
       "account": {

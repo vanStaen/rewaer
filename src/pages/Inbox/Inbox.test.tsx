@@ -208,6 +208,19 @@ describe("Inbox", () => {
     expect(postMessagesRead).toHaveBeenCalledWith(2);
   });
 
+  it("lets the recipient report a message, not the sender", async () => {
+    await renderAt("/inbox/bob");
+    // Only under the message of Bob, not under the one of Alice
+    const reports = screen.getAllByRole("button", {
+      name: "report.reportContent",
+    });
+    expect(reports).toHaveLength(1);
+    fireEvent.click(reports[0]);
+    expect(
+      await screen.findByText("report.titleElement.message:bob"),
+    ).toBeInTheDocument();
+  });
+
   it("shows a preview of the links of a message", async () => {
     (getLinkPreview as jest.Mock).mockImplementation((url: string) =>
       Promise.resolve(

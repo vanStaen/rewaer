@@ -827,6 +827,15 @@
   },
   "report": {
     "title": "Signaler @{{userName}}",
+    "reportContent": "Signaler",
+    "blocked": "@{{userName}} est bloqué.",
+    "titleElement": {
+      "item": "Signaler cette pièce de @{{userName}}",
+      "look": "Signaler ce look de @{{userName}}",
+      "inspiration": "Signaler cette inspiration de @{{userName}}",
+      "comment": "Signaler ce commentaire de @{{userName}}",
+      "message": "Signaler ce message de @{{userName}}"
+    },
     "intro": "Expliquez-nous en quoi cet utilisateur enfreint la loi ou nos règles. Votre signalement est confidentiel : la personne signalée ne saura pas qui l'a envoyé. Nous examinons chaque signalement et pouvons retirer des contenus ou suspendre le compte.",
     "reason": "Motif",
     "reasonPlaceholder": "Choisissez un motif",
@@ -940,7 +949,7 @@
     },
     "objectionable": {
       "title": "Texte non accepté",
-      "description": "Ce texte contient des mots qui ne sont pas acceptés sur rewaer (insultes, propos haineux ou contenu sexuel). Modifie-le et réessaie."
+      "description": "Ce texte contient des mots qui ne sont pas acceptés sur rewaer (insultes, propos haineux ou contenu sexuel). Modifiez-le et réessayez."
     },
     "unknown": {
       "title": "Une erreur est survenue",
@@ -1749,8 +1758,8 @@
           "a": "Ouvrez son profil et choisissez Bloquer. Vous ne serez plus amis et ne vous suivrez plus, et cette personne ne pourra plus voir vos looks et vos pièces, vous suivre ni vous envoyer de demande d'ami. Elle n'est pas prévenue. Vous pouvez la débloquer à tout moment dans vos paramètres."
         },
         "report": {
-          "q": "Comment signaler un utilisateur ?",
-          "a": "Ouvrez son profil, choisissez Signaler et dites-nous pourquoi. Votre signalement est confidentiel : l'utilisateur signalé ne saura pas qui l'a envoyé. Nous examinons chaque signalement et pouvons retirer des contenus ou suspendre le compte."
+          "q": "Comment signaler un utilisateur ou une publication ?",
+          "a": "Choisissez Signaler sur son profil, sur un look ou une pièce, sur une inspiration ou un commentaire, ou sous un message reçu, puis dites-nous pourquoi. Votre signalement est confidentiel : l'utilisateur signalé ne saura pas qui l'a envoyé. Nous examinons chaque signalement sous 24 heures et pouvons retirer des contenus ou suspendre le compte."
         }
       },
       "account": {

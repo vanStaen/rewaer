@@ -226,7 +226,8 @@ router.delete("/block", requireAuth, async (req, res) => {
   }
 });
 
-// Report a user: { reportedId, reason, details }
+// Report a user, or one of their contents:
+// { reportedId, reason, details, element?: { type, id } }
 router.post("/report", requireAuth, async (req, res) => {
   try {
     const result = await moderationService.reportUser(
@@ -234,6 +235,7 @@ router.post("/report", requireAuth, async (req, res) => {
       req.body?.reportedId,
       req.body?.reason,
       req.body?.details,
+      req.body?.element,
     );
     res.status(201).json(result);
   } catch (err) {

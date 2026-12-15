@@ -904,6 +904,7 @@ describe("Profile page", () => {
         2,
         "harassment",
         "Insults under every look",
+        undefined,
       ),
     );
     expect(postBlock).not.toHaveBeenCalled();

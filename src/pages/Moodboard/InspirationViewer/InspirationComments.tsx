@@ -7,6 +7,7 @@ import {
   EllipsisOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
+  FlagOutlined,
   LinkOutlined,
   SkinOutlined,
 } from "@ant-design/icons";
@@ -19,6 +20,7 @@ import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard
 import { Language } from "@pages/Items/ItemDetail/helpers/itemLabels";
 import { formatLookDate } from "@pages/Looks/LookDetail/helpers/lookLabels";
 import { notifyError } from "@helpers/notifyError";
+import { useReportContent } from "@hooks/useReportContent";
 import { confirmDialog } from "@helpers/confirmAction";
 import {
   getProfileElementPath,
@@ -94,6 +96,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
 }) => {
   const { t } = useTranslation();
   const [modal, modalContext] = Modal.useModal();
+  const { openReport, reportModal } = useReportContent();
   const [comments, setComments] = useState<InspirationComment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -122,6 +125,13 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
     userName: inspiration.uploader.userName,
     avatar: inspiration.uploader.avatar,
   };
+  // Logged-in users can report what others wrote or posted
+  const isSomeoneElse = (authorId: ViewerUser["id"] | undefined) =>
+    me.id !== null &&
+    authorId !== null &&
+    authorId !== undefined &&
+    String(authorId) !== String(me.id);
+  const canReportInspiration = isSomeoneElse(uploader.id);
   const repostSourceName = inspiration.repostOf?.user?.userName;
   const savedFromLook = inspiration.savedFromLook;
   const lookOwnerName = savedFromLook?.user?.userName;
@@ -232,6 +242,21 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
           },
         ]
       : []),
+    ...(canReportInspiration
+      ? [
+          {
+            key: "report",
+            icon: <FlagOutlined />,
+            label: t("report.reportContent"),
+            onClick: () =>
+              openReport({
+                userId: uploader.id as number | string,
+                userName: uploader.userName ?? "",
+                element: { type: "inspiration", id: inspiration.id },
+              }),
+          },
+        ]
+      : []),
     ...(onDelete
       ? [
           {
@@ -326,6 +351,21 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
                     </button>
                   </Confirm>
                 )}
+                {isSomeoneElse(comment.authorId) && (
+                  <button
+                    type="button"
+                    className="inspirationPanel__metaButton"
+                    onClick={() =>
+                      openReport({
+                        userId: comment.authorId,
+                        userName: comment.author?.userName ?? "",
+                        element: { type: "comment", id: comment.id },
+                      })
+                    }
+                  >
+                    {t("report.reportContent")}
+                  </button>
+                )}
               </div>
             </div>
           </li>
@@ -340,6 +380,7 @@ export const InspirationComments: React.FC<InspirationCommentsProps> = ({
       aria-label={t("moodboard.viewer.comments")}
     >
       {modalContext}
+      {reportModal}
 
       <div className="inspirationPanel__scroll" ref={listRef}>
         {text && (

@@ -25,6 +25,7 @@ import { FriendAvatar } from "@pages/Items/ItemDetail/components/ItemFriendsCard
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { getDisplayName } from "@pages/Profile/helpers/profileHelpers";
 import { notifyError } from "@helpers/notifyError";
+import { useReportContent } from "@hooks/useReportContent";
 import { userStore } from "@stores/userStore/userStore.js";
 import { confirmDialog } from "@helpers/confirmAction";
 import {
@@ -77,6 +78,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
     "send" | "accept" | "refuse" | "archive" | null
   >(null);
   const [modal, contextHolder] = Modal.useModal();
+  const { openReport, reportModal } = useReportContent();
   const messagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<TextAreaRef>(null);
   // Once the conversation is shown, a failed refresh keeps it on screen
@@ -362,6 +364,21 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
                   >
                     {formatMessageTime(message.createdAt)}
                   </time>
+                  {!mine && (
+                    <button
+                      type="button"
+                      className="inboxMessage__report"
+                      onClick={() =>
+                        openReport({
+                          userId: user.id,
+                          userName: user.userName,
+                          element: { type: "message", id: message.id },
+                        })
+                      }
+                    >
+                      {t("report.reportContent")}
+                    </button>
+                  )}
                 </li>
               );
             })}
@@ -455,6 +472,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
         </>
       )}
       {contextHolder}
+      {reportModal}
     </div>
   );
 };

@@ -889,6 +889,23 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+
+  // The reported content: its kind, and a copy of its text
+  &__content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  &__quote {
+    width: 100%;
+    margin: 4px 0 0;
+    padding: 2px 8px;
+    border-left: 3px solid @items-border;
+    color: @items-text-muted;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
 
 // Every user avatar, at the end of the users tab

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import {
   CheckOutlined,
   CloseOutlined,
+  DeleteOutlined,
   InboxOutlined,
   RollbackOutlined,
 } from "@ant-design/icons";
@@ -18,7 +19,11 @@ import {
   ReportUser,
   ReportedUserSummary,
 } from "../adminTypes";
-import { fetchAdminReports, setReportStatus } from "../reports";
+import {
+  deleteReportedContent,
+  fetchAdminReports,
+  setReportStatus,
+} from "../reports";
 import { KpiTile } from "../charts/KpiTile";
 import { formatDate, formatNumber, formatRelative } from "../helpers/format";
 import { isAdminUser } from "../helpers/isAdmin";
@@ -112,6 +117,21 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
       await load();
     } catch {
       message.error(`Report #${report.id} could not be updated`);
+    } finally {
+      setPendingId(null);
+    }
+  };
+
+  const removeContent = async (report: AdminReport) => {
+    setPendingId(`report-${report.id}`);
+    try {
+      await deleteReportedContent(report.id);
+      message.success(
+        `The ${report.elementType} of report #${report.id} was deleted`,
+      );
+      await load();
+    } catch {
+      message.error(`The content of report #${report.id} could not be deleted`);
     } finally {
       setPendingId(null);
     }
@@ -297,6 +317,27 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
       render: (reason: string) => <Tag>{reasonLabel(reason)}</Tag>,
     },
     {
+      title: "Content",
+      key: "content",
+      width: 220,
+      render: (_, r) =>
+        r.elementType ? (
+          <div className="reportsTab__content">
+            <Tag>
+              {r.elementType} #{r.elementId}
+            </Tag>
+            {r.contentRemovedAt && <Tag color="error">deleted</Tag>}
+            {r.elementText && (
+              <blockquote className="reportsTab__quote">
+                {r.elementText}
+              </blockquote>
+            )}
+          </div>
+        ) : (
+          <span className="userTable__muted">The user</span>
+        ),
+    },
+    {
       title: "Details",
       dataIndex: "details",
       render: (details: string) => (
@@ -319,6 +360,30 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
         const loading = pendingId === `report-${r.id}`;
         return r.status === "open" ? (
           <div className="userTable__actions">
+            {r.elementType && !r.contentRemovedAt && (
+              <Confirm
+                icon={<DeleteOutlined />}
+                title={`Delete this ${r.elementType}?`}
+                description={
+                  <span className="userTable__confirm">
+                    It is deleted for good, with its pictures, and every open
+                    report about it is resolved.
+                  </span>
+                }
+                okText="Delete"
+                cancelText="Cancel"
+                onConfirm={() => removeContent(r)}
+              >
+                <Button
+                  size="small"
+                  className="userTable__action userTable__action--danger"
+                  icon={<DeleteOutlined />}
+                  loading={loading}
+                >
+                  Delete content
+                </Button>
+              </Confirm>
+            )}
             <Button
               size="small"
               className="userTable__action"
@@ -408,7 +473,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
             dataSource={reports}
             pagination={{ pageSize: 20, hideOnSinglePage: true }}
             locale={{ emptyText: "No reports" }}
-            scroll={{ x: 1100 }}
+            scroll={{ x: 1320 }}
           />
         </div>
       </section>
