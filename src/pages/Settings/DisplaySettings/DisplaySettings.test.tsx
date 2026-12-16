@@ -203,9 +203,9 @@ describe("DisplaySettings", () => {
     render(<DisplaySettings />);
 
     // Wardrobe, theme, archived, private, item grid, missing info, looks with picture
-    expect(screen.getAllByRole("img", { name: "settings.help" })).toHaveLength(
-      7,
-    );
+    expect(
+      screen.getAllByRole("button", { name: "settings.help" }),
+    ).toHaveLength(7);
     fireEvent.click(
       screen.getByRole("switch", {
         name: "profile.profileLooksWithPictureOnly",
