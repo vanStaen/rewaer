@@ -2,6 +2,8 @@ import React from "react";
 import { Tooltip } from "antd";
 import { QuestionCircleOutlined } from "@ant-design/icons";
 
+import { isTouchScreen } from "@helpers/touchScreen";
+
 import "./SettingRow.less";
 
 interface SettingRowProps {
@@ -19,6 +21,11 @@ interface SettingRowProps {
   /** Anchor to link to the row (e.g. /editsettings#showPrivateToFriends) */
   id?: string;
 }
+
+// Touch screens have no hover: there, a tap on the (?) opens the tooltip,
+// and a tap on it or anywhere else closes it again.
+const tooltipTrigger = (): "click" | "hover" =>
+  isTouchScreen() ? "click" : "hover";
 
 /**
  * Row of a settings card: icon + label (+ description) on the left,
@@ -44,10 +51,14 @@ export const SettingRow: React.FC<SettingRowProps> = ({
         <div className="settingRow__label">
           {label}
           {tooltip && (
-            <Tooltip title={tooltip} styles={{ root: { maxWidth: 360 } }}>
+            <Tooltip
+              title={tooltip}
+              trigger={tooltipTrigger()}
+              styles={{ root: { maxWidth: 360 } }}
+            >
               <span
                 className="settingRow__help"
-                role="img"
+                role="button"
                 tabIndex={0}
                 aria-label={tooltipLabel}
                 data-testid="settingRow-help"
