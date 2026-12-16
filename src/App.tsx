@@ -82,6 +82,13 @@ const App: React.FC = observer(() => {
     () => setIsLoadingScreenDone(true),
     [],
   );
+  // Then it fades out over the app, and is removed once transparent
+  const isAppShown = !isStarting && isLoadingScreenDone;
+  const [isLoadingScreenGone, setIsLoadingScreenGone] = useState(false);
+  const handleLoadingScreenLeft = useCallback(
+    () => setIsLoadingScreenGone(true),
+    [],
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";
@@ -187,12 +194,15 @@ const App: React.FC = observer(() => {
         },
       }}
     >
-      {isStarting || !isLoadingScreenDone ? (
+      {(isStarting || !isLoadingScreenGone) && (
         <LoadingScreen
           isReady={!isStarting}
           onFinished={handleLoadingScreenFinished}
+          isLeaving={isAppShown}
+          onLeft={handleLoadingScreenLeft}
         />
-      ) : maintenanceStore.isOffline ? (
+      )}
+      {!isAppShown ? null : maintenanceStore.isOffline ? (
         <Maintenance />
       ) : (
         <BrowserRouter>

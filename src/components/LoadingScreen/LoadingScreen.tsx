@@ -16,6 +16,10 @@ export const FINISH_FALLBACK_MS = 4000;
 // subtext shows after the time the first pass would have taken
 export const WRITING_PASS_MS = 1600;
 
+// The fade out lasts 0.5 s (see .loadingScreen--leaving): if no transition
+// event comes by then (no transitions in the browser), it is removed anyway
+export const LEAVE_FALLBACK_MS = 700;
+
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 const prefersReducedMotion = (): boolean =>
@@ -27,6 +31,10 @@ interface LoadingScreenProps {
   isReady?: boolean;
   /** Called once, when the wordmark is fully written after isReady. */
   onFinished?: () => void;
+  /** The app is shown underneath: fade out, so it appears through. */
+  isLeaving?: boolean;
+  /** Called once, when the screen is fully transparent. */
+  onLeft?: () => void;
 }
 
 /**
@@ -36,11 +44,14 @@ interface LoadingScreenProps {
  * jump. The wordmark writes itself until the app is ready and can
  * finish writing before the screen closes, even when the app is quicker.
  * When the wordmark is written once and the app is still not ready, a
- * pulsing "loading" subtext appears underneath.
+ * pulsing "loading" subtext appears underneath. It then fades out over the
+ * app, which appears through it.
  */
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   isReady = false,
   onFinished,
+  isLeaving = false,
+  onLeft,
 }) => {
   const { t } = useTranslation();
   const [showsSubtext, setShowsSubtext] = useState(false);
@@ -48,8 +59,11 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   const isFinished = useRef(false);
   const isReadyRef = useRef(isReady);
   const onFinishedRef = useRef(onFinished);
+  const hasLeft = useRef(false);
+  const onLeftRef = useRef(onLeft);
   isReadyRef.current = isReady;
   onFinishedRef.current = onFinished;
+  onLeftRef.current = onLeft;
 
   const finish = () => {
     if (isFinished.current) return;
@@ -67,6 +81,23 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
     const fallback = setTimeout(finish, FINISH_FALLBACK_MS);
     return () => clearTimeout(fallback);
   }, [isReady]);
+
+  const leave = () => {
+    if (hasLeft.current) return;
+    hasLeft.current = true;
+    onLeftRef.current?.();
+  };
+
+  useEffect(() => {
+    if (!isLeaving) return;
+    const fallback = setTimeout(leave, LEAVE_FALLBACK_MS);
+    return () => clearTimeout(fallback);
+  }, [isLeaving]);
+
+  // Only the screen's own fade, not a transition inside it
+  const handleTransitionEnd = (event: React.TransitionEvent) => {
+    if (isLeaving && event.target === event.currentTarget) leave();
+  };
 
   // Without motion, no animation event comes to show the subtext
   useEffect(() => {
@@ -87,10 +118,11 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
 
   return (
     <div
-      className="loadingScreen"
+      className={`loadingScreen${isLeaving ? " loadingScreen--leaving" : ""}`}
       role="status"
       data-testid="loadingScreen"
       onAnimationIteration={handleAnimationIteration}
+      onTransitionEnd={handleTransitionEnd}
     >
       <Wordmark className="loadingScreen__wordmark" />
       <span className="loadingScreen__label">{t("main.loadingApp")}</span>

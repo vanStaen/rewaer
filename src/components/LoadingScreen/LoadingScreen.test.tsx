@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import {
   FINISH_FALLBACK_MS,
+  LEAVE_FALLBACK_MS,
   LoadingScreen,
   WRITING_PASS_MS,
 } from "./LoadingScreen";
@@ -141,5 +142,43 @@ describe("LoadingScreen subtext", () => {
     expect(screen.getByText("main.loadingSubtext")).toBeInTheDocument();
     window.matchMedia = matchMedia;
     jest.useRealTimers();
+  });
+});
+
+describe("LoadingScreen leaving", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("fades out when leaving and is done once its own fade ends", () => {
+    const onLeft = jest.fn();
+    const { rerender } = render(<LoadingScreen isReady onLeft={onLeft} />);
+    const loadingScreen = screen.getByTestId("loadingScreen");
+    expect(loadingScreen).not.toHaveClass("loadingScreen--leaving");
+
+    rerender(<LoadingScreen isReady isLeaving onLeft={onLeft} />);
+    expect(loadingScreen).toHaveClass("loadingScreen--leaving");
+
+    // A transition inside the screen is not its fade
+    fireEvent.transitionEnd(loadingScreen.querySelector("svg") as Element);
+    expect(onLeft).not.toHaveBeenCalled();
+
+    fireEvent.transitionEnd(loadingScreen);
+    fireEvent.transitionEnd(loadingScreen);
+    expect(onLeft).toHaveBeenCalledTimes(1);
+  });
+
+  it("is done anyway when no transition event comes", () => {
+    jest.useFakeTimers();
+    const onLeft = jest.fn();
+    render(<LoadingScreen isReady isLeaving onLeft={onLeft} />);
+    act(() => {
+      jest.advanceTimersByTime(LEAVE_FALLBACK_MS - 1);
+    });
+    expect(onLeft).not.toHaveBeenCalled();
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(onLeft).toHaveBeenCalledTimes(1);
   });
 });

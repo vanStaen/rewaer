@@ -15,6 +15,7 @@
   overflow: hidden;
   color: @white;
   background-color: @primaryColor;
+  transition: opacity 0.5s ease-out;
 
   &::before {
     position: absolute;
@@ -30,6 +31,12 @@
     );
     transform: translate(-50%, -50%);
   }
+}
+
+// Fades out over the app, which is shown underneath and already usable
+.loadingScreen--leaving {
+  pointer-events: none;
+  opacity: 0;
 }
 
 .loadingScreen__wordmark {
