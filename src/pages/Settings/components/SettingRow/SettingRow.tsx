@@ -23,7 +23,8 @@ interface SettingRowProps {
 }
 
 // Touch screens have no hover: there, a tap on the (?) opens the tooltip,
-// and a tap on it or anywhere else closes it again.
+// and a tap on it or anywhere else closes it again. rwTooltip--touch keeps
+// it from being hidden, as touchAntd.less hides the other tooltips there.
 const tooltipTrigger = (): "click" | "hover" =>
   isTouchScreen() ? "click" : "hover";
 
@@ -54,6 +55,8 @@ export const SettingRow: React.FC<SettingRowProps> = ({
             <Tooltip
               title={tooltip}
               trigger={tooltipTrigger()}
+              // Not hidden on touch screens (see style/touchAntd.less)
+              rootClassName="rwTooltip--touch"
               styles={{ root: { maxWidth: 360 } }}
             >
               <span

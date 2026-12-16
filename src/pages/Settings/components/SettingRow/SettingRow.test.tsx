@@ -39,6 +39,10 @@ describe("SettingRow", () => {
     });
 
     expect(screen.getByText("Help text")).toBeInTheDocument();
+    // Without it, touchAntd.less hides the tooltip on touch screens
+    expect(screen.getByText("Help text").closest(".ant-tooltip")).toHaveClass(
+      "rwTooltip--touch",
+    );
   });
 
   it("opens the tooltip on hover with a mouse", () => {
