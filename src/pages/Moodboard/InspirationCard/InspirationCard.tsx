@@ -19,6 +19,7 @@ import { Link } from "react-router-dom";
 
 import { confirmDialog } from "@helpers/confirmAction";
 
+import { TapTooltip } from "@components/TapTooltip/TapTooltip";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import {
   getProfileElementPath,
@@ -236,7 +237,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
           picture
         )}
         {isPrivate && (
-          <Tooltip title={t("main.isPrivate")}>
+          <TapTooltip title={t("main.isPrivate")}>
             <span
               className="moodboard__badge moodboard__badge--private"
               data-testid="inspiration-private"
@@ -244,7 +245,7 @@ export const InspirationCard: React.FC<InspirationCardProps> = ({
             >
               <EyeInvisibleOutlined />
             </span>
-          </Tooltip>
+          </TapTooltip>
         )}
         {menuItems.length > 0 && (
           <Dropdown

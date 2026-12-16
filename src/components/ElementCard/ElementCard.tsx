@@ -25,6 +25,7 @@ import { updateLook, deleteLook } from "../../pages/Looks/lookApi";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { UserAvatar } from "../UserAvatar/UserAvatar.jsx";
 import { LookPatchwork } from "../LookPatchwork/LookPatchwork";
+import { TapTooltip } from "../TapTooltip/TapTooltip";
 import { ElementCardMenu } from "./ElementCardMenu";
 import { ElementCardProps } from "./ElementCardTypes";
 import {
@@ -36,6 +37,7 @@ import {
   getLookMissingInfo,
 } from "../../pages/Looks/helpers/getLookMissingInfo";
 import { ITEMS_QUICK_EDIT_PATH, LOOKS_QUICK_EDIT_PATH } from "@helpers/routes";
+import { isTouchScreen } from "@helpers/touchScreen";
 
 import "./ElementCard.less";
 import { notifyError } from "@helpers/notifyError";
@@ -305,14 +307,19 @@ export const ElementCard: React.FC<ElementCardProps> = ({
             </span>
           )}
           {isPrivate && (
-            <Tooltip title={t("main.isPrivate")}>
+            <TapTooltip title={t("main.isPrivate")}>
               <span
                 className="card__badge card__badge--private"
                 data-testid="card-private-badge"
+                // On touch screens, a tap shows the tooltip instead of
+                // opening the element
+                onClick={(e) => {
+                  if (isTouchScreen()) e.stopPropagation();
+                }}
               >
                 <EyeInvisibleOutlined /> {t("main.private")}
               </span>
-            </Tooltip>
+            </TapTooltip>
           )}
           {isFavorited && (
             <span className="card__badge card__badge--favorite">
