@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Button, Popover, Spin, Tag, Tooltip, notification } from "antd";
+import { Button, Popover, Spin, Tag, notification } from "antd";
 import {
   DeleteOutlined,
   GlobalOutlined,
@@ -9,6 +9,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
+import { TapTooltip } from "@components/TapTooltip/TapTooltip";
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { looksStore } from "@pages/Looks/looksStore";
 import {
@@ -116,9 +117,10 @@ const ItemZoom: React.FC<{ item: Item }> = ({ item }) => {
 const ItemThumb: React.FC<{ item: Item }> = ({ item }) => {
   const [url, isLoading] = useMediaUrl(item.mediaId, "items", "t");
   return (
-    // Hovered (or focused), the picture shows bigger. The medium picture is
-    // only loaded then: the tooltip renders its content when first opened.
-    <Tooltip
+    // Hovered (tapped on touch screens), the picture shows bigger. The
+    // medium picture is only loaded then: the tooltip renders its content
+    // when first opened.
+    <TapTooltip
       title={<ItemZoom item={item} />}
       color="var(--rw-surface)"
       mouseEnterDelay={0.2}
@@ -136,7 +138,7 @@ const ItemThumb: React.FC<{ item: Item }> = ({ item }) => {
           <SkinOutlined />
         )}
       </span>
-    </Tooltip>
+    </TapTooltip>
   );
 };
 
