@@ -36,7 +36,7 @@ interface LoadingScreenProps {
  * jump. The wordmark writes itself until the app is ready and can
  * finish writing before the screen closes, even when the app is quicker.
  * When the wordmark is written once and the app is still not ready, a
- * pulsing "Loading" subtext appears underneath.
+ * pulsing "loading" subtext appears underneath.
  */
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   isReady = false,
