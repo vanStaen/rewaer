@@ -1,7 +1,7 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
-import { LoadingScreen } from "./LoadingScreen";
+import { FINISH_FALLBACK_MS, LoadingScreen } from "./LoadingScreen";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -19,5 +19,74 @@ describe("LoadingScreen", () => {
       "loadingScreen__wordmark",
     );
     expect(container.querySelector("path")).toHaveAttribute("pathLength", "1");
+  });
+});
+
+describe("LoadingScreen closing", () => {
+  const writePass = () =>
+    fireEvent.animationIteration(
+      screen.getByTestId("loadingScreen").querySelector("path") as Element,
+    );
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("waits for the wordmark to be fully written once the app is ready", () => {
+    const onFinished = jest.fn();
+    const { rerender } = render(<LoadingScreen onFinished={onFinished} />);
+
+    // The app is not ready: writing passes do not close the screen
+    writePass();
+    writePass(); // erased again
+    expect(onFinished).not.toHaveBeenCalled();
+
+    // Ready while the wordmark is being written: not closed yet
+    rerender(<LoadingScreen isReady onFinished={onFinished} />);
+    expect(onFinished).not.toHaveBeenCalled();
+
+    // The writing pass ends: now it closes, once
+    writePass();
+    writePass();
+    writePass();
+    expect(onFinished).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not close at the end of an erasing pass", () => {
+    const onFinished = jest.fn();
+    const { rerender } = render(<LoadingScreen onFinished={onFinished} />);
+    writePass(); // written, now erasing
+    rerender(<LoadingScreen isReady onFinished={onFinished} />);
+
+    writePass(); // erased
+    expect(onFinished).not.toHaveBeenCalled();
+    writePass(); // written
+    expect(onFinished).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes anyway when no animation event comes", () => {
+    jest.useFakeTimers();
+    const onFinished = jest.fn();
+    render(<LoadingScreen isReady onFinished={onFinished} />);
+    act(() => {
+      jest.advanceTimersByTime(FINISH_FALLBACK_MS - 1);
+    });
+    expect(onFinished).not.toHaveBeenCalled();
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(onFinished).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes as soon as the app is ready when motion is reduced", () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+    }));
+    const onFinished = jest.fn();
+    render(<LoadingScreen isReady onFinished={onFinished} />);
+    expect(onFinished).toHaveBeenCalledTimes(1);
+    window.matchMedia = matchMedia;
   });
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect, useCallback, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ConfigProvider, notification, theme } from "antd";
 import { observer } from "mobx-react";
@@ -69,6 +69,14 @@ const App: React.FC = observer(() => {
     (authStore.isCheckingAccess &&
       !authStore.hasAccess &&
       !authStore.accessError);
+
+  // The loading screen stays until its wordmark is fully written, even when
+  // the startup checks answer sooner
+  const [isLoadingScreenDone, setIsLoadingScreenDone] = useState(false);
+  const handleLoadingScreenFinished = useCallback(
+    () => setIsLoadingScreenDone(true),
+    [],
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";
@@ -174,8 +182,11 @@ const App: React.FC = observer(() => {
         },
       }}
     >
-      {isStarting ? (
-        <LoadingScreen />
+      {isStarting || !isLoadingScreenDone ? (
+        <LoadingScreen
+          isReady={!isStarting}
+          onFinished={handleLoadingScreenFinished}
+        />
       ) : maintenanceStore.isOffline ? (
         <Maintenance />
       ) : (
