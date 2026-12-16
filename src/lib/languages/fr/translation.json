@@ -1,5 +1,7 @@
 {
   "main": {
+    "loadingApp": "Chargement de Rewaer",
+    "loadingSubtext": "chargement",
     "removeFromFavorites": "Retirer des favoris",
     "moreActions": "Plus d'actions",
     "motto": "l'appli mode écolo",

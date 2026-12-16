@@ -1,6 +1,8 @@
 /* APP */
 export const THRESHOLD_FLOATING_FORMS = 800;
 export const FETCH_NEW_NOTIF_IN_MILLISECONDS = 60000;
+export const LOADING_SCREEN_ENABLED = false;
+export const LOADING_SCREEN_WAITS_FOR_WORDMARK = false;
 
 /* USER SETTINGS */
 export const MAX_USERNAME_CHANGE_ALLOWED = 3;

@@ -1,0 +1,108 @@
+@import url("../../style/colors.less");
+
+// Same layout as the iOS launch screen (ios/App/App/Assets.xcassets/Splash):
+// a 2732 px square image shown with "aspect fill", so a square of the
+// screen's longer side, centred, with the 840 px wide wordmark in its middle
+@splashSide: max(100vw, 100vh);
+
+.loadingScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: @white;
+  background-color: @primaryColor;
+  transition: opacity 0.3s ease-out;
+
+  &::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: @splashSide;
+    height: @splashSide;
+    content: "";
+    background: linear-gradient(
+      to bottom right,
+      @brandGradientLight,
+      @brandGradientDark
+    );
+    transform: translate(-50%, -50%);
+  }
+}
+
+// Fades out over the app, which is shown underneath and already usable
+.loadingScreen--leaving {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.loadingScreen__wordmark {
+  position: relative;
+  width: calc(@splashSide * 840 / 2732);
+  height: auto;
+
+  path {
+    animation: loading-screen-write 1.6s ease-in-out infinite alternate;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+}
+
+// Under the wordmark, without moving it (the svg is 62.25 / 224 as high as
+// wide), shown once the wordmark has been written and the app is not ready
+.loadingScreen__subtext {
+  position: absolute;
+  top: calc(50% + @splashSide * 840 / 2732 * 62.25 / 224 / 2 + 1.5em);
+  left: 0;
+  width: 100%;
+  font-size: calc(@splashSide * 0.012 + 0.6em);
+  text-align: center;
+  letter-spacing: 0.08em;
+  animation: loading-screen-pulse 1.6s ease-in-out infinite;
+}
+
+// Visually hidden, read by screen readers
+.loadingScreen__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes loading-screen-write {
+  0% {
+    stroke-dashoffset: 1;
+  }
+
+  70%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes loading-screen-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingScreen__wordmark path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .loadingScreen__subtext {
+    animation: none;
+  }
+}

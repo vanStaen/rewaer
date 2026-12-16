@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect, useCallback, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ConfigProvider, notification } from "antd";
 import { observer } from "mobx-react";
@@ -48,7 +48,12 @@ import { OfflineBanner } from "./components/OfflineBanner/OfflineBanner";
 import { ErrorState } from "./components/ErrorState/ErrorState";
 import { PageErrorBoundary } from "./components/AppErrorBoundary/PageErrorBoundary";
 import { NativeLinks } from "./components/NativeLinks/NativeLinks";
-import { FETCH_NEW_NOTIF_IN_MILLISECONDS } from "./lib/data/setup";
+import { LoadingScreen } from "./components/LoadingScreen/LoadingScreen";
+import {
+  FETCH_NEW_NOTIF_IN_MILLISECONDS,
+  LOADING_SCREEN_ENABLED,
+  LOADING_SCREEN_WAITS_FOR_WORDMARK,
+} from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
 
 import "./lib/i18n";
@@ -68,6 +73,31 @@ const App: React.FC = observer(() => {
   // Touch screens (iOS app, phones): no click ripple, as native buttons have
   // none (they dim while pressed, see style/touchAntd.less), and 44px rows
   const touchScreen = isTouchScreen();
+
+  // Startup: whether the app is in maintenance and whether the user is logged
+  // in are not known yet. A retry after a failed check keeps its error page.
+  const isStarting =
+    !maintenanceStore.isChecked ||
+    (authStore.isCheckingAccess &&
+      !authStore.hasAccess &&
+      !authStore.accessError);
+
+  // The loading screen can stay until its wordmark is fully written, even
+  // when the startup checks answer sooner (LOADING_SCREEN_WAITS_FOR_WORDMARK)
+  const [isLoadingScreenDone, setIsLoadingScreenDone] = useState(
+    !LOADING_SCREEN_ENABLED || !LOADING_SCREEN_WAITS_FOR_WORDMARK,
+  );
+  const handleLoadingScreenFinished = useCallback(
+    () => setIsLoadingScreenDone(true),
+    [],
+  );
+  // Then it fades out over the app, and is removed once transparent
+  const isAppShown = !isStarting && isLoadingScreenDone;
+  const [isLoadingScreenGone, setIsLoadingScreenGone] = useState(false);
+  const handleLoadingScreenLeft = useCallback(
+    () => setIsLoadingScreenGone(true),
+    [],
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";
@@ -157,7 +187,15 @@ const App: React.FC = observer(() => {
       wave={{ disabled: touchScreen }}
       theme={getAntdTheme(isDarkMode, touchScreen)}
     >
-      {!maintenanceStore.isChecked ? null : maintenanceStore.isOffline ? (
+      {LOADING_SCREEN_ENABLED && (isStarting || !isLoadingScreenGone) && (
+        <LoadingScreen
+          isReady={!isStarting}
+          onFinished={handleLoadingScreenFinished}
+          isLeaving={isAppShown}
+          onLeft={handleLoadingScreenLeft}
+        />
+      )}
+      {!isAppShown ? null : maintenanceStore.isOffline ? (
         <Maintenance />
       ) : (
         <BrowserRouter>

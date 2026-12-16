@@ -1,5 +1,7 @@
 {
   "main": {
+    "loadingApp": "Rewaer wird geladen",
+    "loadingSubtext": "wird geladen",
     "removeFromFavorites": "Aus Favoriten entfernen",
     "moreActions": "Weitere Aktionen",
     "motto": "die grüne Fashion-App",
