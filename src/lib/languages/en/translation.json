@@ -1,6 +1,7 @@
 {
   "main": {
     "loadingApp": "Loading Rewaer",
+    "loadingSubtext": "Loading",
     "removeFromFavorites": "Remove from favorites",
     "moreActions": "More actions",
     "motto": "the green Fashion App",

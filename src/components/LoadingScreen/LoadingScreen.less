@@ -44,6 +44,19 @@
   }
 }
 
+// Under the wordmark, without moving it (the svg is 62.25 / 224 as high as
+// wide), shown once the wordmark has been written and the app is not ready
+.loadingScreen__subtext {
+  position: absolute;
+  top: calc(50% + @splashSide * 840 / 2732 * 62.25 / 224 / 2 + 1.5em);
+  left: 0;
+  width: 100%;
+  font-size: calc(@splashSide * 0.012 + 0.6em);
+  text-align: center;
+  letter-spacing: 0.08em;
+  animation: loading-screen-pulse 1.6s ease-in-out infinite;
+}
+
 // Visually hidden, read by screen readers
 .loadingScreen__label {
   position: absolute;
@@ -65,9 +78,24 @@
   }
 }
 
+@keyframes loading-screen-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .loadingScreen__wordmark path {
     animation: none;
     stroke-dashoffset: 0;
+  }
+
+  .loadingScreen__subtext {
+    animation: none;
   }
 }

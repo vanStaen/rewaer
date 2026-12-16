@@ -1,7 +1,11 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
-import { FINISH_FALLBACK_MS, LoadingScreen } from "./LoadingScreen";
+import {
+  FINISH_FALLBACK_MS,
+  LoadingScreen,
+  WRITING_PASS_MS,
+} from "./LoadingScreen";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -88,5 +92,54 @@ describe("LoadingScreen closing", () => {
     render(<LoadingScreen isReady onFinished={onFinished} />);
     expect(onFinished).toHaveBeenCalledTimes(1);
     window.matchMedia = matchMedia;
+  });
+});
+
+describe("LoadingScreen subtext", () => {
+  const writePass = () =>
+    fireEvent.animationIteration(
+      screen.getByTestId("loadingScreen").querySelector("path") as Element,
+    );
+
+  it("pulses a loading subtext once the wordmark is written and the app is not ready", () => {
+    render(<LoadingScreen />);
+    expect(screen.queryByText("main.loadingSubtext")).not.toBeInTheDocument();
+    writePass();
+    expect(screen.getByText("main.loadingSubtext")).toHaveClass(
+      "loadingScreen__subtext",
+    );
+  });
+
+  it("does not show the subtext when the app was ready before", () => {
+    render(<LoadingScreen isReady onFinished={jest.fn()} />);
+    writePass();
+    expect(screen.queryByText("main.loadingSubtext")).not.toBeInTheDocument();
+  });
+
+  it("does not count the subtext's pulse as a writing pass", () => {
+    const onFinished = jest.fn();
+    const { rerender } = render(<LoadingScreen onFinished={onFinished} />);
+    writePass(); // written, now erasing
+    rerender(<LoadingScreen isReady onFinished={onFinished} />);
+    fireEvent.animationIteration(screen.getByText("main.loadingSubtext"));
+    writePass(); // erased
+    expect(onFinished).not.toHaveBeenCalled();
+  });
+
+  it("shows the subtext after one pass's time when motion is reduced", () => {
+    jest.useFakeTimers();
+    const matchMedia = window.matchMedia;
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+    }));
+    render(<LoadingScreen />);
+    expect(screen.queryByText("main.loadingSubtext")).not.toBeInTheDocument();
+    act(() => {
+      jest.advanceTimersByTime(WRITING_PASS_MS);
+    });
+    expect(screen.getByText("main.loadingSubtext")).toBeInTheDocument();
+    window.matchMedia = matchMedia;
+    jest.useRealTimers();
   });
 });
