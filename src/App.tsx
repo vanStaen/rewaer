@@ -47,6 +47,7 @@ import { NativeLinks } from "./components/NativeLinks/NativeLinks";
 import { LoadingScreen } from "./components/LoadingScreen/LoadingScreen";
 import {
   FETCH_NEW_NOTIF_IN_MILLISECONDS,
+  LOADING_SCREEN_ENABLED,
   LOADING_SCREEN_WAITS_FOR_WORDMARK,
 } from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
@@ -76,7 +77,7 @@ const App: React.FC = observer(() => {
   // The loading screen can stay until its wordmark is fully written, even
   // when the startup checks answer sooner (LOADING_SCREEN_WAITS_FOR_WORDMARK)
   const [isLoadingScreenDone, setIsLoadingScreenDone] = useState(
-    !LOADING_SCREEN_WAITS_FOR_WORDMARK,
+    !LOADING_SCREEN_ENABLED || !LOADING_SCREEN_WAITS_FOR_WORDMARK,
   );
   const handleLoadingScreenFinished = useCallback(
     () => setIsLoadingScreenDone(true),
@@ -194,7 +195,7 @@ const App: React.FC = observer(() => {
         },
       }}
     >
-      {(isStarting || !isLoadingScreenGone) && (
+      {LOADING_SCREEN_ENABLED && (isStarting || !isLoadingScreenGone) && (
         <LoadingScreen
           isReady={!isStarting}
           onFinished={handleLoadingScreenFinished}

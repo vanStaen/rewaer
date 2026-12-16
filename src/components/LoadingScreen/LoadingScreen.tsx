@@ -16,9 +16,9 @@ export const FINISH_FALLBACK_MS = 4000;
 // subtext shows after the time the first pass would have taken
 export const WRITING_PASS_MS = 1600;
 
-// The fade out lasts 0.5 s (see .loadingScreen--leaving): if no transition
+// The fade out lasts 0.3 s (see .loadingScreen--leaving): if no transition
 // event comes by then (no transitions in the browser), it is removed anyway
-export const LEAVE_FALLBACK_MS = 700;
+export const LEAVE_FALLBACK_MS = 500;
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
