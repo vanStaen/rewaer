@@ -45,7 +45,10 @@ import { ErrorState } from "./components/ErrorState/ErrorState";
 import { PageErrorBoundary } from "./components/AppErrorBoundary/PageErrorBoundary";
 import { NativeLinks } from "./components/NativeLinks/NativeLinks";
 import { LoadingScreen } from "./components/LoadingScreen/LoadingScreen";
-import { FETCH_NEW_NOTIF_IN_MILLISECONDS } from "./lib/data/setup";
+import {
+  FETCH_NEW_NOTIF_IN_MILLISECONDS,
+  LOADING_SCREEN_WAITS_FOR_WORDMARK,
+} from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
 
 import "./lib/i18n";
@@ -70,9 +73,11 @@ const App: React.FC = observer(() => {
       !authStore.hasAccess &&
       !authStore.accessError);
 
-  // The loading screen stays until its wordmark is fully written, even when
-  // the startup checks answer sooner
-  const [isLoadingScreenDone, setIsLoadingScreenDone] = useState(false);
+  // The loading screen can stay until its wordmark is fully written, even
+  // when the startup checks answer sooner (LOADING_SCREEN_WAITS_FOR_WORDMARK)
+  const [isLoadingScreenDone, setIsLoadingScreenDone] = useState(
+    !LOADING_SCREEN_WAITS_FOR_WORDMARK,
+  );
   const handleLoadingScreenFinished = useCallback(
     () => setIsLoadingScreenDone(true),
     [],
