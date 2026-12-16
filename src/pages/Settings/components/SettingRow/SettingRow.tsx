@@ -1,8 +1,7 @@
 import React from "react";
-import { Tooltip } from "antd";
 import { QuestionCircleOutlined } from "@ant-design/icons";
 
-import { isTouchScreen } from "@helpers/touchScreen";
+import { TapTooltip } from "@components/TapTooltip/TapTooltip";
 
 import "./SettingRow.less";
 
@@ -21,12 +20,6 @@ interface SettingRowProps {
   /** Anchor to link to the row (e.g. /editsettings#showPrivateToFriends) */
   id?: string;
 }
-
-// Touch screens have no hover: there, a tap on the (?) opens the tooltip,
-// and a tap on it or anywhere else closes it again. rwTooltip--touch keeps
-// it from being hidden, as touchAntd.less hides the other tooltips there.
-const tooltipTrigger = (): "click" | "hover" =>
-  isTouchScreen() ? "click" : "hover";
 
 /**
  * Row of a settings card: icon + label (+ description) on the left,
@@ -52,13 +45,7 @@ export const SettingRow: React.FC<SettingRowProps> = ({
         <div className="settingRow__label">
           {label}
           {tooltip && (
-            <Tooltip
-              title={tooltip}
-              trigger={tooltipTrigger()}
-              // Not hidden on touch screens (see style/touchAntd.less)
-              rootClassName="rwTooltip--touch"
-              styles={{ root: { maxWidth: 360 } }}
-            >
+            <TapTooltip title={tooltip} styles={{ root: { maxWidth: 360 } }}>
               <span
                 className="settingRow__help"
                 role="button"
@@ -68,7 +55,7 @@ export const SettingRow: React.FC<SettingRowProps> = ({
               >
                 <QuestionCircleOutlined />
               </span>
-            </Tooltip>
+            </TapTooltip>
           )}
         </div>
         {description && (
