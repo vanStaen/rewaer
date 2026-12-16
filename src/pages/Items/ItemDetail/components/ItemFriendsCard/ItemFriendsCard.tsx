@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { Avatar, Tooltip } from "antd";
+import { Avatar } from "antd";
 import { UserAddOutlined } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
+import { TapTooltip } from "@components/TapTooltip/TapTooltip";
 import { userStore } from "@stores/userStore/userStore.js";
 import { Item } from "@type/itemTypes";
 import { DetailCard } from "../DetailCard/DetailCard";
@@ -40,11 +41,11 @@ export const ItemFriendsCard: React.FC<ItemFriendsCardProps> = observer(
             <div className="itemFriendsCard__friends">
               <Avatar.Group max={{ count: MAX_VISIBLE_AVATARS }} size={28}>
                 {friendsWithAccess.map((friend) => (
-                  <Tooltip title={friend.userName} key={friend.id}>
+                  <TapTooltip title={friend.userName} key={friend.id}>
                     <span>
                       <FriendAvatar friend={friend} size={28} />
                     </span>
-                  </Tooltip>
+                  </TapTooltip>
                 ))}
               </Avatar.Group>
               {t("itemDetail.friendsCount", {

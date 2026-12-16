@@ -9,6 +9,7 @@ import { MemoryRouter } from "react-router-dom";
 import { ElementCard } from "./ElementCard";
 import { Item } from "@type/itemTypes";
 import { Look } from "@type/lookTypes";
+import { isTouchScreen } from "@helpers/touchScreen";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -82,6 +83,10 @@ class MockImage {
 
 global.Image = MockImage as any;
 
+jest.mock("@helpers/touchScreen", () => ({
+  isTouchScreen: jest.fn(() => false),
+}));
+
 // The missing-info badge of items is a router link
 const render = (ui: React.ReactElement) =>
   rtlRender(ui, { wrapper: MemoryRouter });
@@ -133,6 +138,7 @@ describe("ElementCard", () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    (isTouchScreen as jest.Mock).mockReturnValue(false);
     const { getPictureUrl } =
       await import("../../helpers/picture/getPictureUrl");
     (getPictureUrl as jest.Mock).mockResolvedValue(
@@ -336,6 +342,36 @@ describe("ElementCard", () => {
     expect(
       screen.queryByText("LikeDislikeButton readOnly"),
     ).not.toBeInTheDocument();
+  });
+
+  it("shows why an element is private with a tap on its badge on touch screens", async () => {
+    (isTouchScreen as jest.Mock).mockReturnValue(true);
+    render(
+      <ElementCard
+        element={{ ...mockItem, private: true }}
+        type="items"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("card-private-badge"));
+
+    expect(await screen.findByText("main.isPrivate")).toBeInTheDocument();
+    expect(mockShowDetailView).not.toHaveBeenCalled();
+  });
+
+  it("opens the element with a click on the private badge with a mouse", () => {
+    render(
+      <ElementCard
+        element={{ ...mockItem, private: true }}
+        type="items"
+        showDetailView={mockShowDetailView}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("card-private-badge"));
+
+    expect(mockShowDetailView).toHaveBeenCalledTimes(1);
   });
 
   it("does not label public elements as private", () => {
