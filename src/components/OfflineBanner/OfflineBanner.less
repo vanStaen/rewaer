@@ -2,7 +2,8 @@
 // bar: it doesn't move their layout (the menu bar is fixed at the top)
 .offlineBanner {
   position: fixed;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  // Above the home bar of iPhones, and above the tab bar on phones
+  bottom: ~"calc(16px + max(env(safe-area-inset-bottom, 0px), var(--tabBarSpace, 0px)))";
   left: 50%;
   z-index: 1001;
   display: flex;

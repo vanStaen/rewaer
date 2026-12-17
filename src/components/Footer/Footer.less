@@ -5,8 +5,9 @@
   margin-top: auto;
   padding: 0 var(--pageGutter);
   // Last on the page: its links stay clear of the home bar of iPhones
-  // (0 in a browser tab)
-  padding-bottom: env(safe-area-inset-bottom, 0);
+  // (0 in a browser tab) and of the bottom tab bar on phones. Part of its
+  // height, so pages sized with --footerHeight leave room for the tab bar
+  padding-bottom: ~"max(env(safe-area-inset-bottom, 0px), var(--tabBarSpace, 0px))";
   background: @items-bg;
   color: @items-text-muted;
   font-size: 13px;

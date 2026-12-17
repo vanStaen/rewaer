@@ -24,6 +24,22 @@
   }
 }
 
+// Narrow phones held upright: the menu is a tab bar at the bottom of the
+// screen, within reach of the thumb (same query further down)
+//
+// What the tab bar covers at the bottom of the screen, home bar of iPhones
+// included: 0 without it. The footer, bottom banners, notifications and
+// sticky action bars use it to stay above the tab bar. Only set when the
+// menu is shown (not on the login page)
+:root:has(.menu__main) {
+  @media (width <= 600px) and (orientation: portrait) {
+    --tabBarHeight: 56px;
+    --tabBarSpace: calc(var(--tabBarHeight) + env(safe-area-inset-bottom, 0px));
+    // Nothing at the top but the status bar of iPhones
+    --menuHeight: var(--safeAreaTop);
+  }
+}
+
 .menu__spacer {
   flex-shrink: 0;
   width: 100%;
@@ -235,6 +251,10 @@
   display: none !important;
 }
 
+.menu__tabLabel {
+  display: none;
+}
+
 .menu__account {
   position: relative;
 }
@@ -436,6 +456,182 @@
     .menu__accountLabel,
     .menu__accountChevron {
       display: none;
+    }
+  }
+}
+
+@media (width <= 600px) and (orientation: portrait) {
+  .menu__main {
+    top: auto;
+    bottom: 0;
+    height: var(--tabBarSpace);
+    padding: 0 env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0)
+      env(safe-area-inset-left, 0);
+    border-top: 1px solid @items-border;
+    border-bottom: none;
+
+    // Behind the status bar of iPhones (0 high in a browser tab), so that
+    // pages don't scroll under it
+    &::before {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--safeAreaTop);
+      background: @items-surface;
+      content: "";
+    }
+  }
+
+  // Five equal tabs: looks, items, moodboard, search and account
+  .menu__inner {
+    gap: 0;
+    padding: 0;
+  }
+
+  .menu__brand,
+  .menu__nav,
+  .menu__actions {
+    display: contents;
+  }
+
+  .menu__main .menu__navLink,
+  .menu__main .menu__searchMobile,
+  .menu__account {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .menu__main .menu__navLink,
+  .menu__main .menu__searchMobile,
+  .menu__accountButton {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    height: var(--tabBarHeight);
+    padding: 0 2px;
+    border-radius: 0;
+    background: transparent;
+    color: @items-text-muted;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 14px;
+
+    &:visited,
+    &:hover {
+      background: transparent;
+    }
+  }
+
+  .menu__main .menu__searchMobile {
+    display: inline-flex !important;
+    font-size: 11px;
+  }
+
+  // The icon sits in a pill, tinted on the current tab
+  .menu__navIcon,
+  .menu__main .menu__searchMobile > .anticon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 28px;
+    border-radius: 14px;
+    font-size: 20px;
+    transition: background-color 0.2s;
+  }
+
+  .menu__navText,
+  .menu__tabLabel {
+    display: block;
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .menu__main .menu__navLink--active,
+  .menu__main .menu__navLink--active:visited,
+  .menu__main .menu__navLink--active:hover,
+  .menu__main .menu__searchMobile.menu__iconButton--active,
+  .menu__accountButton--open {
+    background: transparent;
+    color: @items-accent;
+    font-weight: 500;
+
+    .menu__navIcon,
+    > .anticon {
+      background: @items-accent-soft;
+    }
+  }
+
+  .menu__accountButton {
+    padding: 0 2px;
+
+    // The avatar takes the place of the icon pill, and its unread dot sits
+    // on its corner
+    // (28px high, like the icon pills)
+    .menu__accountBadge {
+      display: inline-flex;
+    }
+
+    .menu__accountAvatar {
+      transition: box-shadow 0.2s;
+    }
+
+    &.menu__accountButton--open .menu__accountAvatar {
+      box-shadow: 0 0 0 2px @items-accent;
+    }
+
+    .menu__accountLabel,
+    .menu__accountChevron {
+      display: none;
+    }
+  }
+
+  // The account menu opens upwards, as a sheet above the tab bar
+  .menu__dropdown {
+    position: fixed;
+    inset: auto calc(8px + env(safe-area-inset-right, 0px))
+      calc(var(--tabBarSpace) + 8px) calc(8px + env(safe-area-inset-left, 0px));
+    overflow-y: auto;
+    min-width: 0;
+    max-height: calc(100dvh - var(--tabBarSpace) - var(--safeAreaTop) - 16px);
+    border-radius: 16px;
+
+    .menu__dropdownItem,
+    .menu__dropdownItem:visited,
+    .a2hs__button,
+    .a2hs__buttonDisabled {
+      padding: 12px 14px;
+      font-size: 15px;
+    }
+  }
+
+  // While typing, the keyboard takes the bottom of the screen: no tab bar
+  // squeezed above it
+  @media (hover: none) {
+    :root:has(
+      :is(
+        input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="range"],
+          [type="button"],
+          [type="submit"],
+          [type="file"],
+          [type="color"]
+        ),
+        textarea,
+        [contenteditable="true"]
+      ):focus
+    ) {
+      --tabBarSpace: 0px;
+
+      .menu__main {
+        display: none;
+      }
     }
   }
 }

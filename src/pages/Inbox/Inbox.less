@@ -257,7 +257,7 @@
 .inboxThread {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - var(--menuHeight) - 190px);
+  height: calc(100vh - var(--menuHeight) - var(--tabBarSpace, 0px) - 190px);
   min-height: 420px;
   overflow: hidden;
   border: 1px solid @items-border;
@@ -823,7 +823,7 @@
   }
 
   .inboxThread {
-    height: calc(100vh - var(--menuHeight) - 150px);
+    height: calc(100vh - var(--menuHeight) - var(--tabBarSpace, 0px) - 150px);
 
     &__back {
       display: inline-flex;

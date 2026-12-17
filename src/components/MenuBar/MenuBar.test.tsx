@@ -178,4 +178,15 @@ describe("MenuBar", () => {
     expect(pageStore.setMenuSelected).toHaveBeenCalledWith("notifications");
     expect(pageStore.fetchNotifications).toHaveBeenCalled();
   });
+
+  it("labels the search and account tabs of the bottom tab bar", () => {
+    render(<MenuBar />);
+    // Shown under their icons on narrow phones only (CSS)
+    expect(screen.getByRole("link", { name: "menu.search" })).toHaveTextContent(
+      "menu.search",
+    );
+    expect(
+      screen.getByRole("button", { name: /menu.myAccount/ }),
+    ).toHaveTextContent("menu.account");
+  });
 });

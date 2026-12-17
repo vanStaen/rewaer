@@ -184,6 +184,8 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
               onClick={() => pageStore.setMenuSelected("search")}
             >
               <SearchOutlined />
+              {/* Under the icon in the bottom tab bar */}
+              <span className="menu__tabLabel">{t("menu.search")}</span>
             </Link>
 
             <Link
@@ -250,6 +252,9 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                 </Badge>
                 <span className="menu__accountLabel">
                   {t("menu.myAccount")}
+                </span>
+                <span className="menu__tabLabel" aria-hidden="true">
+                  {t("menu.account")}
                 </span>
                 <DownOutlined className="menu__accountChevron" />
               </button>
