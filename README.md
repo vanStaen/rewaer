@@ -10,7 +10,7 @@ Run `npm install` to fetch and install all dependencies listed in the `package.j
 - `npm run dev:frontend` and `npm run dev:backend` start them one at a time. To test the real login (session cookie), start the backend without the bypass: `NODE_ENV=development node server/index.js`.
 - Open the app on http://localhost:3003/ only: the dev server forwards the API requests to the backend (`devProxy.cjs`), so the page and the API share one origin, as in production.
 
-Running with node 22: `nvm use 22`.
+Use Node 22 (pinned in `.nvmrc`): run `nvm use` in the project folder before `npm i`.
 
 ### Builds
 
