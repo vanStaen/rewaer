@@ -1,4 +1,10 @@
-import React, { useEffect, useRef, useState, FormEvent } from "react";
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  FormEvent,
+  MouseEvent,
+} from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
@@ -19,6 +25,9 @@ import {
   RobotOutlined,
   MessageOutlined,
   ReadOutlined,
+  FileTextOutlined,
+  LockOutlined,
+  FileProtectOutlined,
 } from "@ant-design/icons";
 
 import { authStore } from "@stores/authStore/authStore.js";
@@ -30,7 +39,9 @@ import { Wordmark } from "../Wordmark/Wordmark";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { isAdminUser } from "@pages/Admin/helpers/isAdmin";
 import { isDevMode } from "@pages/Admin/helpers/isDevMode";
-import { CONTACT_INBOX_PATH } from "@lib/data/legal";
+import { LegalModal } from "@components/LegalModal/LegalModal";
+import { opensElsewhere } from "@helpers/opensElsewhere";
+import { CONTACT_INBOX_PATH, LEGAL_PAGES, LegalPageKey } from "@lib/data/legal";
 
 import "./MenuBar.less";
 
@@ -45,6 +56,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [accountOpen, setAccountOpen] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState<string>("");
+  const [legalPage, setLegalPage] = useState<LegalPageKey | null>(null);
   const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -115,6 +127,21 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
 
   const unreadCount =
     pageStore.unreadMessagesCount + pageStore.unseenNotificationsCount;
+
+  const LEGAL_ICONS = {
+    impressum: <FileTextOutlined />,
+    privacy: <LockOutlined />,
+    terms: <FileProtectOutlined />,
+  };
+
+  // Like the footer's links: the legal page opens in a modal over the
+  // current page, or in a new tab
+  const openLegalPage = (page: LegalPageKey) => (event: MouseEvent) => {
+    if (opensElsewhere(event)) return;
+    event.preventDefault();
+    setAccountOpen(false);
+    setLegalPage(page);
+  };
 
   const navLink = (key: "looks" | "items" | "moodboard") => (
     <Link
@@ -382,6 +409,23 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                       <ReadOutlined />
                       {t("menu.helpFaq")}
                     </Link>
+                    {/* With the bottom tab bar, the footer and its legal
+                        links are not shown: they are here instead */}
+                    <div className="menu__dropdownTabBarOnly">
+                      <div className="menu__dropdownDivider" />
+                      {LEGAL_PAGES.map(({ key, path }) => (
+                        <Link
+                          key={key}
+                          to={path}
+                          role="menuitem"
+                          className="menu__dropdownItem"
+                          onClick={openLegalPage(key)}
+                        >
+                          {LEGAL_ICONS[key]}
+                          {t(`legal.nav.${key}`)}
+                        </Link>
+                      ))}
+                    </div>
                     <div className="menu__dropdownDivider" />
                     <Link
                       to="/"
@@ -399,6 +443,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
           </div>
         </div>
       </header>
+      <LegalModal page={legalPage} onClose={() => setLegalPage(null)} />
     </>
   );
 });

@@ -50,6 +50,10 @@ jest.mock("../../stores/profileStore/profileStore", () => ({
 jest.mock("../AddToHomeScreen/AddToHomeScreen", () => ({
   AddToHomeScreen: () => <div>AddToHomeScreen</div>,
 }));
+jest.mock("../LegalModal/LegalModal", () => ({
+  LegalModal: ({ page }: { page: string | null }) =>
+    page ? <div role="dialog">{`legal-modal-${page}`}</div> : null,
+}));
 jest.mock("../../helpers/picture/getPictureUrl", () => ({
   getPictureUrl: jest.fn(() => Promise.resolve("avatar-url")),
 }));
@@ -142,11 +146,15 @@ describe("MenuBar", () => {
     const entries = screen
       .getAllByRole("menuitem")
       .map((entry) => entry.textContent);
-    // "About" is only visible on small screens
-    expect(entries.slice(-4)).toEqual([
+    // "About" is only visible on small screens, the legal pages only with
+    // the bottom tab bar
+    expect(entries.slice(-7)).toEqual([
       "menu.contact",
       "menu.about",
       "menu.helpFaq",
+      "legal.nav.impressum",
+      "legal.nav.privacy",
+      "legal.nav.terms",
       "menu.logout",
     ]);
   });
@@ -188,5 +196,34 @@ describe("MenuBar", () => {
     expect(
       screen.getByRole("button", { name: /menu.myAccount/ }),
     ).toHaveTextContent("menu.account");
+  });
+
+  it("lists the legal pages in the account menu and opens them in a modal", () => {
+    render(<MenuBar />);
+    fireEvent.click(screen.getByRole("button", { name: /menu.myAccount/ }));
+    expect(
+      screen.getByRole("menuitem", { name: /legal.nav.impressum/ }),
+    ).toHaveAttribute("href", "/impressum");
+    expect(
+      screen.getByRole("menuitem", { name: /legal.nav.terms/ }),
+    ).toHaveAttribute("href", "/terms");
+    // Just before the logout
+    const entries = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent);
+    expect(entries.slice(-4)).toEqual([
+      "legal.nav.impressum",
+      "legal.nav.privacy",
+      "legal.nav.terms",
+      "menu.logout",
+    ]);
+
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: /legal.nav.privacy/ }),
+    );
+    expect(screen.getByRole("dialog")).toHaveTextContent("legal-modal-privacy");
+    expect(
+      screen.getByRole("button", { name: /menu.myAccount/ }),
+    ).toHaveAttribute("aria-expanded", "false");
   });
 });
