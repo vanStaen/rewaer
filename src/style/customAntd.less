@@ -369,7 +369,8 @@
 .ant-notification-bottomLeft,
 .ant-notification-bottomRight,
 .ant-notification-bottom {
-  margin-bottom: env(safe-area-inset-bottom, 0);
+  // Also above the tab bar at the bottom of phones (see MenuBar.less)
+  margin-bottom: ~"max(env(safe-area-inset-bottom, 0px), var(--tabBarSpace, 0px))";
 }
 
 .ant-notification-topLeft,

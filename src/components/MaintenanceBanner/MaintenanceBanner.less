@@ -3,7 +3,8 @@
 .maintenanceBanner {
   position: fixed;
   // Above the home bar of iPhones (0 in a browser tab)
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  // Above the home bar of iPhones, and above the tab bar on phones
+  bottom: ~"calc(16px + max(env(safe-area-inset-bottom, 0px), var(--tabBarSpace, 0px)))";
   left: 50%;
   z-index: 1000;
   max-width: calc(100vw - 32px);

@@ -1,4 +1,10 @@
-import React, { useEffect, useRef, useState, FormEvent } from "react";
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  FormEvent,
+  MouseEvent,
+} from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
@@ -19,6 +25,9 @@ import {
   RobotOutlined,
   MessageOutlined,
   ReadOutlined,
+  FileTextOutlined,
+  LockOutlined,
+  FileProtectOutlined,
 } from "@ant-design/icons";
 
 import { authStore } from "@stores/authStore/authStore.js";
@@ -30,7 +39,9 @@ import { Wordmark } from "../Wordmark/Wordmark";
 import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { isAdminUser } from "@pages/Admin/helpers/isAdmin";
 import { isDevMode } from "@pages/Admin/helpers/isDevMode";
-import { CONTACT_INBOX_PATH } from "@lib/data/legal";
+import { LegalModal } from "@components/LegalModal/LegalModal";
+import { opensElsewhere } from "@helpers/opensElsewhere";
+import { CONTACT_INBOX_PATH, LEGAL_PAGES, LegalPageKey } from "@lib/data/legal";
 
 import "./MenuBar.less";
 
@@ -45,6 +56,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [accountOpen, setAccountOpen] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState<string>("");
+  const [legalPage, setLegalPage] = useState<LegalPageKey | null>(null);
   const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -101,6 +113,34 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
     looks: <CameraOutlined />,
     items: <SkinOutlined />,
     moodboard: <BulbOutlined />,
+  };
+
+  const openInbox = () => {
+    pageStore.setMenuSelected("inbox");
+    pageStore.fetchUnreadMessagesCount();
+  };
+
+  const openNotifications = () => {
+    pageStore.setMenuSelected("notifications");
+    pageStore.fetchNotifications();
+  };
+
+  const unreadCount =
+    pageStore.unreadMessagesCount + pageStore.unseenNotificationsCount;
+
+  const LEGAL_ICONS = {
+    impressum: <FileTextOutlined />,
+    privacy: <LockOutlined />,
+    terms: <FileProtectOutlined />,
+  };
+
+  // Like the footer's links: the legal page opens in a modal over the
+  // current page, or in a new tab
+  const openLegalPage = (page: LegalPageKey) => (event: MouseEvent) => {
+    if (opensElsewhere(event)) return;
+    event.preventDefault();
+    setAccountOpen(false);
+    setLegalPage(page);
   };
 
   const navLink = (key: "looks" | "items" | "moodboard") => (
@@ -171,19 +211,18 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
               onClick={() => pageStore.setMenuSelected("search")}
             >
               <SearchOutlined />
+              {/* Under the icon in the bottom tab bar */}
+              <span className="menu__tabLabel">{t("menu.search")}</span>
             </Link>
 
             <Link
               to="/inbox"
-              className={`menu__iconButton ${
+              className={`menu__iconButton menu__iconButton--collapsible ${
                 isActive("inbox") ? "menu__iconButton--active" : ""
               }`}
               aria-label={t("menu.inbox")}
               title={t("menu.inbox")}
-              onClick={() => {
-                pageStore.setMenuSelected("inbox");
-                pageStore.fetchUnreadMessagesCount();
-              }}
+              onClick={openInbox}
             >
               <Badge dot count={pageStore.unreadMessagesCount}>
                 <MailOutlined />
@@ -192,15 +231,12 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
 
             <Link
               to="/notifications"
-              className={`menu__iconButton ${
+              className={`menu__iconButton menu__iconButton--collapsible ${
                 isActive("notifications") ? "menu__iconButton--active" : ""
               }`}
               aria-label={t("menu.notifications")}
               title={t("menu.notifications")}
-              onClick={() => {
-                pageStore.setMenuSelected("notifications");
-                pageStore.fetchNotifications();
-              }}
+              onClick={openNotifications}
             >
               <Badge dot count={pageStore.unseenNotificationsCount}>
                 <BellOutlined />
@@ -209,7 +245,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
 
             <Link
               to="/info"
-              className={`menu__iconButton ${
+              className={`menu__iconButton menu__iconButton--collapsible ${
                 isActive("info") ? "menu__iconButton--active" : ""
               }`}
               aria-label={t("menu.help")}
@@ -231,14 +267,21 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                 aria-expanded={accountOpen}
                 onClick={() => setAccountOpen((open) => !open)}
               >
-                <Avatar
-                  className="menu__accountAvatar"
-                  src={avatarUrl ?? undefined}
-                  icon={!avatarUrl && <UserOutlined />}
-                  size={28}
-                />
+                {/* The dot only shows on small screens, where the inbox and
+                    notifications buttons move into this menu */}
+                <Badge className="menu__accountBadge" dot count={unreadCount}>
+                  <Avatar
+                    className="menu__accountAvatar"
+                    src={avatarUrl ?? undefined}
+                    icon={!avatarUrl && <UserOutlined />}
+                    size={28}
+                  />
+                </Badge>
                 <span className="menu__accountLabel">
                   {t("menu.myAccount")}
+                </span>
+                <span className="menu__tabLabel" aria-hidden="true">
+                  {t("menu.account")}
                 </span>
                 <DownOutlined className="menu__accountChevron" />
               </button>
@@ -298,6 +341,39 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                         {t("menu.admin")}
                       </Link>
                     )}
+                    {/* Only on small screens, where the bar has no room for
+                        the inbox and notifications buttons */}
+                    <div className="menu__dropdownCollapsed">
+                      <div className="menu__dropdownDivider" />
+                      <Link
+                        to="/inbox"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={openInbox}
+                      >
+                        <MailOutlined />
+                        {t("menu.inbox")}
+                        <Badge
+                          className="menu__dropdownBadge"
+                          size="small"
+                          count={pageStore.unreadMessagesCount}
+                        />
+                      </Link>
+                      <Link
+                        to="/notifications"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={openNotifications}
+                      >
+                        <BellOutlined />
+                        {t("menu.notifications")}
+                        <Badge
+                          className="menu__dropdownBadge"
+                          size="small"
+                          count={pageStore.unseenNotificationsCount}
+                        />
+                      </Link>
+                    </div>
                     <div className="menu__dropdownDivider" />
                     <div className="menu__dropdownA2hs">
                       <AddToHomeScreen />
@@ -311,6 +387,19 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                       <MessageOutlined />
                       {t("menu.contact")}
                     </Link>
+                    {/* Only on small screens, where the bar has no room for
+                        the info button */}
+                    <div className="menu__dropdownCollapsed">
+                      <Link
+                        to="/info"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={() => pageStore.setMenuSelected("info")}
+                      >
+                        <QuestionCircleOutlined />
+                        {t("menu.about")}
+                      </Link>
+                    </div>
                     <Link
                       to="/help"
                       role="menuitem"
@@ -320,6 +409,23 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                       <ReadOutlined />
                       {t("menu.helpFaq")}
                     </Link>
+                    {/* With the bottom tab bar, the footer and its legal
+                        links are not shown: they are here instead */}
+                    <div className="menu__dropdownTabBarOnly">
+                      <div className="menu__dropdownDivider" />
+                      {LEGAL_PAGES.map(({ key, path }) => (
+                        <Link
+                          key={key}
+                          to={path}
+                          role="menuitem"
+                          className="menu__dropdownItem"
+                          onClick={openLegalPage(key)}
+                        >
+                          {LEGAL_ICONS[key]}
+                          {t(`legal.nav.${key}`)}
+                        </Link>
+                      ))}
+                    </div>
                     <div className="menu__dropdownDivider" />
                     <Link
                       to="/"
@@ -337,6 +443,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
           </div>
         </div>
       </header>
+      <LegalModal page={legalPage} onClose={() => setLegalPage(null)} />
     </>
   );
 });

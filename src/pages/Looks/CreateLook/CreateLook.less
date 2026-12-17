@@ -1003,13 +1003,15 @@
     // Keep the main actions within reach on small screens
     &__actionBar {
       position: sticky;
-      bottom: 0;
+      // Above the tab bar on phones, which already clears the home bar
+      bottom: var(--tabBarSpace, 0);
       z-index: 5;
       flex-direction: column;
       align-items: stretch;
       gap: 12px;
       margin: 18px -16px 0;
-      padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+      padding: 14px 16px
+        ~"calc(14px + max(0px, env(safe-area-inset-bottom, 0px) - var(--tabBarSpace, 0px)))";
       border-top: 1px solid @looks-border;
       background: @looks-bg;
     }

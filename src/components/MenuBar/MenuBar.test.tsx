@@ -50,6 +50,10 @@ jest.mock("../../stores/profileStore/profileStore", () => ({
 jest.mock("../AddToHomeScreen/AddToHomeScreen", () => ({
   AddToHomeScreen: () => <div>AddToHomeScreen</div>,
 }));
+jest.mock("../LegalModal/LegalModal", () => ({
+  LegalModal: ({ page }: { page: string | null }) =>
+    page ? <div role="dialog">{`legal-modal-${page}`}</div> : null,
+}));
 jest.mock("../../helpers/picture/getPictureUrl", () => ({
   getPictureUrl: jest.fn(() => Promise.resolve("avatar-url")),
 }));
@@ -142,10 +146,84 @@ describe("MenuBar", () => {
     const entries = screen
       .getAllByRole("menuitem")
       .map((entry) => entry.textContent);
-    expect(entries.slice(-3)).toEqual([
+    // "About" is only visible on small screens, the legal pages only with
+    // the bottom tab bar
+    expect(entries.slice(-7)).toEqual([
       "menu.contact",
+      "menu.about",
       "menu.helpFaq",
+      "legal.nav.impressum",
+      "legal.nav.privacy",
+      "legal.nav.terms",
       "menu.logout",
     ]);
+  });
+
+  it("lists inbox, notifications and about in the account menu for small screens", () => {
+    const { pageStore } = jest.requireMock("../../stores/pageStore/pageStore");
+    render(<MenuBar />);
+    fireEvent.click(screen.getByRole("button", { name: /menu.myAccount/ }));
+    const inbox = screen.getByRole("menuitem", { name: /menu.inbox/ });
+    expect(inbox).toHaveAttribute("href", "/inbox");
+    expect(inbox).toHaveTextContent("2");
+    const notifications = screen.getByRole("menuitem", {
+      name: /menu.notifications/,
+    });
+    expect(notifications).toHaveAttribute("href", "/notifications");
+    expect(notifications).toHaveTextContent("3");
+    expect(
+      screen.getByRole("menuitem", { name: /menu.about/ }),
+    ).toHaveAttribute("href", "/info");
+    // "About" comes right after "Contact rewaer"
+    const entries = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent);
+    expect(entries.indexOf("menu.about")).toBe(
+      entries.indexOf("menu.contact") + 1,
+    );
+
+    fireEvent.click(notifications);
+    expect(pageStore.setMenuSelected).toHaveBeenCalledWith("notifications");
+    expect(pageStore.fetchNotifications).toHaveBeenCalled();
+  });
+
+  it("labels the search and account tabs of the bottom tab bar", () => {
+    render(<MenuBar />);
+    // Shown under their icons on narrow phones only (CSS)
+    expect(screen.getByRole("link", { name: "menu.search" })).toHaveTextContent(
+      "menu.search",
+    );
+    expect(
+      screen.getByRole("button", { name: /menu.myAccount/ }),
+    ).toHaveTextContent("menu.account");
+  });
+
+  it("lists the legal pages in the account menu and opens them in a modal", () => {
+    render(<MenuBar />);
+    fireEvent.click(screen.getByRole("button", { name: /menu.myAccount/ }));
+    expect(
+      screen.getByRole("menuitem", { name: /legal.nav.impressum/ }),
+    ).toHaveAttribute("href", "/impressum");
+    expect(
+      screen.getByRole("menuitem", { name: /legal.nav.terms/ }),
+    ).toHaveAttribute("href", "/terms");
+    // Just before the logout
+    const entries = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent);
+    expect(entries.slice(-4)).toEqual([
+      "legal.nav.impressum",
+      "legal.nav.privacy",
+      "legal.nav.terms",
+      "menu.logout",
+    ]);
+
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: /legal.nav.privacy/ }),
+    );
+    expect(screen.getByRole("dialog")).toHaveTextContent("legal-modal-privacy");
+    expect(
+      screen.getByRole("button", { name: /menu.myAccount/ }),
+    ).toHaveAttribute("aria-expanded", "false");
   });
 });
