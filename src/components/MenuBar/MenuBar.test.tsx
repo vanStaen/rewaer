@@ -142,14 +142,16 @@ describe("MenuBar", () => {
     const entries = screen
       .getAllByRole("menuitem")
       .map((entry) => entry.textContent);
-    expect(entries.slice(-3)).toEqual([
+    // "About" is only visible on small screens
+    expect(entries.slice(-4)).toEqual([
       "menu.contact",
+      "menu.about",
       "menu.helpFaq",
       "menu.logout",
     ]);
   });
 
-  it("lists inbox, notifications and info in the account menu for small screens", () => {
+  it("lists inbox, notifications and about in the account menu for small screens", () => {
     const { pageStore } = jest.requireMock("../../stores/pageStore/pageStore");
     render(<MenuBar />);
     fireEvent.click(screen.getByRole("button", { name: /menu.myAccount/ }));
@@ -162,8 +164,15 @@ describe("MenuBar", () => {
     expect(notifications).toHaveAttribute("href", "/notifications");
     expect(notifications).toHaveTextContent("3");
     expect(
-      screen.getByRole("menuitem", { name: /menu.help$/ }),
+      screen.getByRole("menuitem", { name: /menu.about/ }),
     ).toHaveAttribute("href", "/info");
+    // "About" comes right after "Contact rewaer"
+    const entries = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent);
+    expect(entries.indexOf("menu.about")).toBe(
+      entries.indexOf("menu.contact") + 1,
+    );
 
     fireEvent.click(notifications);
     expect(pageStore.setMenuSelected).toHaveBeenCalledWith("notifications");

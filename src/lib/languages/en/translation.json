@@ -158,7 +158,8 @@
     "admin": "Admin",
     "inbox": "Messages",
     "contact": "Contact rewaer",
-    "helpFaq": "Help & FAQ"
+    "helpFaq": "Help & FAQ",
+    "about": "About"
   },
   "profile": {
     "hello": "Hello",
@@ -1222,12 +1223,7 @@
           "{{color}} Getaway",
           "{{color}} City Walk"
         ],
-        "plain": [
-          "Easy Sunday",
-          "Off Duty",
-          "Saturday Market",
-          "Everyday Hero"
-        ]
+        "plain": ["Easy Sunday", "Off Duty", "Saturday Market", "Everyday Hero"]
       },
       "evening": {
         "withColor": [
@@ -1235,11 +1231,7 @@
           "{{color}} Night Out",
           "{{color}} Rendezvous"
         ],
-        "plain": [
-          "Dinner Date",
-          "After Dark",
-          "Last Dance"
-        ]
+        "plain": ["Dinner Date", "After Dark", "Last Dance"]
       },
       "layered": {
         "withColor": [
@@ -1247,11 +1239,7 @@
           "{{color}} Commute",
           "{{color}} Downtown"
         ],
-        "plain": [
-          "Urban Explorer",
-          "Layer Up",
-          "Rush Hour"
-        ]
+        "plain": ["Urban Explorer", "Layer Up", "Rush Hour"]
       },
       "summer": {
         "withColor": [
@@ -1259,11 +1247,7 @@
           "{{color}} Riviera",
           "{{color}} Heatwave"
         ],
-        "plain": [
-          "Golden Hour",
-          "Terrace Season",
-          "Holiday Mood"
-        ]
+        "plain": ["Golden Hour", "Terrace Season", "Holiday Mood"]
       },
       "winter": {
         "withColor": [
@@ -1271,11 +1255,7 @@
           "{{color}} Fireside",
           "{{color}} Snowfall"
         ],
-        "plain": [
-          "Cozy Layers",
-          "Hot Chocolate",
-          "First Snow"
-        ]
+        "plain": ["Cozy Layers", "Hot Chocolate", "First Snow"]
       },
       "between": {
         "withColor": [
@@ -1283,20 +1263,11 @@
           "{{color}} Drizzle",
           "{{color}} Equinox"
         ],
-        "plain": [
-          "Falling Leaves",
-          "Spring Awakening",
-          "Sunny Spells"
-        ]
+        "plain": ["Falling Leaves", "Spring Awakening", "Sunny Spells"]
       },
       "rediscovered": {
-        "withColor": [
-          "{{color}} Comeback"
-        ],
-        "plain": [
-          "Second Chance",
-          "Hidden Gems"
-        ]
+        "withColor": ["{{color}} Comeback"],
+        "plain": ["Second Chance", "Hidden Gems"]
       }
     }
   },
@@ -1319,21 +1290,15 @@
       "sections": [
         {
           "title": "Information pursuant to § 5 DDG",
-          "content": [
-            "{{name}}\n{{street}}\n{{city}}\n{{country}}"
-          ]
+          "content": ["{{name}}\n{{street}}\n{{city}}\n{{country}}"]
         },
         {
           "title": "Contact",
-          "content": [
-            "Email: {{email}}\nContact form: {{contactUrl}}"
-          ]
+          "content": ["Email: {{email}}\nContact form: {{contactUrl}}"]
         },
         {
           "title": "Responsible for content pursuant to § 18 (2) MStV",
-          "content": [
-            "{{name}}, address as above."
-          ]
+          "content": ["{{name}}, address as above."]
         },
         {
           "title": "Point of contact under the Digital Services Act",

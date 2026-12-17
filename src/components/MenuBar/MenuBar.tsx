@@ -310,7 +310,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                       </Link>
                     )}
                     {/* Only on small screens, where the bar has no room for
-                        these buttons */}
+                        the inbox and notifications buttons */}
                     <div className="menu__dropdownCollapsed">
                       <div className="menu__dropdownDivider" />
                       <Link
@@ -341,15 +341,6 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                           count={pageStore.unseenNotificationsCount}
                         />
                       </Link>
-                      <Link
-                        to="/info"
-                        role="menuitem"
-                        className="menu__dropdownItem"
-                        onClick={() => pageStore.setMenuSelected("info")}
-                      >
-                        <QuestionCircleOutlined />
-                        {t("menu.help")}
-                      </Link>
                     </div>
                     <div className="menu__dropdownDivider" />
                     <div className="menu__dropdownA2hs">
@@ -364,6 +355,19 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                       <MessageOutlined />
                       {t("menu.contact")}
                     </Link>
+                    {/* Only on small screens, where the bar has no room for
+                        the info button */}
+                    <div className="menu__dropdownCollapsed">
+                      <Link
+                        to="/info"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={() => pageStore.setMenuSelected("info")}
+                      >
+                        <QuestionCircleOutlined />
+                        {t("menu.about")}
+                      </Link>
+                    </div>
                     <Link
                       to="/help"
                       role="menuitem"
