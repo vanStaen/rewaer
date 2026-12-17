@@ -237,6 +237,19 @@
   position: relative;
 }
 
+// Inbox, notifications and info move into the account menu on small screens
+.menu__dropdownCollapsed {
+  display: none;
+}
+
+.menu__account .menu__accountBadge {
+  color: inherit;
+
+  .ant-badge-dot {
+    display: none;
+  }
+}
+
 .menu__accountButton {
   display: inline-flex;
   align-items: center;
@@ -330,6 +343,10 @@
     background: @items-border;
   }
 
+  .menu__dropdownBadge {
+    margin-left: auto;
+  }
+
   .menu__dropdownSpinner {
     display: flex;
     justify-content: center;
@@ -396,6 +413,18 @@
 
   .menu__searchMobile {
     display: inline-flex !important;
+  }
+
+  .menu__main .menu__iconButton--collapsible {
+    display: none;
+  }
+
+  .menu__dropdownCollapsed {
+    display: block;
+  }
+
+  .menu__account .menu__accountBadge .ant-badge-dot {
+    display: block;
   }
 
   .menu__accountButton {

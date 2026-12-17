@@ -148,4 +148,25 @@ describe("MenuBar", () => {
       "menu.logout",
     ]);
   });
+
+  it("lists inbox, notifications and info in the account menu for small screens", () => {
+    const { pageStore } = jest.requireMock("../../stores/pageStore/pageStore");
+    render(<MenuBar />);
+    fireEvent.click(screen.getByRole("button", { name: /menu.myAccount/ }));
+    const inbox = screen.getByRole("menuitem", { name: /menu.inbox/ });
+    expect(inbox).toHaveAttribute("href", "/inbox");
+    expect(inbox).toHaveTextContent("2");
+    const notifications = screen.getByRole("menuitem", {
+      name: /menu.notifications/,
+    });
+    expect(notifications).toHaveAttribute("href", "/notifications");
+    expect(notifications).toHaveTextContent("3");
+    expect(
+      screen.getByRole("menuitem", { name: /menu.help$/ }),
+    ).toHaveAttribute("href", "/info");
+
+    fireEvent.click(notifications);
+    expect(pageStore.setMenuSelected).toHaveBeenCalledWith("notifications");
+    expect(pageStore.fetchNotifications).toHaveBeenCalled();
+  });
 });

@@ -103,6 +103,19 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
     moodboard: <BulbOutlined />,
   };
 
+  const openInbox = () => {
+    pageStore.setMenuSelected("inbox");
+    pageStore.fetchUnreadMessagesCount();
+  };
+
+  const openNotifications = () => {
+    pageStore.setMenuSelected("notifications");
+    pageStore.fetchNotifications();
+  };
+
+  const unreadCount =
+    pageStore.unreadMessagesCount + pageStore.unseenNotificationsCount;
+
   const navLink = (key: "looks" | "items" | "moodboard") => (
     <Link
       to={`/${key}`}
@@ -175,15 +188,12 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
 
             <Link
               to="/inbox"
-              className={`menu__iconButton ${
+              className={`menu__iconButton menu__iconButton--collapsible ${
                 isActive("inbox") ? "menu__iconButton--active" : ""
               }`}
               aria-label={t("menu.inbox")}
               title={t("menu.inbox")}
-              onClick={() => {
-                pageStore.setMenuSelected("inbox");
-                pageStore.fetchUnreadMessagesCount();
-              }}
+              onClick={openInbox}
             >
               <Badge dot count={pageStore.unreadMessagesCount}>
                 <MailOutlined />
@@ -192,15 +202,12 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
 
             <Link
               to="/notifications"
-              className={`menu__iconButton ${
+              className={`menu__iconButton menu__iconButton--collapsible ${
                 isActive("notifications") ? "menu__iconButton--active" : ""
               }`}
               aria-label={t("menu.notifications")}
               title={t("menu.notifications")}
-              onClick={() => {
-                pageStore.setMenuSelected("notifications");
-                pageStore.fetchNotifications();
-              }}
+              onClick={openNotifications}
             >
               <Badge dot count={pageStore.unseenNotificationsCount}>
                 <BellOutlined />
@@ -209,7 +216,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
 
             <Link
               to="/info"
-              className={`menu__iconButton ${
+              className={`menu__iconButton menu__iconButton--collapsible ${
                 isActive("info") ? "menu__iconButton--active" : ""
               }`}
               aria-label={t("menu.help")}
@@ -231,12 +238,16 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                 aria-expanded={accountOpen}
                 onClick={() => setAccountOpen((open) => !open)}
               >
-                <Avatar
-                  className="menu__accountAvatar"
-                  src={avatarUrl ?? undefined}
-                  icon={!avatarUrl && <UserOutlined />}
-                  size={28}
-                />
+                {/* The dot only shows on small screens, where the inbox and
+                    notifications buttons move into this menu */}
+                <Badge className="menu__accountBadge" dot count={unreadCount}>
+                  <Avatar
+                    className="menu__accountAvatar"
+                    src={avatarUrl ?? undefined}
+                    icon={!avatarUrl && <UserOutlined />}
+                    size={28}
+                  />
+                </Badge>
                 <span className="menu__accountLabel">
                   {t("menu.myAccount")}
                 </span>
@@ -298,6 +309,48 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                         {t("menu.admin")}
                       </Link>
                     )}
+                    {/* Only on small screens, where the bar has no room for
+                        these buttons */}
+                    <div className="menu__dropdownCollapsed">
+                      <div className="menu__dropdownDivider" />
+                      <Link
+                        to="/inbox"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={openInbox}
+                      >
+                        <MailOutlined />
+                        {t("menu.inbox")}
+                        <Badge
+                          className="menu__dropdownBadge"
+                          size="small"
+                          count={pageStore.unreadMessagesCount}
+                        />
+                      </Link>
+                      <Link
+                        to="/notifications"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={openNotifications}
+                      >
+                        <BellOutlined />
+                        {t("menu.notifications")}
+                        <Badge
+                          className="menu__dropdownBadge"
+                          size="small"
+                          count={pageStore.unseenNotificationsCount}
+                        />
+                      </Link>
+                      <Link
+                        to="/info"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={() => pageStore.setMenuSelected("info")}
+                      >
+                        <QuestionCircleOutlined />
+                        {t("menu.help")}
+                      </Link>
+                    </div>
                     <div className="menu__dropdownDivider" />
                     <div className="menu__dropdownA2hs">
                       <AddToHomeScreen />
