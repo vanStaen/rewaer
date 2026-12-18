@@ -9,6 +9,7 @@ import { SearchResults, postSearch } from "./postSearch";
 import { postSearchMore } from "./postSearchMore";
 import { UserResults, ItemResults, LookResults } from "./components/Results";
 import { pageStore } from "@stores/pageStore/pageStore";
+import { useKeyboardInset } from "@hooks/useKeyboardInset";
 
 import "./SearchPage.less";
 
@@ -35,6 +36,9 @@ export const SearchPage: React.FC = observer(() => {
   // Only the answer of the latest request is shown
   const requestId = useRef(0);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // On phones the search bar sits at the bottom, above the keyboard
+  useKeyboardInset();
 
   useEffect(() => {
     pageStore.setMenuSelected("search");
@@ -202,6 +206,8 @@ export const SearchPage: React.FC = observer(() => {
   return (
     <div className="search__main">
       <div className="search__page">
+        {/* First for screen readers and the keyboard; at the bottom of the
+            screen on phones held upright (SearchPage.less) */}
         <div className="search__toolbar">
           <Input
             className="search__input"
