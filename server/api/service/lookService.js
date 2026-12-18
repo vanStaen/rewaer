@@ -12,6 +12,7 @@ import {
   lookPictureVisibility,
   privateVisibility,
 } from "../../lib/privateSharing.js";
+import { assertAcceptableText } from "../../lib/contentFilter.js";
 
 const UPDATABLE_FIELDS = [
   "title",
@@ -104,6 +105,7 @@ export const lookService = {
     lookInput = {},
     { stylistId = null, stylistNote = null } = {},
   ) {
+    assertAcceptableText(lookInput.title, stylistNote);
     // Looks created from wardrobe items have no picture of their own
     const mediaId = lookInput.mediaId || null;
     if (!mediaId && !lookInput.items?.length) {
@@ -139,6 +141,7 @@ export const lookService = {
    * Likes and dislikes have their own route (reactLook).
    */
   async updateLook(userId, lookId, lookInput = {}) {
+    assertAcceptableText(lookInput.title);
     const oldLook = await findOwnElement(Look, lookId, userId);
     const updateFields = {};
     UPDATABLE_FIELDS.forEach((field) => {

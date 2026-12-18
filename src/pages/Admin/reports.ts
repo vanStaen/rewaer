@@ -13,3 +13,10 @@ export const setReportStatus = async (
 ): Promise<void> => {
   await apiRequest(`/admin/reports/${reportId}/status`, "POST", { status });
 };
+
+// Deletes the content a report is about, and resolves its reports
+export const deleteReportedContent = async (
+  reportId: number,
+): Promise<void> => {
+  await apiRequest(`/admin/reports/${reportId}/content`, "DELETE");
+};

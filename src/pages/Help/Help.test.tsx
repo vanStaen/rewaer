@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 
 import { pageStore } from "@stores/pageStore/pageStore";
 import { authStore } from "@stores/authStore/authStore.js";
+import { isNativeApp } from "@helpers/platform";
 import { Help, FAQ_SECTIONS } from "./Help";
 
 jest.mock("@stores/pageStore/pageStore", () => ({
@@ -11,6 +12,10 @@ jest.mock("@stores/pageStore/pageStore", () => ({
 }));
 jest.mock("@stores/authStore/authStore.js", () => ({
   authStore: { hasAccess: true },
+}));
+jest.mock("@helpers/platform", () => ({
+  isNativeApp: jest.fn(() => false),
+  isNativeBuild: jest.fn(() => false),
 }));
 jest.mock("mobx-react", () => ({
   observer: (comp: unknown) => comp,
@@ -26,6 +31,7 @@ const renderHelp = () =>
 describe("Help", () => {
   beforeEach(() => {
     (authStore as { hasAccess: boolean }).hasAccess = true;
+    (isNativeApp as jest.Mock).mockReturnValue(false);
   });
 
   it("selects the help entry of the menu", () => {
@@ -75,5 +81,21 @@ describe("Help", () => {
     expect(
       screen.getByRole("link", { name: "help.contact.button" }),
     ).toHaveAttribute("href", "/contact");
+  });
+
+  it("explains how to install the web app in a browser", () => {
+    renderHelp();
+    expect(
+      screen.getByText("help.sections.start.install.q"),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the install question in the iPhone app", () => {
+    (isNativeApp as jest.Mock).mockReturnValue(true);
+    renderHelp();
+    expect(
+      screen.queryByText("help.sections.start.install.q"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("help.sections.start.what.q")).toBeInTheDocument();
   });
 });

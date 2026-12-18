@@ -23,6 +23,7 @@ import {
   serializeInspiration,
   serializeInspirationComment,
 } from "../../lib/serializers.js";
+import { assertAcceptableText } from "../../lib/contentFilter.js";
 
 export const MOODBOARD_BUCKET = "moodboard";
 export const COMMENT_MAX_LENGTH = 1000;
@@ -716,6 +717,7 @@ export const moodboardService = {
     if (text.length > COMMENT_MAX_LENGTH) {
       throw new HttpError(400, "The comment is too long!");
     }
+    assertAcceptableText(text);
     const comment = await InspirationComment.create({
       text,
       inspirationId: inspiration.id,

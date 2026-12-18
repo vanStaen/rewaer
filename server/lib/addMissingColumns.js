@@ -48,6 +48,12 @@ export const ADDED_COLUMNS = {
       defaultValue: false,
     },
   },
+  userreports: {
+    elementType: { type: DataTypes.STRING, allowNull: true },
+    elementId: { type: DataTypes.INTEGER, allowNull: true },
+    elementText: { type: DataTypes.TEXT, allowNull: true },
+    contentRemovedAt: { type: DataTypes.DATE, allowNull: true },
+  },
 };
 
 /**

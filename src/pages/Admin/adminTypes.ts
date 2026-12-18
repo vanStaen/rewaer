@@ -1,3 +1,5 @@
+import type { ReportedElementType } from "@helpers/moderationApi";
+
 export interface CountEntry<K = string | number | null> {
   key: K;
   count: number;
@@ -206,6 +208,13 @@ export interface AdminReport {
   updatedAt: string;
   reporter: ReportUser;
   reported: ReportUser;
+  /** The reported content, when the report is not about the user */
+  elementType: ReportedElementType | null;
+  elementId: number | null;
+  /** Copy of its text, taken when it was reported */
+  elementText: string | null;
+  /** When an admin deleted the content */
+  contentRemovedAt: string | null;
 }
 
 export interface ReportedUserSummary {

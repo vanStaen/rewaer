@@ -664,6 +664,22 @@
     color: @items-text-muted;
     font-size: 11px;
   }
+
+  // Report a message received: small, under its date
+  &__report {
+    padding: 2px 4px;
+    border: none;
+    background: none;
+    color: @items-text-muted;
+    font-size: 11px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--rw-danger);
+      text-decoration: underline;
+    }
+  }
 }
 
 // Preview of a link sent in a message, under its bubble: a small picture on

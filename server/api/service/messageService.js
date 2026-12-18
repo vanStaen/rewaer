@@ -19,6 +19,7 @@ import {
   favoriteEmojis,
   parseEmojiUsage,
 } from "../../lib/emojiUsage.js";
+import { assertAcceptableText } from "../../lib/contentFilter.js";
 
 export const MESSAGE_MAX_LENGTH = 2000;
 
@@ -431,6 +432,7 @@ export const messageService = {
         `The message can't be longer than ${MESSAGE_MAX_LENGTH} characters`,
       );
     }
+    assertAcceptableText(content);
     if (recipient.archived) {
       throw new MessageError("This user can't receive messages", 403);
     }

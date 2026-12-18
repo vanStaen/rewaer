@@ -128,6 +128,14 @@ describe("messageService.sendMessage", () => {
     );
   });
 
+  it("refuses an objectionable message", async () => {
+    User.findOne.mockResolvedValueOnce(bob);
+    await expect(
+      messageService.sendMessage(1, 2, "you are a whore"),
+    ).rejects.toMatchObject({ status: 422 });
+    expect(Message.create).not.toHaveBeenCalled();
+  });
+
   it("counts the emojis of the message and sends the favorites", async () => {
     Message.count.mockResolvedValue(1); // No mail: one unread already
     User.findOne

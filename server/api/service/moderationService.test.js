@@ -4,6 +4,8 @@ import { Usersblock } from "../../models/Usersblock.js";
 import { Userreport } from "../../models/Userreport.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
 import { Usersfollower } from "../../models/Usersfollower.js";
+import { findReportedElement } from "../../lib/reportedElements.js";
+import { mailService } from "./mailService.js";
 
 const model = () => ({
   create: jest.fn(),
@@ -17,12 +19,19 @@ jest.mock("../../models/Usersblock.js", () => ({ Usersblock: model() }));
 jest.mock("../../models/Userreport.js", () => ({ Userreport: model() }));
 jest.mock("../../models/Usersfriend.js", () => ({ Usersfriend: model() }));
 jest.mock("../../models/Usersfollower.js", () => ({ Usersfollower: model() }));
+jest.mock("../../lib/reportedElements.js", () => ({
+  REPORT_ELEMENT_TYPES: ["item", "look", "inspiration", "comment", "message"],
+  findReportedElement: jest.fn(),
+}));
+jest.mock("./mailService.js", () => ({ mailService: { mail: jest.fn() } }));
 
 const allModels = [User, Usersblock, Userreport, Usersfriend, Usersfollower];
 
-beforeEach(() =>
-  allModels.forEach((m) => Object.values(m).forEach((f) => f.mockReset())),
-);
+beforeEach(() => {
+  allModels.forEach((m) => Object.values(m).forEach((f) => f.mockReset()));
+  findReportedElement.mockReset();
+  mailService.mail.mockReset();
+});
 
 describe("moderationService.blockUser", () => {
   it("blocks a user and removes friendships and follows both ways", async () => {
@@ -119,6 +128,107 @@ describe("moderationService.reportUser", () => {
     await expect(
       moderationService.reportUser(1, 2, "fraud", "short"),
     ).rejects.toThrow(/at least/);
+    expect(Userreport.create).not.toHaveBeenCalled();
+  });
+
+  it("tells the admin about a new report, without names", async () => {
+    process.env.ADMIN_EMAIL = "admin@example.test";
+    Userreport.findOne.mockResolvedValue(null);
+    Userreport.create.mockResolvedValue({ id: 8 });
+    await moderationService.reportUser(1, 2, "fraud", "this is a scam account");
+    expect(mailService.mail).toHaveBeenCalledWith(
+      "admin@example.test",
+      "Rewaer | New report",
+      expect.stringContaining("/admin?tab=reports"),
+    );
+    delete process.env.ADMIN_EMAIL;
+  });
+
+  it("saves a report on a content, with a copy of its text", async () => {
+    Userreport.findOne.mockResolvedValue(null);
+    Userreport.create.mockResolvedValue({ id: 9 });
+    findReportedElement.mockResolvedValue({
+      type: "comment",
+      id: 4,
+      authorId: 2,
+      text: "an insult",
+    });
+    await expect(
+      moderationService.reportUser(1, 2, "harassment", "insults me again", {
+        type: "comment",
+        id: "4",
+      }),
+    ).resolves.toEqual({ id: 9 });
+    expect(findReportedElement).toHaveBeenCalledWith("comment", 4, 1);
+    expect(Userreport.create).toHaveBeenCalledWith({
+      reporterId: 1,
+      reportedId: 2,
+      reason: "harassment",
+      details: "insults me again",
+      elementType: "comment",
+      elementId: 4,
+      elementText: "an insult",
+    });
+  });
+
+  it("reports the author of a content when no user is given", async () => {
+    Userreport.findOne.mockResolvedValue(null);
+    Userreport.create.mockResolvedValue({ id: 10 });
+    findReportedElement.mockResolvedValue({
+      type: "look",
+      id: 6,
+      authorId: 2,
+      text: "Summer",
+    });
+    await moderationService.reportUser(
+      1,
+      undefined,
+      "fraud",
+      "fake brand look",
+      {
+        type: "look",
+        id: 6,
+      },
+    );
+    expect(Userreport.create).toHaveBeenCalledWith(
+      expect.objectContaining({ reportedId: 2, elementType: "look" }),
+    );
+  });
+
+  it("refuses to report one's own content", async () => {
+    findReportedElement.mockResolvedValue({
+      type: "look",
+      id: 6,
+      authorId: 1,
+      text: null,
+    });
+    await expect(
+      moderationService.reportUser(1, undefined, "fraud", "fake brand look", {
+        type: "look",
+        id: 6,
+      }),
+    ).rejects.toThrow("yourself");
+  });
+
+  it("refuses a content of someone else, or an unknown kind", async () => {
+    findReportedElement.mockResolvedValue({
+      type: "message",
+      id: 4,
+      authorId: 3,
+      text: "hi",
+    });
+    await expect(
+      moderationService.reportUser(1, 2, "harassment", "insults me again", {
+        type: "message",
+        id: 4,
+      }),
+    ).rejects.toMatchObject({ status: 404 });
+    await expect(
+      moderationService.reportUser(1, 2, "harassment", "insults me again", {
+        type: "user",
+        id: 4,
+      }),
+    ).rejects.toThrow("Invalid content");
     expect(Userreport.create).not.toHaveBeenCalled();
   });
 

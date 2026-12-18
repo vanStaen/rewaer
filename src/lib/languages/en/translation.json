@@ -829,6 +829,15 @@
   },
   "report": {
     "title": "Report @{{userName}}",
+    "reportContent": "Report",
+    "blocked": "@{{userName}} is blocked.",
+    "titleElement": {
+      "item": "Report this item of @{{userName}}",
+      "look": "Report this look of @{{userName}}",
+      "inspiration": "Report this inspiration of @{{userName}}",
+      "comment": "Report this comment of @{{userName}}",
+      "message": "Report this message of @{{userName}}"
+    },
     "intro": "Tell us why this user breaks the law or our rules. Your report is confidential: the reported user won't know who sent it. We review every report and may remove content or suspend the account.",
     "reason": "Reason",
     "reasonPlaceholder": "Select a reason",
@@ -939,6 +948,10 @@
     "server": {
       "title": "Server error",
       "description": "Something went wrong on our side. Please try again in a moment."
+    },
+    "objectionable": {
+      "title": "Text not accepted",
+      "description": "This text contains words that are not accepted on rewaer (insults, slurs or sexual content). Please change it and try again."
     },
     "unknown": {
       "title": "Something went wrong",
@@ -1711,8 +1724,8 @@
           "a": "Open their profile and choose Block. You will no longer be friends nor follow each other, and they won't be able to see your looks and items, follow you or send you a friend request. They are not notified. You can unblock them anytime in your settings."
         },
         "report": {
-          "q": "How do I report a user?",
-          "a": "Open their profile and choose Report, then tell us why. Your report is confidential: the reported user won't know who sent it. We review every report and may remove content or suspend the account."
+          "q": "How do I report a user or a post?",
+          "a": "Choose Report on their profile, on a look or an item, on an inspiration or a comment, or under a message you received, then tell us why. Your report is confidential: the reported user won't know who sent it. We review every report within 24 hours and may remove content or suspend the account."
         }
       },
       "account": {

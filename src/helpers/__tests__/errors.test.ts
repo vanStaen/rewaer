@@ -19,6 +19,7 @@ describe("errors helpers", () => {
     expect(apiErrorFromStatus(401).kind).toBe("unauthorized");
     expect(apiErrorFromStatus(403).kind).toBe("forbidden");
     expect(apiErrorFromStatus(404).kind).toBe("notFound");
+    expect(apiErrorFromStatus(422).kind).toBe("objectionable");
     expect(apiErrorFromStatus(500).kind).toBe("server");
     expect(apiErrorFromStatus(502).status).toBe(502);
     expect(apiErrorFromStatus(418).kind).toBe("unknown");
@@ -28,6 +29,11 @@ describe("errors helpers", () => {
     expect(errorKindFromMessage("Unauthorized!")).toBe("unauthorized");
     expect(errorKindFromMessage("Unauthenticated!")).toBe("unauthorized");
     expect(errorKindFromMessage("User not found")).toBe("notFound");
+    expect(
+      errorKindFromMessage(
+        "This text contains words that are not accepted on rewaer.",
+      ),
+    ).toBe("objectionable");
     expect(errorKindFromMessage("Something odd")).toBe("unknown");
   });
 

@@ -24,6 +24,7 @@ const ICONS: Record<ErrorKind, React.ReactNode> = {
   unauthorized: <LockOutlined />,
   forbidden: <StopOutlined />,
   notFound: <FileSearchOutlined />,
+  objectionable: <StopOutlined />,
   server: <CloudServerOutlined />,
   unknown: <FrownOutlined />,
 };

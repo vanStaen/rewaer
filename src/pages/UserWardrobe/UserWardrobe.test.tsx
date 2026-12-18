@@ -158,6 +158,14 @@ describe("UserWardrobe", () => {
     });
   });
 
+  it("lets a logged-in user report the look shown", async () => {
+    renderPage("/looks/olga?look=2");
+    fireEvent.click(await screen.findByTestId("element-viewer-report"));
+    expect(
+      await screen.findByText("report.titleElement.look"),
+    ).toBeInTheDocument();
+  });
+
   it.each([
     ["items", "/items/olga", "userWardrobe.userItems"],
     ["looks", "/looks/olga", "userWardrobe.userLooks"],

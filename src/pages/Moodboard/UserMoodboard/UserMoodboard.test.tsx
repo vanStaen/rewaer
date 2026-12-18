@@ -219,12 +219,23 @@ describe("UserMoodboard", () => {
     expect(
       within(comments[1]).queryByText("moodboard.viewer.deleteComment"),
     ).toBeNull();
-    // No owner's tools
+    // One may report the comments of others, not one's own
+    expect(within(comments[0]).queryByText("report.reportContent")).toBeNull();
+    fireEvent.click(within(comments[1]).getByText("report.reportContent"));
     expect(
-      within(viewer).queryByRole("button", {
+      await screen.findByText("report.titleElement.comment"),
+    ).toBeInTheDocument();
+    // No owner's tools: the menu only offers to report the inspiration
+    fireEvent.click(
+      within(viewer).getByRole("button", {
         name: "moodboard.viewer.moreActions",
       }),
-    ).toBeNull();
+    );
+    expect(
+      await screen.findByRole("menuitem", { name: /report.reportContent/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("moodboard.delete")).toBeNull();
+    expect(screen.queryByText("moodboard.makePrivate")).toBeNull();
   });
 
   it("shows where a repost comes from in the viewer", async () => {

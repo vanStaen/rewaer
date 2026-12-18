@@ -32,4 +32,24 @@ export const Userreport = sequelize.sequelize.define("userreport", {
     allowNull: false,
     defaultValue: "open",
   },
+  // The reported content, when the report is about one rather than the
+  // user: one of REPORT_ELEMENT_TYPES (server/lib/reportedElements.js)
+  elementType: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  elementId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  // Copy of its text when reported, kept if the content is deleted
+  elementText: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+  // When an admin deleted the reported content
+  contentRemovedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
 });

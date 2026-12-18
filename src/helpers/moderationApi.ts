@@ -25,19 +25,36 @@ export const deleteBlock = async (blockedId: number): Promise<void> => {
   await apiRequest("/social/block", "DELETE", { blockedId });
 };
 
+/** Kinds of content that can be reported (server/lib/reportedElements.js) */
+export type ReportedElementType =
+  | "item"
+  | "look"
+  | "inspiration"
+  | "comment"
+  | "message";
+
+/** A content of the reported user that the report is about */
+export interface ReportedElement {
+  type: ReportedElementType;
+  id: number | string;
+}
+
 /**
- * Reports a user. Throws with the message of the server (already reported,
+ * Reports a user, or one of their contents (`element`; then `reportedId`
+ * may be left out: the author of the content is reported). Throws with the message of the server (already reported,
  * explanation too short, ...) when the report is refused.
  */
 export const postReport = async (
-  reportedId: number,
+  reportedId: number | undefined,
   reason: string,
   details: string,
+  element?: ReportedElement,
 ): Promise<void> => {
   const response = await apiFetch("/social/report", "POST", {
     reportedId,
     reason,
     details,
+    ...(element && { element: { type: element.type, id: Number(element.id) } }),
   });
   if (!isOk(response)) {
     let message = `Error! Status ${response.status}`;
