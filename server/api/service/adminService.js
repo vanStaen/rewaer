@@ -95,6 +95,10 @@ const arrayRemove = (model, column, value, transaction) =>
 export const ARCHIVED_AGES = [30, 60, 120, 365];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// How many honeypot catches the admin page lists, by default and at most
+export const HONEYPOT_LIST_DEFAULT = 50;
+export const HONEYPOT_LIST_MAX = 200;
+
 // Archived at or before `cutoff`. The accounts archived before archivedAt
 // existed have none: their last change is when they were archived (archived
 // users make no request until they log in again, which restores the
@@ -320,6 +324,24 @@ export const adminService = {
       }
     }
     return { days, deleted: deleted.length, failed };
+  },
+
+  // The latest catches of the honeypot (sign-up and contact forms), newest
+  // first: when, from which IP, and what the bot typed in the hidden field.
+  async listHoneypots(limit = HONEYPOT_LIST_DEFAULT) {
+    const n = Number.parseInt(limit, 10);
+    const safeLimit = Number.isFinite(n)
+      ? Math.min(Math.max(n, 1), HONEYPOT_LIST_MAX)
+      : HONEYPOT_LIST_DEFAULT;
+    return Honeypot.findAll({
+      attributes: ["id", "ip", "honeypotValue", "createdAt"],
+      order: [
+        ["createdAt", "DESC"],
+        ["id", "DESC"],
+      ],
+      limit: safeLimit,
+      raw: true,
+    });
   },
 
   async getStats() {

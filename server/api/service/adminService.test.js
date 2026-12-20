@@ -12,6 +12,7 @@ import { Conversation } from "../../models/Conversation.js";
 import { Message } from "../../models/Message.js";
 import { Usersblock } from "../../models/Usersblock.js";
 import { Userreport } from "../../models/Userreport.js";
+import { Honeypot } from "../../models/Honeypot.js";
 import { deleteFileFromS3 } from "../../lib/S3/deleteFileFromS3.js";
 
 const model = () => ({
@@ -33,7 +34,9 @@ jest.mock("../../models/Conversation.js", () => ({ Conversation: model() }));
 jest.mock("../../models/Message.js", () => ({ Message: model() }));
 jest.mock("../../models/Usersblock.js", () => ({ Usersblock: model() }));
 jest.mock("../../models/Userreport.js", () => ({ Userreport: model() }));
-jest.mock("../../models/Honeypot.js", () => ({ Honeypot: {} }));
+jest.mock("../../models/Honeypot.js", () => ({
+  Honeypot: { findAll: jest.fn() },
+}));
 jest.mock("../../lib/S3/deleteFileFromS3.js", () => ({
   deleteFileFromS3: jest.fn(),
 }));
@@ -60,6 +63,7 @@ const allModels = [
   Message,
   Usersblock,
   Userreport,
+  Honeypot,
 ];
 const resetModels = () =>
   allModels.forEach((m) => Object.values(m).forEach((f) => f.mockReset()));
@@ -303,5 +307,40 @@ describe("adminService archived accounts", () => {
       where: { id: 4 },
       transaction: "tx",
     });
+  });
+});
+
+describe("adminService.listHoneypots", () => {
+  beforeEach(resetModels);
+
+  const query = (limit) => ({
+    attributes: ["id", "ip", "honeypotValue", "createdAt"],
+    order: [
+      ["createdAt", "DESC"],
+      ["id", "DESC"],
+    ],
+    limit,
+    raw: true,
+  });
+
+  it("returns the latest catches, newest first", async () => {
+    const rows = [
+      { id: 2, ip: "9.9.9.9", honeypotValue: "x", createdAt: "2026-12-02" },
+    ];
+    Honeypot.findAll.mockResolvedValue(rows);
+    await expect(adminService.listHoneypots()).resolves.toBe(rows);
+    expect(Honeypot.findAll).toHaveBeenCalledWith(query(50));
+  });
+
+  it.each([
+    ["20", 20],
+    ["0", 1],
+    ["1000", 200],
+    ["abc", 50],
+    [undefined, 50],
+  ])("bounds the limit %p to %p", async (limit, expected) => {
+    Honeypot.findAll.mockResolvedValue([]);
+    await adminService.listHoneypots(limit);
+    expect(Honeypot.findAll).toHaveBeenCalledWith(query(expected));
   });
 });
