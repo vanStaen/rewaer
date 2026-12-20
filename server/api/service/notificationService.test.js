@@ -9,6 +9,8 @@ import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { Inspiration } from "../../models/Inspiration.js";
 import { pushService } from "./pushService.js";
+import { Usersfriend } from "../../models/Usersfriend.js";
+import { Usersfollower } from "../../models/Usersfollower.js";
 
 jest.mock("../../models/Notification.js", () => {
   // Constructible, as the service saves `new Notification(...)`
@@ -29,6 +31,12 @@ jest.mock("./pushService.js", () => ({
     notifyMessage: jest.fn(),
     unregisterAllDevices: jest.fn(),
   },
+}));
+jest.mock("../../models/Usersfriend.js", () => ({
+  Usersfriend: { findAll: jest.fn() },
+}));
+jest.mock("../../models/Usersfollower.js", () => ({
+  Usersfollower: { findAll: jest.fn() },
 }));
 jest.mock("../../models/Item.js", () => ({ Item: { findAll: jest.fn() } }));
 jest.mock("../../models/Look.js", () => ({ Look: { findAll: jest.fn() } }));
@@ -169,5 +177,40 @@ describe("notificationService push notifications", () => {
     expect(pushService.notify).toHaveBeenCalledWith(
       expect.objectContaining({ userId: 7, title: "anna", type: 1 }),
     );
+  });
+});
+
+describe("notificationService.createNotificationBasic", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    User.findOne.mockResolvedValue({ id: 1, userName: "testuser" });
+  });
+
+  it("notifies only accepted friends and followers, once each", async () => {
+    Usersfriend.findAll.mockResolvedValue([{ friendId: 2 }, { friendId: 3 }]);
+    Usersfollower.findAll.mockResolvedValue([
+      { followerId: 3 },
+      { followerId: 4 },
+    ]);
+
+    await notificationService.createNotificationBasic(1, "media", 4, 99);
+
+    expect(Usersfriend.findAll).toHaveBeenCalledWith({
+      where: { userId: 1, pending: false },
+      attributes: ["friendId"],
+    });
+    expect(Usersfollower.findAll).toHaveBeenCalledWith({
+      where: { followedId: 1 },
+      attributes: ["followerId"],
+    });
+    const notified = Notification.mock.calls.map(([data]) => data.userId);
+    expect(notified).toEqual([2, 3, 4]);
+    expect(Notification.mock.calls[0][0]).toEqual({
+      userId: 2,
+      media_url: "media",
+      title: "testuser",
+      type: 4,
+      action_data: 99,
+    });
   });
 });
