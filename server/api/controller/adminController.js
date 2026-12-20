@@ -14,6 +14,7 @@ import { maintenanceService } from "../service/maintenanceService.js";
 import { backupService, BackupError } from "../service/backupService.js";
 import { contactService } from "../service/contactService.js";
 import { reportedContentService } from "../service/reportedContentService.js";
+import { inactiveAccountsService } from "../service/inactiveAccountsService.js";
 import { sendError as sendHttpError } from "../../lib/httpError.js";
 import { User } from "../../models/User.js";
 const router = Router();
@@ -243,6 +244,27 @@ router.post("/maintenance", isAdmin, async (req, res) => {
     res.status(200).json(await maintenanceService.set(req.body));
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin Actions tab: how many accounts are inactive, for each period
+router.get("/inactive-users", isAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await inactiveAccountsService.getCounts());
+  } catch (err) {
+    sendHttpError(res, err);
+  }
+});
+
+// Email every account inactive for { months } months: come back, or the
+// account will be deleted within 30 days
+router.post("/inactive-users/remind", isAdmin, async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(await inactiveAccountsService.sendReminders(req.body?.months));
+  } catch (err) {
+    sendHttpError(res, err);
   }
 });
 

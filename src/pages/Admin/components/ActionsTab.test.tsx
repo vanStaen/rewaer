@@ -13,6 +13,9 @@ jest.mock("../backups", () => ({
   ...jest.requireActual("../backups"),
   fetchBackups: jest.fn(() => new Promise(() => {})),
 }));
+jest.mock("../inactiveUsers", () => ({
+  fetchInactiveCounts: jest.fn(() => new Promise(() => {})),
+}));
 
 const mockFetch = fetchMaintenance as jest.MockedFunction<
   typeof fetchMaintenance
