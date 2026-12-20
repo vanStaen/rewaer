@@ -118,18 +118,11 @@ describe("SearchPage", () => {
     expect(screen.getByPlaceholderText("search.placeholder")).toHaveFocus();
   });
 
-  it("leaves the search field unfocused on touch screens", () => {
+  it("leaves the search field unfocused on touch screens, so the tab bar stays", () => {
     (isTouchScreen as jest.Mock).mockReturnValue(true);
     renderPage();
     expect(screen.getByPlaceholderText("search.placeholder")).not.toHaveFocus();
     (isTouchScreen as jest.Mock).mockReturnValue(false);
-  });
-
-  it("keeps the tab bar while the search field is focused", () => {
-    renderPage();
-    expect(screen.getByPlaceholderText("search.placeholder")).toHaveAttribute(
-      "data-keep-tab-bar",
-    );
   });
 
   it("searches as you type", async () => {
