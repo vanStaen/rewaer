@@ -1,8 +1,12 @@
-import { findReportedElement } from "./reportedElements.js";
+import {
+  findReportedElement,
+  findReportedElements,
+} from "./reportedElements.js";
+import { Item } from "../models/Item.js";
 import { Inspiration } from "../models/Inspiration.js";
 import { Message } from "../models/Message.js";
 
-const model = () => ({ findOne: jest.fn() });
+const model = () => ({ findOne: jest.fn(), findAll: jest.fn() });
 jest.mock("../models/Item.js", () => ({ Item: model() }));
 jest.mock("../models/Look.js", () => ({ Look: model() }));
 jest.mock("../models/Inspiration.js", () => ({ Inspiration: model() }));
@@ -49,5 +53,28 @@ describe("findReportedElement", () => {
     await expect(findReportedElement("user", 1, 1)).resolves.toBeNull();
     Message.findOne.mockResolvedValue(null);
     await expect(findReportedElement("message", 9, 1)).resolves.toBeNull();
+  });
+});
+
+describe("findReportedElements", () => {
+  it("finds the contents that still exist, with their picture", async () => {
+    Item.findAll.mockResolvedValue([
+      { id: 7, userId: 1, title: " Red coat ", mediaId: "abc" },
+      { id: 8, userId: 1, title: "", mediaId: null },
+    ]);
+    const found = await findReportedElements("item", [7, "8", 7, 9]);
+    expect(Item.findAll).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: [7, 8, 9] } }),
+    );
+    expect(found.get(7)).toEqual({ mediaId: "abc", text: "Red coat" });
+    expect(found.get(8)).toEqual({ mediaId: null, text: null });
+    expect(found.has(9)).toBe(false);
+  });
+
+  it("looks nothing up without ids or for an unknown kind", async () => {
+    Item.findAll.mockClear();
+    expect((await findReportedElements("item", [])).size).toBe(0);
+    expect((await findReportedElements("user", [1])).size).toBe(0);
+    expect(Item.findAll).not.toHaveBeenCalled();
   });
 });

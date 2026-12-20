@@ -12,7 +12,9 @@ import {
 } from "../../lib/reportReasons.js";
 import {
   REPORT_ELEMENT_TYPES,
+  REPORTED_MEDIA_TYPES,
   findReportedElement,
+  findReportedElements,
 } from "../../lib/reportedElements.js";
 import { mailService } from "./mailService.js";
 
@@ -50,6 +52,71 @@ const parseElement = (element) => {
     throw new ModerationError("Invalid content");
   }
   return { type, id };
+};
+
+/**
+ * A summary per reported item, look or inspiration, the most reported
+ * first, from the reports (most recent first). `exists` is false once the
+ * content is deleted, by the admin or its owner.
+ */
+const summariseReportedContent = async (reports) => {
+  const byContent = new Map();
+  for (const report of reports) {
+    if (!REPORTED_MEDIA_TYPES.includes(report.elementType)) continue;
+    const key = `${report.elementType}-${report.elementId}`;
+    if (!byContent.has(key)) {
+      byContent.set(key, {
+        key,
+        type: report.elementType,
+        id: report.elementId,
+        author: report.reported,
+        // A copy of its text, from the latest report
+        text: report.elementText,
+        total: 0,
+        open: 0,
+        reporters: new Set(),
+        reasons: {},
+        lastReportAt: report.createdAt,
+        lastReportId: report.id,
+        lastOpenReportId: null,
+        contentRemovedAt: report.contentRemovedAt,
+      });
+    }
+    const entry = byContent.get(key);
+    entry.total += 1;
+    if (report.status === "open") {
+      entry.open += 1;
+      entry.lastOpenReportId ??= report.id;
+    }
+    entry.reporters.add(report.reporter.id);
+    entry.reasons[report.reason] = (entry.reasons[report.reason] ?? 0) + 1;
+    entry.contentRemovedAt ??= report.contentRemovedAt;
+  }
+
+  const entries = [...byContent.values()];
+  const existing = new Map(
+    await Promise.all(
+      REPORTED_MEDIA_TYPES.map(async (type) => [
+        type,
+        await findReportedElements(
+          type,
+          entries.filter((e) => e.type === type).map((e) => e.id),
+        ),
+      ]),
+    ),
+  );
+  return entries
+    .map(({ reporters, ...entry }) => {
+      const element = existing.get(entry.type)?.get(Number(entry.id));
+      return {
+        ...entry,
+        reporters: reporters.size,
+        exists: !!element,
+        mediaId: element?.mediaId ?? null,
+        text: element?.text ?? entry.text ?? null,
+      };
+    })
+    .sort((a, b) => b.open - a.open || b.total - a.total);
 };
 
 export class ModerationError extends Error {
@@ -291,7 +358,8 @@ export const moderationService = {
 
   /**
    * Every report (admin), most recent first, and a summary per reported
-   * user, the most reported first.
+   * user and per reported item, look or inspiration, the most reported
+   * first.
    */
   async getReports() {
     const reports = await Userreport.findAll({
@@ -351,6 +419,7 @@ export const moderationService = {
     return {
       reports: list,
       reportedUsers,
+      reportedContent: await summariseReportedContent(list),
       openCount: list.filter((r) => r.status === "open").length,
     };
   },

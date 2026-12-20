@@ -87,6 +87,7 @@ In the admin page, under **Actions > Database backups**:
 
 - **Back up the database now** saves every table of the database in one JSON file, in the `rewaer` folder of the S3 bucket `cvs-database-backups` (`rewaer/<date>T<time>Z.json`, in UTC). Every backup is kept, as a history.
 - **Restore the backup** replaces all the content of the database with the chosen backup, in a single transaction (nothing changes if it fails). The current content is saved first, in a backup of its own (`..._before-restore.json`).
+- **Automatic backup**: the server checks once a day (and at each start) that the newest backup is less than 3 months old, and makes a new one if not, or if there is no backup yet.
 - **Delete** deletes the chosen backup from S3, for good, after a confirmation.
 
 The AWS user of `AWS_ACCESS_KEY` needs `s3:ListBucket`, `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` on that bucket. Optional: `S3_BUCKET_BACKUPS` (another bucket) and `S3_BACKUP_REGION` (default `eu-central-1`).
