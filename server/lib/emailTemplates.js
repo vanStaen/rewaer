@@ -24,43 +24,6 @@ export const renderTemplate = (template, vars = {}, { escape = true } = {}) =>
       return escape ? escapeHtml(vars[name]) : String(vars[name] ?? "");
     });
 
-const disclaimer = `<hr size="1px" width="100%" color="#CCC">
-<br/>
-<span style="color: #999">
-<b>Eco friendly</b><br/>
-Please do not print this email unless it is necessary.
-Every unprinted email helps the environment.<br/><br/>
-<b>Confidentiality</b><br/>
-The information transmitted by this email is intended only for the person or
-entity to which it is addressed. This email may contain proprietary,
-business-confidential and/or privileged material. If you are not the
-intended recipient of this message, be aware that any use, review,
-retransmission, distribution, reproduction or any action taken in
-reliance upon this message is strictly prohibited. If you received this in error,
-please contact the sender and delete the material from all computers.<br/><br/>
-<b>Cyber Security</b><br/>
-Do not click on links or attachments from senders that you do not recognize.
-Be especially wary of .zip or other compressed or executable file types.
-Do not provide sensitive personal information (like usernames and passwords) over email.
-Watch for email senders that use suspicious or misleading domain names.
-If you can’t tell if an email is legitimate or not, please transfer it to us at <u>info@{{mainDomain}}</u>.
-Be especially cautious when opening attachments or clicking links if you receive an email
-containing a warning banner indicating that it originated from an external source.<br/><br/>
-<b>Virus transmission</b><br/>
-Warning: Although taking reasonable precautions to ensure no viruses or malicious
-software are present in this email, the sender cannot accept responsibility for any
-loss or damage arising from the use of this email or attachments.<br/><br/>
-<b>Personal opinions</b><br/>
-All views and opinions expressed in this email message are the personal opinions
-of the author and do not represent those of the company. No liability can be held
-for any damages, however, caused, to any recipients of this message. <br/><br/>
-<b>GDPR</b><br/>
-Rewaer is compliant with the General Data Protection Regulation (GDPR) (EU) 2016/679.
-We are committed to guaranteeing the security and protection of the private information
-that we process. To understand more about how we collect, store, and process your personal
-information in compliance with GDPR, please take a look at our privacy policy
-</span>`;
-
 /**
  * The emails sent to the users, with their default subject and body.
  * `variables` lists what the template can use, with a sample value for the
@@ -71,7 +34,7 @@ export const EMAIL_TEMPLATES = {
   layout: {
     label: "Layout (every email)",
     description:
-      "Wraps the body of every email sent by Rewaer: put the content where {{{content}}} is. Holds the footer and the disclaimer.",
+      "Wraps the body of every email sent by Rewaer: put the content where {{{content}}} is. The legal line and the unsubscribe links are added after it, in every email.",
     hasSubject: false,
     variables: {
       content: {
@@ -82,10 +45,7 @@ export const EMAIL_TEMPLATES = {
       mainDomain: { description: "Domain of the app", sample: MAIN_DOMAIN },
     },
     subject: "",
-    body: `{{{content}}}
-<br/>
-<br/>
-${disclaimer}`,
+    body: "{{{content}}}",
   },
 
   passwordRecover: {

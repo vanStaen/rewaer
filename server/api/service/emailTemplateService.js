@@ -1,5 +1,10 @@
 import { Emailtemplate } from "../../models/Emailtemplate.js";
 import {
+  emailFooter,
+  getWordmarkDataUrl,
+  withFooter,
+} from "../../lib/emailFooter.js";
+import {
   EMAIL_TEMPLATES,
   MAIN_DOMAIN,
   isEmailTemplateKey,
@@ -143,20 +148,27 @@ export const emailTemplateService = {
   /**
    * The email `key` as a user would get it, with sample values. `draft`
    * (subject, body), when given, is used in place of the saved template.
+   * With the footer (legal line, unsubscribe links) that every email gets,
+   * unless `footer` is false: for an email to send, which gets its footer
+   * when it is sent.
    */
-  async preview(key, draft) {
+  async preview(key, draft, { footer = true } = {}) {
     checkKey(key);
     const template = draft ? validate(key, draft) : await getTemplate(key);
     const vars = withGlobals(sampleVariables(key));
-    if (key === "layout") {
-      return {
-        subject: "",
-        html: renderTemplate(template.body, vars),
-      };
+    const subject =
+      key === "layout"
+        ? ""
+        : renderTemplate(template.subject, vars, { escape: false });
+    const html =
+      key === "layout"
+        ? renderTemplate(template.body, vars)
+        : await renderLayout(renderTemplate(template.body, vars));
+    if (!footer) {
+      return { subject, html };
     }
-    return {
-      subject: renderTemplate(template.subject, vars, { escape: false }),
-      html: await renderLayout(renderTemplate(template.body, vars)),
-    };
+    // The wordmark inline, so that it shows before the png is deployed
+    const withLogo = emailFooter(null, { wordmarkSrc: getWordmarkDataUrl() });
+    return { subject, html: withFooter(html, withLogo) };
   },
 };
