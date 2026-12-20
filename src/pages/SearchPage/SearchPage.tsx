@@ -41,8 +41,7 @@ export const SearchPage: React.FC = observer(() => {
   // On phones the search bar sits at the bottom, above the keyboard
   useKeyboardInset();
 
-  // No focus on load on touch screens: a focused field hides the tab bar
-  // (MenuBar.less), while iOS opens no keyboard without a tap
+  // No focus on load on touch screens: iOS opens no keyboard without a tap
   const [autoFocus] = useState<boolean>(() => !isTouchScreen());
 
   useEffect(() => {
@@ -218,6 +217,8 @@ export const SearchPage: React.FC = observer(() => {
             className="search__input"
             size="large"
             autoFocus={autoFocus}
+            // Focused, it leaves the tab bar in place (MenuBar.less)
+            data-keep-tab-bar
             allowClear
             value={query}
             placeholder={t("search.placeholder")}
