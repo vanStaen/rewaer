@@ -359,9 +359,7 @@
 
     &__toolbar {
       position: sticky;
-      // The tab bar stays while typing (data-keep-tab-bar): above it, or
-      // above the keyboard where the keyboard covers it (iOS)
-      bottom: max(var(--tabBarSpace, 0px), var(--keyboardInset, 0px));
+      bottom: calc(var(--tabBarSpace, 0px) + var(--keyboardInset, 0px));
       z-index: 5;
       order: 1;
       // At the bottom of the page when the results don't fill the screen
@@ -369,7 +367,7 @@
       // Clear of the home bar of iPhones when no tab bar or keyboard is
       // below it
       padding: 10px var(--pageGutter)
-        ~"calc(10px + max(0px, env(safe-area-inset-bottom, 0px) - max(var(--tabBarSpace, 0px), var(--keyboardInset, 0px))))";
+        ~"calc(10px + max(0px, env(safe-area-inset-bottom, 0px) - var(--tabBarSpace, 0px) - var(--keyboardInset, 0px)))";
       border-top: 1px solid @items-border;
       background: @items-bg;
     }
