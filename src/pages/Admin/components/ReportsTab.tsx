@@ -17,6 +17,7 @@ import {
   AdminReports,
   ReportStatus,
   ReportUser,
+  ReportedContentSummary,
   ReportedUserSummary,
 } from "../adminTypes";
 import {
@@ -27,8 +28,14 @@ import {
 import { KpiTile } from "../charts/KpiTile";
 import { formatDate, formatNumber, formatRelative } from "../helpers/format";
 import { isAdminUser } from "../helpers/isAdmin";
+import { ReportedContentThumb } from "./ReportedContentThumb";
 
-import { getProfilePath } from "@helpers/routes";
+import {
+  getItemPath,
+  getLookPath,
+  getProfileElementPath,
+  getProfilePath,
+} from "@helpers/routes";
 // Labels of the reasons (see server/lib/reportReasons.js)
 export const REASON_LABELS: Record<string, string> = {
   illegalContent: "Illegal content",
@@ -63,6 +70,30 @@ const FILTERS: { label: string; value: Filter }[] = [
 
 const byDate = (a: string, b: string) =>
   new Date(a).getTime() - new Date(b).getTime();
+
+/** Where the admin can see a reported content, if it still exists */
+const contentPath = (c: ReportedContentSummary): string | null => {
+  if (!c.exists) return null;
+  if (c.type === "item") return getItemPath(c.id);
+  if (c.type === "look") return getLookPath(c.id);
+  return c.author.userName
+    ? getProfileElementPath(c.author.userName, "inspiration", c.id)
+    : null;
+};
+
+const ReasonTags: React.FC<{ reasons: Record<string, number> }> = ({
+  reasons,
+}) => (
+  <div className="userTable__tags">
+    {Object.entries(reasons)
+      .sort((a, b) => b[1] - a[1])
+      .map(([reason, count]) => (
+        <Tag key={reason}>
+          {reasonLabel(reason)} · {count}
+        </Tag>
+      ))}
+  </div>
+);
 
 const UserCell: React.FC<{ user: ReportUser }> = ({ user }) =>
   user.userName ? (
@@ -132,6 +163,20 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
       await load();
     } catch {
       message.error(`The content of report #${report.id} could not be deleted`);
+    } finally {
+      setPendingId(null);
+    }
+  };
+
+  // Deletes a reported item, look or inspiration, through its last report
+  const removeReportedContent = async (content: ReportedContentSummary) => {
+    setPendingId(`content-${content.key}`);
+    try {
+      await deleteReportedContent(content.lastReportId);
+      message.success(`The ${content.type} #${content.id} was deleted`);
+      await load();
+    } catch {
+      message.error(`The ${content.type} #${content.id} could not be deleted`);
     } finally {
       setPendingId(null);
     }
@@ -222,17 +267,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
     {
       title: "Reasons",
       key: "reasons",
-      render: (_, s) => (
-        <div className="userTable__tags">
-          {Object.entries(s.reasons)
-            .sort((a, b) => b[1] - a[1])
-            .map(([reason, count]) => (
-              <Tag key={reason}>
-                {reasonLabel(reason)} · {count}
-              </Tag>
-            ))}
-        </div>
-      ),
+      render: (_, s) => <ReasonTags reasons={s.reasons} />,
     },
     {
       title: "Last report",
@@ -282,6 +317,96 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
             </Button>
           </Confirm>
         ),
+    },
+  ];
+
+  const contentColumns: ColumnsType<ReportedContentSummary> = [
+    {
+      title: "Reported content",
+      key: "content",
+      render: (_, c) => {
+        const path = contentPath(c);
+        const label = `${c.type} #${c.id}`;
+        return (
+          <div className="reportsTab__element">
+            <ReportedContentThumb content={c} />
+            <div className="reportsTab__elementBody">
+              <div className="reportsTab__content">
+                {path ? <Link to={path}>{label}</Link> : <Tag>{label}</Tag>}
+                {!c.exists && <Tag color="error">deleted</Tag>}
+              </div>
+              {c.text && <span className="reportsTab__text">{c.text}</span>}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      title: "Author",
+      key: "author",
+      width: 170,
+      render: (_, c) => <UserCell user={c.author} />,
+    },
+    {
+      title: "Open",
+      dataIndex: "open",
+      width: 80,
+      align: "right",
+      sorter: (a, b) => a.open - b.open,
+      defaultSortOrder: "descend",
+      render: formatNumber,
+    },
+    {
+      title: "Total",
+      dataIndex: "total",
+      width: 80,
+      align: "right",
+      sorter: (a, b) => a.total - b.total,
+      render: formatNumber,
+    },
+    {
+      title: "Reasons",
+      key: "reasons",
+      render: (_, c) => <ReasonTags reasons={c.reasons} />,
+    },
+    {
+      title: "Last report",
+      dataIndex: "lastReportAt",
+      width: 120,
+      sorter: (a, b) => byDate(a.lastReportAt, b.lastReportAt),
+      render: (iso: string) => (
+        <span title={formatDate(iso)}>{formatRelative(iso, now)}</span>
+      ),
+    },
+    {
+      title: "",
+      key: "actions",
+      width: 150,
+      render: (_, c) =>
+        c.exists ? (
+          <Confirm
+            icon={<DeleteOutlined />}
+            title={`Delete this ${c.type}?`}
+            description={
+              <span className="userTable__confirm">
+                It is deleted for good, with its pictures, and every open report
+                about it is resolved.
+              </span>
+            }
+            okText="Delete"
+            cancelText="Cancel"
+            onConfirm={() => removeReportedContent(c)}
+          >
+            <Button
+              size="small"
+              className="userTable__action userTable__action--danger"
+              icon={<DeleteOutlined />}
+              loading={pendingId === `content-${c.key}`}
+            >
+              Delete content
+            </Button>
+          </Confirm>
+        ) : null,
     },
   ];
 
@@ -434,6 +559,13 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
           )} with open reports`}
         />
         <KpiTile
+          label="Reported content"
+          value={formatNumber(data.reportedContent.length)}
+          caption={`${formatNumber(
+            data.reportedContent.filter((c) => c.open > 0).length,
+          )} with open reports`}
+        />
+        <KpiTile
           label="All reports"
           value={formatNumber(data.reports.length)}
           caption="Since the beginning"
@@ -451,6 +583,25 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
             pagination={{ pageSize: 10, hideOnSinglePage: true }}
             locale={{ emptyText: "Nobody has been reported" }}
             scroll={{ x: 800 }}
+          />
+        </div>
+      </section>
+
+      <section className="reportsTab__section">
+        <h2 className="reportsTab__title">
+          Reported items, looks and inspirations
+        </h2>
+        <div className="userTable">
+          <Table<ReportedContentSummary>
+            rowKey="key"
+            size="small"
+            columns={contentColumns}
+            dataSource={data.reportedContent}
+            pagination={{ pageSize: 10, hideOnSinglePage: true }}
+            locale={{
+              emptyText: "No item, look or inspiration has been reported",
+            }}
+            scroll={{ x: 900 }}
           />
         </div>
       </section>

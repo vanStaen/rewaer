@@ -16,6 +16,9 @@ export const REPORT_ELEMENT_TYPES = [
   "message",
 ];
 
+/** The reported content with a picture, summed up on the admin page */
+export const REPORTED_MEDIA_TYPES = ["item", "look", "inspiration"];
+
 /** Longest copy of the reported text kept with the report */
 export const REPORTED_TEXT_MAX_LENGTH = 2000;
 
@@ -88,4 +91,30 @@ export const findReportedElement = async (
         : null,
     row,
   };
+};
+
+/**
+ * The contents of one kind that still exist, by id (admin), with their
+ * picture and current text: `Map<id, { mediaId, text }>`.
+ */
+export const findReportedElements = async (type, ids) => {
+  const kind = ELEMENTS[type];
+  const uniqueIds = [...new Set(ids.map(Number))];
+  if (!kind || uniqueIds.length === 0) return new Map();
+  const rows = await kind.model.findAll({
+    where: { id: uniqueIds },
+    attributes: kind.attributes,
+  });
+  return new Map(
+    rows.map((row) => {
+      const text = kind.textOf(row);
+      return [
+        Number(row.id),
+        {
+          mediaId: row.mediaId ?? null,
+          text: typeof text === "string" && text.trim() ? text.trim() : null,
+        },
+      ];
+    }),
+  );
 };

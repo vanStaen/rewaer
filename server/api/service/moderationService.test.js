@@ -4,7 +4,10 @@ import { Usersblock } from "../../models/Usersblock.js";
 import { Userreport } from "../../models/Userreport.js";
 import { Usersfriend } from "../../models/Usersfriend.js";
 import { Usersfollower } from "../../models/Usersfollower.js";
-import { findReportedElement } from "../../lib/reportedElements.js";
+import {
+  findReportedElement,
+  findReportedElements,
+} from "../../lib/reportedElements.js";
 import { mailService } from "./mailService.js";
 
 const model = () => ({
@@ -21,7 +24,9 @@ jest.mock("../../models/Usersfriend.js", () => ({ Usersfriend: model() }));
 jest.mock("../../models/Usersfollower.js", () => ({ Usersfollower: model() }));
 jest.mock("../../lib/reportedElements.js", () => ({
   REPORT_ELEMENT_TYPES: ["item", "look", "inspiration", "comment", "message"],
+  REPORTED_MEDIA_TYPES: ["item", "look", "inspiration"],
   findReportedElement: jest.fn(),
+  findReportedElements: jest.fn(),
 }));
 jest.mock("./mailService.js", () => ({ mailService: { mail: jest.fn() } }));
 
@@ -30,6 +35,8 @@ const allModels = [User, Usersblock, Userreport, Usersfriend, Usersfollower];
 beforeEach(() => {
   allModels.forEach((m) => Object.values(m).forEach((f) => f.mockReset()));
   findReportedElement.mockReset();
+  findReportedElements.mockReset();
+  findReportedElements.mockResolvedValue(new Map());
   mailService.mail.mockReset();
 });
 
@@ -288,6 +295,107 @@ describe("moderationService.getReports", () => {
       lastReportAt: "2026-03-01",
     });
     expect(reportedUsers[1]).toMatchObject({ total: 1, open: 0 });
+  });
+
+  it("summarises the reports per reported item, look or inspiration", async () => {
+    Userreport.findAll.mockResolvedValue([
+      {
+        id: 5,
+        reporterId: 1,
+        reportedId: 5,
+        reason: "fraud",
+        status: "open",
+        elementType: "item",
+        elementId: 7,
+        elementText: "old title",
+        createdAt: "2026-04-01",
+      },
+      {
+        id: 4,
+        reporterId: 4,
+        reportedId: 5,
+        reason: "sexualContent",
+        status: "open",
+        elementType: "item",
+        elementId: 7,
+        elementText: "older title",
+        createdAt: "2026-03-01",
+      },
+      {
+        id: 3,
+        reporterId: 1,
+        reportedId: 6,
+        reason: "privacy",
+        status: "resolved",
+        elementType: "look",
+        elementId: 2,
+        elementText: "a look",
+        contentRemovedAt: "2026-02-02",
+        createdAt: "2026-02-01",
+      },
+      // Neither a comment nor the user themselves are in the summary
+      {
+        id: 2,
+        reporterId: 1,
+        reportedId: 6,
+        reason: "harassment",
+        status: "open",
+        elementType: "comment",
+        elementId: 3,
+        createdAt: "2026-01-02",
+      },
+      {
+        id: 1,
+        reporterId: 1,
+        reportedId: 6,
+        reason: "harassment",
+        status: "open",
+        createdAt: "2026-01-01",
+      },
+    ]);
+    User.findAll.mockResolvedValue([
+      { id: 1, userName: "alice" },
+      { id: 4, userName: "carl" },
+      { id: 5, userName: "eve" },
+      { id: 6, userName: "frank" },
+    ]);
+    findReportedElements.mockImplementation(async (type) =>
+      type === "item"
+        ? new Map([[7, { mediaId: "abc", text: "new title" }]])
+        : new Map(),
+    );
+    const { reportedContent } = await moderationService.getReports();
+    expect(findReportedElements).toHaveBeenCalledWith("item", [7]);
+    expect(findReportedElements).toHaveBeenCalledWith("look", [2]);
+    expect(reportedContent).toEqual([
+      expect.objectContaining({
+        type: "item",
+        id: 7,
+        author: expect.objectContaining({ userName: "eve" }),
+        text: "new title",
+        mediaId: "abc",
+        exists: true,
+        total: 2,
+        open: 2,
+        reporters: 2,
+        reasons: { fraud: 1, sexualContent: 1 },
+        lastReportAt: "2026-04-01",
+        lastOpenReportId: 5,
+      }),
+      expect.objectContaining({
+        type: "look",
+        id: 2,
+        author: expect.objectContaining({ userName: "frank" }),
+        // Deleted: the copy taken when it was reported
+        text: "a look",
+        mediaId: null,
+        exists: false,
+        open: 0,
+        lastOpenReportId: null,
+        lastReportId: 3,
+        contentRemovedAt: "2026-02-02",
+      }),
+    ]);
   });
 });
 
