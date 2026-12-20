@@ -3,6 +3,8 @@ import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { Inspiration } from "../../models/Inspiration.js";
+import { Usersfriend } from "../../models/Usersfriend.js";
+import { Usersfollower } from "../../models/Usersfollower.js";
 import { Op } from "sequelize";
 import { pushService } from "./pushService.js";
 
@@ -180,26 +182,39 @@ export const notificationService = {
     }
   },
 
+  /**
+   * Notifies the friends and the followers of `userId` of something they
+   * did (new item, new look, …). Only accepted friendships count: a friend
+   * request the user sent, still pending, does not let them into the
+   * notifications of the person they asked.
+   */
   async createNotificationBasic(userId, mediaId, notificationType, actionData) {
     try {
       const user = await User.findOne({
         where: { id: userId },
-        include: ["friends", "followers"],
+        attributes: ["id", "userName"],
       });
-      const username = user.userName;
-      const listOfFriendsAndFollowersId = [];
-      user.friends.forEach((friend) => {
-        listOfFriendsAndFollowersId.push(friend.id);
-      });
-      user.followers.forEach((follower) => {
-        listOfFriendsAndFollowersId.push(follower.id);
-      });
-      const listOfUniqueId = [...new Set(listOfFriendsAndFollowersId)];
+      const [friendships, followers] = await Promise.all([
+        Usersfriend.findAll({
+          where: { userId, pending: false },
+          attributes: ["friendId"],
+        }),
+        Usersfollower.findAll({
+          where: { followedId: userId },
+          attributes: ["followerId"],
+        }),
+      ]);
+      const listOfUniqueId = [
+        ...new Set([
+          ...friendships.map((friendship) => friendship.friendId),
+          ...followers.map((follower) => follower.followerId),
+        ]),
+      ];
       for (const id of listOfUniqueId) {
         const newNotification = new Notification({
           userId: id,
           media_url: mediaId,
-          title: username,
+          title: user.userName,
           type: notificationType,
           action_data: actionData,
         });
