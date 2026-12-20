@@ -83,7 +83,7 @@ To generate the image's thumbnail, the library _JIMP_ ("JavaScript Image Manipul
 
 ## DATABASE BACKUPS
 
-In the admin page, under **Danger zone > Database backups**:
+In the admin page, under **Actions > Database backups**:
 
 - **Back up the database now** saves every table of the database in one JSON file, in the `rewaer` folder of the S3 bucket `cvs-database-backups` (`rewaer/<date>T<time>Z.json`, in UTC). Every backup is kept, as a history.
 - **Restore the backup** replaces all the content of the database with the chosen backup, in a single transaction (nothing changes if it fails). The current content is saved first, in a backup of its own (`..._before-restore.json`).

@@ -95,13 +95,10 @@ const arrayRemove = (model, column, value, transaction) =>
 export const ARCHIVED_AGES = [30, 60, 120, 365];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// When an account was archived. The accounts archived before archivedAt
+// Archived at or before `cutoff`. The accounts archived before archivedAt
 // existed have none: their last change is when they were archived (archived
 // users make no request until they log in again, which restores the
 // account). Never earlier than the archiving, so never too soon.
-const archivedSince = (user) => new Date(user.archivedAt ?? user.updatedAt);
-
-// Archived at or before `cutoff`
 const archivedBefore = (cutoff) => ({
   [Op.or]: [
     { archivedAt: { [Op.lte]: cutoff } },
@@ -302,23 +299,6 @@ export const adminService = {
       order: [["id", "ASC"]],
       raw: true,
     });
-  },
-
-  // How many archived accounts each age would delete: { 30: n, 60: n, ... }
-  async countArchived(now = Date.now()) {
-    const users = await User.findAll({
-      where: { archived: true, id: { [Op.ne]: ADMIN_USER_ID } },
-      attributes: ["id", "archivedAt", "updatedAt"],
-      raw: true,
-    });
-    const counts = {};
-    for (const days of ARCHIVED_AGES) {
-      const cutoff = now - days * DAY_MS;
-      counts[days] = users.filter(
-        (u) => archivedSince(u).getTime() <= cutoff,
-      ).length;
-    }
-    return { total: users.length, counts };
   },
 
   // Delete for good every account archived for at least `days`, one by one

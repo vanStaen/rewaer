@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
-import { DangerTab } from "./DangerTab";
+import { ActionsTab } from "./ActionsTab";
 import { maintenanceStore } from "@stores/maintenanceStore/maintenanceStore";
 import {
   fetchMaintenance,
@@ -9,10 +9,6 @@ import {
 } from "@stores/maintenanceStore/maintenanceApi";
 
 jest.mock("@stores/maintenanceStore/maintenanceApi");
-jest.mock("../archivedUsers", () => ({
-  ...jest.requireActual("../archivedUsers"),
-  fetchArchivedCounts: jest.fn(() => new Promise(() => {})),
-}));
 jest.mock("../backups", () => ({
   ...jest.requireActual("../backups"),
   fetchBackups: jest.fn(() => new Promise(() => {})),
@@ -25,7 +21,7 @@ const mockSet = setMaintenance as jest.MockedFunction<typeof setMaintenance>;
 
 const OFF = { enabled: false, message: "", since: null };
 
-describe("DangerTab", () => {
+describe("ActionsTab", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     maintenanceStore.setState(OFF);
@@ -40,7 +36,7 @@ describe("DangerTab", () => {
       message: "Back soon",
       since: "2026-12-06T10:00:00.000Z",
     });
-    render(<DangerTab />);
+    render(<ActionsTab />);
     expect(screen.getByText("The app is online")).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole("textbox"), {
@@ -63,7 +59,7 @@ describe("DangerTab", () => {
     maintenanceStore.setState(on);
     mockFetch.mockResolvedValue({ ...on, canBypass: true });
     mockSet.mockResolvedValue(OFF);
-    render(<DangerTab />);
+    render(<ActionsTab />);
 
     fireEvent.click(screen.getByText("Bring the app back online"));
     await waitFor(() => expect(mockSet).toHaveBeenCalledWith(false, ""));
@@ -75,7 +71,7 @@ describe("DangerTab", () => {
     maintenanceStore.setState(on);
     mockFetch.mockResolvedValue({ ...on, canBypass: true });
     mockSet.mockRejectedValue(new Error("Forbidden!"));
-    render(<DangerTab />);
+    render(<ActionsTab />);
 
     fireEvent.click(screen.getByText("Bring the app back online"));
     expect(await screen.findByText("Forbidden!")).toBeInTheDocument();

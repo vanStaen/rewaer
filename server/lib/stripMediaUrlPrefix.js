@@ -7,7 +7,7 @@
 // Apply the change:
 //   cd server/lib/; node stripMediaUrlPrefix.js --apply
 //
-// Take a backup first (Admin > Danger zone > Database backups).
+// Take a backup first (Admin > Actions > Database backups).
 
 import pg from "pg";
 import path from "path";

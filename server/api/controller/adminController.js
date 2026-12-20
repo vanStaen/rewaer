@@ -64,28 +64,6 @@ router.delete("/users/:id", isAdmin, async (req, res) => {
   }
 });
 
-// How many archived accounts were archived for at least 30/60/120/365 days
-router.get("/archived-users", isAdmin, async (req, res) => {
-  try {
-    res.status(200).json(await adminService.countArchived());
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-// Danger zone: delete for good the accounts archived for at least ?days=
-router.delete("/archived-users", isAdmin, async (req, res) => {
-  try {
-    res
-      .status(200)
-      .json(await adminService.deleteArchivedOlderThan(Number(req.query.days)));
-  } catch (err) {
-    res.status(err instanceof AdminError ? err.status : 400).json({
-      error: err.message,
-    });
-  }
-});
-
 // Reports sent by the users about other users
 router.get("/reports", isAdmin, async (req, res) => {
   try {
@@ -258,7 +236,7 @@ router.post("/email-templates/:key/test", isAdmin, async (req, res) => {
   }
 });
 
-// Danger zone: put the app offline for maintenance, or back online.
+// Admin Actions tab: put the app offline for maintenance, or back online.
 // { enabled: true | false, message?: string }
 router.post("/maintenance", isAdmin, async (req, res) => {
   try {
@@ -273,7 +251,7 @@ const sendBackupError = (res, err) =>
     error: err.message,
   });
 
-// Danger zone: the backups of the database (S3, cvs-database-backups/rewaer)
+// Admin Actions tab: the backups of the database (S3, cvs-database-backups/rewaer)
 router.get("/backups", isAdmin, async (req, res) => {
   try {
     res.status(200).json({ backups: await backupService.list() });
