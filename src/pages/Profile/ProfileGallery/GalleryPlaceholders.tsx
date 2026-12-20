@@ -2,9 +2,12 @@ import React from "react";
 
 import "./GalleryPlaceholders.less";
 
-/** Looks and items: placeholders fill the gallery up to one row */
+/**
+ * Placeholders fill the first row of the gallery, as many columns as it
+ * shows. Until the columns are measured: one desktop row of looks and
+ * items, and of the moodboard (wider masonry columns).
+ */
 export const MIN_ELEMENT_SLOTS = 4;
-/** Moodboard (wider masonry columns): up to one row */
 export const MIN_INSPIRATION_SLOTS = 3;
 
 /** Inspirations come in any format: vary the placeholder heights */

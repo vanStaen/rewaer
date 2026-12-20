@@ -42,6 +42,7 @@ import {
   MIN_INSPIRATION_SLOTS,
   getPlaceholderCount,
 } from "./GalleryPlaceholders";
+import { useColumnCount } from "./useColumnCount";
 
 import "@pages/Moodboard/Moodboard.less";
 import "./ProfileGallery.less";
@@ -315,6 +316,8 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
       : undefined;
     const moodboard = useUserMoodboard(moodboardOf ?? "", Boolean(moodboardOf));
     const galleryRef = useRef<HTMLElement>(null);
+    // Placeholders fill the first row: as many columns as the grid shows
+    const [gridRef, columns] = useColumnCount();
 
     const looksTotal = Math.max(looksCount ?? 0, looks.length);
     const itemsTotal = Math.max(itemsCount ?? 0, items.length);
@@ -353,6 +356,10 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
       tab !== "moodboard" &&
       elements.length < Math.min(page * PAGE_SIZE, total);
     const elementTab = tab === "moodboard" ? null : tab;
+    const slots =
+      columns ??
+      (tab === "moodboard" ? MIN_INSPIRATION_SLOTS : MIN_ELEMENT_SLOTS);
+    const placeholderCount = getPlaceholderCount(total, slots);
     const pageError = elementTab ? elementsError[elementTab] : null;
 
     useEffect(() => {
@@ -448,9 +455,12 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
             />
           ) : elements.length === 0 ? (
             <div className="profileGallery__emptyGallery">
-              <div className="moodboard__grid profileGallery__moodboard">
+              <div
+                className="moodboard__grid profileGallery__moodboard"
+                ref={gridRef}
+              >
                 <GalleryPlaceholders
-                  count={MIN_INSPIRATION_SLOTS}
+                  count={placeholderCount}
                   variant="inspiration"
                 />
               </div>
@@ -463,6 +473,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
             <div
               className="moodboard__grid profileGallery__moodboard"
               data-testid="profile-moodboard"
+              ref={gridRef}
             >
               {(visibleElements as Inspiration[]).map((inspiration) => (
                 <InspirationCard
@@ -477,7 +488,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 />
               ))}
               <GalleryPlaceholders
-                count={getPlaceholderCount(total, MIN_INSPIRATION_SLOTS)}
+                count={placeholderCount}
                 variant="inspiration"
               />
             </div>
@@ -497,11 +508,8 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
           </div>
         ) : total === 0 ? (
           <div className="profileGallery__emptyGallery">
-            <div className="profileGallery__grid">
-              <GalleryPlaceholders
-                count={MIN_ELEMENT_SLOTS}
-                variant="element"
-              />
+            <div className="profileGallery__grid" ref={gridRef}>
+              <GalleryPlaceholders count={placeholderCount} variant="element" />
             </div>
             <div className="profileGallery__emptyMessage">
               {tab === "looks" ? <CameraOutlined /> : <SkinOutlined />}
@@ -513,7 +521,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
             </div>
           </div>
         ) : (
-          <div className="profileGallery__grid">
+          <div className="profileGallery__grid" ref={gridRef}>
             {(visibleElements as ProfileElement[]).map((element) => (
               <ElementCard
                 key={`${tab}-${element.id}`}
@@ -530,10 +538,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 canLike={canLike}
               />
             ))}
-            <GalleryPlaceholders
-              count={getPlaceholderCount(total, MIN_ELEMENT_SLOTS)}
-              variant="element"
-            />
+            <GalleryPlaceholders count={placeholderCount} variant="element" />
           </div>
         )}
         {pagination && (
