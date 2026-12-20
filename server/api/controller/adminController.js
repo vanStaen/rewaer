@@ -224,9 +224,11 @@ router.post("/email-templates/:key/preview", isAdmin, async (req, res) => {
 router.post("/email-templates/:key/test", isAdmin, async (req, res) => {
   try {
     const draft = req.body?.body !== undefined ? req.body : undefined;
+    // Without the footer: sending the email adds it
     const { subject, html } = await emailTemplateService.preview(
       req.params.key,
       draft,
+      { footer: false },
     );
     const admin = await User.findOne({
       where: { id: Number(req.userId) },

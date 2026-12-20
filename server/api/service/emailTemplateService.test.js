@@ -193,6 +193,17 @@ describe("emailTemplateService admin", () => {
     expect(preview.html).toContain('src="data:image/png;base64,');
   });
 
+  it("previews without the footer, for an email to send", async () => {
+    const preview = await emailTemplateService.preview(
+      "friendRequest",
+      { subject: "To {{firstName}}", body: "From {{userName}}" },
+      { footer: false },
+    );
+    expect(preview.subject).toBe("To Bob");
+    expect(preview.html).toContain("From alice");
+    expect(preview.html).not.toContain(">Unsubscribe</a>");
+  });
+
   it("previews a layout draft with a sample content", async () => {
     const preview = await emailTemplateService.preview("layout", {
       body: "<main>{{{content}}}</main>",
