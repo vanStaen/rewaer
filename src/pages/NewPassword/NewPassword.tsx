@@ -13,7 +13,7 @@ import { SplitPage } from "@components/SplitPage/SplitPage";
 import { postTokenVerify } from "./postTokenVerify";
 import { postChangePassword } from "./postChangePassword";
 
-import clothesImage from "@img/clothes.jpg";
+import lockImage from "@img/lock.jpg";
 
 import "@components/AuthForm/AuthForm.less";
 
@@ -102,7 +102,7 @@ export const NewPassword: React.FC = () => {
   }, [verifyToken]);
 
   return (
-    <SplitPage image={clothesImage}>
+    <SplitPage image={lockImage}>
       <div className="authForm">
         <header className="authForm__header">
           <h1 className="authForm__title">{t("login.setNewPassword")}</h1>
