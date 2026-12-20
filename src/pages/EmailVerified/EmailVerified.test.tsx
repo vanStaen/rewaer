@@ -6,13 +6,12 @@ import { EmailVerified } from "./EmailVerified";
 import { postEmailVerified } from "./postEmailVerified";
 
 jest.mock("./postEmailVerified");
-// Jest only maps .less files to a mock
-jest.mock("./EmailVerified.css", () => ({}));
+jest.mock("@img/open.jpg", () => "open.jpg");
 jest.mock("@components/LanguageDropDown/LanguageDropDown", () => ({
   LanguageDropDown: () => null,
 }));
 jest.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key) => key }),
+  useTranslation: () => ({ t: (key: string) => key }),
 }));
 
 const BackButton = () => {
@@ -45,7 +44,7 @@ const renderPage = () =>
 describe("EmailVerified", () => {
   beforeEach(() => {
     jest.useFakeTimers();
-    postEmailVerified.mockReset();
+    (postEmailVerified as jest.Mock).mockReset();
   });
 
   afterEach(() => {
@@ -53,11 +52,11 @@ describe("EmailVerified", () => {
   });
 
   it("goes to the login page on its own after a successful verification", async () => {
-    postEmailVerified.mockResolvedValue(true);
+    (postEmailVerified as jest.Mock).mockResolvedValue(true);
     const hrefBefore = window.location.href;
     await act(async () => renderPage());
     expect(postEmailVerified).toHaveBeenCalledWith("code-123");
-    expect(screen.getByText("login.emailVerified")).toBeInTheDocument();
+    expect(screen.getByText("login.emailVerifiedTitle")).toBeInTheDocument();
 
     await act(async () => jest.advanceTimersByTime(10000));
     expect(screen.getByText("home page")).toBeInTheDocument();
@@ -65,9 +64,11 @@ describe("EmailVerified", () => {
   });
 
   it("replaces the verification link in the history", async () => {
-    postEmailVerified.mockResolvedValue(true);
+    (postEmailVerified as jest.Mock).mockResolvedValue(true);
     await act(async () => renderPage());
-    fireEvent.click(screen.getByText("login.loginPage."));
+    fireEvent.click(
+      screen.getByRole("button", { name: "login.goToLoginPage" }),
+    );
     expect(screen.getByText("home page")).toBeInTheDocument();
     fireEvent.click(screen.getByText("back"));
     expect(screen.getByText("previous page")).toBeInTheDocument();
@@ -75,20 +76,40 @@ describe("EmailVerified", () => {
   });
 
   it("stops the timer once the user left the page", async () => {
-    postEmailVerified.mockResolvedValue(true);
+    (postEmailVerified as jest.Mock).mockResolvedValue(true);
     await act(async () => renderPage());
-    fireEvent.click(screen.getByText("login.loginPage."));
+    fireEvent.click(
+      screen.getByRole("button", { name: "login.goToLoginPage" }),
+    );
     fireEvent.click(screen.getByText("back"));
     await act(async () => jest.advanceTimersByTime(10000));
     // Not sent home a second time
     expect(screen.getByText("previous page")).toBeInTheDocument();
   });
 
+  it("shows the picture next to the result", async () => {
+    (postEmailVerified as jest.Mock).mockResolvedValue(true);
+    const { container } = await act(async () => renderPage());
+    const page = container.querySelector(".splitPage") as HTMLElement;
+    expect(page.style.getPropertyValue("--split-page-image")).toBe(
+      "url(open.jpg)",
+    );
+  });
+
   it("links to the login page when the verification failed", async () => {
-    postEmailVerified.mockResolvedValue(false);
+    (postEmailVerified as jest.Mock).mockResolvedValue(false);
     await act(async () => renderPage());
-    expect(screen.getByText("login.emailNotVerified!")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("login.loginPage"));
+    expect(screen.getByText("login.emailNotVerifiedTitle")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "login.goToLoginPage" }),
+    );
     expect(screen.getByText("home page")).toBeInTheDocument();
+  });
+
+  it("says the verification failed when the request fails", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (postEmailVerified as jest.Mock).mockRejectedValue(new Error("offline"));
+    await act(async () => renderPage());
+    expect(screen.getByText("login.emailNotVerifiedTitle")).toBeInTheDocument();
   });
 });

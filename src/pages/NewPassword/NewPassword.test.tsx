@@ -21,6 +21,9 @@ jest.mock("react-router-dom", () => ({
     key: "test-token-123",
   }),
 }));
+jest.mock("@components/LanguageDropDown/LanguageDropDown", () => ({
+  LanguageDropDown: () => null,
+}));
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -90,18 +93,21 @@ describe("NewPassword", () => {
     });
   });
 
-  it("shows error notification for invalid token", async () => {
+  it("says in the form that the link is not valid", async () => {
     mockPostTokenVerify.mockResolvedValue(false);
 
     renderWithRouter(<NewPassword />);
 
-    await waitFor(() => {
-      expect(mockNotification.error).toHaveBeenCalledWith({
-        message: "login.linkNotValid",
-        placement: "topLeft",
-        duration: 0,
-      });
-    });
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "login.linkNotValid",
+    );
+  });
+
+  it("shows no error while the link is valid", async () => {
+    renderWithRouter(<NewPassword />);
+
+    await waitFor(() => expect(mockPostTokenVerify).toHaveBeenCalled());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("disables submit button when token is invalid", async () => {
@@ -110,7 +116,9 @@ describe("NewPassword", () => {
     renderWithRouter(<NewPassword />);
 
     await waitFor(() => {
-      const submitButton = screen.getByRole("button");
+      const submitButton = screen.getByRole("button", {
+        name: "login.linkNotValidAnymore",
+      });
       expect(submitButton).toBeDisabled();
       expect(submitButton).toHaveTextContent("login.linkNotValidAnymore");
     });
@@ -165,9 +173,48 @@ describe("NewPassword", () => {
     await waitFor(() => {
       expect(mockNotification.success).toHaveBeenCalledWith({
         message: "login.passwordReseted",
-        placement: "topLeft",
+        placement: "top",
       });
     });
+  });
+
+  it("disables the submit button in StrictMode too", async () => {
+    mockPostTokenVerify.mockResolvedValue(false);
+
+    render(
+      <React.StrictMode>
+        <BrowserRouter>
+          <NewPassword />
+        </BrowserRouter>
+      </React.StrictMode>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "login.linkNotValidAnymore" }),
+      ).toBeDisabled();
+    });
+  });
+
+  it("links back to the login page, replacing the reset link", async () => {
+    render(
+      <MemoryRouter
+        initialEntries={["/previous", "/recoverpwd/test-token-123"]}
+        initialIndex={1}
+      >
+        <Routes>
+          <Route path="/" element={<p>home page</p>} />
+          <Route path="/previous" element={<p>previous page</p>} />
+          <Route path="/recoverpwd/:key" element={<NewPassword />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(mockPostTokenVerify).toHaveBeenCalled());
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /login.goToLoginPage/ }),
+    );
+    expect(screen.getByText("home page")).toBeInTheDocument();
   });
 
   it("goes to the login page through the router after the change", async () => {
@@ -227,7 +274,7 @@ describe("NewPassword", () => {
     await waitFor(() => {
       expect(mockNotification.warning).toHaveBeenCalledWith({
         message: "login.passwordNotChanged",
-        placement: "topLeft",
+        placement: "top",
       });
     });
   });
@@ -260,7 +307,7 @@ describe("NewPassword", () => {
     await waitFor(() => {
       expect(mockNotification.warning).toHaveBeenCalledWith({
         message: "API Error",
-        placement: "topLeft",
+        placement: "top",
       });
       expect(consoleSpy).toHaveBeenCalledWith(error);
     });
