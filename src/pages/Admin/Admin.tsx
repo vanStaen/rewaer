@@ -27,7 +27,7 @@ import { MessagesTab } from "./components/MessagesTab";
 import { ContactTab } from "./components/ContactTab";
 import { EmailsTab } from "./components/EmailsTab";
 import { DevTab } from "./components/DevTab";
-import { DangerTab } from "./components/DangerTab";
+import { ActionsTab } from "./components/ActionsTab";
 
 import "./Admin.less";
 
@@ -56,7 +56,7 @@ export const Admin: React.FC = observer(() => {
   const [range, setRange] = useState<Range>("12");
   const [openReports, setOpenReports] = useState<number | null>(null);
   const [unreadContact, setUnreadContact] = useState<number | null>(null);
-  // The tab can be opened from a link (/admin?tab=danger)
+  // The tab can be opened from a link (/admin?tab=actions)
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
 
@@ -225,9 +225,9 @@ export const Admin: React.FC = observer(() => {
             children: <EmailsTab />,
           },
           {
-            key: "danger",
-            label: <span className="admin__dangerLabel">Danger</span>,
-            children: <DangerTab />,
+            key: "actions",
+            label: <span className="admin__actionsLabel">Actions</span>,
+            children: <ActionsTab />,
           },
         ]
       : []),
@@ -343,7 +343,7 @@ export const Admin: React.FC = observer(() => {
           {(stats || !isAdmin || (devMode && error)) && (
             <Tabs
               className={`admin__tabs${
-                activeTab === "danger" ? " admin__tabs--danger" : ""
+                activeTab === "actions" ? " admin__tabs--actions" : ""
               }`}
               activeKey={activeTab}
               onChange={(key) =>

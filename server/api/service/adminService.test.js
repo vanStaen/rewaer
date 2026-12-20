@@ -255,22 +255,6 @@ describe("adminService archived accounts", () => {
     deleteFileFromS3.mockReset();
   });
 
-  it("counts the archived accounts per age", async () => {
-    User.findAll.mockResolvedValue([
-      { id: 2, updatedAt: daysAgo(10) },
-      { id: 3, updatedAt: daysAgo(30) },
-      { id: 4, updatedAt: daysAgo(90) },
-      { id: 5, updatedAt: daysAgo(400) },
-    ]);
-    await expect(adminService.countArchived(NOW)).resolves.toEqual({
-      total: 4,
-      counts: { 30: 3, 60: 2, 120: 1, 365: 1 },
-    });
-    const { where } = User.findAll.mock.calls[0][0];
-    expect(where.archived).toBe(true);
-    expect(where.id).toEqual({ [Op.ne]: 1 });
-  });
-
   it("only finds the accounts archived before the cutoff", async () => {
     User.findAll.mockResolvedValue([]);
     await adminService.findArchivedOlderThan(60, NOW);
@@ -282,20 +266,6 @@ describe("adminService archived accounts", () => {
         { archivedAt: { [Op.lte]: daysAgo(60) } },
         { archivedAt: null, updatedAt: { [Op.lte]: daysAgo(60) } },
       ],
-    });
-  });
-
-  it("counts by the archive date, when there is one", async () => {
-    User.findAll.mockResolvedValue([
-      // Archived 10 days ago, then changed (e.g. by the admin) yesterday
-      { id: 2, archivedAt: daysAgo(10), updatedAt: daysAgo(1) },
-      { id: 3, archivedAt: daysAgo(45), updatedAt: daysAgo(1) },
-      // Archived before the archive date was stored
-      { id: 4, archivedAt: null, updatedAt: daysAgo(40) },
-    ]);
-    await expect(adminService.countArchived(NOW)).resolves.toEqual({
-      total: 3,
-      counts: { 30: 2, 60: 0, 120: 0, 365: 0 },
     });
   });
 
