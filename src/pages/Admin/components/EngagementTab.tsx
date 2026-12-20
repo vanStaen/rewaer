@@ -6,6 +6,7 @@ import { TimeSeriesChart } from "../charts/TimeSeriesChart";
 import { ColumnChart } from "../charts/ColumnChart";
 import { BarList, BarListRow } from "../charts/BarList";
 import { KpiTile } from "../charts/KpiTile";
+import { HoneypotCatches } from "./HoneypotCatches";
 import { ProportionBar } from "../charts/ProportionBar";
 import { formatMonth, formatNumber, formatPercent } from "../helpers/format";
 import { notificationLabel } from "../helpers/labels";
@@ -195,7 +196,7 @@ export const EngagementTab: React.FC<TabProps> = ({ stats, timeline }) => {
         </ChartCard>
         <ChartCard
           title="Bots caught per month"
-          subtitle="Signups blocked by the honeypot"
+          subtitle="Sign-ups and contact messages blocked by the honeypot"
           table={seriesTable(
             timeline,
             "month",
@@ -213,6 +214,7 @@ export const EngagementTab: React.FC<TabProps> = ({ stats, timeline }) => {
             ariaLabel="Bots caught per month"
           />
         </ChartCard>
+        <HoneypotCatches />
         {leaderboards.map((board) => (
           <ChartCard
             key={board.title}

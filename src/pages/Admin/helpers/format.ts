@@ -96,3 +96,10 @@ export const formatLastSeen = (iso: string | null, now: Date): string => {
   if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ago`;
   return formatRelative(iso, now);
 };
+
+// "15 Mar 2024, 09:05 UTC"
+export const formatDateTime = (iso: string): string => {
+  const date = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${formatDate(iso)}, ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`;
+};
