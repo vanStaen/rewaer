@@ -140,6 +140,7 @@ describe("Admin page", () => {
       ],
     });
     userStore.id = 1;
+    localStorage.clear();
   });
 
   it("redirects any other user to the home page, without fetching", () => {
@@ -403,5 +404,37 @@ describe("Admin page", () => {
       screen.queryByRole("tab", { name: "Overview" }),
     ).not.toBeInTheDocument();
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("opens the first tab when no tab was opened before", async () => {
+    mockFetch.mockResolvedValue(stats as never);
+    renderPage();
+    expect(
+      await screen.findByRole("tab", { name: "Overview", selected: true }),
+    ).toBeInTheDocument();
+  });
+
+  it("reopens the last tab opened", async () => {
+    mockFetch.mockResolvedValue(stats as never);
+    const { unmount } = renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Messages" }));
+    unmount();
+
+    renderPage();
+    expect(
+      await screen.findByRole("tab", { name: "Messages", selected: true }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("Messages sent")).toBeInTheDocument();
+  });
+
+  it("opens the Dev tab by default in development", async () => {
+    localStorage.setItem("rewaer.admin.lastTab", "messages");
+    mockDevMode.mockReturnValue(true);
+    mockFetch.mockResolvedValue(stats as never);
+    renderPage();
+    await screen.findByRole("tab", { name: "Overview" });
+    expect(
+      screen.getByRole("tab", { name: "Dev", selected: true }),
+    ).toBeInTheDocument();
   });
 });

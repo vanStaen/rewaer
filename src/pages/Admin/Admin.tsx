@@ -16,6 +16,7 @@ import { archiveUser } from "./archiveUser";
 import { deleteUser } from "./deleteUser";
 import { isAdminUser } from "./helpers/isAdmin";
 import { isDevMode } from "./helpers/isDevMode";
+import { pickTab, readLastTab, saveLastTab } from "./helpers/lastTab";
 import { formatDate, formatNumber } from "./helpers/format";
 import { OverviewTab } from "./components/OverviewTab";
 import { UsersTab } from "./components/UsersTab";
@@ -93,10 +94,6 @@ export const Admin: React.FC = observer(() => {
     if (isAdmin) load();
   }, [isAdmin, load]);
 
-  // The time range only applies to the tabs with monthly charts
-  const activeTab = tabParam ?? (isAdmin ? "overview" : "dev");
-  const showRange = TIMELINE_TABS.includes(activeTab);
-
   const timeline = useMemo(() => {
     if (!stats) return [];
     return range === "all"
@@ -152,6 +149,103 @@ export const Admin: React.FC = observer(() => {
     () => (stats ? new Date(stats.generatedAt) : new Date()),
     [stats],
   );
+
+  // The tabs this user can open: "Dev" in development, the statistics once
+  // loaded for the admin
+  const tabItems = [
+    ...(devMode
+      ? [
+          {
+            key: "dev",
+            label: <span className="admin__devLabel">Dev</span>,
+            children: <DevTab />,
+          },
+        ]
+      : []),
+    ...(isAdmin && stats
+      ? [
+          {
+            key: "overview",
+            label: "Overview",
+            children: (
+              <OverviewTab stats={stats} timeline={timeline} now={now} />
+            ),
+          },
+          {
+            key: "users",
+            label: "Users",
+            children: (
+              <UsersTab
+                stats={stats}
+                timeline={timeline}
+                now={now}
+                onArchive={handleArchive}
+                onDelete={handleDelete}
+              />
+            ),
+          },
+          {
+            key: "wardrobe",
+            label: "Items & Looks",
+            children: <WardrobeTab stats={stats} timeline={timeline} />,
+          },
+          {
+            key: "engagement",
+            label: "Engagement",
+            children: <EngagementTab stats={stats} timeline={timeline} />,
+          },
+          {
+            key: "messages",
+            label: "Messages",
+            children: <MessagesTab stats={stats} timeline={timeline} />,
+          },
+          {
+            key: "reports",
+            label: openReports
+              ? `Reports (${formatNumber(openReports)})`
+              : "Reports",
+            children: (
+              <ReportsTab
+                now={now}
+                onArchive={handleArchive}
+                onOpenCount={setOpenReports}
+              />
+            ),
+          },
+          {
+            key: "contact",
+            label: unreadContact
+              ? `Contact (${formatNumber(unreadContact)})`
+              : "Contact",
+            children: <ContactTab onUnreadCount={setUnreadContact} />,
+          },
+          {
+            key: "emails",
+            label: "Emails",
+            children: <EmailsTab />,
+          },
+          {
+            key: "danger",
+            label: <span className="admin__dangerLabel">Danger</span>,
+            children: <DangerTab />,
+          },
+        ]
+      : []),
+  ];
+
+  // The tab of the link, else "Dev" (in development), else the last tab
+  // opened in this browser, else the first one
+  const activeTab = pickTab(
+    tabItems.map((item) => item.key),
+    tabParam,
+    readLastTab(),
+  );
+  // The time range only applies to the tabs with monthly charts
+  const showRange = !!activeTab && TIMELINE_TABS.includes(activeTab);
+
+  useEffect(() => {
+    if (activeTab) saveLastTab(activeTab);
+  }, [activeTab]);
 
   // Wait to know who is logged in before deciding
   if (
@@ -249,109 +343,13 @@ export const Admin: React.FC = observer(() => {
           {(stats || !isAdmin || (devMode && error)) && (
             <Tabs
               className={`admin__tabs${
-                tabParam === "danger" ? " admin__tabs--danger" : ""
+                activeTab === "danger" ? " admin__tabs--danger" : ""
               }`}
-              defaultActiveKey={
-                tabParam ?? (isAdmin && stats ? "overview" : "dev")
-              }
-              activeKey={tabParam ?? undefined}
+              activeKey={activeTab}
               onChange={(key) =>
                 setSearchParams({ tab: key }, { replace: true })
               }
-              items={[
-                ...(devMode
-                  ? [
-                      {
-                        key: "dev",
-                        label: <span className="admin__devLabel">Dev</span>,
-                        children: <DevTab />,
-                      },
-                    ]
-                  : []),
-                ...(isAdmin && stats
-                  ? [
-                      {
-                        key: "overview",
-                        label: "Overview",
-                        children: (
-                          <OverviewTab
-                            stats={stats}
-                            timeline={timeline}
-                            now={now}
-                          />
-                        ),
-                      },
-                      {
-                        key: "users",
-                        label: "Users",
-                        children: (
-                          <UsersTab
-                            stats={stats}
-                            timeline={timeline}
-                            now={now}
-                            onArchive={handleArchive}
-                            onDelete={handleDelete}
-                          />
-                        ),
-                      },
-                      {
-                        key: "wardrobe",
-                        label: "Items & Looks",
-                        children: (
-                          <WardrobeTab stats={stats} timeline={timeline} />
-                        ),
-                      },
-                      {
-                        key: "engagement",
-                        label: "Engagement",
-                        children: (
-                          <EngagementTab stats={stats} timeline={timeline} />
-                        ),
-                      },
-                      {
-                        key: "messages",
-                        label: "Messages",
-                        children: (
-                          <MessagesTab stats={stats} timeline={timeline} />
-                        ),
-                      },
-                      {
-                        key: "reports",
-                        label: openReports
-                          ? `Reports (${formatNumber(openReports)})`
-                          : "Reports",
-                        children: (
-                          <ReportsTab
-                            now={now}
-                            onArchive={handleArchive}
-                            onOpenCount={setOpenReports}
-                          />
-                        ),
-                      },
-                      {
-                        key: "contact",
-                        label: unreadContact
-                          ? `Contact (${formatNumber(unreadContact)})`
-                          : "Contact",
-                        children: (
-                          <ContactTab onUnreadCount={setUnreadContact} />
-                        ),
-                      },
-                      {
-                        key: "emails",
-                        label: "Emails",
-                        children: <EmailsTab />,
-                      },
-                      {
-                        key: "danger",
-                        label: (
-                          <span className="admin__dangerLabel">Danger</span>
-                        ),
-                        children: <DangerTab />,
-                      },
-                    ]
-                  : []),
-              ]}
+              items={tabItems}
             />
           )}
         </div>
