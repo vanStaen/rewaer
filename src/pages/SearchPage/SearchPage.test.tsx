@@ -11,6 +11,7 @@ import { MemoryRouter } from "react-router-dom";
 import { SearchPage } from "./SearchPage";
 import { postSearch, SearchResults } from "./postSearch";
 import { postSearchMore } from "./postSearchMore";
+import { isTouchScreen } from "@helpers/touchScreen";
 
 jest.mock("./postSearch", () => ({
   ...jest.requireActual("./postSearch"),
@@ -28,6 +29,9 @@ jest.mock("../../stores/userStore/userStore", () => ({
 }));
 jest.mock("../../stores/pageStore/pageStore", () => ({
   pageStore: { setMenuSelected: jest.fn() },
+}));
+jest.mock("../../helpers/touchScreen", () => ({
+  isTouchScreen: jest.fn(() => false),
 }));
 jest.mock("../../hooks/useMediaUrl", () => ({
   useMediaUrl: () => [null, false, false],
@@ -107,6 +111,18 @@ describe("SearchPage", () => {
     renderPage();
     expect(screen.getByText("search.startTyping")).toBeInTheDocument();
     expect(mockPostSearch).not.toHaveBeenCalled();
+  });
+
+  it("focuses the search field with a mouse or trackpad", () => {
+    renderPage();
+    expect(screen.getByPlaceholderText("search.placeholder")).toHaveFocus();
+  });
+
+  it("leaves the search field unfocused on touch screens, so the tab bar stays", () => {
+    (isTouchScreen as jest.Mock).mockReturnValue(true);
+    renderPage();
+    expect(screen.getByPlaceholderText("search.placeholder")).not.toHaveFocus();
+    (isTouchScreen as jest.Mock).mockReturnValue(false);
   });
 
   it("searches as you type", async () => {
