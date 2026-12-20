@@ -1,22 +1,29 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { Form, Input, Button, notification } from "antd";
+import { Alert, Form, Input, Button, notification } from "antd";
 import { useParams } from "react-router-dom";
-import { LockOutlined, SyncOutlined } from "@ant-design/icons";
+import {
+  ArrowLeftOutlined,
+  LockOutlined,
+  SyncOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { useGoHome } from "@hooks/useGoHome";
+import { SplitPage } from "@components/SplitPage/SplitPage";
 import { postTokenVerify } from "./postTokenVerify";
 import { postChangePassword } from "./postChangePassword";
 
-import "./NewPassword.less";
+import clothesImage from "@img/clothes.jpg";
+
+import "@components/AuthForm/AuthForm.less";
 
 interface FormValues {
   password: string;
   confirm: string;
 }
 
-// TODO : test this component
-
+// Landing page of the link in the password reset email. The app's menu bar
+// and footer are hidden on this route (see useIsStandalonePage).
 export const NewPassword: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isValid, setIsValid] = useState<boolean>(true);
@@ -28,6 +35,9 @@ export const NewPassword: React.FC = () => {
   const token = params.key;
 
   useEffect(() => {
+    // Set again on each mount: StrictMode (development) unmounts and mounts
+    // the effects once more, after the cleanup below
+    isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
     };
@@ -45,7 +55,7 @@ export const NewPassword: React.FC = () => {
       if (success === true) {
         notification.success({
           message: t("login.passwordReseted"),
-          placement: "topLeft",
+          placement: "top",
         });
         setTimeout(() => {
           if (isMountedRef.current) {
@@ -57,7 +67,7 @@ export const NewPassword: React.FC = () => {
       } else {
         notification.warning({
           message: t("login.passwordNotChanged"),
-          placement: "topLeft",
+          placement: "top",
         });
       }
     } catch (error: any) {
@@ -65,7 +75,7 @@ export const NewPassword: React.FC = () => {
 
       notification.warning({
         message: error.message,
-        placement: "topLeft",
+        placement: "top",
       });
       console.error(error);
     }
@@ -82,95 +92,111 @@ export const NewPassword: React.FC = () => {
     if (!isMountedRef.current) return;
 
     if (!tokenValid) {
+      // Said in the form (see below), next to the disabled button
       setIsValid(false);
-      notification.error({
-        message: t("login.linkNotValid"),
-        placement: "topLeft",
-        duration: 0,
-      });
     }
-  }, [token, t]);
+  }, [token]);
 
   useEffect(() => {
     verifyToken();
   }, [verifyToken]);
 
   return (
-    <div>
-      <div className="newPassword__leftPanel"></div>
-      <div className="newPassword__rightPanel">
-        <div className="signup__full">
-          <div className="signup__header">{t("login.setNewPassword")}</div>
+    <SplitPage image={clothesImage}>
+      <div className="authForm">
+        <header className="authForm__header">
+          <h1 className="authForm__title">{t("login.setNewPassword")}</h1>
+          <p className="authForm__subtitle">
+            {t("login.setNewPasswordSubtitle")}
+          </p>
+        </header>
 
-          <Form
-            name="form_signup"
-            className="signup__form"
-            initialValues={{
-              remember: true,
-            }}
-            onFinish={submitHandler}
+        {!isValid && (
+          <Alert
+            className="authForm__alert"
+            type="error"
+            showIcon
+            message={t("login.linkNotValid")}
+          />
+        )}
+
+        <Form<FormValues>
+          name="form_newPassword"
+          size="large"
+          onFinish={submitHandler}
+          requiredMark={false}
+        >
+          <Form.Item
+            name="password"
+            rules={[
+              {
+                required: true,
+                message: t("login.pleaseInputNewPassword"),
+              },
+            ]}
           >
-            <Form.Item
-              name="password"
-              rules={[
-                {
-                  required: true,
-                  message: t("login.pleaseInputNewPassword"),
-                },
-              ]}
-            >
-              <Input.Password
-                prefix={<LockOutlined className="site-form-item-icon" />}
-                placeholder={t("login.chooseNewPassword")}
-              />
-            </Form.Item>
+            <Input.Password
+              prefix={<LockOutlined />}
+              placeholder={t("login.chooseNewPassword")}
+              autoComplete="new-password"
+              autoFocus
+            />
+          </Form.Item>
 
-            <Form.Item
-              name="confirm"
-              dependencies={["password"]}
-              hasFeedback
-              rules={[
-                {
-                  required: true,
-                  message: t("login.pleaseInputNewPassword"),
+          <Form.Item
+            name="confirm"
+            dependencies={["password"]}
+            hasFeedback
+            rules={[
+              {
+                required: true,
+                message: t("login.pleaseInputNewPassword"),
+              },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue("password") === value) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(
+                    new Error(t("login.passwordDoNotMatch")),
+                  );
                 },
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    if (!value || getFieldValue("password") === value) {
-                      return Promise.resolve();
-                    }
-                    return Promise.reject(
-                      new Error(t("login.passwordDoNotMatch")),
-                    );
-                  },
-                }),
-              ]}
-            >
-              <Input.Password
-                prefix={<LockOutlined className="site-form-item-icon" />}
-                placeholder={t("login.pleaseConfirmNewPassword")}
-              />
-            </Form.Item>
+              }),
+            ]}
+          >
+            <Input.Password
+              prefix={<LockOutlined />}
+              placeholder={t("login.pleaseConfirmNewPassword")}
+              autoComplete="new-password"
+            />
+          </Form.Item>
 
-            <Form.Item>
-              <Button
-                type="primary"
-                htmlType="submit"
-                className="signup__formbutton"
-                disabled={!isValid}
-              >
-                {isLoading ? (
-                  <SyncOutlined spin data-testid="loading-icon" />
-                ) : isValid ? (
-                  t("login.updatePassword")
-                ) : (
-                  t("login.linkNotValidAnymore")
-                )}
-              </Button>
-            </Form.Item>
-          </Form>
-        </div>
+          <Form.Item>
+            <Button
+              type="primary"
+              htmlType="submit"
+              className="authForm__submit"
+              disabled={!isValid}
+            >
+              {isLoading ? (
+                <SyncOutlined spin data-testid="loading-icon" />
+              ) : isValid ? (
+                t("login.updatePassword")
+              ) : (
+                t("login.linkNotValidAnymore")
+              )}
+            </Button>
+          </Form.Item>
+
+          <button
+            type="button"
+            className="authForm__link authForm__back"
+            onClick={() => goHome({ replace: true })}
+          >
+            <ArrowLeftOutlined /> {t("login.goToLoginPage")}
+          </button>
+        </Form>
       </div>
-    </div>
+    </SplitPage>
   );
 };

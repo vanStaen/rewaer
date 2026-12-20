@@ -67,7 +67,7 @@ import "./style/commun.less";
 import "./style/theme.less";
 
 // The menu bar and the footer: not on the pages that fill the screen on
-// their own (e.g. the email verification). Inside the router, for the route.
+// their own (email verification, password reset). Inside the router, for the route.
 const HiddenOnStandalonePage: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (useIsStandalonePage() ? null : <>{children}</>);

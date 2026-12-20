@@ -21,6 +21,11 @@ describe("useIsStandalonePage", () => {
     expect(screen.getByText("standalone")).toBeInTheDocument();
   });
 
+  it("is true on the password reset page", () => {
+    renderAt("/recoverpwd/key-123");
+    expect(screen.getByText("standalone")).toBeInTheDocument();
+  });
+
   it("is false on the other pages", () => {
     renderAt("/looks");
     expect(screen.getByText("with menu bar")).toBeInTheDocument();

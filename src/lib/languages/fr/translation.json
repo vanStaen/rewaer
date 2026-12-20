@@ -122,6 +122,7 @@
     "passwordNotChanged": "Erreur! Le mot de passe n'a pas été modifié: veuillez réessayer.",
     "linkNotValid": "Ce lien n'est pas valide. Veuillez redémarrer le processus de récupération du mot de passe.",
     "setNewPassword": "Définir un nouveau mot de passe",
+    "setNewPasswordSubtitle": "Choisissez un nouveau mot de passe pour votre compte.",
     "pleaseInputNewPassword": "Veuillez saisir votre nouveau mot de passe!",
     "chooseNewPassword": "Choisissez un nouveau mot de passe",
     "pleaseConfirmNewPassword": "Veuillez confirmer votre nouveau mot de passe!",

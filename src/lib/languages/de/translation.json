@@ -122,6 +122,7 @@
     "passwordNotChanged": "Fehler! Das Passwort wurde nicht geändert: Bitte versuchen Sie es erneut.",
     "linkNotValid": "Dieser Link ist ungültig. Bitte starten Sie den Passwortwiederherstellungsprozess neu.",
     "setNewPassword": "Geben Sie Ihr neues Passwort ein",
+    "setNewPasswordSubtitle": "Wählen Sie ein neues Passwort für Ihr Konto.",
     "pleaseInputNewPassword": "Bitte geben Sie Ihr neues Passwort ein!",
     "chooseNewPassword": "Wählen Sie ein neues Passwort",
     "pleaseConfirmNewPassword": "Bitte bestätigen Sie Ihr neues Passwort!",

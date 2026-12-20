@@ -122,6 +122,7 @@
     "passwordNotChanged": "Error! The password wasn't changed: Please try again.",
     "linkNotValid": "This link is not valid. Please restart the password recovery process.",
     "setNewPassword": "Set a new password",
+    "setNewPasswordSubtitle": "Choose a new password for your account.",
     "pleaseInputNewPassword": "Please input your new password!",
     "chooseNewPassword": "Choose a new password",
     "pleaseConfirmNewPassword": "Please confirm your new password!",
