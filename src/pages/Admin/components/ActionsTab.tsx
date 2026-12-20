@@ -8,6 +8,7 @@ import { setMaintenance } from "@stores/maintenanceStore/maintenanceApi";
 import { Confirm } from "@components/Confirm/Confirm";
 import { formatDate } from "../helpers/format";
 import { DatabaseBackupCard } from "./DatabaseBackupCard";
+import { InactiveUsersCard } from "./InactiveUsersCard";
 
 // Matches MAINTENANCE_MESSAGE_MAX_LENGTH on the server
 const MESSAGE_MAX_LENGTH = 500;
@@ -18,7 +19,7 @@ const errorMessage = (e: unknown) =>
 /**
  * Actions that affect every user of the app, in red: put the app offline for
  * maintenance (the admin keeps access), and back online; back up and restore
- * the database. (Archived accounts are deleted by the server on its own, see
+ * the database; email the inactive accounts. (Archived accounts are deleted by the server on its own, see
  * server/lib/purgeArchivedAccounts.js.)
  */
 export const ActionsTab: React.FC = observer(() => {
@@ -156,6 +157,7 @@ export const ActionsTab: React.FC = observer(() => {
       </section>
 
       <DatabaseBackupCard />
+      <InactiveUsersCard />
     </div>
   );
 });

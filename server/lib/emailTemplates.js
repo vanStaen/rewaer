@@ -211,6 +211,44 @@ Rewaer App<br/>`,
 <br/>
 Rewaer App<br/>`,
   },
+
+  inactiveReminder: {
+    label: "Inactive account reminder",
+    description:
+      "Sent from the Actions tab of the admin to the accounts inactive for a while: Rewaer got better, come back, and the inactive accounts will be deleted.",
+    hasSubject: true,
+    variables: {
+      firstName: { description: "First name of the recipient", sample: "Bob" },
+      userName: { description: "Username of the recipient", sample: "bob" },
+      lastActive: {
+        description: "Date of the last visit of the recipient",
+        sample: "March 3, 2025",
+      },
+      deletionDate: {
+        description: "Date by which to log in to keep the account (in 30 days)",
+        sample: "January 19, 2027",
+      },
+      link: {
+        description: "Link to the app",
+        sample: `https://${MAIN_DOMAIN}`,
+      },
+    },
+    subject: "Rewaer.app | We missed you, {{firstName}}!",
+    body: `Hello {{firstName}},<br/>
+<br/>It has been a while since we last saw you on Rewaer (your last visit was on {{lastActive}}),
+and a lot has changed since: <b>Rewaer has improved greatly</b>. It is faster, nicer
+to use, and full of new features to catalogue your wardrobe, compose your looks,
+collect inspirations and share them with your friends.<br/>
+<br/><b>Come and have a look:</b> {{link}}<br/>
+<br/>If you like it, use it, and tell your friends about it: Rewaer grows with
+every person who shares it.<br/>
+<br/><b>Important:</b> to keep Rewaer clean and to protect your data, the accounts
+that stay inactive will be deleted, with all their content, within 30 days.
+To keep your account <b>{{userName}}</b>, just log in once before {{deletionDate}}.<br/>
+<br/>
+Rewaer App<br/>
+<i>The Fashion App for minimalistic and sustainable geniuses!</i>`,
+  },
 };
 
 /** How a variable is written in a template */
