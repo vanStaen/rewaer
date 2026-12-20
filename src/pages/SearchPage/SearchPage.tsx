@@ -10,6 +10,7 @@ import { postSearchMore } from "./postSearchMore";
 import { UserResults, ItemResults, LookResults } from "./components/Results";
 import { pageStore } from "@stores/pageStore/pageStore";
 import { useKeyboardInset } from "@hooks/useKeyboardInset";
+import { isTouchScreen } from "@helpers/touchScreen";
 
 import "./SearchPage.less";
 
@@ -39,6 +40,10 @@ export const SearchPage: React.FC = observer(() => {
 
   // On phones the search bar sits at the bottom, above the keyboard
   useKeyboardInset();
+
+  // No focus on load on touch screens: a focused field hides the tab bar
+  // (MenuBar.less), while iOS opens no keyboard without a tap
+  const [autoFocus] = useState<boolean>(() => !isTouchScreen());
 
   useEffect(() => {
     pageStore.setMenuSelected("search");
@@ -212,7 +217,7 @@ export const SearchPage: React.FC = observer(() => {
           <Input
             className="search__input"
             size="large"
-            autoFocus
+            autoFocus={autoFocus}
             allowClear
             value={query}
             placeholder={t("search.placeholder")}
