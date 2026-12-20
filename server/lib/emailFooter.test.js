@@ -20,6 +20,10 @@ describe("emailFooter", () => {
   it("has the motto and links to the legal texts", () => {
     const footer = emailFooter(null);
     expect(footer).toContain("Only trees should get new leaves every year.");
+    expect(footer).toContain(
+      'src="https://rewaer.com/rewaer_wordmark_email.png"',
+    );
+    expect(footer).toContain('alt="Rewaer"');
     expect(footer).not.toContain("Clément van Staen");
     expect(footer).not.toContain("Wildensteiner");
     expect(footer).toContain('href="https://rewaer.com/impressum"');

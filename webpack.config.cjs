@@ -57,6 +57,8 @@ module.exports = (_env, argv) => {
           { from: "public/rewaer_logo_24.png" },
           { from: "public/rewaer_logo_128.png" },
           { from: "public/rewaer_logo_512.png" },
+          // The wordmark in the footer of the emails (mail clients don't show svg)
+          { from: "public/rewaer_wordmark_email.png" },
           { from: "public/manifest.webmanifest" },
         ],
       }),

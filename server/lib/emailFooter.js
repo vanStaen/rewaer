@@ -16,8 +16,14 @@ const CONTACT_EMAIL = `info@${MAIN_DOMAIN}`;
 
 // The motto of Rewaer, and the links to the legal texts (the Impressum names who
 // runs it): in the code, so that editing the layout template can't take it out
+// The cursive wordmark of the app (src/components/Wordmark), as a png made at
+// 3x for sharp screens: mail clients don't show svg
+const WORDMARK_URL = `https://${MAIN_DOMAIN}/rewaer_wordmark_email.png`;
+const wordmark = `<img src="${WORDMARK_URL}" width="80" height="24" alt="Rewaer" style="display: inline-block; border: 0; outline: none; text-decoration: none;"/>`;
+
 const legalLine = [
-  "Rewaer · <i>Only trees should get new leaves every year.</i>",
+  wordmark,
+  "<i>Only trees should get new leaves every year.</i>",
   [
     link(`https://${MAIN_DOMAIN}/impressum`, "Impressum"),
     link(`https://${MAIN_DOMAIN}/privacy`, "Privacy policy"),
