@@ -619,7 +619,8 @@
   }
 
   // While typing, the keyboard takes the bottom of the screen: no tab bar
-  // squeezed above it
+  // squeezed above it. Fields marked data-keep-tab-bar (the search bar)
+  // leave it in place
   @media (hover: none) {
     :root:has(
       :is(
@@ -630,7 +631,8 @@
           [type="button"],
           [type="submit"],
           [type="file"],
-          [type="color"]
+          [type="color"],
+          [data-keep-tab-bar]
         ),
         textarea,
         [contenteditable="true"]
