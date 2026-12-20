@@ -1,9 +1,11 @@
 import { UserStore } from "./userStore";
 import { getUserInfo } from "./getUserInfo.js";
 import { getPending } from "./getPending.js";
+import { getFriendRequests } from "./getFriendRequests.js";
 
 jest.mock("./getUserInfo.js", () => ({ getUserInfo: jest.fn() }));
 jest.mock("./getPending.js", () => ({ getPending: jest.fn() }));
+jest.mock("./getFriendRequests.js", () => ({ getFriendRequests: jest.fn() }));
 jest.mock("./userApi.ts", () => ({ updateSettings: jest.fn() }));
 jest.mock("../../helpers/moderationApi.ts", () => ({
   getBlockedUsers: jest.fn(() => Promise.resolve([])),
@@ -45,5 +47,24 @@ describe("UserStore.fetchUserData", () => {
     expect(store.friends).toHaveLength(2);
     expect(store.friendsPending).toEqual([]);
     expect(store.isLoading).toBe(false);
+  });
+
+  it("loads the friend requests other users sent", async () => {
+    getUserInfo.mockResolvedValue(userData);
+    getPending.mockResolvedValue([]);
+    getFriendRequests.mockResolvedValue([{ userId: 9, friendId: 7 }]);
+    const store = new UserStore();
+    await store.fetchUserData();
+    expect(store.friendRequests).toEqual([{ userId: 9, friendId: 7 }]);
+  });
+
+  it("still loads the user when the received requests cannot be fetched", async () => {
+    getUserInfo.mockResolvedValue(userData);
+    getPending.mockResolvedValue([]);
+    getFriendRequests.mockResolvedValue(null);
+    const store = new UserStore();
+    await store.fetchUserData();
+    expect(store.id).toBe(7);
+    expect(store.friendRequests).toEqual([]);
   });
 });

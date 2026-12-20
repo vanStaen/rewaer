@@ -23,6 +23,7 @@ import { ReportUserModal } from "../ReportUser/ReportUserModal";
 import { deleteFriend } from "./deleteFriend";
 import { deleteFollow } from "./deleteFollow";
 import { deleteFriendRequest } from "./deleteFriendRequest";
+import { postAcceptRequest } from "./postAcceptRequest";
 import { postFollow } from "./postFollow";
 import { postFriendRequest } from "./postFriendRequest";
 
@@ -35,6 +36,7 @@ type Action =
   | "unfollow"
   | "request"
   | "unrequest"
+  | "accept"
   | "unfriend"
   | "block"
   | "unblock";
@@ -44,6 +46,7 @@ const ACTIONS: Record<Action, (id: number) => Promise<unknown>> = {
   unfollow: deleteFollow,
   request: postFriendRequest,
   unrequest: deleteFriendRequest,
+  accept: postAcceptRequest,
   unfriend: deleteFriend,
   block: postBlock,
   unblock: deleteBlock,
@@ -75,7 +78,7 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
     // No actions for visitors who are not logged in
     if (!userStore.id) return null;
 
-    const { isFriend, isPending, isFollowed } = getRelationship(
+    const { isFriend, isPending, hasRequestedMe, isFollowed } = getRelationship(
       profileStore.id,
       userStore,
     );
@@ -177,32 +180,33 @@ export const ProfileActions: React.FC<ProfileActionsProps> = observer(
       return <div className="profileActions">{safetyButtons}</div>;
     }
 
-    const friendAction: "unrequest" | "unfriend" | "request" = isPending
-      ? "unrequest"
-      : isFriend
-        ? "unfriend"
-        : "request";
+    const friendAction: "unrequest" | "unfriend" | "accept" | "request" =
+      isPending
+        ? "unrequest"
+        : isFriend
+          ? "unfriend"
+          : hasRequestedMe
+            ? "accept"
+            : "request";
     const friendLabel = {
       unrequest: t("profile.deletePendingRequest"),
       unfriend: t("profile.unfriendRequest"),
+      accept: t("profile.acceptPendingRequest"),
       request: t("profile.sendFriendRequest"),
     }[friendAction];
+    const addsFriend = friendAction === "request" || friendAction === "accept";
 
     return (
       <div className="profileActions">
         <button
           type="button"
           className={`profileActions__button ${
-            friendAction === "request" ? "profileActions__button--primary" : ""
+            addsFriend ? "profileActions__button--primary" : ""
           }`.trim()}
           onClick={() => handleClick(friendAction)}
           disabled={busy !== null}
         >
-          {friendAction === "request" ? (
-            <UserAddOutlined />
-          ) : (
-            <UserDeleteOutlined />
-          )}
+          {addsFriend ? <UserAddOutlined /> : <UserDeleteOutlined />}
           {friendLabel}
         </button>
         <button

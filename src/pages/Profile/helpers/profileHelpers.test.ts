@@ -4,6 +4,7 @@ describe("getRelationship", () => {
   const me = {
     friends: [{ id: "2" }],
     friendsPending: [{ friendId: 3 }],
+    friendRequests: [{ userId: 5 }],
     followed: [{ id: "2" }, { id: "4" }],
   };
 
@@ -11,11 +12,22 @@ describe("getRelationship", () => {
     expect(getRelationship(2, me)).toEqual({
       isFriend: true,
       isPending: false,
+      hasRequestedMe: false,
       isFollowed: true,
     });
     expect(getRelationship("3", me)).toEqual({
       isFriend: false,
       isPending: true,
+      hasRequestedMe: false,
+      isFollowed: false,
+    });
+  });
+
+  it("sees a friend request the profile user sent to me", () => {
+    expect(getRelationship("5", me)).toEqual({
+      isFriend: false,
+      isPending: false,
+      hasRequestedMe: true,
       isFollowed: false,
     });
   });
@@ -24,6 +36,7 @@ describe("getRelationship", () => {
     expect(getRelationship(null, {})).toEqual({
       isFriend: false,
       isPending: false,
+      hasRequestedMe: false,
       isFollowed: false,
     });
   });

@@ -4,6 +4,7 @@ import defaultEmailSettings from "./defaultEmailSettings.json";
 import defaultProfilSettings from "./defaultProfilSettings.json";
 import { getUserInfo } from "./getUserInfo.js";
 import { getPending } from "./getPending.js";
+import { getFriendRequests } from "./getFriendRequests.js";
 import { updateSettings } from "./userApi.ts";
 import { getBlockedUsers } from "../../helpers/moderationApi.ts";
 
@@ -22,6 +23,8 @@ export class UserStore {
   gender = null;
   friends = [];
   friendsPending = [];
+  /** Friend requests other users sent to the current user */
+  friendRequests = [];
   followers = [];
   followed = [];
   blockedUsers = [];
@@ -48,6 +51,7 @@ export class UserStore {
       gender: observable,
       friends: observable,
       friendsPending: observable,
+      friendRequests: observable,
       blockedUsers: observable,
       favoriteEmojis: observable,
       lastActive: observable,
@@ -67,6 +71,7 @@ export class UserStore {
       setGender: action,
       setFriends: action,
       setFriendsPending: action,
+      setFriendRequests: action,
       setFollowers: action,
       setFollowed: action,
       setLastActive: action,
@@ -135,6 +140,10 @@ export class UserStore {
     this.friendsPending = friendsPending;
   };
 
+  setFriendRequests = (friendRequests) => {
+    this.friendRequests = friendRequests;
+  };
+
   setLastActive = (lastActive) => {
     this.lastActive = lastActive;
   };
@@ -186,6 +195,7 @@ export class UserStore {
       // A failed request for the pending friend requests must not keep the
       // user from loading: without an id, the app treats them as a visitor
       const pendingData = (await getPending()) ?? [];
+      const friendRequestsData = (await getFriendRequests()) ?? [];
       if (userData) {
         const friendsNotPending = userData.friends.filter((friend) => {
           const isPending = pendingData.findIndex(
@@ -204,6 +214,7 @@ export class UserStore {
         this.setLastName(userData.lastName);
         this.setFriends(friendsNotPending);
         this.setFriendsPending(pendingData);
+        this.setFriendRequests(friendRequestsData);
         this.setFollowers(userData.followers);
         this.setFollowed(userData.followed);
         this.setLastActive(userData.lastActive);

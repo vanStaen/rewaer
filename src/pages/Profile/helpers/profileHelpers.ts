@@ -10,6 +10,10 @@ interface PendingRequest {
   friendId: Id;
 }
 
+interface ReceivedRequest {
+  userId: Id;
+}
+
 /** Profile settings a user chose (see settings page) */
 export interface ProfilSettings {
   showLastSeenOnline?: boolean;
@@ -26,6 +30,8 @@ export interface ProfilSettings {
 export interface Relationship {
   isFriend: boolean;
   isPending: boolean;
+  /** The user of the displayed profile sent a friend request to me */
+  hasRequestedMe: boolean;
   isFollowed: boolean;
 }
 
@@ -40,12 +46,16 @@ export const getRelationship = (
   me: {
     friends?: WithId[] | null;
     friendsPending?: PendingRequest[] | null;
+    friendRequests?: ReceivedRequest[] | null;
     followed?: WithId[] | null;
   },
 ): Relationship => ({
   isFriend: (me.friends ?? []).some((friend) => sameId(friend.id, profileId)),
   isPending: (me.friendsPending ?? []).some((pending) =>
     sameId(pending.friendId, profileId),
+  ),
+  hasRequestedMe: (me.friendRequests ?? []).some((request) =>
+    sameId(request.userId, profileId),
   ),
   isFollowed: (me.followed ?? []).some((user) => sameId(user.id, profileId)),
 });
