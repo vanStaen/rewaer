@@ -105,4 +105,11 @@ describe("EmailVerified", () => {
     );
     expect(screen.getByText("home page")).toBeInTheDocument();
   });
+
+  it("says the verification failed when the request fails", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    (postEmailVerified as jest.Mock).mockRejectedValue(new Error("offline"));
+    await act(async () => renderPage());
+    expect(screen.getByText("login.emailNotVerifiedTitle")).toBeInTheDocument();
+  });
 });

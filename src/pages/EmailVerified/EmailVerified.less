@@ -1,0 +1,100 @@
+// Landing page of the email verification link: a picture on the left, the
+// result on the right, as on the welcome page. Under 800px the picture
+// becomes a header above the result.
+
+.emailVerified {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--rw-surface);
+
+  .emailVerified__picture {
+    position: relative;
+    background-color: var(--rw-image-bg);
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(18, 28, 23, 0.25) 0%,
+        rgba(18, 28, 23, 0) 30%
+      ),
+      var(--email-verified-image);
+    background-position: center;
+    background-size: cover;
+  }
+
+  .emailVerified__main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+  }
+
+  .emailVerified__card {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: 480px;
+    letter-spacing: normal;
+    animation: email-verified-fade-in 0.4s ease-out;
+
+    p {
+      margin: 0 0 8px;
+    }
+  }
+
+  .emailVerified__hint {
+    color: var(--rw-text-muted);
+    font-size: 13px;
+  }
+
+  .emailVerified__loader {
+    color: var(--rw-accent);
+    font-size: 48px;
+  }
+}
+
+@keyframes email-verified-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (width <= 800px) {
+  .emailVerified {
+    display: flex;
+    flex-direction: column;
+
+    .emailVerified__picture {
+      flex-shrink: 0;
+      min-height: 30vh;
+      min-height: 30svh;
+    }
+
+    .emailVerified__main {
+      flex: 1;
+      align-items: flex-start;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+  }
+}
+
+// Phones in landscape: little height, keep the picture short
+@media (width <= 800px) and (height <= 500px) {
+  .emailVerified .emailVerified__picture {
+    min-height: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emailVerified .emailVerified__card {
+    animation: none;
+  }
+}

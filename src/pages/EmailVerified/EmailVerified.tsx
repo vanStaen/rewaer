@@ -30,7 +30,13 @@ export const EmailVerified: React.FC = () => {
   const goToLogin = useCallback(() => goHome({ replace: true }), [goHome]);
 
   const emailIsVerified = useCallback(async () => {
-    const success = await postEmailVerified(params.verifyCode);
+    let success = false;
+    try {
+      success = await postEmailVerified(params.verifyCode);
+    } catch (error) {
+      // No answer (offline, server error): say it failed, don't spin forever
+      console.error(error);
+    }
     if (success) {
       setIsVerified(true);
       redirectTimeout.current = setTimeout(goToLogin, REDIRECT_DELAY_MS);
