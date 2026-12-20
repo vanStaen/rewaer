@@ -1703,6 +1703,60 @@
   }
 }
 
+// Latest honeypot catches (engagement tab)
+.honeypotCatches {
+  // Every column is text: left aligned
+  &__table {
+    th,
+    td {
+      text-align: left;
+    }
+
+    // What the bot typed: any length, wrapped
+    td.honeypotCatches__value {
+      min-width: 200px;
+      word-break: break-all;
+      white-space: normal;
+    }
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--rw-text-muted);
+  }
+
+  // Phones: one block per catch, date and IP above the value
+  @media (width <= 540px) {
+    &__table {
+      thead {
+        display: none;
+      }
+
+      tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid @items-border;
+      }
+
+      td {
+        padding: 0;
+        border-bottom: none;
+      }
+
+      td:nth-child(2) {
+        color: @items-text-muted;
+      }
+
+      td.honeypotCatches__value {
+        flex-basis: 100%;
+        min-width: 0;
+      }
+    }
+  }
+}
+
 // Users online in the last 7 days (overview tab)
 .recentUsers {
   display: flex;

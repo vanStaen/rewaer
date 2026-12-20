@@ -65,6 +65,15 @@ router.delete("/users/:id", isAdmin, async (req, res) => {
   }
 });
 
+// The latest bots caught by the honeypot: date, IP and value. ?limit=
+router.get("/honeypots", isAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await adminService.listHoneypots(req.query.limit));
+  } catch (err) {
+    sendHttpError(res, err);
+  }
+});
+
 // Reports sent by the users about other users
 router.get("/reports", isAdmin, async (req, res) => {
   try {
