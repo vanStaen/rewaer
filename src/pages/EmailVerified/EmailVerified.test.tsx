@@ -90,8 +90,8 @@ describe("EmailVerified", () => {
   it("shows the picture next to the result", async () => {
     (postEmailVerified as jest.Mock).mockResolvedValue(true);
     const { container } = await act(async () => renderPage());
-    const page = container.querySelector(".emailVerified") as HTMLElement;
-    expect(page.style.getPropertyValue("--email-verified-image")).toBe(
+    const page = container.querySelector(".splitPage") as HTMLElement;
+    expect(page.style.getPropertyValue("--split-page-image")).toBe(
       "url(open.jpg)",
     );
   });
