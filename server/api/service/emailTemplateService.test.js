@@ -64,7 +64,11 @@ describe("emailTemplateService.render", () => {
     expect(subject).toBe("Rewaer.app | New friend request from alice");
     expect(body).toContain("<b>alice</b> sent you a friend request");
     expect(body).toContain("https://rewaer.com/user/alice");
-    expect(body).toContain("info@rewaer.com");
+  });
+
+  it("has no disclaimer in the default layout", async () => {
+    const body = await emailTemplateService.wrap("<p>Hi</p>");
+    expect(body).toBe("<p>Hi</p>");
   });
 
   it("uses the customized template and layout", async () => {
@@ -182,7 +186,9 @@ describe("emailTemplateService admin", () => {
     });
     expect(preview.subject).toBe("To Bob");
     expect(preview.html).toContain("From alice");
-    expect(preview.html).toContain("info@rewaer.com");
+    // with the footer every email gets
+    expect(preview.html).toContain('href="https://rewaer.com/impressum"');
+    expect(preview.html).toContain(">Unsubscribe</a>");
   });
 
   it("previews a layout draft with a sample content", async () => {

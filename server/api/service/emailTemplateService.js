@@ -1,4 +1,5 @@
 import { Emailtemplate } from "../../models/Emailtemplate.js";
+import { emailFooter, withFooter } from "../../lib/emailFooter.js";
 import {
   EMAIL_TEMPLATES,
   MAIN_DOMAIN,
@@ -143,20 +144,25 @@ export const emailTemplateService = {
   /**
    * The email `key` as a user would get it, with sample values. `draft`
    * (subject, body), when given, is used in place of the saved template.
+   * With the footer (legal line, unsubscribe links) that every email gets.
    */
   async preview(key, draft) {
     checkKey(key);
     const template = draft ? validate(key, draft) : await getTemplate(key);
     const vars = withGlobals(sampleVariables(key));
+    const footer = emailFooter(null);
     if (key === "layout") {
       return {
         subject: "",
-        html: renderTemplate(template.body, vars),
+        html: withFooter(renderTemplate(template.body, vars), footer),
       };
     }
     return {
       subject: renderTemplate(template.subject, vars, { escape: false }),
-      html: await renderLayout(renderTemplate(template.body, vars)),
+      html: withFooter(
+        await renderLayout(renderTemplate(template.body, vars)),
+        footer,
+      ),
     };
   },
 };

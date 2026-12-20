@@ -17,6 +17,16 @@ describe("emailFooter", () => {
     );
   });
 
+  it("names the sender and links to the legal texts", () => {
+    const footer = emailFooter(null);
+    expect(footer).toContain("Clément van Staen");
+    expect(footer).toContain("Wildensteiner Str. 7, 10318 Berlin");
+    expect(footer).toContain('href="https://rewaer.com/impressum"');
+    expect(footer).toContain('href="https://rewaer.com/privacy"');
+    expect(footer).toContain('href="https://rewaer.com/terms"');
+    expect(footer).toContain('href="mailto:info@rewaer.com"');
+  });
+
   it("escapes the link", () => {
     expect(emailFooter('https://x/"><script>')).not.toContain("<script>");
   });

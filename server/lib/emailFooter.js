@@ -1,5 +1,6 @@
 import { escapeHtml } from "./emailSettings.js";
 import { MAIN_DOMAIN } from "./emailTemplates.js";
+import { LEGAL_OPERATOR } from "./legalOperator.js";
 
 // Without an account (e.g. the address of the team), the settings of the
 // app, behind the login
@@ -7,18 +8,37 @@ const FALLBACK_LINK = `https://${MAIN_DOMAIN}/editsettings`;
 
 const linkStyle = "color: #999999; text-decoration: underline;";
 
+const link = (href, text) =>
+  `<a href="${escapeHtml(href)}" style="${linkStyle}">${escapeHtml(text)}</a>`;
+
+const SEPARATOR = "&nbsp;·&nbsp;";
+
+// Who sends the email (§ 5 DDG) and the links to the legal texts: in the
+// code, so that editing the layout template can't take it out
+const { name, street, city, country, email } = LEGAL_OPERATOR;
+const legalLine = [
+  escapeHtml(`Rewaer · ${name} · ${street}, ${city}, ${country}`),
+  [
+    link(`https://${MAIN_DOMAIN}/impressum`, "Impressum"),
+    link(`https://${MAIN_DOMAIN}/privacy`, "Privacy policy"),
+    link(`https://${MAIN_DOMAIN}/terms`, "Terms of service"),
+    link(`mailto:${email}`, email),
+  ].join(SEPARATOR),
+].join("<br/>");
+
 /**
  * The footer of every email: small and quiet, with the link to unsubscribe
- * and manage the email preferences of the account, without logging in.
+ * and manage the email preferences of the account, without logging in, and
+ * the legal line (sender and legal texts).
  */
 export const emailFooter = (preferencesLink) => {
-  const href = escapeHtml(preferencesLink || FALLBACK_LINK);
+  const href = preferencesLink || FALLBACK_LINK;
   return `
 <div style="margin-top: 24px; padding-top: 12px; border-top: 1px solid #eeeeee; color: #999999; font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.5; text-align: center;">
 You received this email from Rewaer (${MAIN_DOMAIN}).<br/>
-<a href="${href}" style="${linkStyle}">Unsubscribe</a>
-&nbsp;·&nbsp;
-<a href="${href}" style="${linkStyle}">Manage your email preferences</a>
+${link(href, "Unsubscribe")}${SEPARATOR}${link(href, "Manage your email preferences")}
+<br/><br/>
+${legalLine}
 </div>`;
 };
 
