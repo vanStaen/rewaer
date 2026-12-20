@@ -236,7 +236,7 @@ router.post("/email-templates/:key/test", isAdmin, async (req, res) => {
   }
 });
 
-// Danger zone: put the app offline for maintenance, or back online.
+// Admin Actions tab: put the app offline for maintenance, or back online.
 // { enabled: true | false, message?: string }
 router.post("/maintenance", isAdmin, async (req, res) => {
   try {
@@ -251,7 +251,7 @@ const sendBackupError = (res, err) =>
     error: err.message,
   });
 
-// Danger zone: the backups of the database (S3, cvs-database-backups/rewaer)
+// Admin Actions tab: the backups of the database (S3, cvs-database-backups/rewaer)
 router.get("/backups", isAdmin, async (req, res) => {
   try {
     res.status(200).json({ backups: await backupService.list() });
