@@ -34,6 +34,7 @@ import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { EmailPreferences } from "@pages/EmailPreferences/EmailPreferences";
 import { MenuBar } from "./components/MenuBar/MenuBar";
 import { PushNotifications } from "./components/PushNotifications/PushNotifications";
+import { WardrobePrompt } from "./components/WardrobePrompt/WardrobePrompt";
 import { archiveAccount } from "./stores/userStore/userApi";
 import { Notifications } from "./pages/Notifications/Notifications";
 import { Inbox } from "./pages/Inbox/Inbox";
@@ -213,6 +214,7 @@ const App: React.FC = observer(() => {
             {authStore.hasAccess && (
               <HiddenOnStandalonePage>
                 <MenuBar visitor={false} />
+                <WardrobePrompt />
               </HiddenOnStandalonePage>
             )}
             {/* The server didn't answer whether the user is logged in (e.g.

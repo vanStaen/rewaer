@@ -1,4 +1,5 @@
-import { UserStore } from "./userStore";
+import { UserStore, WARDROBE_CHOSEN } from "./userStore";
+import { updateSettings } from "./userApi.ts";
 import { getUserInfo } from "./getUserInfo.js";
 import { getPending } from "./getPending.js";
 import { getFriendRequests } from "./getFriendRequests.js";
@@ -66,5 +67,30 @@ describe("UserStore.fetchUserData", () => {
     await store.fetchUserData();
     expect(store.id).toBe(7);
     expect(store.friendRequests).toEqual([]);
+  });
+
+  it("asks a new user (no saved settings yet) to choose their wardrobe", async () => {
+    getUserInfo.mockResolvedValue({
+      ...userData,
+      emailSettings: "{}",
+      profilSettings: "{}",
+    });
+    getPending.mockResolvedValue([]);
+    const store = new UserStore();
+    await store.fetchUserData();
+    expect(store.profilSettings[WARDROBE_CHOSEN]).toBe(false);
+    expect(updateSettings).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({ [WARDROBE_CHOSEN]: false }),
+    );
+  });
+
+  it("does not ask a user whose settings were saved before", async () => {
+    getUserInfo.mockResolvedValue(userData);
+    getPending.mockResolvedValue([]);
+    const store = new UserStore();
+    await store.fetchUserData();
+    expect(store.profilSettings[WARDROBE_CHOSEN]).toBeUndefined();
+    expect(updateSettings).not.toHaveBeenCalled();
   });
 });
