@@ -10,6 +10,7 @@ import { addMissingColumns } from "./lib/addMissingColumns.js";
 import { addMissingIndexes } from "./lib/addMissingIndexes.js";
 import { attachContactConversations } from "./lib/attachContactConversations.js";
 import { scheduleArchivedAccountsPurge } from "./lib/purgeArchivedAccounts.js";
+import { scheduleAutoBackup } from "./lib/autoBackup.js";
 import { Contactmessage } from "./models/Contactmessage.js";
 import { Contactconversation } from "./models/Contactconversation.js";
 import isAuth, { rejectInvalidBearer } from "./middleware/isAuth.js";
@@ -143,6 +144,8 @@ db.sequelize
     }
     // Once the archivedAt column exists
     scheduleArchivedAccountsPurge();
+    // Once the tables exist
+    scheduleAutoBackup();
   })
   .catch((error) => console.error("Database setup failed:", error));
 
