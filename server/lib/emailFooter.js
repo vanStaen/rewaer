@@ -14,10 +14,10 @@ const SEPARATOR = "&nbsp;·&nbsp;";
 
 const CONTACT_EMAIL = `info@${MAIN_DOMAIN}`;
 
-// What Rewaer is, and the links to the legal texts (the Impressum names who
+// The motto of Rewaer, and the links to the legal texts (the Impressum names who
 // runs it): in the code, so that editing the layout template can't take it out
 const legalLine = [
-  "Rewaer: your wardrobe, looks and inspirations in one place, to dress with what you already own.",
+  "Rewaer · <i>Only trees should get new leaves every year.</i>",
   [
     link(`https://${MAIN_DOMAIN}/impressum`, "Impressum"),
     link(`https://${MAIN_DOMAIN}/privacy`, "Privacy policy"),
@@ -29,7 +29,7 @@ const legalLine = [
 /**
  * The footer of every email: small and quiet, with the link to unsubscribe
  * and manage the email preferences of the account, without logging in, and
- * a short description of Rewaer with the links to the legal texts.
+ * the motto of Rewaer with the links to the legal texts.
  */
 export const emailFooter = (preferencesLink) => {
   const href = preferencesLink || FALLBACK_LINK;

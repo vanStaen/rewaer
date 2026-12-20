@@ -17,9 +17,9 @@ describe("emailFooter", () => {
     );
   });
 
-  it("describes Rewaer and links to the legal texts", () => {
+  it("has the motto and links to the legal texts", () => {
     const footer = emailFooter(null);
-    expect(footer).toContain("Rewaer: your wardrobe");
+    expect(footer).toContain("Only trees should get new leaves every year.");
     expect(footer).not.toContain("Clément van Staen");
     expect(footer).not.toContain("Wildensteiner");
     expect(footer).toContain('href="https://rewaer.com/impressum"');
