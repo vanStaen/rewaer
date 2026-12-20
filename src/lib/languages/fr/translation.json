@@ -209,6 +209,7 @@
     "sendFriendRequest": "Ajouter aux amis",
     "unfriendRequest": "Supprimer des amis",
     "unFriend": "Supprimer des amis",
+    "acceptPendingRequest": "Accepter la demande d'ami",
     "deletePendingRequest": "Supprimer la demande",
     "follow": "Suivre",
     "unfollow": "Ne plus suivre",

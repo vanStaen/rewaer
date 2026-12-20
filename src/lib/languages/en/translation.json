@@ -208,6 +208,7 @@
     "sendMessage": "Send message",
     "sendFriendRequest": "Send friend request",
     "unfriendRequest": "Remove from Friends",
+    "acceptPendingRequest": "Accept friend request",
     "deletePendingRequest": "Delete friend request",
     "unFriend": "Unfriend",
     "follow": "Follow",

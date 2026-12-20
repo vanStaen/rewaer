@@ -209,6 +209,7 @@
     "unfriendRequest": "Freundschaft beenden",
     "unFriend": "Freundschaft löschen",
     "follow": "Folgen",
+    "acceptPendingRequest": "Freundschaftsanfrage annehmen",
     "deletePendingRequest": "Freundschaft Anfrage löschen",
     "unfollow": "Unfolgen",
     "showFilterPanel": "Filter einblenden",

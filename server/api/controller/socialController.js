@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { followerService } from "../service/followerService.js";
 import { friendService } from "../service/friendService.js";
+import requireAuth from "../../middleware/requireAuth.js";
 import {
   moderationService,
   ModerationError,
@@ -96,6 +97,20 @@ router.get("/friendspending", async (req, res) => {
   }
 });
 
+// Friend requests other users sent to the current user
+router.get("/friendsrequests", requireAuth, async (req, res) => {
+  try {
+    const requests = await friendService.getFriendsRequest(req.userId);
+    res.status(200).json({
+      requests,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: `${err}`,
+    });
+  }
+});
+
 router.post("/fremdfriendspending", async (req, res) => {
   try {
     const userId = req.body.userId;
@@ -178,14 +193,6 @@ router.delete("/friendrequest", async (req, res) => {
     });
   }
 });
-
-// Block / report: only for logged-in users
-const requireAuth = (req, res, next) => {
-  if (!req.isAuth) {
-    return res.status(401).json({ error: "Unauthorized!" });
-  }
-  next();
-};
 
 const sendError = (res, err) =>
   res.status(err instanceof ModerationError ? err.status : 400).json({
