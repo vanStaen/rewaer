@@ -36,6 +36,14 @@ import { useUserMoodboard } from "@pages/Moodboard/UserMoodboard/useUserMoodboar
 import { PublicInspirationViewer } from "@pages/Moodboard/UserMoodboard/PublicInspirationViewer";
 import { useViewerParam } from "@pages/Moodboard/InspirationViewer/useViewerParam";
 
+import {
+  GalleryPlaceholders,
+  MIN_ELEMENT_SLOTS,
+  MIN_INSPIRATION_SLOTS,
+  getPlaceholderCount,
+} from "./GalleryPlaceholders";
+import { useColumnCount } from "./useColumnCount";
+
 import "@pages/Moodboard/Moodboard.less";
 import "./ProfileGallery.less";
 
@@ -308,6 +316,8 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
       : undefined;
     const moodboard = useUserMoodboard(moodboardOf ?? "", Boolean(moodboardOf));
     const galleryRef = useRef<HTMLElement>(null);
+    // Placeholders fill the first row: as many columns as the grid shows
+    const [gridRef, columns] = useColumnCount();
 
     const looksTotal = Math.max(looksCount ?? 0, looks.length);
     const itemsTotal = Math.max(itemsCount ?? 0, items.length);
@@ -346,6 +356,10 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
       tab !== "moodboard" &&
       elements.length < Math.min(page * PAGE_SIZE, total);
     const elementTab = tab === "moodboard" ? null : tab;
+    const slots =
+      columns ??
+      (tab === "moodboard" ? MIN_INSPIRATION_SLOTS : MIN_ELEMENT_SLOTS);
+    const placeholderCount = getPlaceholderCount(total, slots);
     const pageError = elementTab ? elementsError[elementTab] : null;
 
     useEffect(() => {
@@ -440,14 +454,26 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
               fullPage={false}
             />
           ) : elements.length === 0 ? (
-            <div className="profileGallery__empty">
-              <BulbOutlined />
-              <p>{t("profile.noPublicInspirations")}</p>
+            <div className="profileGallery__emptyGallery">
+              <div
+                className="moodboard__grid profileGallery__moodboard"
+                ref={gridRef}
+              >
+                <GalleryPlaceholders
+                  count={placeholderCount}
+                  variant="inspiration"
+                />
+              </div>
+              <div className="profileGallery__emptyMessage">
+                <BulbOutlined />
+                <p>{t("profile.noPublicInspirations")}</p>
+              </div>
             </div>
           ) : (
             <div
               className="moodboard__grid profileGallery__moodboard"
               data-testid="profile-moodboard"
+              ref={gridRef}
             >
               {(visibleElements as Inspiration[]).map((inspiration) => (
                 <InspirationCard
@@ -461,6 +487,10 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                   onOpen={viewer.open}
                 />
               ))}
+              <GalleryPlaceholders
+                count={placeholderCount}
+                variant="inspiration"
+              />
             </div>
           )
         ) : elementTab && pageError && isPageMissing ? (
@@ -477,16 +507,21 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
             <Spin />
           </div>
         ) : total === 0 ? (
-          <div className="profileGallery__empty">
-            {tab === "looks" ? <CameraOutlined /> : <SkinOutlined />}
-            <p>
-              {tab === "looks"
-                ? t("profile.noPublicLooks")
-                : t("profile.noPublicItems")}
-            </p>
+          <div className="profileGallery__emptyGallery">
+            <div className="profileGallery__grid" ref={gridRef}>
+              <GalleryPlaceholders count={placeholderCount} variant="element" />
+            </div>
+            <div className="profileGallery__emptyMessage">
+              {tab === "looks" ? <CameraOutlined /> : <SkinOutlined />}
+              <p>
+                {tab === "looks"
+                  ? t("profile.noPublicLooks")
+                  : t("profile.noPublicItems")}
+              </p>
+            </div>
           </div>
         ) : (
-          <div className="profileGallery__grid">
+          <div className="profileGallery__grid" ref={gridRef}>
             {(visibleElements as ProfileElement[]).map((element) => (
               <ElementCard
                 key={`${tab}-${element.id}`}
@@ -503,6 +538,7 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 canLike={canLike}
               />
             ))}
+            <GalleryPlaceholders count={placeholderCount} variant="element" />
           </div>
         )}
         {pagination && (

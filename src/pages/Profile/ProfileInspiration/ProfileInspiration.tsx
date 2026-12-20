@@ -47,6 +47,8 @@ interface ProfileInspirationProps {
 
 // Latest inspirations sent by visitors shown on one's own profile
 const RECEIVED_SHOWN = 4;
+// None received yet: empty frames show where they will appear
+const RECEIVED_PLACEHOLDERS_WHEN_EMPTY = 2;
 const TEXT_MAX_LENGTH = 280;
 const NO_LINK: LinkedSelection = { items: [], looks: [] };
 
@@ -75,6 +77,20 @@ const ReceivedThumb: React.FC<{ inspiration: Inspiration }> = ({
     </Link>
   );
 };
+
+/** Empty, decorative frames that pad the thumbnails */
+const ThumbPlaceholders: React.FC<{ count: number }> = ({ count }) => (
+  <>
+    {Array.from({ length: count }, (_, index) => (
+      <span
+        key={index}
+        className="profileInspiration__thumb profileInspiration__thumb--placeholder"
+        aria-hidden="true"
+        data-testid="received-inspiration-placeholder"
+      />
+    ))}
+  </>
+);
 
 /** On one's own profile: the latest inspirations visitors sent */
 const ReceivedInspirations: React.FC = () => {
@@ -107,15 +123,24 @@ const ReceivedInspirations: React.FC = () => {
   }
   if (received.length === 0) {
     return (
-      <p className="profileInspiration__empty">{t("profile.noInspirations")}</p>
+      <>
+        <div className="profileInspiration__received">
+          <ThumbPlaceholders count={RECEIVED_PLACEHOLDERS_WHEN_EMPTY} />
+        </div>
+        <p className="profileInspiration__empty">
+          {t("profile.noInspirations")}
+        </p>
+      </>
     );
   }
+  const shown = received.slice(0, RECEIVED_SHOWN);
   return (
     <>
       <div className="profileInspiration__received">
-        {received.slice(0, RECEIVED_SHOWN).map((inspiration) => (
+        {shown.map((inspiration) => (
           <ReceivedThumb key={inspiration.id} inspiration={inspiration} />
         ))}
+        <ThumbPlaceholders count={RECEIVED_SHOWN - shown.length} />
       </div>
       <Link to={MOODBOARD_PATH} className="profileInspiration__seeAll">
         {t("profile.seeMoodboard", { count: received.length })}

@@ -143,6 +143,13 @@
       height: 100%;
       object-fit: cover;
     }
+
+    // Static and empty: pads the thumbnails, nothing is loading
+    &--placeholder {
+      border: 1px dashed @items-border;
+      background: @items-skeleton;
+      opacity: 0.6;
+    }
   }
 
   &__seeAll {

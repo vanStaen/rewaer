@@ -32,6 +32,11 @@ import {
 import { profileStore as profileStoreModule } from "../../stores/profileStore/profileStore";
 import { userStore as userStoreModule } from "../../stores/userStore/userStore.js";
 
+// Columns the gallery grid shows: null when not measured, as in jsdom
+let mockColumns: number | null = null;
+jest.mock("./ProfileGallery/useColumnCount", () => ({
+  useColumnCount: () => [() => undefined, mockColumns],
+}));
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -158,6 +163,7 @@ const renderProfile = (path = "/user/jdoe") =>
 describe("Profile page", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockColumns = null;
     profileStore.id = 2;
     userStore.blockedUsers = [];
     userStore.friends = [];
@@ -592,6 +598,10 @@ describe("Profile page", () => {
     expect(await screen.findAllByTestId("received-inspiration")).toHaveLength(
       1,
     );
+    // Empty frames fill the four thumbnails
+    expect(
+      screen.getAllByTestId("received-inspiration-placeholder"),
+    ).toHaveLength(3);
     expect(screen.getByText("profile.seeMoodboard")).toHaveAttribute(
       "href",
       "/moodboard",
@@ -686,6 +696,68 @@ describe("Profile page", () => {
     expect(
       await screen.findByText("profile.noPublicInspirations"),
     ).toBeInTheDocument();
+    expect(screen.getAllByTestId("gallery-placeholder")).toHaveLength(3);
+  });
+
+  it("fills a short gallery with placeholders up to one row", () => {
+    renderProfile();
+    expect(screen.getAllByTestId("profileCard")).toHaveLength(1);
+    const placeholders = screen.getAllByTestId("gallery-placeholder");
+    expect(placeholders).toHaveLength(3);
+    placeholders.forEach((placeholder) =>
+      expect(placeholder).toHaveAttribute("aria-hidden", "true"),
+    );
+  });
+
+  it("shows placeholders under the message when there are no looks", () => {
+    profileStore.looks = [];
+    profileStore.looksCount = 0;
+    renderProfile();
+    expect(screen.getByText("profile.noPublicLooks")).toBeInTheDocument();
+    expect(screen.queryByTestId("profileCard")).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("gallery-placeholder")).toHaveLength(4);
+  });
+
+  it("fills only the columns a narrow screen shows", () => {
+    mockColumns = 2;
+    renderProfile();
+    expect(screen.getAllByTestId("gallery-placeholder")).toHaveLength(1);
+  });
+
+  it("shows no placeholders when the inspirations fill the columns shown", async () => {
+    mockColumns = 2;
+    (fetchUserMoodboard as jest.Mock).mockResolvedValue(
+      ["5", "6"].map((id) => ({
+        id,
+        private: false,
+        source: "mine",
+        uploaderId: "2",
+        uploader: { id: "2", userName: "jdoe" },
+        mediaId: `2/${id}`,
+        text: `Inspiration ${id}`,
+        linkedItems: [],
+        linkedLooks: [],
+        createdAt: Date.UTC(2026, 5, 1),
+      })),
+    );
+    renderProfile();
+    const tab = screen.getByRole("tab", { name: /profile.moodboard/ });
+    await waitFor(() => expect(tab).toHaveTextContent("2"));
+    fireEvent.click(tab);
+    expect(screen.getByText("Inspiration 5")).toBeInTheDocument();
+    expect(screen.queryByTestId("gallery-placeholder")).not.toBeInTheDocument();
+  });
+
+  it("shows no placeholders when the gallery fills a row", () => {
+    profileStore.looks = Array.from({ length: 4 }, (_, index) => ({
+      id: 100 + index,
+      title: `Look ${index + 1}`,
+      mediaId: null,
+      likes: [],
+    }));
+    profileStore.looksCount = 4;
+    renderProfile();
+    expect(screen.queryByTestId("gallery-placeholder")).not.toBeInTheDocument();
   });
 
   it("does not link looks of other users", () => {
