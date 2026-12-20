@@ -1,7 +1,8 @@
 import React from "react";
 import { Button, Modal, Typography } from "antd";
 import { observer } from "mobx-react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import { userStore, WARDROBE_CHOSEN } from "@stores/userStore/userStore.js";
 import { updateGender, updateSettings } from "@stores/userStore/userApi";
@@ -70,7 +71,20 @@ export const WardrobePrompt: React.FC = observer(() => {
         ))}
       </div>
       <Typography.Text type="secondary" className="wardrobePrompt__notice">
-        {t("profile.wardrobePromptNotice")}
+        <Trans
+          i18nKey="profile.wardrobePromptNotice"
+          components={{
+            // Opens the settings on the wardrobe, highlighted: the prompt
+            // closes, keeping the current wardrobe
+            settingsLink: (
+              <Link
+                className="wardrobePrompt__settingsLink"
+                to="/editsettings#wardrobe"
+                onClick={() => chooseWardrobe(null)}
+              />
+            ),
+          }}
+        />
       </Typography.Text>
     </Modal>
   );

@@ -192,7 +192,7 @@
     "tooltipNB": "Will show all categories",
     "wardrobePromptTitle": "Welcome! Which wardrobe suits you?",
     "wardrobePromptText": "Rewaer offers the clothing categories that match your choice. Non-binary shows all categories.",
-    "wardrobePromptNotice": "You can change this at any time in your settings.",
+    "wardrobePromptNotice": "You can change this at any time in your <settingsLink>settings</settingsLink>.",
     "accountSettings": "User account",
     "dangerZone": "Danger Zone",
     "triggerPasswordReset": "To trigger a password reset",

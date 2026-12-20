@@ -192,7 +192,7 @@
     "tooltipNB": "Alle Waregruppen werden angezeigt",
     "wardrobePromptTitle": "Willkommen! Welche Garderobe passt zu dir?",
     "wardrobePromptText": "Rewaer bietet dir die Kleidungskategorien an, die zu deiner Wahl passen. Nicht-binär zeigt alle Kategorien.",
-    "wardrobePromptNotice": "Du kannst das jederzeit in deinen Einstellungen ändern.",
+    "wardrobePromptNotice": "Du kannst das jederzeit in deinen <settingsLink>Einstellungen</settingsLink> ändern.",
     "accountSettings": "Nutzerseinstellungen",
     "dangerZone": "Gefahrenzone",
     "triggerPasswordReset": "Um der Passwort zu ändern",

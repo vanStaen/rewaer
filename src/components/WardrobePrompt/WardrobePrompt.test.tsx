@@ -1,13 +1,28 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render as rtlRender, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 import { WardrobePrompt } from "./WardrobePrompt";
 import { userStore } from "@stores/userStore/userStore.js";
 import { updateGender, updateSettings } from "@stores/userStore/userApi";
 
-jest.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+jest.mock("react-i18next", () => {
+  const { cloneElement } = jest.requireActual("react");
+  return {
+    useTranslation: () => ({ t: (key: string) => key }),
+    // The link, with the key as its text
+    Trans: ({
+      i18nKey,
+      components,
+    }: {
+      i18nKey: string;
+      components: { settingsLink: React.ReactElement };
+    }) => cloneElement(components.settingsLink, {}, i18nKey),
+  };
+});
+
+const render = (ui: React.ReactElement) =>
+  rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 jest.mock("mobx-react", () => ({
   observer: (component: unknown) => component,
@@ -40,8 +55,8 @@ describe("WardrobePrompt", () => {
     render(<WardrobePrompt />);
     expect(screen.getByText("profile.wardrobePromptTitle")).toBeInTheDocument();
     expect(
-      screen.getByText("profile.wardrobePromptNotice"),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "profile.wardrobePromptNotice" }),
+    ).toHaveAttribute("href", "/editsettings#wardrobe");
     ["profile.male", "profile.female", "profile.nonbinary"].forEach((label) =>
       expect(screen.getByRole("button", { name: label })).toBeInTheDocument(),
     );
@@ -73,5 +88,18 @@ describe("WardrobePrompt", () => {
     store.profilSettings = { displayArchived: true };
     render(<WardrobePrompt />);
     expect(screen.queryByText("profile.wardrobePromptTitle")).toBeNull();
+  });
+
+  it("closes, keeping the current wardrobe, when the settings link is followed", () => {
+    store.profilSettings = { wardrobeChosen: false };
+    render(<WardrobePrompt />);
+    fireEvent.click(
+      screen.getByRole("link", { name: "profile.wardrobePromptNotice" }),
+    );
+    expect(updateGender).not.toHaveBeenCalled();
+    expect(updateSettings).toHaveBeenCalledWith(
+      { a: true },
+      { wardrobeChosen: true },
+    );
   });
 });

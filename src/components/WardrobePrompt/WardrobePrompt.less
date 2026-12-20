@@ -1,3 +1,5 @@
+@import url("../../pages/Items/itemsTokens.less");
+
 .wardrobePrompt {
   &__options {
     display: flex;
@@ -13,5 +15,17 @@
   &__notice {
     display: block;
     font-size: 12px;
+  }
+
+  // Same look as the other links to the settings (profile hints). Within
+  // the notice, to win over the link color of antd's Typography
+  &__notice &__settingsLink {
+    color: @items-accent;
+    text-decoration: underline;
+
+    &:hover,
+    &:focus-visible {
+      color: @items-accent-hover;
+    }
   }
 }
