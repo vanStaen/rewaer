@@ -1,6 +1,5 @@
 import { escapeHtml } from "./emailSettings.js";
 import { MAIN_DOMAIN } from "./emailTemplates.js";
-import { LEGAL_OPERATOR } from "./legalOperator.js";
 
 // Without an account (e.g. the address of the team), the settings of the
 // app, behind the login
@@ -13,23 +12,24 @@ const link = (href, text) =>
 
 const SEPARATOR = "&nbsp;·&nbsp;";
 
-// Who sends the email (§ 5 DDG) and the links to the legal texts: in the
-// code, so that editing the layout template can't take it out
-const { name, street, city, country, email } = LEGAL_OPERATOR;
+const CONTACT_EMAIL = `info@${MAIN_DOMAIN}`;
+
+// What Rewaer is, and the links to the legal texts (the Impressum names who
+// runs it): in the code, so that editing the layout template can't take it out
 const legalLine = [
-  escapeHtml(`Rewaer · ${name} · ${street}, ${city}, ${country}`),
+  "Rewaer: your wardrobe, looks and inspirations in one place, to dress with what you already own.",
   [
     link(`https://${MAIN_DOMAIN}/impressum`, "Impressum"),
     link(`https://${MAIN_DOMAIN}/privacy`, "Privacy policy"),
     link(`https://${MAIN_DOMAIN}/terms`, "Terms of service"),
-    link(`mailto:${email}`, email),
+    link(`mailto:${CONTACT_EMAIL}`, CONTACT_EMAIL),
   ].join(SEPARATOR),
 ].join("<br/>");
 
 /**
  * The footer of every email: small and quiet, with the link to unsubscribe
  * and manage the email preferences of the account, without logging in, and
- * the legal line (sender and legal texts).
+ * a short description of Rewaer with the links to the legal texts.
  */
 export const emailFooter = (preferencesLink) => {
   const href = preferencesLink || FALLBACK_LINK;

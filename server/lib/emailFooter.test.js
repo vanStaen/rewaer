@@ -17,10 +17,11 @@ describe("emailFooter", () => {
     );
   });
 
-  it("names the sender and links to the legal texts", () => {
+  it("describes Rewaer and links to the legal texts", () => {
     const footer = emailFooter(null);
-    expect(footer).toContain("Clément van Staen");
-    expect(footer).toContain("Wildensteiner Str. 7, 10318 Berlin");
+    expect(footer).toContain("Rewaer: your wardrobe");
+    expect(footer).not.toContain("Clément van Staen");
+    expect(footer).not.toContain("Wildensteiner");
     expect(footer).toContain('href="https://rewaer.com/impressum"');
     expect(footer).toContain('href="https://rewaer.com/privacy"');
     expect(footer).toContain('href="https://rewaer.com/terms"');
