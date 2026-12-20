@@ -27,6 +27,7 @@ jest.mock("../../api/service/moderationService.js", () => ({
 }));
 
 const { canGetPicture } = require("../../lib/pictureAccess.js");
+const { HttpError } = require("../../lib/httpError.js");
 const { uploadFileToS3 } = require("../../lib/S3/uploadFileToS3.js");
 const { deleteFileFromS3 } = require("../../lib/S3/deleteFileFromS3.js");
 const { router } = require("./uploadController.js");
@@ -115,6 +116,84 @@ describe("POST /upload", () => {
     });
     expect(res.status).toBe(401);
     expect(uploadFileToS3).not.toHaveBeenCalled();
+  });
+
+  const upload = (form) =>
+    fetch(`${baseUrl}/upload`, {
+      method: "POST",
+      headers: { "x-user": "9" },
+      body: form,
+    });
+
+  const pictureForm = (bytes = 1) => {
+    const form = new FormData();
+    form.append("bucket", "items");
+    form.append(
+      "file",
+      new Blob([new Uint8Array(bytes)], { type: "image/png" }),
+      "a.png",
+    );
+    return form;
+  };
+
+  it("stores the picture and answers its path", async () => {
+    const res = await upload(pictureForm());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ path: "9/new" });
+    expect(uploadFileToS3).toHaveBeenCalledWith(
+      expect.objectContaining({ originalname: "a.png" }),
+      "items",
+      9,
+    );
+  });
+
+  it("tells a picture larger than 10 MB apart, as JSON", async () => {
+    const res = await upload(pictureForm(10 * 1024 * 1024 + 1));
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({
+      error: "The picture is larger than 10 MB",
+      code: "fileTooLarge",
+    });
+    expect(uploadFileToS3).not.toHaveBeenCalled();
+  });
+
+  it("tells a request without a picture apart", async () => {
+    const form = new FormData();
+    form.append("bucket", "items");
+    const res = await upload(form);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ code: "noFile" });
+    expect(uploadFileToS3).not.toHaveBeenCalled();
+  });
+
+  it("answers with the reason the storage gave", async () => {
+    uploadFileToS3.mockRejectedValueOnce(
+      new HttpError(
+        415,
+        "This file could not be read as a picture",
+        "unsupportedFormat",
+      ),
+    );
+    const res = await upload(pictureForm());
+    expect(res.status).toBe(415);
+    expect(await res.json()).toEqual({
+      error: "This file could not be read as a picture",
+      code: "unsupportedFormat",
+    });
+  });
+
+  it("hides the details of a storage failure but keeps its code", async () => {
+    uploadFileToS3.mockRejectedValueOnce(
+      new HttpError(503, "S3 secret details", "storageFailed"),
+    );
+    const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
+    const res = await upload(pictureForm());
+    consoleErrorSpy.mockRestore();
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({
+      error: "Server error",
+      code: "storageFailed",
+    });
   });
 });
 

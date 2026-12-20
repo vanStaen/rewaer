@@ -12,8 +12,9 @@ import { HttpError, sendError } from "../../lib/httpError.js";
 import requireAuth from "../../middleware/requireAuth.js";
 const router = Router();
 
-// Limits size of 10MB
-const sizeLimits = { fileSize: 1024 * 1024 * 10 }; // Max 10MB
+// Largest picture accepted: 10 MB (same limit in src/helpers/picture)
+const MAX_FILE_SIZE_IN_MB = 10;
+const sizeLimits = { fileSize: 1024 * 1024 * MAX_FILE_SIZE_IN_MB };
 
 // Pictures are expected as JPG, PNG or WebP
 const IMAGE_MIMETYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -28,6 +29,36 @@ const fileFilter = (req, file, callback) => {
 
 const storage = memoryStorage();
 const upload = multer({ storage, limits: sizeLimits, fileFilter });
+
+/**
+ * Reads the "file" field with multer, and answers its failures (file too
+ * large, broken form) with a JSON error and a code, rather than leaving them
+ * to the default HTML error page of Express.
+ */
+const readFile = (req, res, next) => {
+  upload.single("file")(req, res, (err) => {
+    if (!err) {
+      return next();
+    }
+    if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+      return sendError(
+        res,
+        new HttpError(
+          413,
+          `The picture is larger than ${MAX_FILE_SIZE_IN_MB} MB`,
+          "fileTooLarge",
+        ),
+      );
+    }
+    if (err instanceof multer.MulterError) {
+      return sendError(
+        res,
+        new HttpError(400, "The picture was not received", "noFile"),
+      );
+    }
+    return sendError(res, err);
+  });
+};
 
 // A short-lived link to a picture, for whoever may see a record that uses
 // it (see pictureAccess.js): visitors get the pictures of public records
@@ -49,14 +80,15 @@ router.post("/url/", async (req, res) => {
 
 // POST single file object to s3 (logged-in users only, checked before the
 // file is read)
-router.post("/", requireAuth, upload.single("file"), async (req, res) => {
+router.post("/", requireAuth, readFile, async (req, res) => {
   try {
-    const path = await uploadFileToS3(req.file, req.body.bucket, req.userId);
+    if (!req.file?.buffer?.length) {
+      throw new HttpError(400, "The picture was not received", "noFile");
+    }
+    const path = await uploadFileToS3(req.file, req.body?.bucket, req.userId);
     return res.send({ path });
   } catch (err) {
-    res.status(400).json({
-      error: `${err}`,
-    });
+    sendError(res, err);
   }
 });
 

@@ -955,6 +955,13 @@
     "unknown": {
       "title": "Etwas ist schiefgelaufen",
       "description": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut."
+    },
+    "codes": {
+      "fileTooLarge": "Das Bild ist größer als 10 MB. Bitte wähle ein kleineres.",
+      "unsupportedFormat": "Diese Datei konnte nicht als Bild gelesen werden. Bitte verwende ein JPG-, PNG- oder WebP-Bild.",
+      "noFile": "Das Bild ist nicht angekommen. Bitte versuche es erneut.",
+      "invalidBucket": "Dieses Bild kann hier nicht hochgeladen werden.",
+      "storageFailed": "Das Bild konnte bei uns nicht gespeichert werden. Bitte versuche es gleich noch einmal."
     }
   },
   "notFound": {

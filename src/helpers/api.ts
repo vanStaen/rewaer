@@ -151,16 +151,23 @@ export const isOk = (response: Response): boolean =>
   response.status === 200 || response.status === 201;
 
 /**
- * Builds the ApiError of a response that is not OK, with the message the
- * server sent (`{ error }`) when there is one.
+ * Builds the ApiError of a response that is not OK, with the message
+ * (`{ error }`) and the code of the reason (`{ code }`) the server sent, when
+ * there are some.
  */
-const apiErrorFromResponse = async (response: Response): Promise<ApiError> => {
+export const apiErrorFromResponse = async (
+  response: Response,
+): Promise<ApiError> => {
   const fallback = apiErrorFromStatus(response.status);
   try {
     const body = await response.json();
-    if (typeof body?.error === "string" && body.error) {
-      return new ApiError(fallback.kind, body.error, response.status);
-    }
+    const message =
+      typeof body?.error === "string" && body.error
+        ? body.error
+        : fallback.message;
+    const code =
+      typeof body?.code === "string" && body.code ? body.code : undefined;
+    return new ApiError(fallback.kind, message, response.status, code);
   } catch {
     // No JSON body: keep the message matching the status
   }

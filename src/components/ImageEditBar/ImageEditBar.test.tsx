@@ -2,6 +2,8 @@ import React from "react";
 import { render, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
+import { ApiError } from "@helpers/errors";
+
 import { ImageEditBar } from "./ImageEditBar";
 import {
   pictureRotate,
@@ -539,9 +541,11 @@ describe("ImageEditBar", () => {
       consoleErrorSpy.mockRestore();
     });
 
-    it("should not save the element when the upload returns no path", async () => {
+    it("should not save the element when the upload fails", async () => {
       const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
-      (postPicture as jest.Mock).mockResolvedValue({ error: "Wrong format" });
+      (postPicture as jest.Mock).mockRejectedValue(
+        new ApiError("unknown", "Wrong format", 415, "unsupportedFormat"),
+      );
 
       const { container } = render(
         <ImageEditBar page="looks" selectedElement={mockLookElement} />,

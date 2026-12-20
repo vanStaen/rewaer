@@ -16,12 +16,23 @@ export type ErrorKind =
 export class ApiError extends Error {
   kind: ErrorKind;
   status?: number;
+  /**
+   * Precise reason of the failure sent by the server (`{ code }`, e.g.
+   * "fileTooLarge"); its text is `errors.codes.<code>` in lib/languages.
+   */
+  code?: string;
 
-  constructor(kind: ErrorKind, message?: string, status?: number) {
+  constructor(
+    kind: ErrorKind,
+    message?: string,
+    status?: number,
+    code?: string,
+  ) {
     super(message ?? DEFAULT_MESSAGES[kind]);
     this.name = "ApiError";
     this.kind = kind;
     this.status = status;
+    if (code) this.code = code;
   }
 }
 
@@ -103,3 +114,6 @@ export const errorTranslationKeys = (kind: ErrorKind) => ({
   title: `errors.${kind}.title`,
   description: `errors.${kind}.description`,
 });
+
+/** Translation key (see lib/languages) of the precise reason of an error. */
+export const errorCodeTranslationKey = (code: string) => `errors.codes.${code}`;

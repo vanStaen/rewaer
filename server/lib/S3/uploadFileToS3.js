@@ -1,6 +1,7 @@
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { v4 as uuid } from "uuid";
 import { getBucketId } from "./getBuketId.js";
+import { HttpError } from "../httpError.js";
 
 import {
   resizeImageFromBuffer,
@@ -19,15 +20,38 @@ const s3 = new S3Client({
   },
 });
 
+/**
+ * Stores an uploaded picture (without its metadata) and, but in the bugs
+ * bucket, its medium, thumbnail and blurred versions. Returns the path of
+ * the original. Throws an HttpError whose code says why it failed:
+ * "invalidBucket", "unsupportedFormat" (not a picture sharp can read) or
+ * "storageFailed" (S3 or resizing failed).
+ */
 export const uploadFileToS3 = async (file, bucket, userId) => {
   const key = uuid();
   const path = `${userId}/${key}`;
-  const s3BucketId = getBucketId(bucket);
+  let s3BucketId;
+  try {
+    s3BucketId = getBucketId(bucket);
+  } catch {
+    throw new HttpError(400, "Unknown bucket", "invalidBucket");
+  }
+
+  // Never store the location or camera data of the picture (see the
+  // privacy policy): the original can be opened by other users
+  let original;
+  try {
+    original = await stripImageMetadata(file.buffer);
+  } catch (err) {
+    console.error("uploadFileToS3: the picture could not be read:", err);
+    throw new HttpError(
+      415,
+      "This file could not be read as a picture",
+      "unsupportedFormat",
+    );
+  }
 
   try {
-    // Never store the location or camera data of the picture (see the
-    // privacy policy): the original can be opened by other users
-    const original = await stripImageMetadata(file.buffer);
     const putObjectOriginal = new PutObjectCommand({
       Bucket: s3BucketId,
       Key: path,
@@ -45,7 +69,10 @@ export const uploadFileToS3 = async (file, bucket, userId) => {
         original.buffer,
         MEDIUM_SIZE_IN_PX,
       );
-      const fileBlur = await blurImage(fileThumb, 10);
+      const fileBlur = fileThumb && (await blurImage(fileThumb, 10));
+      if (!fileThumb || !fileMedium || !fileBlur) {
+        throw new Error("The resized versions could not be made");
+      }
 
       const putObjectMedium = new PutObjectCommand({
         Bucket: s3BucketId,
@@ -70,7 +97,12 @@ export const uploadFileToS3 = async (file, bucket, userId) => {
       await s3.send(putObjectBlur);
     }
     return path;
-  } catch (e) {
-    return e;
+  } catch (err) {
+    console.error("uploadFileToS3: the picture could not be stored:", err);
+    throw new HttpError(
+      503,
+      "The picture could not be stored",
+      "storageFailed",
+    );
   }
 };

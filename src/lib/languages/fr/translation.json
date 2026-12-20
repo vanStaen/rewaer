@@ -959,6 +959,13 @@
     "unknown": {
       "title": "Une erreur est survenue",
       "description": "Une erreur inattendue s'est produite. Veuillez réessayer."
+    },
+    "codes": {
+      "fileTooLarge": "L'image dépasse 10 Mo. Veuillez en choisir une plus petite.",
+      "unsupportedFormat": "Ce fichier n'a pas pu être lu comme une image. Veuillez utiliser une image JPG, PNG ou WebP.",
+      "noFile": "L'image n'a pas été reçue. Veuillez réessayer.",
+      "invalidBucket": "Cette image ne peut pas être envoyée ici.",
+      "storageFailed": "L'image n'a pas pu être enregistrée de notre côté. Veuillez réessayer dans un instant."
     }
   },
   "notFound": {

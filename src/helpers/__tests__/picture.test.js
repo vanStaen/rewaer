@@ -137,6 +137,7 @@ describe("Picture helpers", () => {
       const mockResponse = { path: "/uploads/image.jpg" };
 
       fetch.mockResolvedValueOnce({
+        status: 200,
         json: jest.fn().mockResolvedValueOnce(mockResponse),
       });
 
@@ -158,6 +159,7 @@ describe("Picture helpers", () => {
         type: "image/jpeg",
       });
       fetch.mockResolvedValueOnce({
+        status: 200,
         json: jest.fn().mockResolvedValueOnce({ path: "1/uuid" }),
       });
 
@@ -176,6 +178,7 @@ describe("Picture helpers", () => {
       const expectedPath = { path: "/user/avatar/test.jpg" };
 
       fetch.mockResolvedValueOnce({
+        status: 200,
         json: jest.fn().mockResolvedValueOnce(expectedPath),
       });
 
@@ -195,9 +198,50 @@ describe("Picture helpers", () => {
       );
     });
 
+    it("rejects with the reason the server gave when the upload is refused", async () => {
+      const mockFile = new File(["test"], "test.heic");
+      fetch.mockResolvedValueOnce({
+        status: 415,
+        json: jest.fn().mockResolvedValueOnce({
+          error: "This file could not be read as a picture",
+          code: "unsupportedFormat",
+        }),
+      });
+
+      await expect(postPicture(mockFile, "items")).rejects.toMatchObject({
+        name: "ApiError",
+        status: 415,
+        code: "unsupportedFormat",
+        message: "This file could not be read as a picture",
+      });
+    });
+
+    it("rejects when the server answers without a path", async () => {
+      const mockFile = new File(["test"], "test.jpg");
+      fetch.mockResolvedValueOnce({
+        status: 200,
+        json: jest.fn().mockResolvedValueOnce({ path: {} }),
+      });
+
+      await expect(postPicture(mockFile, "items")).rejects.toMatchObject({
+        code: "storageFailed",
+      });
+    });
+
+    it("refuses a picture larger than 10 MB without sending it", async () => {
+      const bigFile = new File(["x"], "big.jpg", { type: "image/jpeg" });
+      Object.defineProperty(bigFile, "size", { value: 10 * 1024 * 1024 + 1 });
+
+      await expect(postPicture(bigFile, "items")).rejects.toMatchObject({
+        code: "fileTooLarge",
+      });
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
     it("should use correct endpoint", async () => {
       const mockFile = new File(["test"], "test.jpg");
       fetch.mockResolvedValueOnce({
+        status: 200,
         json: jest.fn().mockResolvedValueOnce({ path: "/test.jpg" }),
       });
 

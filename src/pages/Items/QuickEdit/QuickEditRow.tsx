@@ -88,9 +88,6 @@ const QuickEditThumbnail: React.FC<QuickEditThumbnailProps> = ({
     setIsUploading(true);
     try {
       const response = await postPicture(file, "items");
-      if (!response?.path) {
-        throw new Error(response?.error ?? t("main.uploadFail"));
-      }
       if (await onPictureChange(response.path)) {
         notification.success({
           message: t("quickEdit.pictureUpdated"),

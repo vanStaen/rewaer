@@ -1,16 +1,30 @@
 import { notification } from "antd";
 import i18n from "i18next";
 
-import { errorTranslationKeys, toApiError } from "./errors";
+import {
+  errorCodeTranslationKey,
+  errorTranslationKeys,
+  toApiError,
+} from "./errors";
 
 type NotificationApi = Pick<typeof notification, "error">;
 
-/** Title and text telling the user why something failed. */
+/**
+ * Title and text telling the user why something failed. `reason` is the
+ * text of the precise reason the server gave (e.g. "The picture is larger
+ * than 10 MB"), when it gave a known one.
+ */
 export const getErrorMessages = (
   error: unknown,
-): { title: string; description: string } => {
-  const keys = errorTranslationKeys(toApiError(error).kind);
-  return { title: i18n.t(keys.title), description: i18n.t(keys.description) };
+): { title: string; description: string; reason?: string } => {
+  const apiError = toApiError(error);
+  const keys = errorTranslationKeys(apiError.kind);
+  const reasonKey = apiError.code && errorCodeTranslationKey(apiError.code);
+  return {
+    title: i18n.t(keys.title),
+    description: i18n.t(keys.description),
+    ...(reasonKey && i18n.exists(reasonKey) && { reason: i18n.t(reasonKey) }),
+  };
 };
 
 /**
@@ -25,10 +39,10 @@ export const notifyError = (
   context?: string,
   api: NotificationApi = notification,
 ): void => {
-  const { title, description } = getErrorMessages(error);
+  const { title, description, reason } = getErrorMessages(error);
   api.error({
     message: context ?? title,
-    description: context ? `${title}: ${description}` : description,
+    description: reason ?? (context ? `${title}: ${description}` : description),
     placement: "bottomRight",
   });
 };
