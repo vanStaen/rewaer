@@ -8,6 +8,9 @@ import { getFriendRequests } from "./getFriendRequests.js";
 import { updateSettings } from "./userApi.ts";
 import { getBlockedUsers } from "../../helpers/moderationApi.ts";
 
+/** Profile setting: false until a new user chose their wardrobe */
+export const WARDROBE_CHOSEN = "wardrobeChosen";
+
 export class UserStore {
   isLoading = true;
   error = null;
@@ -229,9 +232,15 @@ export class UserStore {
           userData.profilSettings === "{}" ||
           userData.emailSettings === "{}"
         ) {
+          // First login: the settings were never saved. The user is asked
+          // which wardrobe suits them (see WardrobePrompt)
+          const firstProfilSettings = {
+            ...defaultProfilSettings,
+            [WARDROBE_CHOSEN]: false,
+          };
           this.setEmailSettings(defaultEmailSettings);
-          this.setProfilSettings(defaultProfilSettings);
-          updateSettings(defaultEmailSettings, defaultProfilSettings);
+          this.setProfilSettings(firstProfilSettings);
+          updateSettings(defaultEmailSettings, firstProfilSettings);
         } else {
           this.setEmailSettings(JSON.parse(userData.emailSettings));
           this.setProfilSettings(JSON.parse(userData.profilSettings));

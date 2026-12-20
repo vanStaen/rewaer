@@ -82,6 +82,8 @@ export const DisplaySettings: React.FC = observer(() => {
   return (
     <DetailCard title={t("settings.display")}>
       <SettingRow
+        // Anchor of the link in the wardrobe prompt of the first login
+        id="wardrobe"
         icon={<SkinOutlined />}
         label={t("settings.wardrobe")}
         tooltip={t("settings.tooltips.wardrobe")}
