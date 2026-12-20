@@ -55,6 +55,7 @@ import {
   LOADING_SCREEN_WAITS_FOR_WORDMARK,
 } from "./lib/data/setup";
 import { LOCALES } from "./lib/data/locales";
+import { useIsStandalonePage } from "@hooks/useIsStandalonePage";
 
 import "./lib/i18n";
 
@@ -64,6 +65,12 @@ import "./style/customAntd.less";
 import "./style/touchAntd.less";
 import "./style/commun.less";
 import "./style/theme.less";
+
+// The menu bar and the footer: not on the pages that fill the screen on
+// their own (e.g. the email verification). Inside the router, for the route.
+const HiddenOnStandalonePage: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => (useIsStandalonePage() ? null : <>{children}</>);
 
 const App: React.FC = observer(() => {
   const { t, i18n } = useTranslation();
@@ -203,7 +210,11 @@ const App: React.FC = observer(() => {
           <div className="App">
             <MaintenanceBanner />
             <OfflineBanner />
-            {authStore.hasAccess && <MenuBar visitor={false} />}
+            {authStore.hasAccess && (
+              <HiddenOnStandalonePage>
+                <MenuBar visitor={false} />
+              </HiddenOnStandalonePage>
+            )}
             {/* The server didn't answer whether the user is logged in (e.g.
                 the app was opened offline): say so, instead of showing the
                 login form to a user who is logged in */}
@@ -274,7 +285,11 @@ const App: React.FC = observer(() => {
                 </Routes>
               </PageErrorBoundary>
             )}
-            {authStore.hasAccess && <Footer />}
+            {authStore.hasAccess && (
+              <HiddenOnStandalonePage>
+                <Footer />
+              </HiddenOnStandalonePage>
+            )}
           </div>
           <PushNotifications />
         </BrowserRouter>
