@@ -956,6 +956,13 @@
     "unknown": {
       "title": "Something went wrong",
       "description": "An unexpected error occurred. Please try again."
+    },
+    "codes": {
+      "fileTooLarge": "The picture is larger than 10 MB. Please choose a smaller one.",
+      "unsupportedFormat": "This file could not be read as a picture. Please use a JPG, PNG or WebP image.",
+      "noFile": "The picture was not received. Please try again.",
+      "invalidBucket": "This picture cannot be uploaded here.",
+      "storageFailed": "The picture could not be stored on our side. Please try again in a moment."
     }
   },
   "notFound": {

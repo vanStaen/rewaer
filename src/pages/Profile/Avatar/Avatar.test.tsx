@@ -79,7 +79,7 @@ describe("Avatar component", () => {
     expect(updateAvatar).toHaveBeenCalledWith("newAvatar.jpg");
   });
 
-  it("does not change the avatar when the upload returns no path", async () => {
+  it("does not change the avatar when the upload fails", async () => {
     const { postPicture } =
       await import("../../../helpers/picture/postPicture");
     const { updateAvatar } = await import("@stores/userStore/userApi");
@@ -90,7 +90,7 @@ describe("Avatar component", () => {
       await import("../../../stores/profileStore/profileStore");
     (userStore.userName as string | null) = "sameUser";
     (profileStore.userName as string | null) = "sameUser";
-    (postPicture as jest.Mock).mockResolvedValueOnce({ error: "Wrong format" });
+    (postPicture as jest.Mock).mockRejectedValueOnce(new Error("Wrong format"));
     (updateAvatar as jest.Mock).mockClear();
     const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
     render(<Avatar />);

@@ -33,12 +33,8 @@ export const PhotoPanel: React.FC<PhotoPanelProps> = ({
     if (!file) return;
     setIsUploading(true);
     try {
-      const res: any = await postPicture(file, "looks");
-      const mediaPath = res?.path;
-      if (!mediaPath || typeof mediaPath !== "string") {
-        throw new Error("Upload failed");
-      }
-      onUploaded(mediaPath);
+      const { path } = await postPicture(file, "looks");
+      onUploaded(path);
     } catch (err) {
       notifyError(err, t("main.uploadFail"));
       console.error(err);

@@ -9,6 +9,8 @@ import {
 import { MemoryRouter } from "react-router-dom";
 import { observable, runInAction } from "mobx";
 
+import { ApiError } from "@helpers/errors";
+
 import { QuickEdit } from "./QuickEdit";
 import { Item } from "@type/itemTypes";
 
@@ -342,7 +344,9 @@ describe("QuickEdit", () => {
   });
 
   it("keeps the picture when the upload fails", async () => {
-    mockPostPicture.mockResolvedValueOnce({ error: "too big" });
+    mockPostPicture.mockRejectedValueOnce(
+      new ApiError("unknown", "too big", 413, "fileTooLarge"),
+    );
     renderPage();
     const row = await screen.findByTestId("quick-edit-row-2");
     const input = await within(row).findByTestId("quick-edit-reupload");

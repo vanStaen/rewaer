@@ -44,10 +44,7 @@ export const usePendingPicture = (bucket: string) => {
     setMediaId("");
     setIsUploading(true);
     try {
-      const res: { path?: unknown } = await postPicture(file, bucket);
-      if (!res?.path || typeof res.path !== "string") {
-        throw new Error("Upload failed");
-      }
+      const res = await postPicture(file, bucket);
       if (upload !== uploadCountRef.current) {
         deletePicture(res.path, bucket);
         return;

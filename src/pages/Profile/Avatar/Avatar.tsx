@@ -39,11 +39,7 @@ export const Avatar: React.FC = observer(() => {
 
   const changeAvatarSubmitHandler = async (file: File) => {
     try {
-      const res = await postPicture(file, bucket);
-      const mediaId = res?.path;
-      if (!mediaId || typeof mediaId !== "string") {
-        throw new Error(res?.error ?? "Upload failed");
-      }
+      const { path: mediaId } = await postPicture(file, bucket);
       updateAvatar(mediaId)
         .then(() => {
           notification.success({
