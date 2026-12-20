@@ -189,6 +189,8 @@ describe("emailTemplateService admin", () => {
     // with the footer every email gets
     expect(preview.html).toContain('href="https://rewaer.com/impressum"');
     expect(preview.html).toContain(">Unsubscribe</a>");
+    // the wordmark inline: it shows even before the png is deployed
+    expect(preview.html).toContain('src="data:image/png;base64,');
   });
 
   it("previews a layout draft with a sample content", async () => {

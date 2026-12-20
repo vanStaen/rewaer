@@ -1,4 +1,10 @@
-import { buildEmail, emailFooter, withFooter } from "./emailFooter.js";
+import {
+  WORDMARK_URL,
+  buildEmail,
+  emailFooter,
+  getWordmarkDataUrl,
+  withFooter,
+} from "./emailFooter.js";
 
 describe("emailFooter", () => {
   it("links to the preferences page to unsubscribe", () => {
@@ -32,8 +38,22 @@ describe("emailFooter", () => {
     expect(footer).toContain('href="mailto:info@rewaer.com"');
   });
 
+  it("can show the wordmark from another source", () => {
+    const footer = emailFooter(null, {
+      wordmarkSrc: "data:image/png;base64,AA",
+    });
+    expect(footer).toContain('src="data:image/png;base64,AA"');
+    expect(footer).not.toContain(WORDMARK_URL);
+  });
+
   it("escapes the link", () => {
     expect(emailFooter('https://x/"><script>')).not.toContain("<script>");
+  });
+});
+
+describe("getWordmarkDataUrl", () => {
+  it("reads the png of the wordmark as a data url", () => {
+    expect(getWordmarkDataUrl()).toMatch(/^data:image\/png;base64,iVBOR/);
   });
 });
 

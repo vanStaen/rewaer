@@ -1,5 +1,9 @@
 import { Emailtemplate } from "../../models/Emailtemplate.js";
-import { emailFooter, withFooter } from "../../lib/emailFooter.js";
+import {
+  emailFooter,
+  getWordmarkDataUrl,
+  withFooter,
+} from "../../lib/emailFooter.js";
 import {
   EMAIL_TEMPLATES,
   MAIN_DOMAIN,
@@ -150,7 +154,8 @@ export const emailTemplateService = {
     checkKey(key);
     const template = draft ? validate(key, draft) : await getTemplate(key);
     const vars = withGlobals(sampleVariables(key));
-    const footer = emailFooter(null);
+    // The wordmark inline, so that it shows before the png is deployed
+    const footer = emailFooter(null, { wordmarkSrc: getWordmarkDataUrl() });
     if (key === "layout") {
       return {
         subject: "",
