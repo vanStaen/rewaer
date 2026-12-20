@@ -226,9 +226,32 @@ export interface ReportedUserSummary {
   lastReportAt: string;
 }
 
+/** The reports about one item, look or inspiration */
+export interface ReportedContentSummary {
+  /** "<type>-<id>" */
+  key: string;
+  type: "item" | "look" | "inspiration";
+  id: number;
+  author: ReportUser;
+  /** Its title or text, or the copy taken when it was reported */
+  text: string | null;
+  mediaId: string | null;
+  /** False once it was deleted, by the admin or its owner */
+  exists: boolean;
+  contentRemovedAt: string | null;
+  total: number;
+  open: number;
+  reporters: number;
+  reasons: Record<string, number>;
+  lastReportAt: string;
+  lastReportId: number;
+  lastOpenReportId: number | null;
+}
+
 export interface AdminReports {
   reports: AdminReport[];
   reportedUsers: ReportedUserSummary[];
+  reportedContent: ReportedContentSummary[];
   openCount: number;
 }
 

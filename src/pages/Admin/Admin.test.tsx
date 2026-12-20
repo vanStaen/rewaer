@@ -13,7 +13,12 @@ import { computeAdminStats } from "../../../server/lib/adminStats.js";
 jest.mock("./fetchAdminStats");
 jest.mock("./reports", () => ({
   fetchAdminReports: jest.fn(() =>
-    Promise.resolve({ reports: [], reportedUsers: [], openCount: 0 }),
+    Promise.resolve({
+      reports: [],
+      reportedUsers: [],
+      reportedContent: [],
+      openCount: 0,
+    }),
   ),
   setReportStatus: jest.fn(),
 }));
