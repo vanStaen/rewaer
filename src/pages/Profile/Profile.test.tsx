@@ -592,6 +592,10 @@ describe("Profile page", () => {
     expect(await screen.findAllByTestId("received-inspiration")).toHaveLength(
       1,
     );
+    // Empty frames fill the four thumbnails
+    expect(
+      screen.getAllByTestId("received-inspiration-placeholder"),
+    ).toHaveLength(3);
     expect(screen.getByText("profile.seeMoodboard")).toHaveAttribute(
       "href",
       "/moodboard",
@@ -686,6 +690,38 @@ describe("Profile page", () => {
     expect(
       await screen.findByText("profile.noPublicInspirations"),
     ).toBeInTheDocument();
+    expect(screen.getAllByTestId("gallery-placeholder")).toHaveLength(3);
+  });
+
+  it("fills a short gallery with placeholders up to one row", () => {
+    renderProfile();
+    expect(screen.getAllByTestId("profileCard")).toHaveLength(1);
+    const placeholders = screen.getAllByTestId("gallery-placeholder");
+    expect(placeholders).toHaveLength(3);
+    placeholders.forEach((placeholder) =>
+      expect(placeholder).toHaveAttribute("aria-hidden", "true"),
+    );
+  });
+
+  it("shows placeholders under the message when there are no looks", () => {
+    profileStore.looks = [];
+    profileStore.looksCount = 0;
+    renderProfile();
+    expect(screen.getByText("profile.noPublicLooks")).toBeInTheDocument();
+    expect(screen.queryByTestId("profileCard")).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("gallery-placeholder")).toHaveLength(4);
+  });
+
+  it("shows no placeholders when the gallery fills a row", () => {
+    profileStore.looks = Array.from({ length: 4 }, (_, index) => ({
+      id: 100 + index,
+      title: `Look ${index + 1}`,
+      mediaId: null,
+      likes: [],
+    }));
+    profileStore.looksCount = 4;
+    renderProfile();
+    expect(screen.queryByTestId("gallery-placeholder")).not.toBeInTheDocument();
   });
 
   it("does not link looks of other users", () => {

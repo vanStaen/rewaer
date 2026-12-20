@@ -36,6 +36,13 @@ import { useUserMoodboard } from "@pages/Moodboard/UserMoodboard/useUserMoodboar
 import { PublicInspirationViewer } from "@pages/Moodboard/UserMoodboard/PublicInspirationViewer";
 import { useViewerParam } from "@pages/Moodboard/InspirationViewer/useViewerParam";
 
+import {
+  GalleryPlaceholders,
+  MIN_ELEMENT_SLOTS,
+  MIN_INSPIRATION_SLOTS,
+  getPlaceholderCount,
+} from "./GalleryPlaceholders";
+
 import "@pages/Moodboard/Moodboard.less";
 import "./ProfileGallery.less";
 
@@ -440,9 +447,17 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
               fullPage={false}
             />
           ) : elements.length === 0 ? (
-            <div className="profileGallery__empty">
-              <BulbOutlined />
-              <p>{t("profile.noPublicInspirations")}</p>
+            <div className="profileGallery__emptyGallery">
+              <div className="moodboard__grid profileGallery__moodboard">
+                <GalleryPlaceholders
+                  count={MIN_INSPIRATION_SLOTS}
+                  variant="inspiration"
+                />
+              </div>
+              <div className="profileGallery__emptyMessage">
+                <BulbOutlined />
+                <p>{t("profile.noPublicInspirations")}</p>
+              </div>
             </div>
           ) : (
             <div
@@ -461,6 +476,10 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                   onOpen={viewer.open}
                 />
               ))}
+              <GalleryPlaceholders
+                count={getPlaceholderCount(total, MIN_INSPIRATION_SLOTS)}
+                variant="inspiration"
+              />
             </div>
           )
         ) : elementTab && pageError && isPageMissing ? (
@@ -477,13 +496,21 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
             <Spin />
           </div>
         ) : total === 0 ? (
-          <div className="profileGallery__empty">
-            {tab === "looks" ? <CameraOutlined /> : <SkinOutlined />}
-            <p>
-              {tab === "looks"
-                ? t("profile.noPublicLooks")
-                : t("profile.noPublicItems")}
-            </p>
+          <div className="profileGallery__emptyGallery">
+            <div className="profileGallery__grid">
+              <GalleryPlaceholders
+                count={MIN_ELEMENT_SLOTS}
+                variant="element"
+              />
+            </div>
+            <div className="profileGallery__emptyMessage">
+              {tab === "looks" ? <CameraOutlined /> : <SkinOutlined />}
+              <p>
+                {tab === "looks"
+                  ? t("profile.noPublicLooks")
+                  : t("profile.noPublicItems")}
+              </p>
+            </div>
           </div>
         ) : (
           <div className="profileGallery__grid">
@@ -503,6 +530,10 @@ export const ProfileGallery: React.FC<ProfileGalleryProps> = observer(
                 canLike={canLike}
               />
             ))}
+            <GalleryPlaceholders
+              count={getPlaceholderCount(total, MIN_ELEMENT_SLOTS)}
+              variant="element"
+            />
           </div>
         )}
         {pagination && (

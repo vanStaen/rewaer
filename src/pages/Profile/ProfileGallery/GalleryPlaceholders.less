@@ -1,0 +1,77 @@
+@import url("../../Items/itemsTokens.less");
+
+// Same shape as the gallery cards, but empty and static: they pad the
+// gallery and must not read as something still loading
+.galleryPlaceholder {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px dashed @items-border;
+  border-radius: @items-radius;
+  background: @items-surface;
+  pointer-events: none;
+  user-select: none;
+
+  // In the moodboard masonry, like the inspiration cards
+  &--inspiration {
+    break-inside: avoid;
+    margin-bottom: 24px;
+  }
+
+  &__picture {
+    width: 100%;
+    background: @items-skeleton;
+    opacity: 0.6;
+
+    &--element,
+    &--tall {
+      aspect-ratio: 3 / 4;
+    }
+
+    &--portrait {
+      aspect-ratio: 4 / 5;
+    }
+
+    &--square {
+      aspect-ratio: 1;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+  }
+
+  &__bar {
+    display: block;
+    width: 70%;
+    height: 10px;
+    border-radius: 5px;
+    background: @items-skeleton;
+    opacity: 0.6;
+
+    &--short {
+      width: 40%;
+    }
+  }
+}
+
+@media (width <= 540px) {
+  // Two columns: pad up to one row only (placeholders come after the cards)
+  .galleryPlaceholder--element:nth-child(n + 3) {
+    display: none;
+  }
+
+  .galleryPlaceholder {
+    &--inspiration {
+      margin-bottom: 12px;
+    }
+
+    &__body {
+      padding: 10px 12px 12px;
+    }
+  }
+}
