@@ -1464,7 +1464,7 @@
           "content": [
             "We use the following service providers as processors to run rewaer, with whom we have concluded agreements under Art. 28 GDPR:",
             [
-              "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, USA): hosting of the application and the database;",
+              "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, USA): hosting of the application and the database in data centres in Dublin, Ireland (EU);",
               "Amazon Web Services EMEA SARL (38 Avenue John F. Kennedy, L-1855 Luxembourg): storage of pictures and backups in data centres in Frankfurt am Main;",
               "Twilio Inc. / SendGrid (101 Spear Street, San Francisco, CA 94105, USA): sending emails."
             ],
