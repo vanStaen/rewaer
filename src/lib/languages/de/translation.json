@@ -1468,7 +1468,7 @@
           "content": [
             "Wir setzen für den Betrieb von rewaer folgende Dienstleister als Auftragsverarbeiter ein, mit denen wir Verträge nach Art. 28 DSGVO geschlossen haben:",
             [
-              "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, USA): Hosting der Anwendung und der Datenbank;",
+              "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, USA): Hosting der Anwendung und der Datenbank in Rechenzentren in Dublin, Irland (EU);",
               "Amazon Web Services EMEA SARL (38 Avenue John F. Kennedy, L-1855 Luxemburg): Speicherung von Bildern und Datensicherungen in Rechenzentren in Frankfurt am Main;",
               "Twilio Inc. / SendGrid (101 Spear Street, San Francisco, CA 94105, USA): Versand von E-Mails."
             ],

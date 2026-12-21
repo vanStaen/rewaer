@@ -1473,7 +1473,7 @@
           "content": [
             "Pour faire fonctionner rewaer, nous faisons appel aux sous-traitants suivants, avec lesquels nous avons conclu des contrats conformes à l’art. 28 du RGPD :",
             [
-              "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, États-Unis) : hébergement de l’application et de la base de données ;",
+              "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, États-Unis) : hébergement de l’application et de la base de données dans des centres de données à Dublin, Irlande (UE) ;",
               "Amazon Web Services EMEA SARL (38 Avenue John F. Kennedy, L-1855 Luxembourg) : stockage des images et des sauvegardes dans des centres de données à Francfort-sur-le-Main ;",
               "Twilio Inc. / SendGrid (101 Spear Street, San Francisco, CA 94105, États-Unis) : envoi des e-mails."
             ],
