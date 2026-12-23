@@ -38,7 +38,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
     key: "start",
     column: 0,
     icon: <RocketOutlined />,
-    questions: ["what", "install", "language", "theme"],
+    questions: ["what", "install", "language", "theme", "features"],
   },
   {
     key: "wardrobe",
@@ -64,7 +64,14 @@ export const FAQ_SECTIONS: FaqSection[] = [
     key: "privacy",
     column: 1,
     icon: <LockOutlined />,
-    questions: ["visibility", "hideProfile", "hideSearch", "block", "report"],
+    questions: [
+      "visibility",
+      "hideProfile",
+      "hideSearch",
+      "invisible",
+      "block",
+      "report",
+    ],
   },
   {
     key: "account",

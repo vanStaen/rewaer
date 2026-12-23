@@ -795,7 +795,11 @@
       "showPrivateToFriends": "Deine Freunde sehen auch deine privaten Looks und Items (in deinem Profil und auf deinen Looks- und Items-Seiten) sowie die privaten Inspirationen, die du selbst zu deinem Moodboard hinzugefügt hast. Alle anderen sehen weiterhin nur, was öffentlich ist.",
       "inspirationsFromFriendsOnly": "Andere Nutzer können dir über dein Profil Inspirationen (ein Bild oder einen Link) für dein Moodboard senden. Wenn diese Option aktiv ist, können das nur deine Freunde: Andere Nutzer sehen stattdessen einen Hinweis.",
       "looksFromFriendsOnly": "Andere Nutzer werden über dein Profil Looks für dich aus deinen Items zusammenstellen können. Wenn diese Option aktiv ist, können das nur deine Freunde: Andere Nutzer sehen stattdessen einen Hinweis.",
-      "profileLooksWithPictureOnly": "Wenn diese Option aktiv ist, werden Looks ohne eigenes Foto (zum Beispiel Looks, die nur aus deinen Items zusammengestellt sind und als Collage ihrer Bilder angezeigt werden) nicht mehr in deinem Profil und auf deiner öffentlichen Looks-Seite angezeigt. Sie erscheinen auch nicht mehr in der Liste der Looks, zu denen ein Item gehört, und zählen nicht zur Anzahl der Looks in deinem Profil. Das gilt für alle, die dein Profil besuchen, auch für dich. Die Looks werden nicht gelöscht: Du findest sie weiterhin alle unter deinen Looks. Deine Items sind nicht betroffen."
+      "profileLooksWithPictureOnly": "Wenn diese Option aktiv ist, werden Looks ohne eigenes Foto (zum Beispiel Looks, die nur aus deinen Items zusammengestellt sind und als Collage ihrer Bilder angezeigt werden) nicht mehr in deinem Profil und auf deiner öffentlichen Looks-Seite angezeigt. Sie erscheinen auch nicht mehr in der Liste der Looks, zu denen ein Item gehört, und zählen nicht zur Anzahl der Looks in deinem Profil. Das gilt für alle, die dein Profil besuchen, auch für dich. Die Looks werden nicht gelöscht: Du findest sie weiterhin alle unter deinen Looks. Deine Items sind nicht betroffen.",
+      "hideMoodboard": "Wenn diese Option deaktiviert ist, verschwindet das Moodboard aus dem Menü und aus deinem eigenen Profil, und du kannst keine Looks darauf speichern. Deine Inspirationen bleiben erhalten, und andere Nutzer können die öffentlichen je nach deinen Privatsphäre-Einstellungen weiterhin sehen.",
+      "hideAssistant": "Wenn diese Option deaktiviert ist, verschwindet der Assistent aus dem Menü.",
+      "hideProfile": "Wenn diese Option deaktiviert ist, verschwindet dein Profil aus dem Menü und du wirst überall unsichtbar (siehe Privatsphäre). Wenn du sie wieder aktivierst, wirst du nicht automatisch sichtbar: Das legst du in deinen Privatsphäre-Einstellungen fest.",
+      "invisibleEverywhere": "Personen, die nicht mit dir befreundet sind, finden dich, deine Looks und deine Items nicht über die Suche. Öffnen sie die Adresse deines Profils, sehen sie nur deinen Namen und deinen Avatar. Deine Freunde sehen dich weiterhin, aber nicht mehr deine privaten Looks und Items. Änderst du eine der Einstellungen darunter, wird diese deaktiviert."
     },
     "wardrobe": "Kleiderschrank",
     "theme": "Design",
@@ -813,7 +817,20 @@
     "noBlockedUsers": "Du hast niemanden blockiert. Du kannst einen Nutzer über sein Profil blockieren.",
     "deletedUser": "Gelöschtes Konto",
     "privacyLegal": "Datenschutz und Rechtliches",
-    "privacyLegalDescription": "Wie wir mit deinen Daten umgehen, die Nutzungsbedingungen und wer rewaer betreibt."
+    "privacyLegalDescription": "Wie wir mit deinen Daten umgehen, die Nutzungsbedingungen und wer rewaer betreibt.",
+    "features": "Funktionen",
+    "featuresDescription": "Blende Funktionen aus, die du nicht nutzt. Nichts wird gelöscht: Du kannst sie jederzeit wieder einblenden",
+    "hideProfileConfirm": "Profil ausblenden?",
+    "hideProfileConfirmText": "Ohne Profil wirst du auch überall unsichtbar: Deine Privatsphäre-Einstellungen werden auf die strengsten Werte gesetzt. Nur deine Freunde können dich noch finden und sehen, was du mit ihnen teilst.",
+    "hideProfileOk": "Profil ausblenden",
+    "invisibleEverywhere": "Mich überall unsichtbar machen",
+    "invisibleEverywhereDescription": "Ändert alle Privatsphäre-Einstellungen darunter auf einmal",
+    "invisibleConfirm": "Überall unsichtbar werden?",
+    "invisibleConfirmText": "Alle deine Privatsphäre-Einstellungen werden auf die strengsten Werte gesetzt. Personen, die nicht mit dir befreundet sind, finden dich, deine Looks und deine Items nicht mehr. Deine Freunde sehen dich weiterhin.",
+    "invisibleConfirmOk": "Unsichtbar machen",
+    "visibleConfirm": "Wieder sichtbar werden?",
+    "visibleConfirmText": "Alle deine Privatsphäre-Einstellungen werden auf den Stand zurückgesetzt, bevor du unsichtbar wurdest.",
+    "visibleConfirmOk": "Sichtbar machen"
   },
   "search": {
     "placeholder": "Nach Personen, Teilen oder Looks suchen",
@@ -1667,6 +1684,10 @@
         "theme": {
           "q": "Gibt es einen Dunkelmodus?",
           "a": "Ja. Wähle in deinen Einstellungen unter Anzeige Hell, Dunkel oder System. Mit System folgt Rewaer der Einstellung deines Computers oder Handys und wechselt automatisch, wenn sie sich ändert."
+        },
+        "features": {
+          "q": "Kann ich Funktionen ausblenden, die ich nicht nutze?",
+          "a": "Ja. In deinen Einstellungen kannst du unter Funktionen das Moodboard, den Assistenten und dein Profil ausblenden. Nichts wird gelöscht. Wenn du dein Profil ausblendest, wirst du auch überall unsichtbar."
         }
       },
       "wardrobe": {
@@ -1740,6 +1761,10 @@
         "report": {
           "q": "Wie melde ich einen Nutzer oder einen Beitrag?",
           "a": "Wähle Melden auf dem Profil, bei einem Look oder Teil, bei einer Inspiration oder einem Kommentar oder unter einer Nachricht, die du bekommen hast, und sag uns, warum. Deine Meldung ist vertraulich: Der gemeldete Nutzer erfährt nicht, wer sie geschickt hat. Wir prüfen jede Meldung innerhalb von 24 Stunden und können Inhalte entfernen oder das Konto sperren."
+        },
+        "invisible": {
+          "q": "Kann ich überall unsichtbar sein?",
+          "a": "Ja. Aktiviere in deinen Privatsphäre-Einstellungen „Mich überall unsichtbar machen“: Personen, die nicht mit dir befreundet sind, finden dich, deine Looks und deine Teile nicht mehr, und alle anderen Privatsphäre-Einstellungen werden auf die strengsten Werte gesetzt. Deine Freunde sehen dich weiterhin."
         }
       },
       "account": {

@@ -7,6 +7,7 @@ import {
   HIDE_ITEMS_FROM_SEARCH,
   HIDE_LOOKS_FROM_SEARCH,
   HIDE_PROFILE_TO_STRANGERS,
+  INVISIBLE_EVERYWHERE,
   usersHidingFrom,
 } from "../../lib/privateSharing.js";
 
@@ -113,8 +114,9 @@ const wordsOf = (searchText) => searchText.split(/\s+/).filter(Boolean);
  *   finds "ttlykke"), or
  * - every word of the search text matches one of their names ("clément
  *   staen" finds Clément van Staen).
+ * Users who are invisible everywhere are only found by their friends.
  */
-const searchUsers = (searchText, contains) => {
+const searchUsers = async (searchText, userId, contains) => {
   const pattern = toPattern(searchText, contains);
   const words = wordsOf(searchText);
   const compact = words.join("");
@@ -123,9 +125,11 @@ const searchUsers = (searchText, contains) => {
       [field]: { [Op.iLike]: toPattern(text, contains) },
     })),
   });
-  return User.findAll({
+  const hiddenUsers = await usersHidingFrom([INVISIBLE_EVERYWHERE], userId);
+  return await User.findAll({
     attributes: USER_ATTRIBUTES,
     where: {
+      ...(hiddenUsers.length ? { id: { [Op.notIn]: hiddenUsers } } : {}),
       archived: { [Op.not]: true },
       [Op.or]: [
         ...USER_NAME_FIELDS.map((field) => ({
@@ -184,10 +188,11 @@ const searchLooks = async (searchText, userId, contains) => {
 };
 
 export const searchService = {
-  searchUsersAll: (searchText) => searchUsers(searchText, true),
+  searchUsersAll: (searchText, userId) => searchUsers(searchText, userId, true),
   searchItemsAll: (searchText, userId) => searchItems(searchText, userId, true),
   searchLooksAll: (searchText, userId) => searchLooks(searchText, userId, true),
-  searchUsersStartingWith: (searchText) => searchUsers(searchText, false),
+  searchUsersStartingWith: (searchText, userId) =>
+    searchUsers(searchText, userId, false),
   searchItemsStartingWith: (searchText, userId) =>
     searchItems(searchText, userId, false),
   searchLooksStartingWith: (searchText, userId) =>

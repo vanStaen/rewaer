@@ -14,12 +14,12 @@ const search = (contains) => async (req, res) => {
   try {
     const [users, items, looks] = contains
       ? await Promise.all([
-          searchService.searchUsersAll(searchText),
+          searchService.searchUsersAll(searchText, req.userId),
           searchService.searchItemsAll(searchText, req.userId),
           searchService.searchLooksAll(searchText, req.userId),
         ])
       : await Promise.all([
-          searchService.searchUsersStartingWith(searchText),
+          searchService.searchUsersStartingWith(searchText, req.userId),
           searchService.searchItemsStartingWith(searchText, req.userId),
           searchService.searchLooksStartingWith(searchText, req.userId),
         ]);

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ProfileSettings } from "./ProfileSettings";
 import { userStore } from "@stores/userStore/userStore.js";
 import { updateSettings } from "@stores/userStore/userApi";
@@ -46,9 +46,23 @@ const SETTINGS: [string, string][] = [
   ["looksFromFriendsOnly", "profile.looksFromFriendsOnly"],
 ];
 
+const initialSettings = userStore.profilSettings;
+const INVISIBLE = {
+  showLastSeenOnline: false,
+  showLastName: false,
+  hideProfilToStrangers: true,
+  hideLooksToStrangers: true,
+  hideItemsToStrangers: true,
+  showPrivateToFriends: false,
+  inspirationsFromFriendsOnly: true,
+  looksFromFriendsOnly: true,
+  invisibleEverywhere: true,
+};
+
 describe("ProfileSettings", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    userStore.profilSettings = initialSettings;
   });
 
   it("renders the privacy card", () => {
@@ -63,7 +77,7 @@ describe("ProfileSettings", () => {
   it("renders one switch per setting with its current value", () => {
     render(<ProfileSettings />);
 
-    expect(screen.getAllByRole("switch")).toHaveLength(SETTINGS.length);
+    expect(screen.getAllByRole("switch")).toHaveLength(SETTINGS.length + 1);
     SETTINGS.forEach(([key, label]) => {
       const value = (userStore.profilSettings as Record<string, boolean>)[key];
       const toggle = screen.getByRole("switch", { name: label });
@@ -94,6 +108,67 @@ describe("ProfileSettings", () => {
 
     expect(
       screen.getAllByRole("button", { name: "settings.help" }),
-    ).toHaveLength(8);
+    ).toHaveLength(9);
+  });
+
+  const clickInvisible = () =>
+    fireEvent.click(
+      screen.getByRole("switch", { name: "settings.invisibleEverywhere" }),
+    );
+
+  it("asks before making the user invisible, then changes every setting", async () => {
+    render(<ProfileSettings />);
+    clickInvisible();
+
+    const ok = await screen.findByRole("button", {
+      name: "settings.invisibleConfirmOk",
+    });
+    expect(updateSettings).not.toHaveBeenCalled();
+    fireEvent.click(ok);
+
+    await waitFor(() =>
+      expect(updateSettings).toHaveBeenCalledWith(userStore.emailSettings, {
+        ...INVISIBLE,
+        privacyBeforeInvisible: initialSettings,
+      }),
+    );
+  });
+
+  it("changes nothing when the user cancels", async () => {
+    render(<ProfileSettings />);
+    clickInvisible();
+    fireEvent.click(await screen.findByRole("button", { name: "main.cancel" }));
+    expect(updateSettings).not.toHaveBeenCalled();
+  });
+
+  it("gives the previous settings back when visible again", async () => {
+    userStore.profilSettings = {
+      ...INVISIBLE,
+      privacyBeforeInvisible: initialSettings,
+    } as any;
+    render(<ProfileSettings />);
+    clickInvisible();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "settings.visibleConfirmOk" }),
+    );
+    await waitFor(() =>
+      expect(updateSettings).toHaveBeenCalledWith(userStore.emailSettings, {
+        ...initialSettings,
+        invisibleEverywhere: false,
+      }),
+    );
+  });
+
+  it("is no longer invisible once one of the settings is changed", () => {
+    userStore.profilSettings = { ...INVISIBLE } as any;
+    render(<ProfileSettings />);
+    fireEvent.click(
+      screen.getByRole("switch", { name: "profile.hideLooksToStrangers" }),
+    );
+    expect(updateSettings).toHaveBeenCalledWith(userStore.emailSettings, {
+      ...INVISIBLE,
+      hideLooksToStrangers: false,
+      invisibleEverywhere: false,
+    });
   });
 });

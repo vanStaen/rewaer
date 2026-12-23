@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { UserSettings } from "./UserSettings/UserSettings";
 import { DisplaySettings } from "./DisplaySettings/DisplaySettings";
+import { FeatureSettings } from "./FeatureSettings/FeatureSettings";
 import { EmailSettings } from "./EmailSettings/EmailSettings";
 import { ProfileSettings } from "./ProfileSettings/ProfileSettings";
 import { BlockedUsers } from "./BlockedUsers/BlockedUsers";
@@ -83,6 +84,7 @@ export const EditSettings: React.FC = observer(() => {
           </div>
           <div className="editSettings__column">
             <ProfileSettings />
+            <FeatureSettings />
             <BlockedUsers />
             <PrivacyLegal />
             <DangerZone />

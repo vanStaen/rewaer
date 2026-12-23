@@ -36,6 +36,9 @@ jest.mock("./UserSettings/UserSettings.tsx", () => ({
 jest.mock("./DisplaySettings/DisplaySettings.tsx", () => ({
   DisplaySettings: () => <div data-testid="display-settings" />,
 }));
+jest.mock("./FeatureSettings/FeatureSettings.tsx", () => ({
+  FeatureSettings: () => <div data-testid="feature-settings" />,
+}));
 jest.mock("./EmailSettings/EmailSettings.tsx", () => ({
   EmailSettings: () => <div data-testid="email-settings" />,
 }));
@@ -103,6 +106,7 @@ describe("EditSettings", () => {
 
     expect(screen.getByTestId("user-settings")).toBeInTheDocument();
     expect(screen.getByTestId("display-settings")).toBeInTheDocument();
+    expect(screen.getByTestId("feature-settings")).toBeInTheDocument();
     expect(screen.getByTestId("profile-settings")).toBeInTheDocument();
     expect(screen.getByTestId("email-settings")).toBeInTheDocument();
     expect(screen.getByTestId("privacy-legal")).toBeInTheDocument();

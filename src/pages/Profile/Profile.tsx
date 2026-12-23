@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 
 import { userStore } from "@stores/userStore/userStore.js";
 import { profileStore } from "@stores/profileStore/profileStore";
+import { isFeatureHidden } from "@helpers/features";
 import { authStore } from "@stores/authStore/authStore.js";
 import { MenuBar } from "@components/MenuBar/MenuBar";
 import { ErrorState } from "@components/ErrorState/ErrorState";
@@ -73,6 +74,8 @@ export const Profile: React.FC = observer(() => {
   useRedirectIfLoggedOut();
 
   const isMe = userStore.id !== null && userStore.id === profileStore.id;
+  // One's own profile leaves out the moodboard once hidden in the settings
+  const showMoodboard = !(isMe && isFeatureHidden("moodboard"));
   const settings = (profileStore.profilSettings ?? {}) as ProfilSettings;
   const isFriend = getRelationship(profileStore.id, userStore).isFriend;
   const isHidden =
@@ -184,7 +187,7 @@ export const Profile: React.FC = observer(() => {
                 canLike={Boolean(authStore.hasAccess && userStore.id)}
                 // The moodboard is only shown to logged-in users
                 moodboardOf={
-                  authStore.hasAccess && userStore.id
+                  authStore.hasAccess && userStore.id && showMoodboard
                     ? profileStore.userName
                     : null
                 }
@@ -251,7 +254,7 @@ export const Profile: React.FC = observer(() => {
                   friendsOnly={looksFriendsOnly}
                   canStyle={Boolean(authStore.hasAccess && userStore.id)}
                 />
-                {(isMe || authStore.hasAccess) && (
+                {(isMe || authStore.hasAccess) && showMoodboard && (
                   <ProfileInspiration
                     // Start again with an empty form on another profile
                     key={profileStore.id ?? "none"}

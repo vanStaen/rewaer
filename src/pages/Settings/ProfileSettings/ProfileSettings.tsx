@@ -1,25 +1,34 @@
 import React from "react";
-import { Switch } from "antd";
+import { Modal, Switch } from "antd";
 import { observer } from "mobx-react";
 import {
   BulbOutlined,
   ClockCircleOutlined,
   EyeInvisibleOutlined,
+  EyeOutlined,
   IdcardOutlined,
   SearchOutlined,
   SkinOutlined,
+  StopOutlined,
   TeamOutlined,
   UsergroupAddOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { userStore } from "@stores/userStore/userStore.js";
+import { confirmDialog } from "@helpers/confirmAction";
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { SettingRow } from "../components/SettingRow/SettingRow";
-import { ProfilSettingKey, setProfilSetting } from "../actions/toggleSetting";
+import {
+  PrivacySettingKey,
+  becomeInvisible,
+  becomeVisible,
+  isInvisible,
+  setPrivacySetting,
+} from "../actions/invisibility";
 
 const PRIVACY_SETTINGS: {
-  key: ProfilSettingKey;
+  key: PrivacySettingKey;
   label: string;
   icon: React.ReactNode;
   /** The setting is explained in a tooltip (settings.tooltips.<key>) */
@@ -77,12 +86,41 @@ const PRIVACY_SETTINGS: {
 
 export const ProfileSettings: React.FC = observer(() => {
   const { t } = useTranslation();
+  const [modal, contextHolder] = Modal.useModal();
+
+  // Changes every privacy setting below: asked first
+  const confirmInvisible = (invisible: boolean) => {
+    const text = invisible ? "invisibleConfirm" : "visibleConfirm";
+    confirmDialog(modal.confirm, {
+      icon: invisible ? <EyeInvisibleOutlined /> : <EyeOutlined />,
+      title: t(`settings.${text}`),
+      content: t(`settings.${text}Text`),
+      okText: t(`settings.${text}Ok`),
+      cancelText: t("main.cancel"),
+      danger: false,
+      onOk: () => (invisible ? becomeInvisible() : becomeVisible()),
+    });
+  };
 
   return (
     <DetailCard
       title={t("settings.privacy")}
       description={t("settings.privacyDescription")}
     >
+      <SettingRow
+        id="invisibleEverywhere"
+        icon={<StopOutlined />}
+        label={<strong>{t("settings.invisibleEverywhere")}</strong>}
+        description={t("settings.invisibleEverywhereDescription")}
+        tooltip={t("settings.tooltips.invisibleEverywhere")}
+        tooltipLabel={t("settings.help")}
+      >
+        <Switch
+          aria-label={t("settings.invisibleEverywhere")}
+          checked={isInvisible()}
+          onChange={confirmInvisible}
+        />
+      </SettingRow>
       {PRIVACY_SETTINGS.map(({ key, label, icon, hasTooltip }) => (
         <SettingRow
           key={key}
@@ -95,10 +133,11 @@ export const ProfileSettings: React.FC = observer(() => {
           <Switch
             aria-label={t(label)}
             checked={Boolean(userStore.profilSettings[key])}
-            onChange={(checked) => setProfilSetting(key, checked)}
+            onChange={(checked) => setPrivacySetting(key, checked)}
           />
         </SettingRow>
       ))}
+      {contextHolder}
     </DetailCard>
   );
 });

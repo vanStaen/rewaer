@@ -8,6 +8,7 @@ import { Link, To } from "react-router-dom";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { useReportContent } from "@hooks/useReportContent";
+import { isFeatureHidden } from "@helpers/features";
 import { userStore } from "@stores/userStore/userStore.js";
 import { LikeDislikeButton } from "@components/LikeDislikeButton/LikeDislikeButton";
 import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
@@ -163,13 +164,15 @@ export const ElementViewer: React.FC<ElementViewerProps> = observer(
     owner,
     language,
     canLike,
-    canSave = false,
+    canSave: canSaveLooks = false,
     linkTo,
     onActiveChange,
     onReachEnd,
     onClose,
   }) => {
     const { t } = useTranslation();
+    // Looks are saved on one's own moodboard: not when it is hidden
+    const canSave = canSaveLooks && !isFeatureHidden("moodboard");
     // The moodboard of the owner, for the inspirations linked to the items
     const moodboard = useVisibleMoodboard(
       owner.userName,
