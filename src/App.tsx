@@ -29,6 +29,7 @@ import { NewPassword } from "./pages/NewPassword/NewPassword";
 import { authStore } from "./stores/authStore/authStore";
 import { userStore } from "./stores/userStore/userStore";
 import { pageStore } from "./stores/pageStore/pageStore";
+import { setStatusBarTheme } from "@helpers/statusBar";
 import { isTouchScreen } from "@helpers/touchScreen";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { EmailPreferences } from "@pages/EmailPreferences/EmailPreferences";
@@ -109,6 +110,7 @@ const App: React.FC = observer(() => {
 
   useEffect(() => {
     document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";
+    setStatusBarTheme(isDarkMode);
   }, [isDarkMode]);
 
   useEffect(() => {
