@@ -109,6 +109,7 @@ export const ProfileSettings: React.FC = observer(() => {
     >
       <SettingRow
         id="invisibleEverywhere"
+        className="settingRow--featured"
         icon={<StopOutlined />}
         label={<strong>{t("settings.invisibleEverywhere")}</strong>}
         description={t("settings.invisibleEverywhereDescription")}
