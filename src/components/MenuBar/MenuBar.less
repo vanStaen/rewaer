@@ -34,7 +34,14 @@
 :root:has(.menu__main) {
   @media (width <= 600px) and (orientation: portrait) {
     --tabBarHeight: 72px;
-    --tabBarSpace: calc(var(--tabBarHeight) + env(safe-area-inset-bottom, 0px));
+    // The tabs have empty space of their own under their labels, so they go
+    // a little into the safe area, as at the top of the screen. The home bar
+    // itself (the last 13px of the screen) stays clear. 0 in a browser tab
+    --tabBarInset: calc(
+      env(safe-area-inset-bottom, 0px) -
+        min(env(safe-area-inset-bottom, 0px), 14px)
+    );
+    --tabBarSpace: calc(var(--tabBarHeight) + var(--tabBarInset));
     // Nothing at the top but the status bar of iPhones
     --menuHeight: var(--safeAreaTop);
   }
@@ -470,7 +477,7 @@
     top: auto;
     bottom: 0;
     height: var(--tabBarSpace);
-    padding: 0 env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0)
+    padding: 0 env(safe-area-inset-right, 0) var(--tabBarInset)
       env(safe-area-inset-left, 0);
     border-top: 1px solid @items-border;
     border-bottom: none;
