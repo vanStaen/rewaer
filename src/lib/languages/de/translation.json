@@ -799,7 +799,8 @@
       "hideMoodboard": "Wenn diese Option deaktiviert ist, verschwindet das Moodboard aus dem Menü und aus deinem eigenen Profil, und du kannst keine Looks darauf speichern. Deine Inspirationen bleiben erhalten, und andere Nutzer können die öffentlichen je nach deinen Privatsphäre-Einstellungen weiterhin sehen.",
       "hideAssistant": "Wenn diese Option deaktiviert ist, verschwindet der Assistent aus dem Menü.",
       "hideProfile": "Wenn diese Option deaktiviert ist, verschwindet dein Profil aus dem Menü und du wirst überall unsichtbar (siehe Privatsphäre). Wenn du sie wieder aktivierst, wirst du nicht automatisch sichtbar: Das legst du in deinen Privatsphäre-Einstellungen fest.",
-      "invisibleEverywhere": "Personen, die nicht mit dir befreundet sind, finden dich, deine Looks und deine Items nicht über die Suche. Öffnen sie die Adresse deines Profils, sehen sie nur deinen Namen und deinen Avatar. Deine Freunde sehen dich weiterhin, aber nicht mehr deine privaten Looks und Items. Änderst du eine der Einstellungen darunter, wird diese deaktiviert."
+      "invisibleEverywhere": "Personen, die nicht mit dir befreundet sind, finden dich, deine Looks und deine Items nicht über die Suche. Öffnen sie die Adresse deines Profils, sehen sie nur deinen Namen und deinen Avatar. Deine Freunde sehen dich weiterhin, aber nicht mehr deine privaten Looks und Items. Änderst du eine der Einstellungen darunter, wird diese deaktiviert.",
+      "noEmails": "Rewaer schickt dir keine E-Mails mehr zu Freundschaftsanfragen, Nachrichten oder Neuigkeiten: Du findest sie weiterhin in der App. Nur die wichtigsten E-Mails werden noch gesendet: Zurücksetzen des Passworts, Bestätigung deiner E-Mail-Adresse und eine Warnung, bevor ein inaktives Konto gelöscht wird. Schaltest du eine der E-Mails darunter ein, wird diese Einstellung deaktiviert."
     },
     "wardrobe": "Kleiderschrank",
     "theme": "Design",
@@ -833,7 +834,15 @@
     "invisibleConfirmOk": "Unsichtbar machen",
     "visibleConfirm": "Wieder sichtbar werden?",
     "visibleConfirmText": "Alle deine Privatsphäre-Einstellungen werden auf den Stand zurückgesetzt, bevor du unsichtbar wurdest.",
-    "visibleConfirmOk": "Sichtbar machen"
+    "visibleConfirmOk": "Sichtbar machen",
+    "noEmails": "Mir nie E-Mails schicken",
+    "noEmailsDescription": "Schaltet alle E-Mails darunter auf einmal aus",
+    "noEmailsConfirm": "Alle E-Mails abschalten?",
+    "noEmailsConfirmText": "Alle E-Mails darunter werden ausgeschaltet. Wir schicken dir nur noch die wichtigsten: Zurücksetzen des Passworts, Bestätigung deiner E-Mail-Adresse und eine Warnung, bevor ein inaktives Konto gelöscht wird.",
+    "noEmailsConfirmOk": "Alle abschalten",
+    "resumeEmailsConfirm": "Wieder E-Mails bekommen?",
+    "resumeEmailsConfirmText": "Deine E-Mail-Einstellungen werden auf den vorherigen Stand zurückgesetzt.",
+    "resumeEmailsConfirmOk": "E-Mails schicken"
   },
   "search": {
     "placeholder": "Nach Personen, Teilen oder Looks suchen",
@@ -1782,7 +1791,7 @@
         },
         "notifications": {
           "q": "Wie wähle ich, welche E-Mails ich bekomme?",
-          "a": "Wähle sie in deinen Einstellungen unter E-Mail-Benachrichtigungen: zum Beispiel, wenn du eine Freundschaftsanfrage oder eine neue Nachricht bekommst."
+          "a": "Wähle sie in deinen Einstellungen unter E-Mail-Benachrichtigungen: zum Beispiel, wenn du eine Freundschaftsanfrage oder eine neue Nachricht bekommst. Um alle auf einmal abzuschalten, aktiviere „Mir nie E-Mails schicken“: Nur die wichtigsten, etwa zum Zurücksetzen des Passworts, werden noch gesendet."
         },
         "deleteAccount": {
           "q": "Wie lösche ich mein Konto?",

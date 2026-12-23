@@ -17,12 +17,15 @@ export const setProfilSetting = (
   value: boolean,
 ): void => setProfilSettings({ [setting]: value });
 
+/** Updates several email settings in the store and saves them at once */
+export const setEmailSettings = (changes: Record<string, unknown>): void => {
+  const emailSettings = { ...userStore.emailSettings, ...changes };
+  userStore.setEmailSettings(emailSettings);
+  updateSettings(emailSettings, userStore.profilSettings);
+};
+
 /** Updates one email setting in the store and saves it */
 export const setEmailSetting = (
   setting: EmailSettingKey,
   value: boolean,
-): void => {
-  const emailSettings = { ...userStore.emailSettings, [setting]: value };
-  userStore.setEmailSettings(emailSettings);
-  updateSettings(emailSettings, userStore.profilSettings);
-};
+): void => setEmailSettings({ [setting]: value });

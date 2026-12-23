@@ -800,7 +800,8 @@
       "hideMoodboard": "When this is off, the moodboard is removed from the menu and from your own profile, and you can't save looks to it. Your inspirations are kept, and other users can still see the public ones, depending on your privacy settings.",
       "hideAssistant": "When this is off, the assistant is removed from the menu.",
       "hideProfile": "When this is off, your profile is removed from the menu and you become invisible everywhere (see Privacy). Turning it on again does not make you visible: you choose that in your privacy settings.",
-      "invisibleEverywhere": "People who are not your friends can't find you, your looks or your items in the search. If they open the address of your profile, they only see your name and avatar. Your friends still see you, but no longer your private looks and items. If you change one of the settings below, this one turns off."
+      "invisibleEverywhere": "People who are not your friends can't find you, your looks or your items in the search. If they open the address of your profile, they only see your name and avatar. Your friends still see you, but no longer your private looks and items. If you change one of the settings below, this one turns off.",
+      "noEmails": "Rewaer no longer emails you about friend requests, messages or news: you still find them in the app. Only the essential emails are still sent: password reset, confirmation of your email address, and a warning before an inactive account is deleted. If you turn on one of the emails below, this setting turns off."
     },
     "wardrobe": "Wardrobe",
     "theme": "Theme",
@@ -834,7 +835,15 @@
     "invisibleConfirmOk": "Make me invisible",
     "visibleConfirm": "Become visible again?",
     "visibleConfirmText": "All your privacy settings go back to what they were before you became invisible.",
-    "visibleConfirmOk": "Make me visible"
+    "visibleConfirmOk": "Make me visible",
+    "noEmails": "Never send me emails",
+    "noEmailsDescription": "Turns off all the emails below at once",
+    "noEmailsConfirm": "Stop all emails?",
+    "noEmailsConfirmText": "All the emails below are turned off. We only still send the essential ones: password reset, confirmation of your email address, and a warning before an inactive account is deleted.",
+    "noEmailsConfirmOk": "Stop all emails",
+    "resumeEmailsConfirm": "Get emails again?",
+    "resumeEmailsConfirmText": "Your email settings go back to what they were before.",
+    "resumeEmailsConfirmOk": "Send me emails"
   },
   "search": {
     "placeholder": "Search for people, items or looks",
@@ -1778,7 +1787,7 @@
         },
         "notifications": {
           "q": "How do I choose which emails I get?",
-          "a": "Choose them in your settings, under Email notifications: for example when you get a friend request or a new message."
+          "a": "Choose them in your settings, under Email notifications: for example when you get a friend request or a new message. To stop them all at once, turn on “Never send me emails”: only the essential ones, such as a password reset, are still sent."
         },
         "deleteAccount": {
           "q": "How do I delete my account?",
