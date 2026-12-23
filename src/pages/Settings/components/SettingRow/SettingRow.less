@@ -19,23 +19,17 @@
     animation: settingRow-highlight 3s ease-out;
   }
 
-  // Setting that drives the others of its card: a tinted panel, as wide as
-  // the rows plus its padding, so its content stays aligned with them
+  // Setting that drives the others of its card: a light tint, as wide as the
+  // rows plus its padding, so its content stays aligned with them
   &--featured {
-    margin: 12px -14px 8px;
-    padding: 14px;
-    border: 1px solid @items-accent;
+    margin: 8px -14px 4px;
+    padding: 12px 14px;
+    border-bottom: none;
     border-radius: @items-radius;
-    background: @items-accent-soft;
+    background: var(--rw-surface-hover);
 
-    .settingRow__icon,
-    .settingRow__label {
+    .settingRow__icon {
       color: @items-accent;
-    }
-
-    .settingRow__description,
-    .settingRow__help {
-      color: @items-text;
     }
   }
 
