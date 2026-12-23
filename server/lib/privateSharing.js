@@ -98,6 +98,11 @@ export const HIDE_PROFILE_TO_STRANGERS = "hideProfilToStrangers";
 export const HIDE_LOOKS_FROM_SEARCH = "hideLooksToStrangers";
 /** Setting: the items of the user are not found by others in the search */
 export const HIDE_ITEMS_FROM_SEARCH = "hideItemsToStrangers";
+/**
+ * Setting: the user is invisible everywhere. Turning it on also turns on the
+ * settings above; on its own, it keeps the user out of the search of users.
+ */
+export const INVISIBLE_EVERYWHERE = "invisibleEverywhere";
 
 const sameUser = (a, b) =>
   a !== null && a !== undefined && b !== null && b !== undefined

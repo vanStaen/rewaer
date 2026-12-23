@@ -798,7 +798,12 @@
       "showPrivateToFriends": "Vos amis voient aussi vos looks et pièces privés (sur votre profil et sur vos pages de looks et de pièces), ainsi que les inspirations privées que vous avez vous-même ajoutées à votre moodboard. Tous les autres ne voient toujours que ce qui est public.",
       "inspirationsFromFriendsOnly": "Les autres utilisateurs peuvent vous envoyer des inspirations (une image ou un lien) pour votre moodboard depuis votre profil. Lorsque cette option est activée, seuls vos amis le peuvent : les autres utilisateurs voient un message à la place.",
       "looksFromFriendsOnly": "Les autres utilisateurs pourront composer des looks pour vous à partir de vos pièces, depuis votre profil. Lorsque cette option est activée, seuls vos amis le peuvent : les autres utilisateurs voient un message à la place.",
-      "profileLooksWithPictureOnly": "Lorsque cette option est activée, les looks sans photo propre (par exemple les looks composés uniquement de vos pièces, affichés sous forme de mosaïque de leurs images) ne sont plus affichés sur votre profil ni sur votre page publique de looks. Ils n'apparaissent pas non plus dans la liste des looks dont une pièce fait partie, et ne sont pas comptés dans le nombre de looks de votre profil. Cela s'applique à toutes les personnes qui visitent votre profil, vous compris. Les looks ne sont pas supprimés : vous les retrouvez tous dans vos Looks. Vos pièces ne sont pas concernées."
+      "profileLooksWithPictureOnly": "Lorsque cette option est activée, les looks sans photo propre (par exemple les looks composés uniquement de vos pièces, affichés sous forme de mosaïque de leurs images) ne sont plus affichés sur votre profil ni sur votre page publique de looks. Ils n'apparaissent pas non plus dans la liste des looks dont une pièce fait partie, et ne sont pas comptés dans le nombre de looks de votre profil. Cela s'applique à toutes les personnes qui visitent votre profil, vous compris. Les looks ne sont pas supprimés : vous les retrouvez tous dans vos Looks. Vos pièces ne sont pas concernées.",
+      "hideMoodboard": "Lorsque cette option est désactivée, le moodboard disparaît du menu et de votre propre profil, et vous ne pouvez plus y enregistrer de looks. Vos inspirations sont conservées, et les autres utilisateurs peuvent toujours voir celles qui sont publiques, selon vos paramètres de confidentialité.",
+      "hideAssistant": "Lorsque cette option est désactivée, l'assistant disparaît du menu.",
+      "hideProfile": "Lorsque cette option est désactivée, votre profil disparaît du menu et vous devenez invisible partout (voir Confidentialité). La réactiver ne vous rend pas visible : vous le choisissez dans vos paramètres de confidentialité.",
+      "invisibleEverywhere": "Les personnes qui ne sont pas vos amis ne trouvent ni vous, ni vos looks, ni vos pièces dans la recherche. Si elles ouvrent l'adresse de votre profil, elles ne voient que votre nom et votre avatar. Vos amis vous voient toujours, mais plus vos looks et pièces privés. Si vous modifiez l'un des paramètres ci-dessous, celui-ci se désactive.",
+      "noEmails": "Rewaer ne vous envoie plus d'e-mails pour les demandes d'ami, les messages ou les nouveautés : vous les retrouvez toujours dans l'application. Seuls les e-mails essentiels sont encore envoyés : réinitialisation du mot de passe, confirmation de votre adresse e-mail et avertissement avant la suppression d'un compte inactif. Si vous activez l'un des e-mails ci-dessous, ce paramètre se désactive."
     },
     "wardrobe": "Garde-robe",
     "theme": "Thème",
@@ -816,7 +821,31 @@
     "noBlockedUsers": "Vous n'avez bloqué personne. Vous pouvez bloquer un utilisateur depuis son profil.",
     "deletedUser": "Compte supprimé",
     "privacyLegal": "Confidentialité et mentions légales",
-    "privacyLegalDescription": "Comment nous traitons tes données, les conditions d’utilisation et qui exploite rewaer."
+    "privacyLegalDescription": "Comment nous traitons tes données, les conditions d’utilisation et qui exploite rewaer.",
+    "features": "Fonctionnalités",
+    "featuresDescription": "Masquez les fonctionnalités que vous n'utilisez pas. Rien n'est supprimé : réactivez-les à tout moment",
+    "hideProfileConfirm": "Masquer votre profil ?",
+    "hideProfileConfirmText": "Sans profil, vous devenez aussi invisible partout : vos paramètres de confidentialité passent à leurs valeurs les plus strictes. Seuls vos amis peuvent encore vous trouver et voir ce que vous partagez avec eux.",
+    "hideProfileOk": "Masquer mon profil",
+    "stillInvisible": "Vous êtes toujours invisible",
+    "stillInvisibleText": "Votre profil est de retour dans votre menu, mais les personnes qui ne sont pas vos amis ne peuvent toujours pas vous trouver. Voulez-vous revenir à vos paramètres de confidentialité précédents ?",
+    "stayInvisible": "Rester invisible",
+    "invisibleEverywhere": "Me rendre invisible partout",
+    "invisibleEverywhereDescription": "Modifie d'un coup tous les paramètres de confidentialité ci-dessous",
+    "invisibleConfirm": "Devenir invisible partout ?",
+    "invisibleConfirmText": "Tous vos paramètres de confidentialité passent à leurs valeurs les plus strictes. Les personnes qui ne sont pas vos amis ne trouvent plus ni vous, ni vos looks, ni vos pièces. Vos amis vous voient toujours.",
+    "invisibleConfirmOk": "Me rendre invisible",
+    "visibleConfirm": "Redevenir visible ?",
+    "visibleConfirmText": "Tous vos paramètres de confidentialité reviennent à ce qu'ils étaient avant que vous deveniez invisible.",
+    "visibleConfirmOk": "Me rendre visible",
+    "noEmails": "Ne jamais m'envoyer d'e-mails",
+    "noEmailsDescription": "Désactive d'un coup tous les e-mails ci-dessous",
+    "noEmailsConfirm": "Arrêter tous les e-mails ?",
+    "noEmailsConfirmText": "Tous les e-mails ci-dessous sont désactivés. Nous n'envoyons plus que les e-mails essentiels : réinitialisation du mot de passe, confirmation de votre adresse e-mail et avertissement avant la suppression d'un compte inactif.",
+    "noEmailsConfirmOk": "Tout arrêter",
+    "resumeEmailsConfirm": "Recevoir à nouveau des e-mails ?",
+    "resumeEmailsConfirmText": "Vos paramètres d'e-mail reviennent à ce qu'ils étaient avant.",
+    "resumeEmailsConfirmOk": "M'envoyer des e-mails"
   },
   "search": {
     "placeholder": "Rechercher des personnes, des pièces ou des looks",
@@ -1672,6 +1701,10 @@
         "theme": {
           "q": "Y a-t-il un mode sombre ?",
           "a": "Oui. Dans vos paramètres, rubrique Affichage, choisissez Clair, Sombre ou Système. Avec Système, Rewaer suit le réglage de votre ordinateur ou de votre téléphone et change automatiquement quand il change."
+        },
+        "features": {
+          "q": "Puis-je masquer les fonctionnalités que je n'utilise pas ?",
+          "a": "Oui. Dans vos paramètres, sous Fonctionnalités, vous pouvez masquer le moodboard, l'assistant et votre profil. Rien n'est supprimé. Masquer votre profil vous rend aussi invisible partout."
         }
       },
       "wardrobe": {
@@ -1745,6 +1778,10 @@
         "report": {
           "q": "Comment signaler un utilisateur ou une publication ?",
           "a": "Choisissez Signaler sur son profil, sur un look ou une pièce, sur une inspiration ou un commentaire, ou sous un message reçu, puis dites-nous pourquoi. Votre signalement est confidentiel : l'utilisateur signalé ne saura pas qui l'a envoyé. Nous examinons chaque signalement sous 24 heures et pouvons retirer des contenus ou suspendre le compte."
+        },
+        "invisible": {
+          "q": "Puis-je être invisible partout ?",
+          "a": "Oui. Dans vos paramètres de confidentialité, activez « Me rendre invisible partout » : les personnes qui ne sont pas vos amis ne trouvent plus ni vous, ni vos looks, ni vos pièces, et tous vos autres paramètres de confidentialité passent à leurs valeurs les plus strictes. Vos amis vous voient toujours."
         }
       },
       "account": {
@@ -1759,7 +1796,7 @@
         },
         "notifications": {
           "q": "Comment choisir les e-mails que je reçois ?",
-          "a": "Choisissez-les dans vos paramètres, rubrique Notifications par e-mail : par exemple quand vous recevez une demande d'ami ou un nouveau message."
+          "a": "Choisissez-les dans vos paramètres, rubrique Notifications par e-mail : par exemple quand vous recevez une demande d'ami ou un nouveau message. Pour tous les arrêter d'un coup, activez « Ne jamais m'envoyer d'e-mails » : seuls les e-mails essentiels, comme la réinitialisation du mot de passe, sont encore envoyés."
         },
         "deleteAccount": {
           "q": "Comment supprimer mon compte ?",

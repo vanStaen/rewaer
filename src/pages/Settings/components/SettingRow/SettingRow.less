@@ -19,6 +19,20 @@
     animation: settingRow-highlight 3s ease-out;
   }
 
+  // Setting that drives the others of its card: a light tint, as wide as the
+  // rows plus its padding, so its content stays aligned with them
+  &--featured {
+    margin: 8px -14px 4px;
+    padding: 12px 14px;
+    border-bottom: none;
+    border-radius: @items-radius;
+    background: var(--rw-surface-hover);
+
+    .settingRow__icon {
+      color: @items-accent;
+    }
+  }
+
   // Icon stays on the first line of the label, the whole block is centred
   &__main {
     display: flex;

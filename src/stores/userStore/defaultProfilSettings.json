@@ -11,5 +11,9 @@
   "showLastName": false,
   "inspirationsFromFriendsOnly": false,
   "looksFromFriendsOnly": false,
-  "profileLooksWithPictureOnly": false
+  "profileLooksWithPictureOnly": false,
+  "invisibleEverywhere": false,
+  "hideMoodboard": false,
+  "hideAssistant": false,
+  "hideProfile": false
 }

@@ -40,6 +40,7 @@ import { getPictureUrl } from "@helpers/picture/getPictureUrl";
 import { isAdminUser } from "@pages/Admin/helpers/isAdmin";
 import { isDevMode } from "@pages/Admin/helpers/isDevMode";
 import { LegalModal } from "@components/LegalModal/LegalModal";
+import { isFeatureHidden } from "@helpers/features";
 import { opensElsewhere } from "@helpers/opensElsewhere";
 import { CONTACT_INBOX_PATH, LEGAL_PAGES, LegalPageKey } from "@lib/data/legal";
 
@@ -180,7 +181,7 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
             <nav className="menu__nav" aria-label="Main">
               {navLink("looks")}
               {navLink("items")}
-              {navLink("moodboard")}
+              {!isFeatureHidden("moodboard") && navLink("moodboard")}
             </nav>
           </div>
 
@@ -300,27 +301,31 @@ export const MenuBar: React.FC<MenuBarProps> = observer((props) => {
                   </div>
                 ) : (
                   <>
-                    <Link
-                      to="/profile"
-                      role="menuitem"
-                      className="menu__dropdownItem"
-                      onClick={() => {
-                        pageStore.setMenuSelected("profile");
-                        profileStore.fetchProfileData(userStore.userName);
-                      }}
-                    >
-                      <UserOutlined />
-                      {t("menu.profile")}
-                    </Link>
-                    <Link
-                      to="/assistant"
-                      role="menuitem"
-                      className="menu__dropdownItem"
-                      onClick={() => pageStore.setMenuSelected("assistant")}
-                    >
-                      <RobotOutlined />
-                      {t("menu.assistant")}
-                    </Link>
+                    {!isFeatureHidden("profile") && (
+                      <Link
+                        to="/profile"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={() => {
+                          pageStore.setMenuSelected("profile");
+                          profileStore.fetchProfileData(userStore.userName);
+                        }}
+                      >
+                        <UserOutlined />
+                        {t("menu.profile")}
+                      </Link>
+                    )}
+                    {!isFeatureHidden("assistant") && (
+                      <Link
+                        to="/assistant"
+                        role="menuitem"
+                        className="menu__dropdownItem"
+                        onClick={() => pageStore.setMenuSelected("assistant")}
+                      >
+                        <RobotOutlined />
+                        {t("menu.assistant")}
+                      </Link>
+                    )}
                     <Link
                       to="/editsettings/"
                       role="menuitem"

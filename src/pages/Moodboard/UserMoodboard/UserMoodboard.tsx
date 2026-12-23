@@ -6,6 +6,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 
 import { pageStore } from "@stores/pageStore/pageStore.js";
 import { userStore } from "@stores/userStore/userStore.js";
+import { isFeatureHidden } from "@helpers/features";
 import { ErrorState } from "@components/ErrorState/ErrorState";
 import { useProfileName } from "@hooks/useProfileOwner";
 import { UserPageActions } from "@components/UserPageActions/UserPageActions";
@@ -75,7 +76,8 @@ export const UserMoodboard: React.FC = observer(() => {
             key={inspiration.id}
             inspiration={inspiration}
             isBusy={busyId === inspiration.id}
-            onRepost={repost}
+            // Reposts go on one's own moodboard: not when it is hidden
+            onRepost={isFeatureHidden("moodboard") ? undefined : repost}
             viewerId={userStore.id}
             onOpen={viewer.open}
             language={language}

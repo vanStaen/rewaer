@@ -1,6 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MenuBar } from "./MenuBar";
+import { userStore } from "@stores/userStore/userStore.js";
 
 const mockNavigate = jest.fn();
 let mockPathname = "/looks";
@@ -225,5 +226,22 @@ describe("MenuBar", () => {
     expect(
       screen.getByRole("button", { name: /menu.myAccount/ }),
     ).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("leaves out the features the user hid", () => {
+    const store = userStore as unknown as { profilSettings?: object };
+    store.profilSettings = {
+      hideMoodboard: true,
+      hideAssistant: true,
+      hideProfile: true,
+    };
+    render(<MenuBar />);
+    fireEvent.click(screen.getByRole("button", { name: "menu.myAccount" }));
+    ["menu.moodboard", "menu.assistant", "menu.profile"].forEach((name) =>
+      expect(screen.queryByText(name)).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText("menu.items")).toBeInTheDocument();
+    expect(screen.getByText("menu.editSetting")).toBeInTheDocument();
+    delete store.profilSettings;
   });
 });

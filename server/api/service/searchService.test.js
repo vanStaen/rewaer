@@ -18,6 +18,7 @@ jest.mock("../../lib/privateSharing.js", () => ({
   HIDE_ITEMS_FROM_SEARCH: "hideItemsToStrangers",
   HIDE_LOOKS_FROM_SEARCH: "hideLooksToStrangers",
   HIDE_PROFILE_TO_STRANGERS: "hideProfilToStrangers",
+  INVISIBLE_EVERYWHERE: "invisibleEverywhere",
   usersHidingFrom: jest.fn(),
 }));
 
@@ -126,6 +127,19 @@ describe("searchService: finding users", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     User.findAll.mockResolvedValue([]);
+    usersHidingFrom.mockResolvedValue([]);
+  });
+
+  it("leaves out the users who are invisible to the viewer", async () => {
+    usersHidingFrom.mockResolvedValue([5, 6]);
+    await searchService.searchUsersAll("lykke", VIEWER);
+    expect(usersHidingFrom).toHaveBeenCalledWith(
+      ["invisibleEverywhere"],
+      VIEWER,
+    );
+    expect(User.findAll.mock.calls[0][0].where.id).toEqual({
+      [Op.notIn]: [5, 6],
+    });
   });
 
   const conditionsOf = () => User.findAll.mock.calls[0][0].where[Op.or];

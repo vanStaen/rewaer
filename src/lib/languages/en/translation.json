@@ -796,7 +796,12 @@
       "showPrivateToFriends": "Your friends also see your private looks and items (on your profile and on your looks and items pages), and the private inspirations you added to your moodboard yourself. Everyone else still only sees what is public.",
       "inspirationsFromFriendsOnly": "Other users can send you inspirations (a picture or a link) for your moodboard from your profile. When this is on, only your friends can: other users see a message instead.",
       "looksFromFriendsOnly": "Other users will be able to put together looks for you out of your items, from your profile. When this is on, only your friends can: other users see a message instead.",
-      "profileLooksWithPictureOnly": "When this is on, looks that have no photo of their own (for example looks put together only from your items, shown as a patchwork of their pictures) are no longer shown on your profile and on your public looks page. They are also left out of the list of looks an item belongs to, and out of the number of looks on your profile. This applies to everyone who visits your profile, you included. The looks are not deleted: you still find all of them in your own Looks. Your items are not affected."
+      "profileLooksWithPictureOnly": "When this is on, looks that have no photo of their own (for example looks put together only from your items, shown as a patchwork of their pictures) are no longer shown on your profile and on your public looks page. They are also left out of the list of looks an item belongs to, and out of the number of looks on your profile. This applies to everyone who visits your profile, you included. The looks are not deleted: you still find all of them in your own Looks. Your items are not affected.",
+      "hideMoodboard": "When this is off, the moodboard is removed from the menu and from your own profile, and you can't save looks to it. Your inspirations are kept, and other users can still see the public ones, depending on your privacy settings.",
+      "hideAssistant": "When this is off, the assistant is removed from the menu.",
+      "hideProfile": "When this is off, your profile is removed from the menu and you become invisible everywhere (see Privacy). Turning it on again does not make you visible: you choose that in your privacy settings.",
+      "invisibleEverywhere": "People who are not your friends can't find you, your looks or your items in the search. If they open the address of your profile, they only see your name and avatar. Your friends still see you, but no longer your private looks and items. If you change one of the settings below, this one turns off.",
+      "noEmails": "Rewaer no longer emails you about friend requests, messages or news: you still find them in the app. Only the essential emails are still sent: password reset, confirmation of your email address, and a warning before an inactive account is deleted. If you turn on one of the emails below, this setting turns off."
     },
     "wardrobe": "Wardrobe",
     "theme": "Theme",
@@ -814,7 +819,31 @@
     "noBlockedUsers": "You haven't blocked anyone. You can block a user from their profile.",
     "deletedUser": "Deleted account",
     "privacyLegal": "Privacy and legal",
-    "privacyLegalDescription": "How we handle your data, the terms of use and who runs rewaer."
+    "privacyLegalDescription": "How we handle your data, the terms of use and who runs rewaer.",
+    "features": "Features",
+    "featuresDescription": "Hide the features you don't use. Nothing is deleted: turn them back on at any time",
+    "hideProfileConfirm": "Hide your profile?",
+    "hideProfileConfirmText": "Without a profile, you also become invisible everywhere: your privacy settings change to their strictest values. Only your friends can still find you and see what you share with them.",
+    "hideProfileOk": "Hide my profile",
+    "stillInvisible": "You are still invisible",
+    "stillInvisibleText": "Your profile is back in your menu, but people who are not your friends still can't find you. Do you want to go back to the privacy settings you had before?",
+    "stayInvisible": "Stay invisible",
+    "invisibleEverywhere": "Make me invisible everywhere",
+    "invisibleEverywhereDescription": "Changes all the privacy settings below at once",
+    "invisibleConfirm": "Become invisible everywhere?",
+    "invisibleConfirmText": "All your privacy settings change to their strictest values. People who are not your friends no longer find you, your looks or your items. Your friends still see you.",
+    "invisibleConfirmOk": "Make me invisible",
+    "visibleConfirm": "Become visible again?",
+    "visibleConfirmText": "All your privacy settings go back to what they were before you became invisible.",
+    "visibleConfirmOk": "Make me visible",
+    "noEmails": "Never send me emails",
+    "noEmailsDescription": "Turns off all the emails below at once",
+    "noEmailsConfirm": "Stop all emails?",
+    "noEmailsConfirmText": "All the emails below are turned off. We only still send the essential ones: password reset, confirmation of your email address, and a warning before an inactive account is deleted.",
+    "noEmailsConfirmOk": "Stop all emails",
+    "resumeEmailsConfirm": "Get emails again?",
+    "resumeEmailsConfirmText": "Your email settings go back to what they were before.",
+    "resumeEmailsConfirmOk": "Send me emails"
   },
   "search": {
     "placeholder": "Search for people, items or looks",
@@ -1663,6 +1692,10 @@
         "theme": {
           "q": "Is there a dark mode?",
           "a": "Yes. In your settings, under Display, choose Light, Dark or System. With System, Rewaer follows the setting of your computer or phone and switches automatically when it changes."
+        },
+        "features": {
+          "q": "Can I hide features I don't use?",
+          "a": "Yes. In your settings, under Features, you can hide the moodboard, the assistant and your profile. Nothing is deleted. Hiding your profile also makes you invisible everywhere."
         }
       },
       "wardrobe": {
@@ -1736,6 +1769,10 @@
         "report": {
           "q": "How do I report a user or a post?",
           "a": "Choose Report on their profile, on a look or an item, on an inspiration or a comment, or under a message you received, then tell us why. Your report is confidential: the reported user won't know who sent it. We review every report within 24 hours and may remove content or suspend the account."
+        },
+        "invisible": {
+          "q": "Can I be invisible everywhere?",
+          "a": "Yes. In your privacy settings, turn on “Make me invisible everywhere”: people who are not your friends no longer find you, your looks or your items, and all your other privacy settings change to their strictest values. Your friends still see you."
         }
       },
       "account": {
@@ -1750,7 +1787,7 @@
         },
         "notifications": {
           "q": "How do I choose which emails I get?",
-          "a": "Choose them in your settings, under Email notifications: for example when you get a friend request or a new message."
+          "a": "Choose them in your settings, under Email notifications: for example when you get a friend request or a new message. To stop them all at once, turn on “Never send me emails”: only the essential ones, such as a password reset, are still sent."
         },
         "deleteAccount": {
           "q": "How do I delete my account?",
