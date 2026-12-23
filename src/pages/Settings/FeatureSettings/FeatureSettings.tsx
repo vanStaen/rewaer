@@ -4,6 +4,7 @@ import { observer } from "mobx-react";
 import {
   BulbOutlined,
   EyeInvisibleOutlined,
+  InfoCircleOutlined,
   RobotOutlined,
   UserOutlined,
 } from "@ant-design/icons";
@@ -13,7 +14,11 @@ import { confirmDialog } from "@helpers/confirmAction";
 import { FEATURE_SETTINGS, Feature, isFeatureHidden } from "@helpers/features";
 import { DetailCard } from "@pages/Items/ItemDetail/components/DetailCard/DetailCard";
 import { SettingRow } from "../components/SettingRow/SettingRow";
-import { becomeInvisible, isInvisible } from "../actions/invisibility";
+import {
+  becomeInvisible,
+  becomeVisible,
+  isInvisible,
+} from "../actions/invisibility";
 import { setProfilSetting } from "../actions/toggleSetting";
 
 const FEATURES: { feature: Feature; icon: React.ReactNode }[] = [
@@ -42,6 +47,18 @@ export const FeatureSettings: React.FC = observer(() => {
       return;
     }
     setProfilSetting(FEATURE_SETTINGS[feature], !isShown);
+    // The profile is back, but the user stays invisible unless they choose
+    if (feature === "profile" && isShown && isInvisible()) {
+      confirmDialog(modal.confirm, {
+        icon: <InfoCircleOutlined />,
+        title: t("settings.stillInvisible"),
+        content: t("settings.stillInvisibleText"),
+        okText: t("settings.visibleConfirmOk"),
+        cancelText: t("settings.stayInvisible"),
+        danger: false,
+        onOk: becomeVisible,
+      });
+    }
   };
 
   return (

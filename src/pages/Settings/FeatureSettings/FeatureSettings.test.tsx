@@ -74,7 +74,7 @@ describe("FeatureSettings", () => {
     expect(updateSettings).not.toHaveBeenCalled();
   });
 
-  it("shows the profile again without changing the privacy", () => {
+  it("shows the profile again, and says the user is still invisible", async () => {
     store.profilSettings = { hideProfile: true, invisibleEverywhere: true };
     render(<FeatureSettings />);
     toggle("menu.profile");
@@ -82,5 +82,50 @@ describe("FeatureSettings", () => {
       {},
       { hideProfile: false, invisibleEverywhere: true },
     );
+    expect(
+      (await screen.findAllByText("settings.stillInvisible")).length,
+    ).toBeGreaterThan(0);
+    fireEvent.click(
+      screen.getByRole("button", { name: "settings.stayInvisible" }),
+    );
+    expect(updateSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it("makes the user visible from the popup", async () => {
+    (userStore.setProfilSettings as jest.Mock).mockImplementation(
+      (settings) => {
+        store.profilSettings = settings;
+      },
+    );
+    store.profilSettings = {
+      hideProfile: true,
+      invisibleEverywhere: true,
+      hideProfilToStrangers: true,
+      privacyBeforeInvisible: { hideProfilToStrangers: false },
+    };
+    render(<FeatureSettings />);
+    toggle("menu.profile");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "settings.visibleConfirmOk" }),
+    );
+    await waitFor(() =>
+      expect(updateSettings).toHaveBeenLastCalledWith(
+        {},
+        expect.objectContaining({
+          hideProfile: false,
+          invisibleEverywhere: false,
+          hideProfilToStrangers: false,
+        }),
+      ),
+    );
+  });
+
+  it("shows no popup when the user is not invisible", () => {
+    store.profilSettings = { hideProfile: true };
+    render(<FeatureSettings />);
+    toggle("menu.profile");
+    expect(
+      screen.queryByText("settings.stillInvisible"),
+    ).not.toBeInTheDocument();
   });
 });
