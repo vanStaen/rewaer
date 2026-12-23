@@ -12,9 +12,16 @@ import {
   getLookCategoryLabel,
   getSeasonLabel,
 } from "@pages/Looks/LookDetail/helpers/lookLabels";
-import { SearchItem, SearchLook, SearchUser } from "../postSearch";
+import { MOODBOARD_BUCKET } from "@type/inspirationTypes";
+import {
+  SearchInspiration,
+  SearchItem,
+  SearchLook,
+  SearchUser,
+} from "../postSearch";
 import { Highlight } from "../helpers/Highlight";
 import {
+  getInspirationLink,
   getItemLink,
   getLookLink,
   getUserLink,
@@ -201,3 +208,49 @@ export const LookResults: React.FC<{ looks: SearchLook[]; query: string }> =
       </ResultSection>
     );
   });
+
+export const InspirationResults: React.FC<{
+  inspirations: SearchInspiration[];
+  query: string;
+}> = observer(({ inspirations, query }) => {
+  const { t } = useTranslation();
+  return (
+    <ResultSection
+      title={t("search.inspirations")}
+      count={inspirations.length}
+      variant="elements"
+    >
+      {inspirations.map((inspiration) => {
+        const isOwn = isOwnedBy(inspiration.user, userStore.id);
+        const title = inspiration.text?.trim() || t("search.inspiration");
+        // Why it was found, when it is not by its note
+        const match =
+          joinParts(inspiration.matchedTags ?? []) ||
+          inspiration.matchedComment;
+        return (
+          <ResultCard
+            key={inspiration.id}
+            variant="element"
+            testId="search-inspiration"
+            to={getInspirationLink(inspiration, userStore.id)}
+            badges={isOwn && inspiration.private ? [t("search.private")] : []}
+            picture={
+              <ResultPicture
+                mediaId={inspiration.mediaId}
+                bucket={MOODBOARD_BUCKET}
+                alt={title}
+              />
+            }
+            title={<Highlight text={title} query={query} />}
+            subtitle={match ? <Highlight text={match} query={query} /> : null}
+            meta={
+              !isOwn && inspiration.user?.userName
+                ? t("search.by", { userName: inspiration.user.userName })
+                : null
+            }
+          />
+        );
+      })}
+    </ResultSection>
+  );
+});

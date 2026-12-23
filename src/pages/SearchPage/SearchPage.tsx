@@ -5,9 +5,17 @@ import { MehOutlined, SearchOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
-import { SearchResults, postSearch } from "./postSearch";
+import { SearchResults, normalizeResults, postSearch } from "./postSearch";
 import { postSearchMore } from "./postSearchMore";
-import { UserResults, ItemResults, LookResults } from "./components/Results";
+import {
+  UserResults,
+  ItemResults,
+  LookResults,
+  InspirationResults,
+} from "./components/Results";
+import { isOwnedBy } from "./helpers/resultLinks";
+import { isFeatureHidden } from "@helpers/features";
+import { userStore } from "@stores/userStore/userStore";
 import { pageStore } from "@stores/pageStore/pageStore";
 import { useKeyboardOpen } from "@hooks/useKeyboardOpen";
 
@@ -17,9 +25,20 @@ import "./SearchPage.less";
 const TYPING_DELAY = 300;
 
 type Status = "idle" | "loading" | "done" | "error";
-type Filter = "all" | "users" | "items" | "looks";
+type Filter = "all" | "users" | "items" | "looks" | "inspirations";
 
-const FILTERS: Filter[] = ["all", "users", "items", "looks"];
+const FILTERS: Filter[] = ["all", "users", "items", "looks", "inspirations"];
+
+/** Users who hid their moodboard in the settings are not led to it */
+const withoutHiddenMoodboard = (results: SearchResults): SearchResults =>
+  isFeatureHidden("moodboard")
+    ? normalizeResults({
+        ...results,
+        inspirations: results.inspirations.filter(
+          ({ user }) => !isOwnedBy(user, userStore.id),
+        ),
+      })
+    : results;
 
 export const SearchPage: React.FC = observer(() => {
   const { t } = useTranslation();
@@ -86,7 +105,7 @@ export const SearchPage: React.FC = observer(() => {
           ? await postSearchMore(searchText)
           : await postSearch(searchText);
         if (id !== requestId.current) return;
-        setResults(response);
+        setResults(withoutHiddenMoodboard(response));
         setResultsQuery(searchText);
         setStatus("done");
       } catch (error) {
@@ -142,6 +161,7 @@ export const SearchPage: React.FC = observer(() => {
     users: results?.users.length ?? 0,
     items: results?.items.length ?? 0,
     looks: results?.looks.length ?? 0,
+    inspirations: results?.inspirations.length ?? 0,
   };
   const activeFilter = counts[filter] > 0 ? filter : "all";
   const shows = (type: Filter): boolean =>
@@ -213,6 +233,12 @@ export const SearchPage: React.FC = observer(() => {
         )}
         {shows("looks") && (
           <LookResults looks={results.looks} query={resultsQuery} />
+        )}
+        {shows("inspirations") && (
+          <InspirationResults
+            inspirations={results.inspirations}
+            query={resultsQuery}
+          />
         )}
       </div>
     );

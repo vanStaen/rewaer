@@ -848,12 +848,14 @@
     "resumeEmailsConfirmOk": "M'envoyer des e-mails"
   },
   "search": {
-    "placeholder": "Rechercher des personnes, des pièces ou des looks",
+    "placeholder": "Rechercher des personnes, des pièces, des looks ou des inspirations",
     "all": "Tout",
     "users": "Personnes",
     "items": "Pièces",
     "looks": "Looks",
-    "startTyping": "Commencez à taper pour rechercher. Appuyez sur Entrée pour chercher partout dans les titres.",
+    "inspirations": "Inspirations",
+    "inspiration": "Inspiration",
+    "startTyping": "Commencez à taper pour rechercher. Appuyez sur Entrée pour chercher partout dans les titres, les notes et les commentaires.",
     "noResults": "Aucun résultat pour « {{query}} ».",
     "error": "La recherche a échoué. Veuillez réessayer.",
     "by": "par {{userName}}",
@@ -1769,7 +1771,7 @@
         },
         "hideSearch": {
           "q": "Puis-je retirer mes looks et mes pièces des résultats de recherche ?",
-          "a": "Oui. Dans vos paramètres de confidentialité, vous pouvez cacher vos looks, vos pièces, ou les deux, des résultats de recherche des personnes qui ne sont pas vos amies. Vos amis les trouvent toujours."
+          "a": "Oui. Dans vos paramètres de confidentialité, vous pouvez cacher vos looks, vos pièces, ou les deux, des résultats de recherche des personnes qui ne sont pas vos amies. Vos amis les trouvent toujours. Vos inspirations publiques sont trouvées aussi, par leur note, leurs commentaires et les pièces ou looks liés : rendez une inspiration privée pour la retirer de la recherche."
         },
         "block": {
           "q": "Comment bloquer quelqu'un ?",

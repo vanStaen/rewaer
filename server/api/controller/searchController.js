@@ -9,25 +9,30 @@ const search = (contains) => async (req, res) => {
   const searchText =
     typeof req.body?.searchText === "string" ? req.body.searchText.trim() : "";
   if (!searchText) {
-    return res.status(200).json({ count: 0, users: [], items: [], looks: [] });
+    return res
+      .status(200)
+      .json({ count: 0, users: [], items: [], looks: [], inspirations: [] });
   }
   try {
-    const [users, items, looks] = contains
+    const [users, items, looks, inspirations] = contains
       ? await Promise.all([
           searchService.searchUsersAll(searchText, req.userId),
           searchService.searchItemsAll(searchText, req.userId),
           searchService.searchLooksAll(searchText, req.userId),
+          searchService.searchInspirationsAll(searchText, req.userId),
         ])
       : await Promise.all([
           searchService.searchUsersStartingWith(searchText, req.userId),
           searchService.searchItemsStartingWith(searchText, req.userId),
           searchService.searchLooksStartingWith(searchText, req.userId),
+          searchService.searchInspirationsStartingWith(searchText, req.userId),
         ]);
     res.status(200).json({
-      count: users.length + items.length + looks.length,
+      count: users.length + items.length + looks.length + inspirations.length,
       users,
       items,
       looks,
+      inspirations,
     });
   } catch (err) {
     res.status(400).json({

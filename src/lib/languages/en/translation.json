@@ -846,12 +846,14 @@
     "resumeEmailsConfirmOk": "Send me emails"
   },
   "search": {
-    "placeholder": "Search for people, items or looks",
+    "placeholder": "Search for people, items, looks or inspirations",
     "all": "All",
     "users": "People",
     "items": "Items",
     "looks": "Looks",
-    "startTyping": "Start typing to search. Press Enter to search everywhere in the titles.",
+    "inspirations": "Inspirations",
+    "inspiration": "Inspiration",
+    "startTyping": "Start typing to search. Press Enter to search everywhere in the titles, notes and comments.",
     "noResults": "No results for “{{query}}”.",
     "error": "The search failed. Please try again.",
     "by": "by {{userName}}",
@@ -1760,7 +1762,7 @@
         },
         "hideSearch": {
           "q": "Can I keep my looks and items out of search results?",
-          "a": "Yes. In your privacy settings, you can hide your looks, your items, or both from the search results of people who are not your friends. Your friends still find them."
+          "a": "Yes. In your privacy settings, you can hide your looks, your items, or both from the search results of people who are not your friends. Your friends still find them. Your public inspirations are found too, by their note, comments and linked items or looks: make an inspiration private to keep it out of the search."
         },
         "block": {
           "q": "How do I block someone?",

@@ -1,13 +1,13 @@
 import React from "react";
 import { Spin } from "antd";
-import { SkinOutlined, UserOutlined } from "@ant-design/icons";
+import { BulbOutlined, SkinOutlined, UserOutlined } from "@ant-design/icons";
 
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { LookPatchwork } from "@components/LookPatchwork/LookPatchwork";
 
 interface ResultPictureProps {
   mediaId: string | null | undefined;
-  bucket: "users" | "items" | "looks";
+  bucket: "users" | "items" | "looks" | "moodboard";
   alt: string;
   /** Item pictures of a look without photo, shown as a patchwork */
   itemMediaIds?: string[] | null;
@@ -47,6 +47,8 @@ export const ResultPicture: React.FC<ResultPictureProps> = ({
         />
       ) : bucket === "users" ? (
         <UserOutlined className="search__pictureFallback" />
+      ) : bucket === "moodboard" ? (
+        <BulbOutlined className="search__pictureFallback" />
       ) : (
         <SkinOutlined className="search__pictureFallback" />
       )}

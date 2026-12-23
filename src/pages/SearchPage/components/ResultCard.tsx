@@ -13,7 +13,7 @@ interface ResultCardProps {
   testId?: string;
 }
 
-/** Clickable card of a search result (a user, an item or a look) */
+/** Clickable card of a search result (a user, an item, a look or an inspiration) */
 export const ResultCard: React.FC<ResultCardProps> = ({
   to,
   picture,

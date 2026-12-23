@@ -1,6 +1,9 @@
 import { User } from "../../models/User.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
+import { Inspiration } from "../../models/Inspiration.js";
+import { InspirationComment } from "../../models/InspirationComment.js";
+import { moderationService } from "./moderationService.js";
 import { attachItemMediaIds } from "../../lib/attachItemMediaIds.js";
 import { Op } from "sequelize";
 import {
@@ -40,6 +43,16 @@ const LOOK_ATTRIBUTES = [
   "season",
   "items",
   "active",
+  "private",
+];
+// Never the link, the original picture or who sent the inspiration
+const INSPIRATION_ATTRIBUTES = [
+  "id",
+  "userId",
+  "text",
+  "mediaId",
+  "items",
+  "looks",
   "private",
 ];
 
@@ -187,7 +200,139 @@ const searchLooks = async (searchText, userId, contains) => {
   return await attachItemMediaIds(looks);
 };
 
+/**
+ * The condition on a free text (a note, a comment): it contains the search
+ * text, or one of its words (or hashtags) starts with it.
+ */
+const matchesText = (searchText, contains) => {
+  const start = toPattern(searchText, false);
+  return contains
+    ? { [Op.iLike]: toPattern(searchText, true) }
+    : {
+        [Op.or]: [start, `% ${start}`, `%\n${start}`, `%#${start}`].map(
+          (pattern) => ({ [Op.iLike]: pattern }),
+        ),
+      };
+};
+
+/**
+ * The items and looks matching the search text whose inspirations may be
+ * found through them: the user's own, and the ones of others the user could
+ * find in the search. A private item never gives away an inspiration.
+ */
+const findTags = async (searchText, userId, contains) => {
+  const title = matchesText(searchText, contains);
+  const [hiddenItemOwners, hiddenLookOwners] = await Promise.all([
+    hiddenOwnersFor("items", userId),
+    hiddenOwnersFor("looks", userId),
+  ]);
+  const [items, looks] = await Promise.all([
+    Item.findAll({
+      where: {
+        [Op.and]: [
+          { [Op.or]: [{ title }, { brand: title }] },
+          { [Op.or]: [publicOf(hiddenItemOwners), { userId }] },
+        ],
+      },
+      attributes: ["id", "title", "brand"],
+    }),
+    Look.findAll({
+      where: {
+        [Op.and]: [{ title }, visibleLooksFor(userId, hiddenLookOwners)],
+      },
+      attributes: ["id", "title"],
+    }),
+  ]);
+  const labelsOf = (rows) =>
+    new Map(
+      rows.map(({ id, title: name, brand }) => [
+        Number(id),
+        [name, brand].filter(Boolean).join(" · "),
+      ]),
+    );
+  return { items: labelsOf(items), looks: labelsOf(looks) };
+};
+
+/**
+ * An inspiration is found by its note, its comments, or its tags: the items
+ * and looks it is linked to (title, brand). The ones of other users only
+ * when they are public, and when their owner shows the user their profile
+ * and neither blocked the other, as on their moodboard. Each one comes with
+ * what made it match: `matchedTags` and `matchedComment`.
+ */
+const searchInspirations = async (searchText, userId, contains) => {
+  const text = matchesText(searchText, contains);
+  const [hiddenOwners, blockedIds, tags, comments] = await Promise.all([
+    usersHidingFrom([HIDE_PROFILE_TO_STRANGERS], userId),
+    moderationService.getBlockedBetweenIds(userId),
+    findTags(searchText, userId, contains),
+    InspirationComment.findAll({
+      where: { text },
+      attributes: ["inspirationId", "text"],
+      order: [["id", "ASC"]],
+    }),
+  ]);
+  const excludedOwners = [...hiddenOwners, ...blockedIds];
+  const commentById = new Map();
+  comments.forEach(({ inspirationId, text: comment }) => {
+    const id = Number(inspirationId);
+    if (!commentById.has(id)) commentById.set(id, comment);
+  });
+  const inspirations = await Inspiration.findAll({
+    where: {
+      [Op.and]: [
+        {
+          [Op.or]: [
+            { text },
+            ...(commentById.size ? [{ id: [...commentById.keys()] }] : []),
+            ...["items", "looks"]
+              .filter((field) => tags[field].size)
+              .map((field) => ({
+                [field]: { [Op.overlap]: [...tags[field].keys()] },
+              })),
+          ],
+        },
+        {
+          [Op.or]: [
+            {
+              private: false,
+              ...(excludedOwners.length
+                ? { userId: { [Op.notIn]: excludedOwners } }
+                : {}),
+            },
+            { userId },
+          ],
+        },
+      ],
+    },
+    attributes: INSPIRATION_ATTRIBUTES,
+    include: {
+      model: User,
+      attributes: OWNER_ATTRIBUTES,
+      where: { archived: { [Op.not]: true } },
+    },
+    order: [["id", "DESC"]],
+  });
+  return inspirations.map((row) => {
+    // The ids of the linked elements stay here: some may be private
+    const { items, looks, ...inspiration } = row.get
+      ? row.get({ plain: true })
+      : row;
+    const labels = (ids, map) =>
+      (ids ?? []).map((id) => map.get(Number(id))).filter(Boolean);
+    return {
+      ...inspiration,
+      matchedTags: [...labels(items, tags.items), ...labels(looks, tags.looks)],
+      matchedComment: commentById.get(Number(inspiration.id)) ?? null,
+    };
+  });
+};
+
 export const searchService = {
+  searchInspirationsAll: (searchText, userId) =>
+    searchInspirations(searchText, userId, true),
+  searchInspirationsStartingWith: (searchText, userId) =>
+    searchInspirations(searchText, userId, false),
   searchUsersAll: (searchText, userId) => searchUsers(searchText, userId, true),
   searchItemsAll: (searchText, userId) => searchItems(searchText, userId, true),
   searchLooksAll: (searchText, userId) => searchLooks(searchText, userId, true),
