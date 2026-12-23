@@ -27,6 +27,12 @@
     margin-bottom: 28px;
   }
 
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
   &__input.ant-input-affix-wrapper {
     width: 100%;
     border-color: @items-border;
@@ -349,8 +355,7 @@
 
 // Narrow phones held upright, with the bottom tab bar (see MenuBar.less):
 // the search bar sits at the bottom of the screen, within reach of the thumb
-// and next to the keyboard. It stays above the tab bar, and above the
-// keyboard while typing (--keyboardInset, set by useKeyboardInset)
+// and next to the keyboard
 @media (width <= 600px) and (orientation: portrait) {
   .search {
     &__page {
@@ -359,21 +364,58 @@
 
     &__toolbar {
       position: sticky;
-      bottom: calc(var(--tabBarSpace, 0px) + var(--keyboardInset, 0px));
+      bottom: var(--tabBarSpace, 0);
       z-index: 5;
       order: 1;
       // At the bottom of the page when the results don't fill the screen
       margin: auto calc(-1 * var(--pageGutter)) 0;
-      // Clear of the home bar of iPhones when no tab bar or keyboard is
-      // below it
+      // Clear of the home bar of iPhones when no tab bar is below it
       padding: 10px var(--pageGutter)
-        ~"calc(10px + max(0px, env(safe-area-inset-bottom, 0px) - var(--tabBarSpace, 0px) - var(--keyboardInset, 0px)))";
+        ~"calc(10px + max(0px, env(safe-area-inset-bottom, 0px) - var(--tabBarSpace, 0px)))";
       border-top: 1px solid @items-border;
       background: @items-bg;
     }
 
     &__results {
       padding-bottom: 24px;
+    }
+
+    // While the keyboard is open, the page is exactly the part of the screen
+    // above it (variables set by useKeyboardOpen): the search bar sits right
+    // on the keyboard, and the hint or the results fill the space above
+    &__page--typing {
+      position: fixed;
+      top: var(--visibleTop, 0);
+      left: 0;
+      z-index: 10;
+      width: 100%;
+      height: var(--visibleHeight, 100%);
+      min-height: 0;
+      padding-top: var(--safeAreaTop);
+      background: @items-bg;
+    }
+
+    &__page--typing &__toolbar {
+      position: static;
+      flex-shrink: 0;
+      padding-bottom: 10px;
+    }
+
+    &__page--typing &__content {
+      min-height: 0;
+      margin: 0 calc(-1 * var(--pageGutter));
+      padding: 0 var(--pageGutter);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    &__page--typing &__state {
+      flex: 1 0 auto;
+      padding: 16px;
+    }
+
+    &__page--typing &__results {
+      padding-top: 16px;
     }
   }
 }

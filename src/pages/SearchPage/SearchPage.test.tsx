@@ -11,6 +11,7 @@ import { MemoryRouter } from "react-router-dom";
 import { SearchPage } from "./SearchPage";
 import { postSearch, SearchResults } from "./postSearch";
 import { postSearchMore } from "./postSearchMore";
+import { useKeyboardOpen } from "../../hooks/useKeyboardOpen";
 
 jest.mock("./postSearch", () => ({
   ...jest.requireActual("./postSearch"),
@@ -28,6 +29,9 @@ jest.mock("../../stores/userStore/userStore", () => ({
 }));
 jest.mock("../../stores/pageStore/pageStore", () => ({
   pageStore: { setMenuSelected: jest.fn() },
+}));
+jest.mock("../../hooks/useKeyboardOpen", () => ({
+  useKeyboardOpen: jest.fn(() => false),
 }));
 jest.mock("../../hooks/useMediaUrl", () => ({
   useMediaUrl: () => [null, false, false],
@@ -215,6 +219,29 @@ describe("SearchPage", () => {
     typeQuery("");
     expect(screen.getByText("search.startTyping")).toBeInTheDocument();
     expect(screen.queryByTestId("search-user")).not.toBeInTheDocument();
+  });
+
+  it("keeps the place in the results when the keyboard closes", async () => {
+    const scrollTo = jest.spyOn(window, "scrollTo").mockImplementation();
+    const mockKeyboardOpen = useKeyboardOpen as jest.Mock;
+    mockKeyboardOpen.mockReturnValue(true);
+    const page = (
+      <MemoryRouter initialEntries={["/search?q=red"]}>
+        <SearchPage />
+      </MemoryRouter>
+    );
+    const { container, rerender } = render(page);
+    await screen.findByTestId("search-user");
+    const content = container.querySelector(".search__content") as HTMLElement;
+    fireEvent.scroll(content, { target: { scrollTop: 240 } });
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    mockKeyboardOpen.mockReturnValue(false);
+    fireEvent.change(screen.getByPlaceholderText("search.placeholder"), {
+      target: { value: "red " },
+    });
+    rerender(page);
+    expect(scrollTo).toHaveBeenCalledWith(0, 240);
   });
 
   it("only shows the answer of the latest search", async () => {

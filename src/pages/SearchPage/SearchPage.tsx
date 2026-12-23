@@ -9,7 +9,7 @@ import { SearchResults, postSearch } from "./postSearch";
 import { postSearchMore } from "./postSearchMore";
 import { UserResults, ItemResults, LookResults } from "./components/Results";
 import { pageStore } from "@stores/pageStore/pageStore";
-import { useKeyboardInset } from "@hooks/useKeyboardInset";
+import { useKeyboardOpen } from "@hooks/useKeyboardOpen";
 
 import "./SearchPage.less";
 
@@ -37,8 +37,23 @@ export const SearchPage: React.FC = observer(() => {
   const requestId = useRef(0);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // On phones the search bar sits at the bottom, above the keyboard
-  useKeyboardInset();
+  // On phones the page fills the screen above the keyboard while typing, and
+  // its content scrolls on its own (SearchPage.less)
+  const isKeyboardOpen = useKeyboardOpen();
+  const typingScrollTop = useRef(0);
+
+  // Keep the place in the results when the keyboard closes and the whole
+  // page scrolls again
+  useEffect(() => {
+    if (!isKeyboardOpen && typingScrollTop.current > 0) {
+      window.scrollTo(0, typingScrollTop.current);
+    }
+    typingScrollTop.current = 0;
+  }, [isKeyboardOpen]);
+
+  const handleContentScroll = (e: React.UIEvent<HTMLDivElement>): void => {
+    if (isKeyboardOpen) typingScrollTop.current = e.currentTarget.scrollTop;
+  };
 
   useEffect(() => {
     pageStore.setMenuSelected("search");
@@ -205,7 +220,11 @@ export const SearchPage: React.FC = observer(() => {
 
   return (
     <div className="search__main">
-      <div className="search__page">
+      <div
+        className={`search__page ${
+          isKeyboardOpen ? "search__page--typing" : ""
+        }`.trim()}
+      >
         {/* First for screen readers and the keyboard; at the bottom of the
             screen on phones held upright (SearchPage.less) */}
         <div className="search__toolbar">
@@ -224,7 +243,9 @@ export const SearchPage: React.FC = observer(() => {
           />
         </div>
 
-        {renderContent()}
+        <div className="search__content" onScroll={handleContentScroll}>
+          {renderContent()}
+        </div>
       </div>
     </div>
   );
