@@ -11,6 +11,7 @@ import { MemoryRouter } from "react-router-dom";
 import { SearchPage } from "./SearchPage";
 import { postSearch, SearchResults } from "./postSearch";
 import { postSearchMore } from "./postSearchMore";
+import { userStore } from "../../stores/userStore/userStore";
 import { useKeyboardOpen } from "../../hooks/useKeyboardOpen";
 
 jest.mock("./postSearch", () => ({
@@ -25,7 +26,7 @@ jest.mock("react-i18next", () => ({
   }),
 }));
 jest.mock("../../stores/userStore/userStore", () => ({
-  userStore: { id: 7, language: "en", gender: null },
+  userStore: { id: 7, language: "en", gender: null, profilSettings: {} },
 }));
 jest.mock("../../stores/pageStore/pageStore", () => ({
   pageStore: { setMenuSelected: jest.fn() },
@@ -70,6 +71,7 @@ const results: SearchResults = {
       user: { id: 1, userName: "redsonja" },
     },
   ],
+  inspirations: [],
   looks: [
     {
       id: 4,
@@ -163,6 +165,77 @@ describe("SearchPage", () => {
     expect(looks[1]).toHaveAttribute("href", "/user/redsonja?look=5");
   });
 
+  describe("inspirations", () => {
+    const inspirations = [
+      {
+        id: 8,
+        text: "Summer mood",
+        mediaId: "7/a",
+        private: true,
+        user: { id: 7, userName: "me" },
+        matchedTags: ["Red shoes"],
+        matchedComment: null,
+      },
+      {
+        id: 9,
+        text: null,
+        mediaId: "1/b",
+        private: false,
+        user: { id: 1, userName: "redsonja" },
+        matchedTags: [],
+        matchedComment: "Love this red",
+      },
+    ];
+
+    beforeEach(() => {
+      mockPostSearchMore.mockResolvedValue({
+        ...results,
+        count: 7,
+        inspirations,
+      });
+    });
+
+    afterEach(() => {
+      (userStore as { profilSettings: object }).profilSettings = {};
+    });
+
+    it("link to the viewer of the moodboard or of their owner", async () => {
+      renderPage("/search?q=red");
+      const [own, other] = await screen.findAllByTestId("search-inspiration");
+      expect(own).toHaveAttribute("href", "/moodboard?inspiration=8");
+      expect(within(own).getByText("search.private")).toBeInTheDocument();
+      expect(other).toHaveAttribute("href", "/user/redsonja?inspiration=9");
+    });
+
+    it("show the tag or comment they were found by", async () => {
+      renderPage("/search?q=red");
+      const [own, other] = await screen.findAllByTestId("search-inspiration");
+      expect(own).toHaveTextContent("Summer mood");
+      expect(own).toHaveTextContent("Red shoes");
+      expect(other).toHaveTextContent("search.inspiration");
+      expect(other).toHaveTextContent("Love this red");
+    });
+
+    it("have their own filter", async () => {
+      renderPage("/search?q=red");
+      fireEvent.click(
+        await screen.findByRole("tab", { name: /search.inspirations/ }),
+      );
+      expect(screen.getAllByTestId("search-inspiration")).toHaveLength(2);
+      expect(screen.queryByTestId("search-item")).not.toBeInTheDocument();
+    });
+
+    it("leave out one's own when the moodboard is hidden", async () => {
+      (userStore as { profilSettings: object }).profilSettings = {
+        hideMoodboard: true,
+      };
+      renderPage("/search?q=red");
+      const found = await screen.findAllByTestId("search-inspiration");
+      expect(found).toHaveLength(1);
+      expect(found[0]).toHaveAttribute("href", "/user/redsonja?inspiration=9");
+    });
+  });
+
   it("filters the results by type", async () => {
     renderPage("/search?q=red");
     await screen.findByTestId("search-user");
@@ -198,6 +271,7 @@ describe("SearchPage", () => {
       users: [],
       items: [],
       looks: [],
+      inspirations: [],
     });
     renderPage("/search?q=zzz");
     expect(await screen.findByTestId("search-no-results")).toHaveTextContent(
@@ -256,6 +330,7 @@ describe("SearchPage", () => {
         users: [],
         items: [],
         looks: [],
+        inspirations: [],
       });
     renderPage();
     typeQuery("r");

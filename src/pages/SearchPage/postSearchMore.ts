@@ -1,7 +1,7 @@
 import { apiRequest } from "@helpers/api";
 import { SearchResults, normalizeResults } from "./postSearch";
 
-/** Full search: titles, brands and names containing the text anywhere */
+/** Full search: titles, brands, names and inspirations containing the text anywhere */
 export const postSearchMore = async (
   searchText: string,
 ): Promise<SearchResults> => {

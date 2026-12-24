@@ -3,11 +3,23 @@ import { searchService } from "./searchService.js";
 import { Item } from "../../models/Item.js";
 import { Look } from "../../models/Look.js";
 import { User } from "../../models/User.js";
+import { Inspiration } from "../../models/Inspiration.js";
+import { InspirationComment } from "../../models/InspirationComment.js";
+import { moderationService } from "./moderationService.js";
 import { usersHidingFrom } from "../../lib/privateSharing.js";
 
 jest.mock("../../models/User.js", () => ({ User: { findAll: jest.fn() } }));
 jest.mock("../../models/Item.js", () => ({ Item: { findAll: jest.fn() } }));
 jest.mock("../../models/Look.js", () => ({ Look: { findAll: jest.fn() } }));
+jest.mock("../../models/Inspiration.js", () => ({
+  Inspiration: { findAll: jest.fn() },
+}));
+jest.mock("../../models/InspirationComment.js", () => ({
+  InspirationComment: { findAll: jest.fn() },
+}));
+jest.mock("./moderationService.js", () => ({
+  moderationService: { getBlockedBetweenIds: jest.fn() },
+}));
 jest.mock("../../lib/attachLookRepostCounts.js", () => ({
   attachLookRepostCounts: jest.fn(),
 }));
@@ -176,6 +188,91 @@ describe("searchService: finding users", () => {
       ["userName", "firstName", "lastName"].map((field) => ({
         [field]: { [Op.iLike]: "%lykke%" },
       })),
+    );
+  });
+});
+
+describe("searchService: finding inspirations", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    usersHidingFrom.mockResolvedValue([]);
+    moderationService.getBlockedBetweenIds.mockResolvedValue([]);
+    Item.findAll.mockResolvedValue([]);
+    Look.findAll.mockResolvedValue([]);
+    InspirationComment.findAll.mockResolvedValue([]);
+    Inspiration.findAll.mockResolvedValue([]);
+  });
+
+  const queryOf = () => Inspiration.findAll.mock.calls[0][0];
+  const matchesOf = () => queryOf().where[Op.and][0][Op.or];
+
+  it("searches the note only when no comment or tag matches", async () => {
+    await searchService.searchInspirationsAll("red", VIEWER);
+    expect(matchesOf()).toEqual([{ text: { [Op.iLike]: "%red%" } }]);
+  });
+
+  it("finds the words and hashtags starting with the text", async () => {
+    await searchService.searchInspirationsStartingWith("red", VIEWER);
+    expect(matchesOf()[0].text[Op.or]).toEqual(
+      ["red%", "% red%", "%\nred%", "%#red%"].map((pattern) => ({
+        [Op.iLike]: pattern,
+      })),
+    );
+  });
+
+  it("finds inspirations by their comments and tags, and tells which", async () => {
+    InspirationComment.findAll.mockResolvedValue([
+      { inspirationId: 10, text: "So red" },
+      { inspirationId: 10, text: "Red again" },
+    ]);
+    Item.findAll.mockResolvedValue([
+      { id: 3, title: "Red bag", brand: "Acme" },
+    ]);
+    Look.findAll.mockResolvedValue([{ id: 4, title: "Red party" }]);
+    Inspiration.findAll.mockResolvedValue([
+      { id: 11, text: null, items: [3, 99], looks: [4] },
+      { id: 10, text: null, items: [], looks: null },
+    ]);
+    const found = await searchService.searchInspirationsAll("red", VIEWER);
+    expect(matchesOf().slice(1)).toEqual([
+      { id: [10] },
+      { items: { [Op.overlap]: [3] } },
+      { looks: { [Op.overlap]: [4] } },
+    ]);
+    // Never the ids of the linked elements: some may be private
+    expect(found).toEqual([
+      {
+        id: 11,
+        text: null,
+        matchedTags: ["Red bag · Acme", "Red party"],
+        matchedComment: null,
+      },
+      { id: 10, text: null, matchedTags: [], matchedComment: "So red" },
+    ]);
+  });
+
+  it("only finds the public ones of visible owners, and one's own", async () => {
+    usersHidingFrom.mockResolvedValue([5]);
+    moderationService.getBlockedBetweenIds.mockResolvedValue([6]);
+    await searchService.searchInspirationsAll("red", VIEWER);
+    expect(usersHidingFrom).toHaveBeenCalledWith(
+      ["hideProfilToStrangers"],
+      VIEWER,
+    );
+    expect(visibilityOf(Inspiration)[Op.or]).toEqual([
+      { private: false, userId: { [Op.notIn]: [5, 6] } },
+      { userId: VIEWER },
+    ]);
+    expect(queryOf().include.where).toEqual({ archived: { [Op.not]: true } });
+  });
+
+  it("never gives away the private items and looks of others", async () => {
+    await searchService.searchInspirationsAll("red", VIEWER);
+    [Item, Look].forEach((model) =>
+      expect(visibilityOf(model)[Op.or]).toEqual([
+        { private: false, active: true },
+        { userId: VIEWER },
+      ]),
     );
   });
 });

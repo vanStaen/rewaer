@@ -845,12 +845,14 @@
     "resumeEmailsConfirmOk": "E-Mails schicken"
   },
   "search": {
-    "placeholder": "Nach Personen, Teilen oder Looks suchen",
+    "placeholder": "Nach Personen, Teilen, Looks oder Inspirationen suchen",
     "all": "Alle",
     "users": "Personen",
     "items": "Teile",
     "looks": "Looks",
-    "startTyping": "Tippe, um zu suchen. Drücke Enter, um überall in den Titeln zu suchen.",
+    "inspirations": "Inspirationen",
+    "inspiration": "Inspiration",
+    "startTyping": "Tippe, um zu suchen. Drücke Enter, um überall in den Titeln, Notizen und Kommentaren zu suchen.",
     "noResults": "Keine Ergebnisse für „{{query}}“.",
     "error": "Die Suche ist fehlgeschlagen. Bitte versuche es erneut.",
     "by": "von {{userName}}",
@@ -1764,7 +1766,7 @@
         },
         "hideSearch": {
           "q": "Kann ich meine Looks und Teile aus den Suchergebnissen heraushalten?",
-          "a": "Ja. In deinen Privatsphäre-Einstellungen kannst du deine Looks, deine Teile oder beides in den Suchergebnissen von Leuten verbergen, die nicht deine Freunde sind. Deine Freunde finden sie weiterhin."
+          "a": "Ja. In deinen Privatsphäre-Einstellungen kannst du deine Looks, deine Teile oder beides in den Suchergebnissen von Leuten verbergen, die nicht deine Freunde sind. Deine Freunde finden sie weiterhin. Auch deine öffentlichen Inspirationen werden gefunden, über ihre Notiz, ihre Kommentare und die verknüpften Teile oder Looks: Stelle eine Inspiration auf privat, um sie aus der Suche herauszuhalten."
         },
         "block": {
           "q": "Wie blockiere ich jemanden?",

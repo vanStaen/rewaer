@@ -1,10 +1,16 @@
 import {
   getItemPath,
   getLookPath,
+  getMoodboardInspirationPath,
   getProfileElementPath,
   getProfilePath,
 } from "@helpers/routes";
-import { SearchItem, SearchLook, SearchOwner } from "../postSearch";
+import {
+  SearchInspiration,
+  SearchItem,
+  SearchLook,
+  SearchOwner,
+} from "../postSearch";
 
 type UserId = number | string | null | undefined;
 
@@ -53,5 +59,25 @@ export const getLookLink = (
   if (isOwnedBy(look.user, userId)) return getLookPath(look.id);
   return look.user?.userName
     ? getProfileElementPath(look.user.userName, "look", look.id)
+    : null;
+};
+
+/**
+ * Own inspirations open in the moodboard, inspirations of other users in the
+ * viewer of their owner's profile (/user/:userName?inspiration=<id>).
+ */
+export const getInspirationLink = (
+  inspiration: SearchInspiration,
+  userId: UserId,
+): string | null => {
+  if (isOwnedBy(inspiration.user, userId)) {
+    return getMoodboardInspirationPath(inspiration.id);
+  }
+  return inspiration.user?.userName
+    ? getProfileElementPath(
+        inspiration.user.userName,
+        "inspiration",
+        inspiration.id,
+      )
     : null;
 };
