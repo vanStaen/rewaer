@@ -175,6 +175,8 @@
     "settingSendEmailWhenNewMessage": "Per Mail bescheid geben, wenn ich eine neue Nachricht bekomme",
     "settingKeepMeInformedAboutRewaer": "Mich über alle Änderungen bei Rewaer auf dem Laufenden halten",
     "changeAvatar": "Profilbild andern",
+    "viewAvatar": "Profilbild im Vollbild anzeigen",
+    "avatarOf": "Profilbild von {{name}}",
     "avatarUpdateSuccess": "Avatar würde erfolgreich hochgeladet",
     "settingShowArchived": "Archiviert looks und items anzeigen (Archives werden nie in deinem Profile erschienen)",
     "settingHidePrivate": "Private Looks und Items ausblenden",
