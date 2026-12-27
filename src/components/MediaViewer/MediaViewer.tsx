@@ -44,8 +44,8 @@ const isPopupOpen = () =>
 
 interface MediaViewerProps {
   /** Position of the shown element (from 0) and number of elements */
-  index: number;
-  total: number;
+  index?: number;
+  total?: number;
   /** Go to the previous or next element: undefined when there is none */
   onPrevious?: () => void;
   onNext?: () => void;
@@ -53,14 +53,14 @@ interface MediaViewerProps {
   /** Width / height of the picture: the post takes its shape */
   ratio?: number;
   /** Labels of the dialog and of its arrows */
-  labels: { dialog: string; previous: string; next: string };
+  labels: { dialog: string; previous?: string; next?: string };
   testId?: string;
   /** Extra class of the picture area, e.g. to change its background */
   mediaClassName?: string;
   /** The picture, and what goes over it */
   media: React.ReactNode;
-  /** The side panel, next to the picture */
-  panel: React.ReactNode;
+  /** The side panel, next to the picture: without it, only the picture shows */
+  panel?: React.ReactNode;
 }
 
 /**
@@ -69,8 +69,8 @@ interface MediaViewerProps {
  * keys, or a swipe) go to the previous or next one.
  */
 export const MediaViewer: React.FC<MediaViewerProps> = ({
-  index,
-  total,
+  index = 0,
+  total = 1,
   onPrevious,
   onNext,
   onClose,
@@ -119,7 +119,11 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
 
   return createPortal(
     <div
-      className="inspirationViewer"
+      className={
+        panel
+          ? "inspirationViewer"
+          : "inspirationViewer inspirationViewer--pictureOnly"
+      }
       role="dialog"
       aria-modal="true"
       aria-label={labels.dialog}

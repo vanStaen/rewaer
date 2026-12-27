@@ -46,6 +46,22 @@
     font-size: 48px;
   }
 
+  // Covers the avatar, under the "edit" button: opens it in full screen
+  .avatar__open {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: zoom-in;
+
+    &:focus-visible {
+      outline: 2px solid @items-accent;
+      outline-offset: 2px;
+    }
+  }
+
   // Round "edit" button on the bottom right of the avatar
   .avatar__editAvatar {
     position: absolute;

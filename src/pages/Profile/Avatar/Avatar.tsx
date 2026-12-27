@@ -11,6 +11,8 @@ import { postPicture } from "@helpers/picture/postPicture";
 import { useMediaUrl } from "@hooks/useMediaUrl";
 import { usePickImage } from "@hooks/usePickImage";
 
+import { AvatarViewer } from "./AvatarViewer";
+
 import "./Avatar.less";
 import { notifyError } from "@helpers/notifyError";
 
@@ -22,6 +24,8 @@ export const Avatar: React.FC = observer(() => {
     ? profileStore.avatar
     : userStore.avatar;
   const bucket = "users";
+  // The avatar shown in full screen: closed once another one is displayed
+  const [openAvatar, setOpenAvatar] = useState<string | null>(null);
 
   const [mediaS3Url, mediaLoading, mediaError] = useMediaUrl(
     avatar,
@@ -104,6 +108,14 @@ export const Avatar: React.FC = observer(() => {
             : !userStore.avatar && (
                 <UserOutlined className="avatar__noAvatar" />
               )}
+          {avatar && mediaS3Url && (
+            <button
+              type="button"
+              className="avatar__open"
+              onClick={() => setOpenAvatar(avatar)}
+              aria-label={t("profile.viewAvatar")}
+            />
+          )}
           {!isStranger && (
             <div className="avatar__editAvatar">
               <Tooltip placement="bottom" title={t("profile.changeAvatar")}>
@@ -123,6 +135,13 @@ export const Avatar: React.FC = observer(() => {
             </div>
           )}
         </div>
+      )}
+      {avatar && openAvatar === avatar && (
+        <AvatarViewer
+          avatar={avatar}
+          userName={profileStore.userName}
+          onClose={() => setOpenAvatar(null)}
+        />
       )}
     </div>
   );

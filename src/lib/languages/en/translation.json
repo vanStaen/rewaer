@@ -180,6 +180,8 @@
     "settingShowMissingInfo": "Show missing info indicators (badge on cards and reminder banner)",
     "settingShowLastName": "Display your lastname in your Profile/Messages",
     "changeAvatar": "Change your avatar",
+    "viewAvatar": "Show the avatar in full screen",
+    "avatarOf": "{{name}}'s avatar",
     "avatarUpdateSuccess": "Avatar updated successfully",
     "avatarUpdateFail": "File upload failed",
     "men": "Men",

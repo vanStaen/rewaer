@@ -54,6 +54,33 @@ describe("Avatar component", () => {
     expect(screen.getByTestId("fileSelectLabel")).toBeInTheDocument();
   });
 
+  it("opens the avatar in full screen, and closes it", async () => {
+    render(<Avatar />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "profile.viewAvatar" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "profile.avatarOf" }),
+    ).toHaveAttribute("src", "mediaUrl.jpg");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("can not be opened without an avatar", async () => {
+    const { userStore } =
+      await import("../../../stores/userStore/userStore.js");
+    const { profileStore } =
+      await import("../../../stores/profileStore/profileStore");
+    const avatars = [userStore.avatar, profileStore.avatar];
+    (userStore.avatar as string | null) = null;
+    (profileStore.avatar as string | null) = null;
+    render(<Avatar />);
+    expect(
+      screen.queryByRole("button", { name: "profile.viewAvatar" }),
+    ).not.toBeInTheDocument();
+    [userStore.avatar, profileStore.avatar] = avatars as never[];
+  });
+
   it("calls upload logic when a file is selected", async () => {
     const { postPicture } =
       await import("../../../helpers/picture/postPicture");

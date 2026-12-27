@@ -180,6 +180,8 @@
     "settingShowMissingInfo": "Afficher les indicateurs d'informations manquantes (badge sur les cartes et bannière de rappel)",
     "settingShowLastName": "Afficher votre nom de famille dans le profil/les messages",
     "changeAvatar": "Changer d'avatar",
+    "viewAvatar": "Afficher l'avatar en plein écran",
+    "avatarOf": "Avatar de {{name}}",
     "avatarUpdateSuccess": "Nouvel avatar uploadé avec succés!",
     "avatarUpdateFail": "L'upload a échoué",
     "men": "Homme",

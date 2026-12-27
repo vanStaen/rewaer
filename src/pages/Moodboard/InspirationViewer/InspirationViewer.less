@@ -589,3 +589,30 @@
     }
   }
 }
+
+// Only a picture, without panel (an avatar): centered on the backdrop, also
+// on phones
+.inspirationViewer--pictureOnly {
+  --viewer-panel: 0px;
+
+  .inspirationViewer__media {
+    min-height: 0;
+  }
+
+  @media (width <= 768px) {
+    display: flex;
+    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+    background: @viewer-backdrop;
+
+    .inspirationViewer__post {
+      height: auto;
+      overflow: hidden;
+    }
+
+    // As wide as the screen, unless the picture gets too high
+    .inspirationViewer__media {
+      width: ~"min(100vw, calc(75vh * var(--ratio)))";
+      max-height: none;
+    }
+  }
+}
